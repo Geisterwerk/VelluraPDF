@@ -1,0 +1,236 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VelluraPdf.App.ViewModels"
+        xmlns:v="using:VelluraPdf.App.Views"
+        xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        x:Class="VelluraPdf.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1280" Height="860" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ChromeBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        DragDrop.AllowDrop="True">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
+    <KeyBinding Gesture="F3" Command="{Binding NextHitCommand}" />
+    <KeyBinding Gesture="Shift+F3" Command="{Binding PreviousHitCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ActualSizeCommand}" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding FitWidthCommand}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding FitPageCommand}" />
+    <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextPageCommand}" />
+    <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousPageCommand}" />
+    <KeyBinding Gesture="Alt+Right" Command="{Binding NextPageCommand}" />
+    <KeyBinding Gesture="Alt+Left" Command="{Binding PreviousPageCommand}" />
+    <KeyBinding Gesture="Ctrl+Home" Command="{Binding FirstPageCommand}" />
+    <KeyBinding Gesture="Ctrl+End" Command="{Binding LastPageCommand}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
+    <KeyBinding Gesture="F9" Command="{Binding ToggleSidebarCommand}" />
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="48,*,30">
+
+    <!-- ============================ Titelleiste mit Werkzeugen ============================ -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,146">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,10,0" Spacing="10" IsHitTestVisible="False">
+        <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center">
+          <mi:MaterialIcon Kind="FilePdfBox" Width="17" Height="17" Foreground="White" />
+        </Border>
+        <TextBlock Text="VelluraPDF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="6,0,0,0">
+        <Separator Classes="vertical" />
+        <Button Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="Öffnen (Strg+O)">
+          <mi:MaterialIcon Kind="FolderOpenOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern (Strg+S)">
+          <mi:MaterialIcon Kind="ContentSaveOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SaveAsCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern unter … (Strg+Umschalt+S)">
+          <mi:MaterialIcon Kind="ContentSaveEditOutline" />
+        </Button>
+        <Separator Classes="vertical" />
+        <Button Classes="icon" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding UndoTip}">
+          <mi:MaterialIcon Kind="Undo" />
+        </Button>
+        <Button Classes="icon" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{Binding RedoTip}">
+          <mi:MaterialIcon Kind="Redo" />
+        </Button>
+        <Separator Classes="vertical" />
+        <Button Classes="icon" Command="{Binding RotateLeftCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Gegen den Uhrzeigersinn drehen (Strg+Umschalt+R)">
+          <mi:MaterialIcon Kind="RotateLeft" />
+        </Button>
+        <Button Classes="icon" Command="{Binding RotateRightCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Im Uhrzeigersinn drehen (Strg+R)">
+          <mi:MaterialIcon Kind="RotateRight" />
+        </Button>
+        <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Seite(n) löschen (Entf in der Seitenleiste)">
+          <mi:MaterialIcon Kind="TrashCanOutline" />
+        </Button>
+      </StackPanel>
+
+      <!-- Dateiname mittig, nicht klickbar -> Fenster lässt sich hier ziehen -->
+      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Spacing="6" IsHitTestVisible="False">
+        <mi:MaterialIcon Kind="LockOutline" Width="14" Height="14" IsVisible="{Binding IsEncrypted}"
+                         Foreground="{DynamicResource SubtleTextBrush}" />
+        <TextBlock Text="{Binding FileName}" FontSize="13" Classes="subtle" TextTrimming="CharacterEllipsis" MaxWidth="360" />
+        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsDirty}" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
+        <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Suchen (Strg+F)">
+          <mi:MaterialIcon Kind="Magnify" />
+        </Button>
+        <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="Seitenleiste (F9)">
+          <mi:MaterialIcon Kind="DockLeft" />
+        </ToggleButton>
+        <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Hell/Dunkel umschalten">
+          <mi:MaterialIcon Kind="ThemeLightDark" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================ Inhalt ============================ -->
+    <Grid Grid.Row="1" x:Name="ContentGrid" ColumnDefinitions="260,Auto,*">
+
+      <!-- Seitenleiste -->
+      <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding IsSidebarOpen}">
+        <TabControl Classes="segmented" SelectedIndex="{Binding SidebarTab}" IsEnabled="{Binding HasDocument}">
+          <TabItem Header="Seiten">
+            <ListBox x:Name="ThumbList" Classes="thumbs" ItemsSource="{Binding Thumbnails}" SelectionMode="Multiple"
+                     DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ThumbnailItem">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <Border Width="{Binding Width}" Height="{Binding Height}" Background="White" CornerRadius="3"
+                            BoxShadow="0 1 6 0 #2A000000" ClipToBounds="True">
+                      <Image Source="{Binding Image}" Stretch="Fill" />
+                    </Border>
+                    <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" FontSize="12" Classes="subtle" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </TabItem>
+          <TabItem Header="Gliederung">
+            <Grid>
+              <TreeView x:Name="OutlineTree" ItemsSource="{Binding Outline}" Margin="4,0">
+                <TreeView.ItemTemplate>
+                  <TreeDataTemplate x:DataType="vm:OutlineNode" ItemsSource="{Binding Children}">
+                    <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                  </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+              </TreeView>
+              <TextBlock Text="Dieses Dokument hat keine Gliederung." Classes="subtle" FontSize="13" Margin="16"
+                         TextWrapping="Wrap" IsVisible="{Binding !HasOutline}" />
+            </Grid>
+          </TabItem>
+          <TabItem Header="Suche">
+            <DockPanel Margin="10,4,10,10">
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto">
+                <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="Im Dokument suchen …"
+                         Classes="clearButton" FontSize="13">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding RunSearchCommand}" />
+                    <KeyBinding Gesture="Shift+Enter" Command="{Binding PreviousHitCommand}" />
+                  </TextBox.KeyBindings>
+                  <TextBox.InnerLeftContent>
+                    <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" Margin="8,0,0,0" Foreground="{DynamicResource SubtleTextBrush}" />
+                  </TextBox.InnerLeftContent>
+                </TextBox>
+                <Button Grid.Column="1" Classes="icon" Margin="4,0,0,0" Command="{Binding PreviousHitCommand}" ToolTip.Tip="Vorheriger Treffer (Umschalt+F3)">
+                  <mi:MaterialIcon Kind="ChevronUp" />
+                </Button>
+                <Button Grid.Column="2" Classes="icon" Command="{Binding NextHitCommand}" ToolTip.Tip="Nächster Treffer (F3)">
+                  <mi:MaterialIcon Kind="ChevronDown" />
+                </Button>
+              </Grid>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding SearchStatus}" Classes="subtle" FontSize="12" Margin="2,8,0,6" />
+              <ListBox x:Name="SearchList" Classes="plain" ItemsSource="{Binding SearchResults}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SearchResultItem">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="subtle" FontSize="12" />
+                      <TextBlock Text="{Binding Label}" FontSize="13" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </Border>
+      <GridSplitter Grid.Column="1" Width="4" MinWidth="4" Background="Transparent" IsVisible="{Binding IsSidebarOpen}"
+                    ResizeDirection="Columns" />
+
+      <!-- Dokumentfläche -->
+      <Border Grid.Column="2" ClipToBounds="True" CornerRadius="10,0,0,0" BorderThickness="1,1,0,0"
+              BorderBrush="{DynamicResource DividerBrush}" Background="{DynamicResource CanvasBrush}">
+        <Grid RowDefinitions="Auto,*">
+          <!-- Hinweisleiste -->
+          <Border Grid.Row="0" Background="{DynamicResource WarningBackBrush}" Padding="14,8" IsVisible="{Binding WarningText, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="icon" Width="26" Height="26" Command="{Binding DismissWarningCommand}">
+                <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+              </Button>
+              <mi:MaterialIcon Kind="AlertOutline" Width="18" Height="18" Foreground="{DynamicResource WarningForeBrush}" Margin="0,0,10,0" />
+              <TextBlock Text="{Binding WarningText}" Foreground="{DynamicResource WarningForeBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+          </Border>
+
+          <v:DocumentView Grid.Row="1" x:Name="DocView" IsVisible="{Binding HasDocument}" />
+
+          <!-- Startbildschirm / Ablagefläche -->
+          <Grid Grid.Row="1" IsVisible="{Binding !HasDocument}">
+            <Border x:Name="DropZone" Width="460" Height="300" CornerRadius="20" Background="{DynamicResource CardBrush}"
+                    BoxShadow="0 8 32 0 #1A000000" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Grid>
+                <Rectangle x:Name="DropOutline" Margin="12" RadiusX="14" RadiusY="14" StrokeThickness="2"
+                           StrokeDashArray="5,4" Stroke="{DynamicResource DividerBrush}" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                  <Border Width="64" Height="64" CornerRadius="18" Background="{DynamicResource SelectionBrush}" HorizontalAlignment="Center">
+                    <mi:MaterialIcon Kind="FilePdfBox" Width="36" Height="36" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <TextBlock Text="PDF öffnen" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                  <TextBlock Text="Datei hierher ziehen oder auswählen" Classes="subtle" FontSize="13" HorizontalAlignment="Center" />
+                  <Button Classes="accent" Command="{Binding OpenCommand}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                          Padding="18,8" CornerRadius="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <mi:MaterialIcon Kind="FolderOpenOutline" Width="16" Height="16" />
+                      <TextBlock Text="Datei auswählen" />
+                    </StackPanel>
+                  </Button>
+                  <TextBlock Text="Strg+O" Classes="subtle" FontSize="11" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================ Statusleiste ============================ -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="14,0">
+      <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
+                   IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Classes="subtle" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDocument}"
+                 Text="{Binding PageCount, StringFormat='{}{0} Seiten'}" />
+    </Grid>
+  </Grid>
+</Window>

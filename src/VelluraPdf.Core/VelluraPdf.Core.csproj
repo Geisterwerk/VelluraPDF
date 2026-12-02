@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Anwendungslogik: Sitzung, Worker, Undo/Redo, Render-Cache. Kein UI-Framework. -->
+  <ItemGroup>
+    <ProjectReference Include="..\VelluraPdf.Engine\VelluraPdf.Engine.csproj" />
+  </ItemGroup>
+</Project>

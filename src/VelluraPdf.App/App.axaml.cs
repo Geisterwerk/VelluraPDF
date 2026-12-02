@@ -1,0 +1,51 @@
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using VelluraPdf.App.ViewModels;
+using VelluraPdf.App.Views;
+using VelluraPdf.Core;
+using VelluraPdf.Engine;
+using VelluraPdf.Engine.Pdfium;
+
+namespace VelluraPdf.App;
+
+public partial class App : Application
+{
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var session = new DocumentSession<Bitmap>(new PdfiumEngine(), ToBitmap);
+            var vm = new MainViewModel(session);
+            var window = new MainWindow { DataContext = vm };
+            desktop.MainWindow = window;
+            desktop.Exit += (_, _) => session.Dispose();
+            var args = desktop.Args ?? [];
+            if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+            if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+            if (args.FirstOrDefault(a => !a.StartsWith("--")) is { } file)
+                window.Opened += async (_, _) => await vm.OpenFileAsync(file);
+        }
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Läuft im Worker-Thread: Rasterbild der Engine -> Avalonia-Bitmap (kopiert die Pixel).</summary>
+    public static Bitmap ToBitmap(RasterImage r)
+    {
+        var handle = GCHandle.Alloc(r.Pixels, GCHandleType.Pinned);
+        try
+        {
+            return new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Premul, handle.AddrOfPinnedObject(),
+                new PixelSize(r.Width, r.Height), new Vector(96, 96), r.Stride);
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+}

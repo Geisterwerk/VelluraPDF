@@ -1,0 +1,52 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:Class="VelluraPdf.App.App"
+             RequestedThemeVariant="Default">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ChromeBrush" Color="#F6F6F8" />
+          <SolidColorBrush x:Key="IconBrush" Color="#2B2B33" />
+          <SolidColorBrush x:Key="CanvasBrush" Color="#E8E8EE" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#E2E2E8" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#0F000000" />
+          <SolidColorBrush x:Key="PressedBrush" Color="#1A000000" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#6B6B78" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#266D5DF6" />
+          <SolidColorBrush x:Key="WarningBackBrush" Color="#FFF6E5" />
+          <SolidColorBrush x:Key="WarningForeBrush" Color="#8A5300" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ChromeBrush" Color="#1E1E22" />
+          <SolidColorBrush x:Key="IconBrush" Color="#E8E8EE" />
+          <SolidColorBrush x:Key="CanvasBrush" Color="#131316" />
+          <SolidColorBrush x:Key="CardBrush" Color="#2A2A30" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#303036" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#17FFFFFF" />
+          <SolidColorBrush x:Key="PressedBrush" Color="#24FFFFFF" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#9C9CA8" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#406D5DF6" />
+          <SolidColorBrush x:Key="WarningBackBrush" Color="#3A2E14" />
+          <SolidColorBrush x:Key="WarningForeBrush" Color="#F5C66B" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <Color x:Key="VelluraAccent">#6D5DF6</Color>
+      <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource VelluraAccent}" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#6D5DF6" />
+        <ColorPaletteResources x:Key="Dark" Accent="#8A7DFF" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <mi:MaterialIconStyles />
+    <StyleInclude Source="avares://VelluraPDF/Styles/Controls.axaml" />
+  </Application.Styles>
+</Application>

@@ -1,0 +1,97 @@
+using VelluraPdf.Engine;
+
+namespace VelluraPdf.Core;
+
+/// <summary>Bearbeitungsschritt (Command-Pattern). <see cref="Do"/>/<see cref="Undo"/> laufen im Worker-Thread.</summary>
+public interface IEditCommand
+{
+    string Label { get; }
+    void Do(IPdfDocument doc);
+    void Undo(IPdfDocument doc);
+}
+
+public sealed class RotatePagesCommand(IReadOnlyList<int> pages, int delta) : IEditCommand
+{
+    private readonly int[] _pages = pages.Distinct().Order().ToArray();
+    public string Label => _pages.Length == 1 ? "Seite drehen" : $"{_pages.Length} Seiten drehen";
+    public void Do(IPdfDocument doc) => doc.RotatePages(_pages, delta);
+    public void Undo(IPdfDocument doc) => doc.RotatePages(_pages, -delta);
+}
+
+public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
+{
+    private readonly int[] _pages = pages.Distinct().Order().ToArray();
+    private IPageSnapshot? _snapshot;
+    public string Label => _pages.Length == 1 ? "Seite löschen" : $"{_pages.Length} Seiten löschen";
+
+    public void Do(IPdfDocument doc)
+    {
+        _snapshot = doc.SnapshotPages(_pages);
+        doc.DeletePages(_pages);
+    }
+
+    public void Undo(IPdfDocument doc)
+    {
+        // Aufsteigend an den Originalpositionen einfügen stellt die Reihenfolge exakt wieder her.
+        for (int k = 0; k < _pages.Length; k++) doc.InsertFromSnapshot(_snapshot!, k, _pages[k]);
+    }
+}
+
+public sealed class MovePageCommand(int source, int target) : IEditCommand
+{
+    public string Label => "Seite verschieben";
+    public void Do(IPdfDocument doc) => doc.MovePage(source, target);
+    public void Undo(IPdfDocument doc) => doc.MovePage(target, source);
+}
+
+/// <summary>Undo/Redo-Verlauf mit Marke für den gespeicherten Zustand. Nur aus dem UI-Thread verwenden.</summary>
+public sealed class EditHistory(int limit = 200)
+{
+    private readonly List<IEditCommand> _done = [];
+    private readonly Stack<IEditCommand> _undone = new();
+    private int? _cleanIndex = 0; // null = gespeicherter Zustand nicht mehr erreichbar
+
+    public bool IsDirty => _cleanIndex != _done.Count;
+    public bool CanUndo => _done.Count > 0;
+    public bool CanRedo => _undone.Count > 0;
+    public string UndoLabel => CanUndo ? _done[^1].Label : "";
+    public string RedoLabel => CanRedo ? _undone.Peek().Label : "";
+
+    public void Push(IEditCommand cmd)
+    {
+        if (_cleanIndex > _done.Count) _cleanIndex = null; // lag im verworfenen Redo-Zweig
+        _done.Add(cmd);
+        _undone.Clear();
+        if (_done.Count > limit)
+        {
+            _done.RemoveAt(0);
+            _cleanIndex = _cleanIndex > 0 ? _cleanIndex - 1 : null;
+        }
+    }
+
+    public IEditCommand? PopUndo()
+    {
+        if (_done.Count == 0) return null;
+        var cmd = _done[^1];
+        _done.RemoveAt(_done.Count - 1);
+        _undone.Push(cmd);
+        return cmd;
+    }
+
+    public IEditCommand? PopRedo()
+    {
+        if (_undone.Count == 0) return null;
+        var cmd = _undone.Pop();
+        _done.Add(cmd);
+        return cmd;
+    }
+
+    public void MarkClean() => _cleanIndex = _done.Count;
+
+    public void Clear(bool clean = true)
+    {
+        _done.Clear();
+        _undone.Clear();
+        _cleanIndex = clean ? 0 : null;
+    }
+}

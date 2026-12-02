@@ -1,0 +1,194 @@
+using VelluraPdf.Engine;
+
+namespace VelluraPdf.Core;
+
+public enum OpenOutcome { Opened, PasswordRequired, WrongPassword, Failed }
+
+public sealed record OpenResult(OpenOutcome Outcome, string? Error = null);
+
+/// <summary>
+/// Zentraler Dokumentzustand: Dokument, Seiten, Revision, Undo/Redo. Öffentliche Methoden werden aus dem
+/// UI-Thread aufgerufen, alle Engine-Zugriffe laufen über den <see cref="DocumentWorker"/>.
+/// </summary>
+public sealed class DocumentSession<TImage> : IDisposable where TImage : class
+{
+    private readonly IPdfEngine _engine;
+    private int _busy;
+
+    public DocumentWorker Worker { get; } = new();
+    public RenderService<TImage> Render { get; }
+    public SearchService Search { get; }
+    public EditHistory History { get; } = new();
+
+    public IPdfDocument? Document { get; private set; }
+    public IReadOnlyList<PageInfo> Pages { get; private set; } = [];
+    public IReadOnlyList<OutlineItem> Outline { get; private set; } = [];
+    public int Revision { get; private set; }
+    public bool IsSaving { get; private set; }
+    public bool IsEncrypted { get; private set; }
+
+    public string? FilePath => Document?.Path;
+    public string DisplayName => FilePath is { } p ? System.IO.Path.GetFileName(p) : "";
+    public bool HasDocument => Document is not null;
+    public bool IsDirty => Document is not null && History.IsDirty;
+    public bool CanEdit => Document is not null && !IsSaving;
+
+    public event Action? Opened;
+    public event Action? Closed;
+    public event Action? PagesChanged;
+    /// <summary>Pfad, ungespeichert-Status, Undo/Redo-Verfügbarkeit, Speichern-Status.</summary>
+    public event Action? StateChanged;
+    public event Action<bool, string>? BusyChanged;
+    public event Action<string>? EditFailed;
+
+    public DocumentSession(IPdfEngine engine, Func<RasterImage, TImage> imageFactory)
+    {
+        _engine = engine;
+        Render = new RenderService<TImage>(Worker, imageFactory);
+        Search = new SearchService(Worker);
+    }
+
+    private void SetBusy(bool on, string message = "")
+    {
+        _busy += on ? 1 : -1;
+        BusyChanged?.Invoke(_busy > 0, on ? message : "");
+    }
+
+    // ------------------------------------------------------------------ Öffnen / Schließen
+    public async Task<OpenResult> OpenAsync(string path, string? password = null)
+    {
+        SetBusy(true, $"Öffne {System.IO.Path.GetFileName(path)} …");
+        PdfOpenResult res;
+        bool encrypted;
+        try
+        {
+            (res, encrypted) = await Worker.Run(WorkPriority.Edit, () =>
+            {
+                var r = _engine.Open(path, password);
+                return (r, r.Document.IsEncrypted);
+            });
+        }
+        catch (PdfWrongPasswordException) { return new OpenResult(OpenOutcome.WrongPassword); }
+        catch (PdfPasswordRequiredException) { return new OpenResult(OpenOutcome.PasswordRequired); }
+        catch (PdfException e) { return new OpenResult(OpenOutcome.Failed, e.Message); }
+        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, $"Unerwarteter Fehler beim Öffnen:\n{e.Message}"); }
+        finally { SetBusy(false); }
+
+        CloseCurrent();
+        Document = res.Document;
+        Pages = res.Pages;
+        Outline = res.Outline;
+        IsEncrypted = encrypted;
+        Revision++;
+        History.Clear();
+        Render.Reset(Document, Revision);
+        Opened?.Invoke();
+        StateChanged?.Invoke();
+        return new OpenResult(OpenOutcome.Opened);
+    }
+
+    private void CloseCurrent()
+    {
+        Search.Cancel();
+        if (Document is { } doc) _ = Worker.Run(WorkPriority.Edit, doc.Dispose);
+        Document = null;
+        Pages = [];
+        Outline = [];
+        IsEncrypted = false;
+        Revision++;
+        Render.Reset(null, Revision);
+    }
+
+    public void Close()
+    {
+        if (Document is null) return;
+        CloseCurrent();
+        History.Clear();
+        Closed?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------------ Bearbeiten
+    // Der Verlauf wird sofort (optimistisch) im UI-Thread angepasst; der Worker arbeitet die Befehle in
+    // exakt dieser Reihenfolge ab (FIFO bei gleicher Priorität). Schlägt ein Schritt fehl, wird der
+    // Verlauf verworfen, damit er nie vom tatsächlichen Dokumentzustand abweicht.
+    public Task Execute(IEditCommand cmd)
+    {
+        if (!CanEdit) return Task.CompletedTask;
+        History.Push(cmd);
+        return Apply(cmd, undo: false);
+    }
+
+    public Task Undo() => CanEdit && History.PopUndo() is { } cmd ? Apply(cmd, undo: true) : Task.CompletedTask;
+    public Task Redo() => CanEdit && History.PopRedo() is { } cmd ? Apply(cmd, undo: false) : Task.CompletedTask;
+
+    private async Task Apply(IEditCommand cmd, bool undo)
+    {
+        Search.Cancel();
+        var doc = Document!;
+        StateChanged?.Invoke();
+        try
+        {
+            var pages = await Worker.Run(WorkPriority.Edit, () =>
+            {
+                if (undo) cmd.Undo(doc); else cmd.Do(doc);
+                return doc.GetPageInfos();
+            });
+            if (doc == Document) UpdatePages(pages);
+        }
+        catch (Exception e)
+        {
+            if (doc != Document) return;
+            History.Clear(clean: false);
+            EditFailed?.Invoke($"„{cmd.Label}“ ist fehlgeschlagen:\n{e.Message}\n\nDer Rückgängig-Verlauf wurde zurückgesetzt.");
+            try
+            {
+                var pages = await Worker.Run(WorkPriority.Edit, doc.GetPageInfos);
+                if (doc == Document) UpdatePages(pages);
+            }
+            catch { StateChanged?.Invoke(); }
+        }
+    }
+
+    private void UpdatePages(IReadOnlyList<PageInfo> pages)
+    {
+        Pages = pages;
+        Revision++;
+        Render.Reset(Document, Revision);
+        PagesChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------------ Speichern
+    /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
+    public async Task<string?> SaveAsync(string? path = null)
+    {
+        if (Document is not { } doc || IsSaving) return "Kein Dokument geöffnet.";
+        var target = path ?? doc.Path;
+        IsSaving = true;
+        SetBusy(true, $"Speichere {System.IO.Path.GetFileName(target)} …");
+        StateChanged?.Invoke();
+        try
+        {
+            await Worker.Run(WorkPriority.Edit, () => doc.Save(target));
+            if (doc == Document) History.MarkClean();
+            return null;
+        }
+        catch (Exception e)
+        {
+            return e.Message;
+        }
+        finally
+        {
+            IsSaving = false;
+            SetBusy(false);
+            StateChanged?.Invoke();
+        }
+    }
+
+    public void Dispose()
+    {
+        CloseCurrent();
+        Worker.Dispose();
+    }
+}

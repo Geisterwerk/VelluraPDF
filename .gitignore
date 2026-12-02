@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+TestResults/
+publish/
+artifacts/
+
+## OS
+Thumbs.db
+.DS_Store
+
+## VelluraPDF: temporäre Speicherdateien
+*.pdf.tmp

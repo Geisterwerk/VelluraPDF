@@ -1,0 +1,471 @@
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace VelluraPdf.Engine.Pdfium;
+
+public sealed class PdfiumEngine : IPdfEngine
+{
+    public string Name => "PDFium";
+
+    public PdfOpenResult Open(string path, string? password = null)
+    {
+        var fullPath = System.IO.Path.GetFullPath(path);
+        if (!File.Exists(fullPath)) throw new PdfOpenException($"Datei nicht gefunden:\n{fullPath}");
+
+        FileStream stream;
+        try
+        {
+            // FileShare.Delete: Die Quelle kann beim Speichern ersetzt werden, obwohl sie geöffnet ist.
+            stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.RandomAccess);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new PdfOpenException($"Die Datei kann nicht gelesen werden:\n{e.Message}", e);
+        }
+        if (stream.Length == 0)
+        {
+            stream.Dispose();
+            throw new PdfOpenException("Die Datei ist leer (0 Byte).");
+        }
+
+        Pdfium.EnsureInitialized();
+        PdfiumDocument? doc = null;
+        lock (Pdfium.Sync)
+        {
+            var source = new StreamSource(stream);
+            nint handle = PdfiumDocument.LoadFrom(source, password, out int error);
+            if (handle == 0)
+            {
+                source.Dispose();
+                throw error switch
+                {
+                    Native.FPDF_ERR_PASSWORD when password is null => new PdfPasswordRequiredException(fullPath),
+                    Native.FPDF_ERR_PASSWORD => new PdfWrongPasswordException(fullPath),
+                    Native.FPDF_ERR_SECURITY => new PdfOpenException("Das Dokument verwendet ein nicht unterstütztes Verschlüsselungsverfahren."),
+                    Native.FPDF_ERR_FILE => new PdfOpenException("Die Datei konnte nicht gelesen werden."),
+                    _ => new PdfOpenException("Die Datei ist kein gültiges PDF oder so stark beschädigt, dass sie nicht repariert werden kann."),
+                };
+            }
+            try
+            {
+                doc = new PdfiumDocument(handle, source, fullPath, password);
+                if (doc.PageCount == 0) throw new PdfOpenException("Das Dokument enthält keine (lesbaren) Seiten.");
+                var pages = doc.GetPageInfos();
+                var outline = doc.GetOutline();
+                return new PdfOpenResult(doc, pages, outline, []);
+            }
+            catch (PdfException)
+            {
+                doc?.Dispose();
+                throw;
+            }
+            catch (Exception e)
+            {
+                doc?.Dispose();
+                throw new PdfOpenException($"Die Seitenstruktur des PDFs ist beschädigt.\n\nDetails: {e.Message}", e);
+            }
+        }
+    }
+}
+
+internal sealed unsafe class PdfiumDocument : IPdfDocument
+{
+    private nint _doc;
+    private StreamSource? _source;
+    private readonly byte[]? _password; // nur im Speicher, für das Wiederöffnen nach dem Speichern
+    private string? _backingTemp; // falls Ersetzen beim Speichern scheiterte
+
+    public string Path { get; private set; }
+
+    internal PdfiumDocument(nint doc, StreamSource source, string path, string? password)
+    {
+        _doc = doc;
+        _source = source;
+        Path = path;
+        _password = password is null ? null : Encoding.UTF8.GetBytes(password + "\0");
+    }
+
+    internal static nint LoadFrom(StreamSource source, string? password, out int error)
+    {
+        byte[]? pw = password is null ? null : Encoding.UTF8.GetBytes(password + "\0");
+        return LoadFrom(source, pw, out error);
+    }
+
+    private static nint LoadFrom(StreamSource source, byte[]? password, out int error)
+    {
+        fixed (byte* pw = password)
+        {
+            var handle = Native.FPDF_LoadCustomDocument(source.Access, pw);
+            error = handle == 0 ? Pdfium.LastError() : 0;
+            return handle;
+        }
+    }
+
+    private nint Doc => _doc != 0 ? _doc : throw new ObjectDisposedException(nameof(PdfiumDocument));
+
+    public int PageCount
+    {
+        get { lock (Pdfium.Sync) return Native.FPDF_GetPageCount(Doc); }
+    }
+
+    public bool IsEncrypted
+    {
+        get { lock (Pdfium.Sync) return Native.FPDF_GetSecurityHandlerRevision(Doc) != -1; }
+    }
+
+    // ------------------------------------------------------------------ Lesen
+    private nint LoadPage(int index)
+    {
+        var page = Native.FPDF_LoadPage(Doc, index);
+        if (page == 0) throw new PdfException($"Seite {index + 1} ist beschädigt und kann nicht geladen werden.");
+        return page;
+    }
+
+    public IReadOnlyList<PageInfo> GetPageInfos()
+    {
+        lock (Pdfium.Sync)
+        {
+            int n = Native.FPDF_GetPageCount(Doc);
+            var list = new PageInfo[n];
+            for (int i = 0; i < n; i++)
+            {
+                var page = Native.FPDF_LoadPage(Doc, i);
+                if (page == 0)
+                {
+                    list[i] = new PageInfo(i, 595, 842, 0); // defekte Seite: A4-Platzhalter
+                    continue;
+                }
+                list[i] = new PageInfo(i, Native.FPDF_GetPageWidthF(page), Native.FPDF_GetPageHeightF(page), Native.FPDFPage_GetRotation(page) * 90);
+                Native.FPDF_ClosePage(page);
+            }
+            return list;
+        }
+    }
+
+    public IReadOnlyList<OutlineItem> GetOutline()
+    {
+        lock (Pdfium.Sync)
+        {
+            var visited = new HashSet<nint>();
+            int budget = 100_000;
+            return ReadOutline(0, 0, visited, ref budget);
+        }
+    }
+
+    private List<OutlineItem> ReadOutline(nint parent, int depth, HashSet<nint> visited, ref int budget)
+    {
+        var items = new List<OutlineItem>();
+        if (depth > 32) return items; // Schutz vor zyklischen/defekten Gliederungen
+        for (var bm = Native.FPDFBookmark_GetFirstChild(Doc, parent); bm != 0 && budget-- > 0; bm = Native.FPDFBookmark_GetNextSibling(Doc, bm))
+        {
+            if (!visited.Add(bm)) break;
+            var dest = Native.FPDFBookmark_GetDest(Doc, bm);
+            if (dest == 0 && Native.FPDFBookmark_GetAction(bm) is var action and not 0)
+                dest = Native.FPDFAction_GetDest(Doc, action);
+            int page = dest != 0 ? Native.FPDFDest_GetDestPageIndex(Doc, dest) : -1;
+            items.Add(new OutlineItem(ReadTitle(bm), page, ReadOutline(bm, depth + 1, visited, ref budget)));
+        }
+        return items;
+    }
+
+    private static string ReadTitle(nint bookmark)
+    {
+        var len = (int)Native.FPDFBookmark_GetTitle(bookmark, null, new CULong(0)).Value;
+        if (len <= 2) return "";
+        var buf = new byte[len];
+        fixed (byte* p = buf) Native.FPDFBookmark_GetTitle(bookmark, p, new CULong((nuint)len));
+        return Encoding.Unicode.GetString(buf, 0, len - 2);
+    }
+
+    public RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                double w = Native.FPDF_GetPageWidthF(page), h = Native.FPDF_GetPageHeightF(page);
+                if (w * scale * h * scale > maxPixels) scale = Math.Sqrt(maxPixels / Math.Max(w * h, 1));
+                int pw = Math.Max(1, (int)Math.Round(w * scale)), ph = Math.Max(1, (int)Math.Round(h * scale));
+                int stride = pw * 4;
+                var pixels = GC.AllocateUninitializedArray<byte>(stride * ph);
+                fixed (byte* buffer = pixels)
+                {
+                    // Direkt in das verwaltete Array rendern -> keine zusätzliche Kopie.
+                    var bmp = Native.FPDFBitmap_CreateEx(pw, ph, Native.FPDFBitmap_BGRA, buffer, stride);
+                    if (bmp == 0) throw new PdfException("Nicht genug Speicher, um die Seite darzustellen.");
+                    try
+                    {
+                        Native.FPDFBitmap_FillRect(bmp, 0, 0, pw, ph, 0xFFFFFFFF);
+                        Native.FPDF_RenderPageBitmap(bmp, page, 0, 0, pw, ph, 0, Native.FPDF_ANNOT);
+                    }
+                    finally
+                    {
+                        Native.FPDFBitmap_Destroy(bmp);
+                    }
+                }
+                return new RasterImage(pw, ph, stride, pixels, scale);
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    public IReadOnlyList<PdfRect> Search(int pageIndex, string query)
+    {
+        if (string.IsNullOrEmpty(query)) return [];
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            var text = Native.FPDFText_LoadPage(page);
+            var result = new List<PdfRect>();
+            try
+            {
+                if (text == 0) return result;
+                // Seitenkoordinaten (y nach oben, ungedreht) -> Anzeige-Koordinaten über FPDF_PageToDevice.
+                // Auflösung x100, weil die Funktion auf ganze Pixel rundet.
+                double w = Native.FPDF_GetPageWidthF(page), h = Native.FPDF_GetPageHeightF(page);
+                int sx = (int)Math.Round(w * 100), sy = (int)Math.Round(h * 100);
+                fixed (char* q = query)
+                {
+                    var find = Native.FPDFText_FindStart(text, q, new CULong(0), 0);
+                    if (find == 0) return result;
+                    try
+                    {
+                        while (Native.FPDFText_FindNext(find) != 0)
+                        {
+                            int start = Native.FPDFText_GetSchResultIndex(find), count = Native.FPDFText_GetSchCount(find);
+                            int rects = Native.FPDFText_CountRects(text, start, count);
+                            double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
+                            for (int i = 0; i < rects; i++)
+                            {
+                                double l, t, r, b;
+                                if (Native.FPDFText_GetRect(text, i, &l, &t, &r, &b) == 0) continue;
+                                int x1, y1, x2, y2;
+                                Native.FPDF_PageToDevice(page, 0, 0, sx, sy, 0, l, t, &x1, &y1);
+                                Native.FPDF_PageToDevice(page, 0, 0, sx, sy, 0, r, b, &x2, &y2);
+                                minX = Math.Min(minX, Math.Min(x1, x2)); maxX = Math.Max(maxX, Math.Max(x1, x2));
+                                minY = Math.Min(minY, Math.Min(y1, y2)); maxY = Math.Max(maxY, Math.Max(y1, y2));
+                            }
+                            if (rects > 0 && minX <= maxX)
+                                result.Add(new PdfRect(minX / 100, minY / 100, maxX / 100, maxY / 100));
+                        }
+                    }
+                    finally
+                    {
+                        Native.FPDFText_FindClose(find);
+                    }
+                }
+                return result;
+            }
+            finally
+            {
+                if (text != 0) Native.FPDFText_ClosePage(text);
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Seitenoperationen
+    private int[] CheckIndices(IReadOnlyList<int> indices)
+    {
+        int n = Native.FPDF_GetPageCount(Doc);
+        var idx = indices.Distinct().Order().ToArray();
+        if (idx.Length == 0 || idx[0] < 0 || idx[^1] >= n)
+            throw new PdfEditException($"Ungültige Seitenauswahl: {string.Join(", ", indices)}");
+        return idx;
+    }
+
+    public void RotatePages(IReadOnlyList<int> indices, int delta)
+    {
+        if (delta % 90 != 0) throw new PdfEditException("Drehung nur in 90°-Schritten möglich.");
+        lock (Pdfium.Sync)
+        {
+            foreach (var i in CheckIndices(indices))
+            {
+                var page = LoadPage(i);
+                int quarter = ((Native.FPDFPage_GetRotation(page) + delta / 90) % 4 + 4) % 4;
+                Native.FPDFPage_SetRotation(page, quarter);
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    public IPageSnapshot SnapshotPages(IReadOnlyList<int> indices)
+    {
+        lock (Pdfium.Sync)
+        {
+            var idx = CheckIndices(indices);
+            var tmp = Native.FPDF_CreateNewDocument();
+            try
+            {
+                fixed (int* p = idx)
+                {
+                    if (Native.FPDF_ImportPagesByIndex(tmp, Doc, p, new CULong((nuint)idx.Length), 0) == 0)
+                        throw new PdfEditException("Seiten konnten nicht kopiert werden.");
+                }
+                using var ms = new MemoryStream();
+                PdfStreamWriter.Save(tmp, ms);
+                return new PdfiumSnapshot(ms.ToArray(), idx.Length);
+            }
+            finally
+            {
+                Native.FPDF_CloseDocument(tmp);
+            }
+        }
+    }
+
+    public void InsertFromSnapshot(IPageSnapshot snapshot, int snapshotIndex, int at)
+    {
+        if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
+        lock (Pdfium.Sync)
+        {
+            fixed (byte* data = snap.Data)
+            {
+                var src = Native.FPDF_LoadMemDocument64(data, (nuint)snap.Data.Length, null);
+                if (src == 0) throw new PdfEditException("Gesicherte Seiten sind beschädigt.");
+                try
+                {
+                    int i = snapshotIndex;
+                    if (Native.FPDF_ImportPagesByIndex(Doc, src, &i, new CULong(1), at) == 0)
+                        throw new PdfEditException("Seite konnte nicht wiederhergestellt werden.");
+                }
+                finally
+                {
+                    Native.FPDF_CloseDocument(src);
+                }
+            }
+        }
+    }
+
+    public void DeletePages(IReadOnlyList<int> indices)
+    {
+        lock (Pdfium.Sync)
+        {
+            var idx = CheckIndices(indices);
+            if (idx.Length >= Native.FPDF_GetPageCount(Doc))
+                throw new PdfEditException("Ein PDF muss mindestens eine Seite behalten.");
+            for (int k = idx.Length - 1; k >= 0; k--) Native.FPDFPage_Delete(Doc, idx[k]);
+        }
+    }
+
+    public void MovePage(int source, int target)
+    {
+        lock (Pdfium.Sync)
+        {
+            int n = Native.FPDF_GetPageCount(Doc);
+            if (source < 0 || source >= n || target < 0 || target >= n) throw new PdfEditException("Ungültige Seitenposition.");
+            if (source == target) return;
+            if (Native.FPDF_MovePages(Doc, &source, new CULong(1), target) == 0)
+                throw new PdfEditException("Seite konnte nicht verschoben werden.");
+        }
+    }
+
+    // ------------------------------------------------------------------ Speichern
+    public void Save(string path)
+    {
+        var target = System.IO.Path.GetFullPath(path);
+        var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
+        var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
+
+        try
+        {
+            using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            lock (Pdfium.Sync) PdfStreamWriter.Save(Doc, fs);
+            fs.Flush(flushToDisk: true);
+        }
+        catch (Exception e)
+        {
+            TryDelete(temp);
+            if (e is PdfSaveException) throw;
+            throw new PdfSaveException($"Die Datei konnte nicht geschrieben werden:\n{e.Message}", e);
+        }
+
+        lock (Pdfium.Sync)
+        {
+            bool sameFile = string.Equals(target, Path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            if (!sameFile)
+            {
+                try
+                {
+                    File.Move(temp, target, overwrite: true);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    TryDelete(temp);
+                    throw new PdfSaveException(ReplaceError(e), e);
+                }
+                Path = target;
+                return;
+            }
+
+            // Quelle überschreiben: Die Temp-Datei enthält alle Änderungen. Dokument schließen,
+            // ersetzen und neu öffnen – schlägt das Ersetzen fehl, arbeiten wir mit der Temp-Datei weiter.
+            CloseHandles(deleteBackingTemp: false);
+            var oldBacking = _backingTemp;
+            try
+            {
+                File.Move(temp, target, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Reopen(temp);
+                _backingTemp = temp;
+                if (oldBacking != null) TryDelete(oldBacking);
+                throw new PdfSaveException(ReplaceError(e), e);
+            }
+            Reopen(target);
+            _backingTemp = null;
+            if (oldBacking != null) TryDelete(oldBacking);
+        }
+    }
+
+    private static string ReplaceError(Exception e) =>
+        $"Die Zieldatei konnte nicht ersetzt werden:\n{e.Message}\n\nIst sie evtl. in einem anderen Programm geöffnet?";
+
+    private void Reopen(string file)
+    {
+        var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.RandomAccess);
+        var source = new StreamSource(stream);
+        var handle = LoadFrom(source, _password, out int error);
+        if (handle == 0)
+        {
+            source.Dispose();
+            throw new PdfSaveException($"Gespeicherte Datei konnte nicht erneut geöffnet werden (Fehler {error}).");
+        }
+        _doc = handle;
+        _source = source;
+    }
+
+    private void CloseHandles(bool deleteBackingTemp)
+    {
+        if (_doc != 0) Native.FPDF_CloseDocument(_doc);
+        _doc = 0;
+        _source?.Dispose();
+        _source = null;
+        if (deleteBackingTemp && _backingTemp != null)
+        {
+            TryDelete(_backingTemp);
+            _backingTemp = null;
+        }
+    }
+
+    private static void TryDelete(string file)
+    {
+        try { File.Delete(file); } catch { /* best effort */ }
+    }
+
+    public void Dispose()
+    {
+        lock (Pdfium.Sync) CloseHandles(deleteBackingTemp: true);
+        if (_password != null) Array.Clear(_password);
+    }
+}
+
+internal sealed class PdfiumSnapshot(byte[] data, int pageCount) : IPageSnapshot
+{
+    public byte[] Data { get; } = data;
+    public int PageCount { get; } = pageCount;
+}

@@ -1,0 +1,76 @@
+# VelluraPDF – Architektur
+
+## Technologie
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Plattform | Native Desktop-App (Windows, Linux, macOS) | Lokale Verarbeitung, kein Cloud-Zwang |
+| Sprache | C# / .NET 9 | Performance, Tooling, einfache Weitergabe als Self-contained-Build |
+| UI | Avalonia 11.3 + Fluent-Theme, MVVM (CommunityToolkit.Mvvm) | Natives, eigenständig gezeichnetes UI ohne Web-Technik; modernes Design inkl. Dark Mode |
+| PDF-Engine | PDFium (Google, BSD-3) über eigene schlanke P/Invoke-Bindings | Sehr schnelles Rendering, Reparatur defekter Dateien, Verschlüsselung, Seitenbearbeitung; MIT-kompatibel |
+
+Alle Abhängigkeiten sind MIT-kompatibel (siehe `THIRD-PARTY-NOTICES.md`).
+
+## Projekte und Schichten
+
+```
+src/VelluraPdf.App      Avalonia-UI: Fenster, PageCanvas, ViewModels, Dialoge     ─┐ UI-Thread
+src/VelluraPdf.Core     DocumentSession, DocumentWorker, RenderService, Search,     │ kein UI-Framework
+                        Commands + EditHistory (Undo/Redo)                           │
+src/VelluraPdf.Engine   IPdfEngine/IPdfDocument + PDFium-Adapter (Native.cs)        ─┘ kein UI-Framework
+tests/VelluraPdf.Tests      Engine- und Core-Tests (inkl. verschlüsselter Test-PDFs, 5000-Seiten-Lasttest)
+tests/VelluraPdf.App.Tests  Headless-UI-Tests (Avalonia Headless + Skia)
+```
+
+* **Engine** kennt nur ihre Schnittstelle (`Abstractions.cs`). `Pdfium/Native.cs` ist die einzige Stelle mit
+  nativen Aufrufen. Eine andere Engine = neue `IPdfEngine`-Implementierung, nichts sonst ändert sich.
+  PDFium ist nicht threadsicher; die Engine serialisiert deshalb intern über eine globale Sperre.
+* **Core** ist UI-unabhängig und testbar. `RenderService<TImage>` ist generisch über den Bildtyp; die App
+  liefert die Umwandlung Raster → Avalonia-Bitmap, die bereits im Worker-Thread läuft.
+* **App** zeichnet nur. `PageCanvas` ist *ein* Control, das ausschließlich sichtbare Seiten zeichnet – keine
+  Steuerelemente pro Seite, dadurch bleiben auch sehr große Dokumente flüssig.
+
+## Datenfluss
+
+```
+Öffnen ──► DocumentSession.OpenAsync ──► Worker: Engine.Open, Seitengrößen, Gliederung
+                                         └► UI-Thread (await): Zustand setzen, Opened-Event
+Scrollen ─► DocumentView meldet sichtbare Seiten ─► RenderService.Request(seite, skalierung)
+           ├► Cache-Treffer: sofort zeichnen (sonst bestes vorhandenes Bild skaliert als Platzhalter)
+           └► Worker rendert; verwirft Aufträge für alte Revision / nicht mehr sichtbare Seiten
+              └► Rendered-Event ─► Canvas neu zeichnen
+Bearbeiten ─► Session.Execute(cmd) ─► History.Push ─► Worker: cmd.Do + neue Seiteninfos
+           └► Revision+1 ─► Cache ungültig ─► Ansicht/Miniaturen aktualisieren
+Speichern ─► Worker: FPDF_SaveAsCopy in Temp-Datei ─► atomar ersetzen (bei Quelle: schließen, ersetzen, neu öffnen)
+```
+
+`DocumentWorker` ist ein einzelner Hintergrund-Thread mit Prioritätswarteschlange:
+Bearbeiten/Öffnen/Speichern (strikt FIFO) vor sichtbaren Seiten vor Suche vor Miniaturen.
+`await` kehrt über den SynchronizationContext automatisch in den UI-Thread zurück.
+
+## Zentraler Zustand
+
+`DocumentSession` hält Dokument, Seiten, Gliederung, **Revision** und `EditHistory`. Jede Änderung erhöht
+die Revision; sie ist Teil jedes Cache-Schlüssels, veraltete Render-Ergebnisse werden verworfen.
+Der Undo-Verlauf wird optimistisch im UI-Thread geführt; da der Worker Befehle in derselben Reihenfolge
+abarbeitet, bleiben beide konsistent. Schlägt ein Schritt fehl, wird der Verlauf verworfen.
+Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
+
+## Fehlerbehandlung
+
+| Fall | Behandlung |
+|---|---|
+| Beschädigte PDFs | PDFium rekonstruiert die Xref-Tabelle automatisch; nicht reparierbar → `PdfOpenException` mit verständlicher Meldung |
+| Defekte Einzelseiten | Platzhalter in der Übersicht, Meldung in der Statusleiste statt Absturz |
+| Passwortschutz | `PdfPasswordRequiredException` / `PdfWrongPasswordException` → Dialog mit erneutem Versuch; Passwort nur im Speicher, wird beim Schließen überschrieben; Verschlüsselung bleibt beim Speichern erhalten |
+| Große Dateien | Datei wird gestreamt statt komplett geladen, Rendering nur sichtbarer Seiten, LRU-Cache mit Byte-Limit, Pixel-Obergrenze pro Seite, Suche in Häppchen und abbrechbar |
+| Fehlende Schriften | PDFium ersetzt nicht eingebettete Schriften durch Systemschriften |
+| Schreibfehler / gesperrte Datei | Temp-Datei + atomares Ersetzen; Original bleibt unverändert, Änderungen bleiben in der App |
+
+## Bekannte Grenzen
+
+* Bestehenden PDF-Text „wie in Word“ umbrechen ist nicht möglich (PDF hat kein Fließtextmodell).
+* PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
+  größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
+* Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
+* Ab etwa 32 Megapixeln pro Seite wird skaliert statt gekachelt gerendert.

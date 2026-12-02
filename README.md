@@ -1,0 +1,72 @@
+# VelluraPDF
+
+Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal, ohne Cloud, ohne Konto, ohne Wasserzeichen.
+
+![VelluraPDF – helles Design](docs/screenshot-light.png)
+
+<details>
+<summary>Dunkles Design</summary>
+
+![VelluraPDF – dunkles Design](docs/screenshot-dark.png)
+</details>
+
+## Funktionen
+
+- **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
+- **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
+- **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
+- **Robust:** beschädigte PDFs werden repariert, passwortgeschützte Dokumente per Dialog geöffnet, verständliche Fehlermeldungen
+- **Modern:** Fluent-Design, helles und dunkles Theme (folgt dem System), eigene Titelleiste, Drag-and-Drop von Dateien
+
+## Installation & Start
+
+Voraussetzung: [.NET 9 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
+git clone https://github.com/Geisterwerk/VelluraPDF.git
+cd VelluraPDF
+dotnet run --project src/VelluraPdf.App -- [datei.pdf]
+```
+
+Optionen: `--dark` / `--light` erzwingen ein Theme.
+
+Eigenständige Anwendung bauen (Beispiel Windows x64):
+
+```powershell
+dotnet publish src/VelluraPdf.App -c Release -r win-x64 --self-contained -o publish/win-x64
+```
+
+Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
+
+## Tastenkürzel
+
+| Aktion | Kürzel |
+|---|---|
+| Öffnen / Speichern / Speichern unter / Schließen | Strg+O / Strg+S / Strg+Umschalt+S / Strg+W |
+| Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
+| Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |
+| Erste / letzte Seite | Strg+Pos1 / Strg+Ende |
+| Vergrößern / Verkleinern / 100 % | Strg++ / Strg+− / Strg+0 |
+| Seitenbreite / ganze Seite | Strg+1 / Strg+2 |
+| Seite drehen rechts / links | Strg+R / Strg+Umschalt+R |
+| Seiten löschen | Entf (in der Miniaturleiste) |
+| Suchen / nächster / vorheriger Treffer | Strg+F / F3 / Umschalt+F3 |
+| Seitenleiste ein/aus | F9 |
+
+## Architektur
+
+Strikte Trennung in Engine (PDFium), Core (Sitzung, Undo/Redo, Hintergrund-Worker, Render-Cache) und UI (Avalonia).
+Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Roadmap
+
+- [ ] PDFs zusammenführen und teilen
+- [ ] Annotationen: Markieren, Formen, Kommentare, Freitext
+- [ ] Bilder und Textfelder einfügen
+- [ ] Kachel-Rendering für sehr hohe Zoomstufen
+- [ ] Zuletzt geöffnete Dateien, Installer/Releases
+- [ ] Update auf Avalonia 12
+
+## Lizenz
+
+[MIT](LICENSE). Verwendete Drittkomponenten und deren Lizenzen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

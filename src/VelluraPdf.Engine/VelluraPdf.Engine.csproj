@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PDF-Engine: kein UI-Framework. PDFium (BSD-3/Apache-2.0) über eigene P/Invoke-Bindings. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="160.0.8193" />
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="160.0.8193" />
+    <PackageReference Include="bblanchon.PDFium.macOS" Version="160.0.8193" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VelluraPdf.Tests" />
+  </ItemGroup>
+</Project>
