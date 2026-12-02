@@ -14,6 +14,8 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
+- **Zusammenführen:** mehrere PDFs auf einmal öffnen oder ablegen ergibt ein neues Dokument; weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
+- **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
 - **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
 - **Robust:** beschädigte PDFs werden repariert, passwortgeschützte Dokumente per Dialog geöffnet, verständliche Fehlermeldungen
 - **Modern:** Fluent-Design, helles und dunkles Theme (folgt dem System), eigene Titelleiste, Drag-and-Drop von Dateien
@@ -50,6 +52,8 @@ Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
 | Seitenbreite / ganze Seite | Strg+1 / Strg+2 |
 | Seite drehen rechts / links | Strg+R / Strg+Umschalt+R |
 | Seiten löschen | Entf (in der Miniaturleiste) |
+| Seiten extrahieren / PDF teilen | Strg+E |
+| PDF am Ende anhängen | Strg+Umschalt+I |
 | Suchen / nächster / vorheriger Treffer | Strg+F / F3 / Umschalt+F3 |
 | Seitenleiste ein/aus | F9 |
 
@@ -60,7 +64,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
 
-- [ ] PDFs zusammenführen und teilen
+- [x] PDFs zusammenführen und teilen
 - [ ] Annotationen: Markieren, Formen, Kommentare, Freitext
 - [ ] Bilder und Textfelder einfügen
 - [ ] Kachel-Rendering für sehr hohe Zoomstufen

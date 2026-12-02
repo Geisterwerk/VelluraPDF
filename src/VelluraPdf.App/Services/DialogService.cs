@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using VelluraPdf.Core;
 
 namespace VelluraPdf.App.Services;
 
@@ -12,22 +13,22 @@ public sealed class DialogService(Window owner) : IDialogService
 {
     private static readonly FilePickerFileType PdfType = new("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
 
-    public async Task<string?> PickOpenFileAsync()
+    public async Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple)
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "PDF öffnen",
-            AllowMultiple = false,
+            Title = title,
+            AllowMultiple = allowMultiple,
             FileTypeFilter = [PdfType, FilePickerFileTypes.All],
         });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }
 
-    public async Task<string?> PickSaveFileAsync(string suggestedName)
+    public async Task<string?> PickSaveFileAsync(string suggestedName, string title = "Speichern unter")
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Speichern unter",
+            Title = title,
             SuggestedFileName = suggestedName,
             DefaultExtension = "pdf",
             FileTypeChoices = [PdfType],
@@ -37,6 +38,11 @@ public sealed class DialogService(Window owner) : IDialogService
         if (path != null && !path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) path += ".pdf";
         return path;
     }
+
+    public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) => new SplitDialog(options).ShowAsync(owner);
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
+        await Show(title, message, [(confirmText, true, (object?)"ok"), ("Abbrechen", false, null)]) is "ok";
 
     public Task ShowErrorAsync(string title, string message) =>
         Show(title, message, [("OK", true, (object?)null)]);
@@ -55,12 +61,13 @@ public sealed class DialogService(Window owner) : IDialogService
         return result is "ok" ? box.Text ?? "" : null;
     }
 
-    private async Task<object?> Show(string title, string message, (string Text, bool Primary, object? Result)[] buttons, Control? extra = null)
+    /// <summary>Gemeinsames Fenster-Gerüst aller Dialoge (randlos, Kartenhintergrund, mittig über dem Hauptfenster).</summary>
+    internal static Window CreateDialogWindow(string title, double width)
     {
         var dialog = new Window
         {
             Title = title,
-            Width = 440,
+            Width = width,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             ShowInTaskbar = false,
@@ -71,6 +78,12 @@ public sealed class DialogService(Window owner) : IDialogService
             SystemDecorations = SystemDecorations.BorderOnly,
         };
         dialog.Bind(Window.BackgroundProperty, dialog.GetResourceObservable("CardBrush"));
+        return dialog;
+    }
+
+    private async Task<object?> Show(string title, string message, (string Text, bool Primary, object? Result)[] buttons, Control? extra = null)
+    {
+        var dialog = CreateDialogWindow(title, 440);
 
         object? result = null;
         var buttonRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };

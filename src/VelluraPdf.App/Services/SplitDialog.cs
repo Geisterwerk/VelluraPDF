@@ -1,0 +1,190 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using VelluraPdf.Core;
+
+namespace VelluraPdf.App.Services;
+
+/// <summary>Dialog „Extrahieren / Teilen“ mit Live-Vorschau der entstehenden Dateien.</summary>
+public sealed class SplitDialog
+{
+    private readonly SplitDialogOptions _options;
+    private readonly Window _window;
+    private readonly RadioButton[] _modes;
+    private readonly TextBox _ranges;
+    private readonly TextBlock _rangesHint;
+    private readonly StackPanel _rangesRow;
+    private readonly NumericUpDown _everyN;
+    private readonly StackPanel _everyNRow;
+    private readonly StackPanel _targetRow;
+    private readonly TextBlock _folderText;
+    private readonly TextBox _baseName;
+    private readonly TextBlock _preview;
+    private readonly Button _ok;
+    private string _folder;
+    private SplitRequest? _result;
+
+    private static readonly (SplitMode Mode, string Text)[] Modes =
+    [
+        (SplitMode.Extract, "Seiten extrahieren – in eine neue Datei"),
+        (SplitMode.Ranges, "Nach Bereichen teilen – je Bereich eine Datei"),
+        (SplitMode.EveryN, "Alle N Seiten eine neue Datei"),
+        (SplitMode.SinglePages, "Jede Seite als eigene Datei"),
+    ];
+
+    public SplitDialog(SplitDialogOptions options)
+    {
+        _options = options;
+        _folder = options.Folder;
+        _window = DialogService.CreateDialogWindow("Extrahieren / Teilen", 500);
+
+        var body = new StackPanel { Margin = new Thickness(24, 22, 24, 20), Spacing = 12 };
+        body.Children.Add(new TextBlock { Text = "Extrahieren / Teilen", FontSize = 17, FontWeight = FontWeight.SemiBold });
+        body.Children.Add(Subtle($"Das Dokument hat {options.PageCount} {(options.PageCount == 1 ? "Seite" : "Seiten")}. Das geöffnete Dokument bleibt unverändert."));
+
+        var modePanel = new StackPanel { Spacing = 2 };
+        _modes = Modes.Select(m =>
+        {
+            var rb = new RadioButton { Content = m.Text, GroupName = "splitMode", IsChecked = m.Mode == options.Mode, FontSize = 13.5 };
+            rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) Update(); };
+            modePanel.Children.Add(rb);
+            return rb;
+        }).ToArray();
+        body.Children.Add(modePanel);
+
+        _ranges = new TextBox { Text = options.Ranges, Watermark = "z. B. 1-3, 5, 8-", FontSize = 13.5 };
+        _ranges.TextChanged += (_, _) => Update();
+        _rangesHint = Subtle("");
+        _rangesHint.FontSize = 12;
+        _rangesRow = new StackPanel { Spacing = 6, Children = { Label("Seiten"), _ranges, _rangesHint } };
+        body.Children.Add(_rangesRow);
+
+        _everyN = new NumericUpDown
+        {
+            Minimum = 1, Maximum = Math.Max(1, options.PageCount), Increment = 1, Value = Math.Min(Math.Max(1, options.PageCount / 2), 10),
+            FormatString = "0", Width = 140, HorizontalAlignment = HorizontalAlignment.Left, FontSize = 13.5,
+        };
+        _everyN.ValueChanged += (_, _) => Update();
+        _everyNRow = new StackPanel { Spacing = 6, Children = { Label("Seiten pro Datei"), _everyN } };
+        body.Children.Add(_everyNRow);
+
+        _folderText = new TextBlock { TextTrimming = TextTrimming.PathSegmentEllipsis, VerticalAlignment = VerticalAlignment.Center, FontSize = 13 };
+        var change = new Button { Content = "Ändern …", Padding = new Thickness(12, 5), CornerRadius = new CornerRadius(6) };
+        change.Click += async (_, _) => await PickFolderAsync();
+        var folderRow = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(change, Dock.Right);
+        folderRow.Children.Add(change);
+        folderRow.Children.Add(_folderText);
+        _baseName = new TextBox { Text = options.BaseName, FontSize = 13.5 };
+        _baseName.TextChanged += (_, _) => Update();
+        _targetRow = new StackPanel { Spacing = 6, Children = { Label("Zielordner"), folderRow, Label("Dateinamen beginnen mit"), _baseName } };
+        body.Children.Add(_targetRow);
+
+        _preview = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12.5, LineHeight = 18 };
+        var previewBox = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10), Child = _preview };
+        previewBox.Bind(Border.BackgroundProperty, _window.GetResourceObservable("HoverBrush"));
+        body.Children.Add(previewBox);
+
+        _ok = new Button { MinWidth = 110, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        _ok.Classes.Add("accent");
+        _ok.Click += (_, _) => { _result = BuildRequest(); _window.Close(); };
+        var cancel = new Button { Content = "Abbrechen", MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        cancel.Click += (_, _) => _window.Close();
+        body.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 10, 0, 0), Children = { _ok, cancel },
+        });
+
+        _window.Content = body;
+        _window.KeyDown += (_, e) => { if (e.Key == Key.Escape) _window.Close(); };
+        _window.Opened += (_, _) => { _ranges.Focus(); _ranges.SelectAll(); };
+        Update();
+    }
+
+    public async Task<SplitRequest?> ShowAsync(Window owner)
+    {
+        await _window.ShowDialog(owner);
+        return _result;
+    }
+
+    private SplitMode Mode => Modes[Array.FindIndex(_modes, r => r.IsChecked == true) is var i and >= 0 ? i : 0].Mode;
+
+    private SplitRequest BuildRequest() =>
+        new(Mode, _ranges.Text ?? "", (int)(_everyN.Value ?? 1), _folder, _baseName.Text ?? "");
+
+    private void Update()
+    {
+        var mode = Mode;
+        _rangesRow.IsVisible = mode is SplitMode.Extract or SplitMode.Ranges;
+        _everyNRow.IsVisible = mode == SplitMode.EveryN;
+        _targetRow.IsVisible = mode != SplitMode.Extract;
+        _rangesHint.Text = mode == SplitMode.Ranges
+            ? "Jeder durch Komma getrennte Bereich wird eine eigene Datei."
+            : "Seiten werden in der angegebenen Reihenfolge übernommen.";
+        _folderText.Text = _folder;
+        ToolTip.SetTip(_folderText, _folder);
+        _ok.Content = mode == SplitMode.Extract ? "Extrahieren …" : "Teilen";
+
+        string? error = null;
+        string text = "";
+        try
+        {
+            if (mode != SplitMode.Extract && !Directory.Exists(_folder)) throw new FormatException("Der Zielordner existiert nicht.");
+            var r = BuildRequest();
+            var parts = SplitPlanner.Plan(r.Mode, _options.PageCount, r.Ranges, r.EveryN, r.Folder, r.BaseName, extractPath: "x.pdf");
+            if (mode == SplitMode.Extract)
+            {
+                int n = parts[0].Pages.Count;
+                text = $"{n} {(n == 1 ? "Seite wird" : "Seiten werden")} in eine neue Datei kopiert. Den Speicherort wählen Sie im nächsten Schritt.";
+            }
+            else
+            {
+                var lines = parts.Take(4).Select(Describe).ToList();
+                if (parts.Count > 5) lines.Add("…");
+                if (parts.Count > 4) lines.Add(Describe(parts[^1]));
+                text = $"Ergibt {parts.Count} {(parts.Count == 1 ? "Datei" : "Dateien")}:\n" + string.Join("\n", lines);
+            }
+        }
+        catch (FormatException e)
+        {
+            error = e.Message;
+        }
+
+        _preview.Text = error ?? text;
+        if (error != null) _preview.Foreground = new SolidColorBrush(Color.Parse("#D13438"));
+        else _preview.ClearValue(TextBlock.ForegroundProperty);
+        _ok.IsEnabled = error is null;
+    }
+
+    private static string Describe(SplitPart p) =>
+        $"{Path.GetFileName(p.Path)}  ·  {(p.Pages.Count == 1 ? "Seite" : "Seiten")} {PageRanges.Format(p.Pages)}";
+
+    private async Task PickFolderAsync()
+    {
+        var start = Directory.Exists(_folder) ? await _window.StorageProvider.TryGetFolderFromPathAsync(_folder) : null;
+        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Zielordner wählen",
+            AllowMultiple = false,
+            SuggestedStartLocation = start,
+        });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
+        {
+            _folder = path;
+            Update();
+        }
+    }
+
+    private static TextBlock Label(string text) => new() { Text = text, FontSize = 12.5, FontWeight = FontWeight.SemiBold };
+
+    private static TextBlock Subtle(string text)
+    {
+        var t = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        t.Classes.Add("subtle");
+        return t;
+    }
+}

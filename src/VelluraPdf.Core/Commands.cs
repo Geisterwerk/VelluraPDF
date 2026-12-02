@@ -44,6 +44,22 @@ public sealed class MovePageCommand(int source, int target) : IEditCommand
     public void Undo(IPdfDocument doc) => doc.MovePage(target, source);
 }
 
+/// <summary>Alle Seiten eines anderen PDFs einfügen (Zusammenführen).</summary>
+public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string sourceName) : IEditCommand
+{
+    private int _at = at;
+    public string Label => $"„{sourceName}“ einfügen";
+    public int PageCount => snapshot.PageCount;
+
+    public void Do(IPdfDocument doc)
+    {
+        _at = Math.Clamp(_at, 0, doc.PageCount);
+        doc.InsertSnapshot(snapshot, _at);
+    }
+
+    public void Undo(IPdfDocument doc) => doc.DeletePages(Enumerable.Range(_at, snapshot.PageCount).ToArray());
+}
+
 /// <summary>Undo/Redo-Verlauf mit Marke für den gespeicherten Zustand. Nur aus dem UI-Thread verwenden.</summary>
 public sealed class EditHistory(int limit = 200)
 {

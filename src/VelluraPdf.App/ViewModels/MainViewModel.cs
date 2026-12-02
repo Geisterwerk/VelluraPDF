@@ -93,25 +93,158 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnCurrentPageChanged(int value) => PageInput = (value + 1).ToString();
 
     // ================================================================== Datei
+    public const string MergedName = "Zusammengeführt.pdf";
+
     [RelayCommand]
     private async Task Open()
     {
         if (Dialogs is null) return;
-        if (await Dialogs.PickOpenFileAsync() is { } path) await OpenFileAsync(path);
+        var files = await Dialogs.PickOpenFilesAsync("PDF öffnen – mehrere Dateien werden zusammengeführt", allowMultiple: true);
+        await OpenFilesAsync(files);
     }
 
-    public async Task OpenFileAsync(string path)
+    /// <summary>Eine Datei öffnen oder mehrere zu einem neuen, unbenannten Dokument zusammenführen.</summary>
+    public async Task OpenFilesAsync(IReadOnlyList<string> files)
     {
-        if (!await ConfirmDiscardAsync()) return;
-        var result = await Session.OpenAsync(path);
+        if (files.Count == 0) return;
+        if (files.Count == 1) { await OpenFileAsync(files[0]); return; }
+        if (!await OpenFileAsync(files[0])) return;
+        int inserted = await InsertFilesAsync(files.Skip(1), Session.Pages.Count, quiet: true);
+        if (inserted == 0) return; // nur die erste Datei ist offen – normal weiterarbeiten
+        Session.MarkUntitled(MergedName);
+        Viewport?.GoToPage(0);
+        StatusText = $"{inserted + 1} Dateien zusammengeführt ({PageCount} Seiten) – zum Behalten „Speichern unter“ wählen";
+    }
+
+    /// <summary>true = Dokument geöffnet.</summary>
+    public async Task<bool> OpenFileAsync(string path)
+    {
+        if (!await ConfirmDiscardAsync()) return false;
+        var result = await WithPasswordAsync(path, pw => Session.OpenAsync(path, pw));
+        if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
+            await Dialogs.ShowErrorAsync("PDF kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+        return result.Outcome == OpenOutcome.Opened;
+    }
+
+    /// <summary>Führt <paramref name="attempt"/> aus und fragt bei Bedarf so lange nach dem Passwort, bis es passt oder abgebrochen wird.</summary>
+    private async Task<OpenResult> WithPasswordAsync(string path, Func<string?, Task<OpenResult>> attempt)
+    {
+        var result = await attempt(null);
         while (result.Outcome is OpenOutcome.PasswordRequired or OpenOutcome.WrongPassword)
         {
             var pw = Dialogs is null ? null : await Dialogs.AskPasswordAsync(Path.GetFileName(path), result.Outcome == OpenOutcome.WrongPassword);
-            if (pw is null) return;
-            result = await Session.OpenAsync(path, pw);
+            if (pw is null) return new OpenResult(OpenOutcome.PasswordRequired);
+            result = await attempt(pw);
         }
-        if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
-            await Dialogs.ShowErrorAsync("PDF kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+        return result;
+    }
+
+    // ================================================================== Zusammenführen
+    [RelayCommand] private Task AppendPdf() => PickAndInsertAsync(PageCount);
+    [RelayCommand] private Task InsertPdfAtStart() => PickAndInsertAsync(0);
+    [RelayCommand] private Task InsertPdfAfterCurrent() => PickAndInsertAsync(TargetPages() is { Count: > 0 } p ? p[^1] + 1 : PageCount);
+
+    private async Task PickAndInsertAsync(int at)
+    {
+        if (!CanEdit || Dialogs is null) return;
+        var files = await Dialogs.PickOpenFilesAsync("PDF einfügen", allowMultiple: true);
+        await InsertFilesAsync(files, at);
+    }
+
+    /// <summary>Fügt die Dateien nacheinander ab Position <paramref name="at"/> ein. Liefert die Zahl erfolgreich eingefügter Dateien.</summary>
+    public async Task<int> InsertFilesAsync(IEnumerable<string> files, int at, bool quiet = false)
+    {
+        int count = 0, pagesBefore = PageCount, first = at;
+        var errors = new List<string>();
+        foreach (var path in files)
+        {
+            if (!CanEdit) break;
+            int before = Session.Pages.Count;
+            _keepPageAfterEdit = first;
+            var result = await WithPasswordAsync(path, pw => Session.InsertFileAsync(path, pw, at));
+            if (result.Outcome == OpenOutcome.Opened)
+            {
+                count++;
+                at += Session.Pages.Count - before;
+            }
+            else
+            {
+                _keepPageAfterEdit = null;
+                if (result.Outcome == OpenOutcome.Failed) errors.Add($"„{Path.GetFileName(path)}“: {result.Error}");
+            }
+        }
+        if (errors.Count > 0 && Dialogs is not null)
+            await Dialogs.ShowErrorAsync("Nicht alle Dateien konnten eingefügt werden", string.Join("\n\n", errors));
+        if (count > 0 && !quiet)
+        {
+            int added = PageCount - pagesBefore;
+            StatusText = $"{added} {(added == 1 ? "Seite" : "Seiten")} aus {count} {(count == 1 ? "Datei" : "Dateien")} eingefügt – Strg+Z macht das rückgängig";
+        }
+        return count;
+    }
+
+    // ================================================================== Extrahieren / Teilen
+    [RelayCommand]
+    private async Task ExtractPages()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        var sel = SelectedPages?.Invoke() ?? [];
+        var ranges = PageRanges.Format(sel.Count > 0 ? sel : [CurrentPage]);
+        var baseName = Path.GetFileNameWithoutExtension(Session.DisplayName);
+        var folder = Session.FilePath is { } fp ? Path.GetDirectoryName(fp)! : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var request = await Dialogs.ShowSplitDialogAsync(new SplitDialogOptions(PageCount, ranges, SplitMode.Extract, folder, baseName));
+        if (request is null) return;
+        await ExportAsync(request);
+    }
+
+    /// <summary>Plant und schreibt die Dateien zum Dialogergebnis (öffentlich für Tests).</summary>
+    public async Task<bool> ExportAsync(SplitRequest request)
+    {
+        if (Dialogs is null || !HasDocument) return false;
+        IReadOnlyList<SplitPart> parts;
+        try
+        {
+            string? extractPath = null;
+            if (request.Mode == SplitMode.Extract)
+            {
+                PageRanges.ParseFlat(request.Ranges, PageCount); // vor dem Dateidialog prüfen
+                extractPath = await Dialogs.PickSaveFileAsync($"{request.BaseName}_Auszug.pdf", "Seiten extrahieren");
+                if (extractPath is null) return false;
+            }
+            parts = SplitPlanner.Plan(request.Mode, PageCount, request.Ranges, request.EveryN, request.Folder, request.BaseName, extractPath);
+        }
+        catch (FormatException e)
+        {
+            await Dialogs.ShowErrorAsync("Ungültige Seitenangabe", e.Message);
+            return false;
+        }
+
+        if (Session.FilePath is { } open && parts.Any(p => string.Equals(Path.GetFullPath(p.Path), open, StringComparison.OrdinalIgnoreCase)))
+        {
+            await Dialogs.ShowErrorAsync("Ziel nicht möglich", "Die geöffnete Datei kann nicht überschrieben werden. Bitte einen anderen Namen wählen.");
+            return false;
+        }
+        // Beim Extrahieren hat der Speichern-Dialog bereits nach dem Überschreiben gefragt.
+        if (request.Mode != SplitMode.Extract)
+        {
+            var existing = parts.Where(p => File.Exists(p.Path)).Select(p => Path.GetFileName(p.Path)).ToList();
+            if (existing.Count > 0)
+            {
+                var list = string.Join("\n", existing.Take(5)) + (existing.Count > 5 ? $"\n… und {existing.Count - 5} weitere" : "");
+                if (!await Dialogs.ConfirmAsync("Dateien ersetzen?", $"Folgende Dateien gibt es bereits:\n{list}", "Ersetzen")) return false;
+            }
+        }
+
+        var error = await Session.ExportAsync(parts);
+        if (error is not null)
+        {
+            await Dialogs.ShowErrorAsync("Export fehlgeschlagen", error);
+            return false;
+        }
+        StatusText = parts.Count == 1
+            ? $"Gespeichert: {parts[0].Path}"
+            : $"{parts.Count} Dateien gespeichert in {Path.GetDirectoryName(parts[0].Path)}";
+        return true;
     }
 
     /// <summary>true = fortfahren (gespeichert oder verworfen), false = abgebrochen.</summary>
@@ -143,6 +276,12 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task<bool> SaveToAsync(string? path)
     {
         if (!HasDocument) return false;
+        if (path is null && Session.IsUntitled)
+        {
+            // Neues Dokument: erst einen Speicherort wählen.
+            if (Dialogs is null || await Dialogs.PickSaveFileAsync(Session.DisplayName) is not { } chosen) return false;
+            path = chosen;
+        }
         var error = await Session.SaveAsync(path);
         if (error is null)
         {

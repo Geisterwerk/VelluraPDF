@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         AddHandler(DragDrop.DragOverEvent, OnWindowDragOver);
-        AddHandler(DragDrop.DragLeaveEvent, (_, _) => SetDropHighlight(false));
+        AddHandler(DragDrop.DragLeaveEvent, (_, _) => { SetDropHighlight(false); ClearDropHighlight(); });
         AddHandler(DragDrop.DropEvent, OnWindowDrop);
 
         // Sichtbare Miniaturen selbst mitführen: Nur diese werden gerendert, beim schnellen Scrollen
@@ -142,35 +142,69 @@ public partial class MainWindow : Window
         return (lowerHalf && index < _dragIndex ? index + 1 : !lowerHalf && index > _dragIndex ? index - 1 : index, item);
     }
 
+    /// <summary>Einfügeposition für abgelegte Dateien: vor oder hinter der Miniatur unter dem Zeiger.</summary>
+    private (int At, ListBoxItem? Item, bool After) FileDropTarget(DragEventArgs e)
+    {
+        if (ItemFromSource(e.Source) is not { } item) return (_vm?.PageCount ?? 0, null, true);
+        int index = ThumbList.IndexFromContainer(item);
+        bool after = e.GetPosition(item).Y > item.Bounds.Height / 2;
+        return (after ? index + 1 : index, item, after);
+    }
+
     private void OnThumbDragOver(object? sender, DragEventArgs e)
     {
-        if (!e.DataTransfer.Contains(PageDragFormat)) return; // Dateien laufen zum Fenster weiter
-        e.DragEffects = DragDropEffects.Move;
-        var (_, item) = DropTarget(e);
-        if (item != _dropHighlight)
+        if (e.DataTransfer.Contains(PageDragFormat))
         {
-            ClearDropHighlight();
-            _dropHighlight = item;
-            _dropHighlight?.Classes.Add("dropTarget");
+            e.DragEffects = DragDropEffects.Move;
+            var (_, item) = DropTarget(e);
+            HighlightDrop(item, after: false);
         }
+        else if (_vm?.CanEdit == true && PdfFiles(e).Any())
+        {
+            e.DragEffects = DragDropEffects.Copy;
+            var (_, item, after) = FileDropTarget(e);
+            HighlightDrop(item, after);
+        }
+        else return;
         e.Handled = true;
     }
 
     private async void OnThumbDrop(object? sender, DragEventArgs e)
     {
-        if (!e.DataTransfer.Contains(PageDragFormat) || _vm is null) return;
+        if (_vm is null) return;
+        if (e.DataTransfer.Contains(PageDragFormat))
+        {
+            e.Handled = true;
+            ClearDropHighlight();
+            if (e.DataTransfer.TryGetValue(PageDragFormat) is { } s && int.TryParse(s, out var source))
+            {
+                var (target, _) = DropTarget(e);
+                await _vm.MovePage(source, Math.Clamp(target, 0, _vm.PageCount - 1));
+            }
+            return;
+        }
+        var files = PdfFiles(e).ToList();
+        if (files.Count == 0 || !_vm.CanEdit) return;
         e.Handled = true;
         ClearDropHighlight();
-        if (e.DataTransfer.TryGetValue(PageDragFormat) is { } s && int.TryParse(s, out var source))
-        {
-            var (target, _) = DropTarget(e);
-            await _vm.MovePage(source, Math.Clamp(target, 0, _vm.PageCount - 1));
-        }
+        SetDropHighlight(false);
+        var (at, _, _) = FileDropTarget(e);
+        await _vm.InsertFilesAsync(files, at);
+    }
+
+    private void HighlightDrop(ListBoxItem? item, bool after)
+    {
+        var cls = after ? "dropAfter" : "dropTarget";
+        if (item == _dropHighlight && item?.Classes.Contains(cls) != false) return;
+        ClearDropHighlight();
+        _dropHighlight = item;
+        _dropHighlight?.Classes.Add(cls);
     }
 
     private void ClearDropHighlight()
     {
         _dropHighlight?.Classes.Remove("dropTarget");
+        _dropHighlight?.Classes.Remove("dropAfter");
         _dropHighlight = null;
     }
 
@@ -190,11 +224,13 @@ public partial class MainWindow : Window
     private async void OnWindowDrop(object? sender, DragEventArgs e)
     {
         SetDropHighlight(false);
+        ClearDropHighlight();
         if (_vm is null || e.DataTransfer.Contains(PageDragFormat)) return;
         var files = PdfFiles(e).ToList();
         if (files.Count == 0) return;
-        await _vm.OpenFileAsync(files[0]);
-        if (files.Count > 1) _vm.StatusText = "Nur die erste Datei wurde geöffnet – Zusammenführen folgt in der nächsten Ausbaustufe.";
+        // Ohne Dokument: öffnen (mehrere = zusammenführen). Mit Dokument: hinten anhängen (rückgängig machbar).
+        if (_vm.CanEdit) await _vm.InsertFilesAsync(files, _vm.PageCount);
+        else await _vm.OpenFilesAsync(files);
     }
 
     private void SetDropHighlight(bool on) =>

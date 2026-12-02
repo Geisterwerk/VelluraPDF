@@ -89,6 +89,10 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="0,3,0,0" />
   </Style>
+  <Style Selector="ListBox.thumbs ListBoxItem.dropAfter /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,3" />
+  </Style>
 
   <Style Selector="ListBox.plain ListBoxItem">
     <Setter Property="Padding" Value="10,7" />

@@ -26,11 +26,15 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public int Revision { get; private set; }
     public bool IsSaving { get; private set; }
     public bool IsEncrypted { get; private set; }
+    /// <summary>Neues Dokument (z. B. Ergebnis des Zusammenführens) ohne eigenen Speicherort.</summary>
+    public bool IsUntitled { get; private set; }
+    private string _untitledName = "";
 
-    public string? FilePath => Document?.Path;
-    public string DisplayName => FilePath is { } p ? System.IO.Path.GetFileName(p) : "";
+    /// <summary>Pfad der geöffneten Datei; bei unbenannten Dokumenten null.</summary>
+    public string? FilePath => IsUntitled ? null : Document?.Path;
+    public string DisplayName => IsUntitled ? _untitledName : FilePath is { } p ? System.IO.Path.GetFileName(p) : "";
     public bool HasDocument => Document is not null;
-    public bool IsDirty => Document is not null && History.IsDirty;
+    public bool IsDirty => Document is not null && (IsUntitled || History.IsDirty);
     public bool CanEdit => Document is not null && !IsSaving;
 
     public event Action? Opened;
@@ -95,6 +99,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         Pages = [];
         Outline = [];
         IsEncrypted = false;
+        IsUntitled = false;
         Revision++;
         Render.Reset(null, Revision);
     }
@@ -106,6 +111,87 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         History.Clear();
         Closed?.Invoke();
         StateChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Macht das aktuelle Dokument zu einem neuen, unbenannten Dokument (Verlauf wird geleert).
+    /// Speichern ist danach nur über „Speichern unter“ möglich.
+    /// </summary>
+    public void MarkUntitled(string name)
+    {
+        if (Document is null) return;
+        IsUntitled = true;
+        _untitledName = name;
+        History.Clear();
+        StateChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------------ Zusammenführen / Teilen
+    /// <summary>
+    /// Fügt alle Seiten der Datei <paramref name="path"/> ab Position <paramref name="at"/> ein (rückgängig machbar).
+    /// Die Quelldatei wird nur gelesen und sofort wieder geschlossen.
+    /// </summary>
+    public async Task<OpenResult> InsertFileAsync(string path, string? password, int at)
+    {
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Kein bearbeitbares Dokument geöffnet.");
+        var name = System.IO.Path.GetFileName(path);
+        IPageSnapshot snapshot;
+        SetBusy(true, $"Lese {name} …");
+        try
+        {
+            snapshot = await Worker.Run(WorkPriority.Edit, () =>
+            {
+                var src = _engine.Open(path, password);
+                try
+                {
+                    return src.Document.SnapshotPages(Enumerable.Range(0, src.Document.PageCount).ToArray());
+                }
+                finally
+                {
+                    src.Document.Dispose();
+                }
+            });
+        }
+        catch (PdfWrongPasswordException) { return new OpenResult(OpenOutcome.WrongPassword); }
+        catch (PdfPasswordRequiredException) { return new OpenResult(OpenOutcome.PasswordRequired); }
+        catch (PdfException e) { return new OpenResult(OpenOutcome.Failed, e.Message); }
+        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, $"„{name}“ konnte nicht gelesen werden:\n{e.Message}"); }
+        finally { SetBusy(false); }
+
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Das Dokument wurde inzwischen geschlossen.");
+        await Execute(new InsertPagesCommand(snapshot, at, name));
+        return new OpenResult(OpenOutcome.Opened);
+    }
+
+    /// <summary>
+    /// Schreibt die geplanten Teile als neue PDFs. Liefert null bei Erfolg, sonst eine Fehlermeldung
+    /// (bereits geschriebene Teile bleiben erhalten und werden in der Meldung genannt).
+    /// </summary>
+    public async Task<string?> ExportAsync(IReadOnlyList<SplitPart> parts)
+    {
+        if (Document is not { } doc) return "Kein Dokument geöffnet.";
+        int done = 0;
+        try
+        {
+            foreach (var part in parts)
+            {
+                SetBusy(true, parts.Count == 1
+                    ? $"Speichere {System.IO.Path.GetFileName(part.Path)} …"
+                    : $"Speichere Datei {done + 1} von {parts.Count} …");
+                try
+                {
+                    await Worker.Run(WorkPriority.Edit, () => doc.ExportPages(part.Pages, part.Path));
+                }
+                finally { SetBusy(false); }
+                done++;
+            }
+            return null;
+        }
+        catch (Exception e)
+        {
+            var prefix = done > 0 ? $"{done} von {parts.Count} Dateien wurden geschrieben. " : "";
+            return $"{prefix}„{System.IO.Path.GetFileName(parts[done].Path)}“ konnte nicht gespeichert werden:\n{e.Message}";
+        }
     }
 
     // ------------------------------------------------------------------ Bearbeiten
@@ -164,6 +250,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public async Task<string?> SaveAsync(string? path = null)
     {
         if (Document is not { } doc || IsSaving) return "Kein Dokument geöffnet.";
+        if (path is null && IsUntitled) return "Für ein neues Dokument bitte „Speichern unter“ verwenden.";
         var target = path ?? doc.Path;
         IsSaving = true;
         SetBusy(true, $"Speichere {System.IO.Path.GetFileName(target)} …");
@@ -171,7 +258,11 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         try
         {
             await Worker.Run(WorkPriority.Edit, () => doc.Save(target));
-            if (doc == Document) History.MarkClean();
+            if (doc == Document)
+            {
+                History.MarkClean();
+                IsUntitled = false;
+            }
             return null;
         }
         catch (Exception e)

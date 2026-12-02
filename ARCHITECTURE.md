@@ -42,7 +42,12 @@ Scrollen ─► DocumentView meldet sichtbare Seiten ─► RenderService.Reques
 Bearbeiten ─► Session.Execute(cmd) ─► History.Push ─► Worker: cmd.Do + neue Seiteninfos
            └► Revision+1 ─► Cache ungültig ─► Ansicht/Miniaturen aktualisieren
 Speichern ─► Worker: FPDF_SaveAsCopy in Temp-Datei ─► atomar ersetzen (bei Quelle: schließen, ersetzen, neu öffnen)
+Einfügen ─► Worker: Quelle öffnen, Seiten-Snapshot, schließen ─► InsertPagesCommand (rückgängig = Seiten wieder löschen)
+Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
 ```
+
+Mehrere Dateien zu öffnen erzeugt ein **unbenanntes Dokument** (`DocumentSession.MarkUntitled`): Es basiert
+technisch auf der ersten Datei, gilt aber als neu – „Speichern“ fragt nach einem Ziel, die Quellen bleiben unverändert.
 
 `DocumentWorker` ist ein einzelner Hintergrund-Thread mit Prioritätswarteschlange:
 Bearbeiten/Öffnen/Speichern (strikt FIFO) vor sichtbaren Seiten vor Suche vor Miniaturen.
@@ -74,3 +79,5 @@ Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
   größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
 * Ab etwa 32 Megapixeln pro Seite wird skaliert statt gekachelt gerendert.
+* Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
+  exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.

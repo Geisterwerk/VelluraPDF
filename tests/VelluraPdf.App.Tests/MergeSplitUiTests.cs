@@ -1,0 +1,201 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using VelluraPdf.App.Services;
+using VelluraPdf.App.ViewModels;
+using VelluraPdf.App.Views;
+using VelluraPdf.Core;
+using VelluraPdf.Engine.Pdfium;
+using VelluraPdf.Tests;
+
+namespace VelluraPdf.App.Tests;
+
+/// <summary>Dialog-Attrappe: liefert vorbereitete Antworten und protokolliert Aufrufe.</summary>
+internal sealed class FakeDialogs : IDialogService
+{
+    public Queue<IReadOnlyList<string>> OpenFiles { get; } = new();
+    public Queue<string?> SavePaths { get; } = new();
+    public Queue<string?> Passwords { get; } = new();
+    public bool ConfirmResult { get; set; } = true;
+    public SplitRequest? SplitResult { get; set; }
+    public SplitDialogOptions? LastSplitOptions { get; private set; }
+    public List<string> Errors { get; } = [];
+    public List<string> Confirms { get; } = [];
+
+    public Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple) =>
+        Task.FromResult(OpenFiles.TryDequeue(out var f) ? f : (IReadOnlyList<string>)[]);
+    public Task<string?> PickSaveFileAsync(string suggestedName, string title = "Speichern unter") =>
+        Task.FromResult(SavePaths.TryDequeue(out var p) ? p : null);
+    public Task ShowErrorAsync(string title, string message) { Errors.Add($"{title}: {message}"); return Task.CompletedTask; }
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText) { Confirms.Add(message); return Task.FromResult(ConfirmResult); }
+    public Task<SaveChoice> AskSaveChangesAsync(string fileName) => Task.FromResult(SaveChoice.Discard);
+    public Task<string?> AskPasswordAsync(string fileName, bool wasWrong) => Task.FromResult(Passwords.TryDequeue(out var p) ? p : null);
+    public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) { LastSplitOptions = options; return Task.FromResult(SplitResult); }
+}
+
+public sealed class MergeSplitUiTests : IDisposable
+{
+    private readonly TempDir _tmp = new();
+    private readonly DocumentSession<Bitmap> _session = new(new PdfiumEngine(), App.ToBitmap);
+    private readonly MainViewModel _vm;
+    private readonly MainWindow _window;
+    private readonly FakeDialogs _dialogs = new();
+
+    public MergeSplitUiTests()
+    {
+        _vm = new MainViewModel(_session);
+        _window = new MainWindow { DataContext = _vm, Width = 1280, Height = 860 };
+        _window.Show();
+        _vm.Dialogs = _dialogs;
+    }
+
+    public void Dispose()
+    {
+        _session.History.Clear();
+        _window.Close();
+        _session.Dispose();
+        _tmp.Dispose();
+    }
+
+    private static void Run(Task task, int timeoutMs = 15_000)
+    {
+        var end = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        while (!task.IsCompleted)
+        {
+            if (DateTime.UtcNow > end) throw new TimeoutException();
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Thread.Sleep(5);
+        }
+        task.GetAwaiter().GetResult();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static T Run<T>(Task<T> task) { Run((Task)task); return task.Result; }
+
+    private static int[] PageOrder(string path, string? pw = null)
+    {
+        using var doc = new PdfiumEngine().Open(path, pw).Document;
+        return Enumerable.Range(0, doc.PageCount)
+            .Select(i => Enumerable.Range(1, 50).First(n => doc.Search(i, $"Seite {n} Inhalt").Count > 0))
+            .ToArray();
+    }
+
+    [AvaloniaFact]
+    public void Opening_several_files_merges_into_untitled_document()
+    {
+        var a = TestPdf.Create(_tmp.File("a.pdf"), pages: 2);
+        var b = TestPdf.Create(_tmp.File("b.pdf"), pages: 3);
+        _dialogs.OpenFiles.Enqueue([a, b]);
+        Run(_vm.OpenCommand.ExecuteAsync(null));
+
+        Assert.Equal(5, _vm.PageCount);
+        Assert.Equal(5, _vm.Thumbnails.Count);
+        Assert.Equal(MainViewModel.MergedName, _vm.FileName);
+        Assert.True(_vm.IsDirty);
+        Assert.False(_vm.CanUndo); // neues Dokument beginnt mit leerem Verlauf
+
+        // Strg+S fragt bei unbenannten Dokumenten nach dem Ziel
+        var target = _tmp.File("zusammen.pdf");
+        _dialogs.SavePaths.Enqueue(target);
+        Run(_vm.SaveCommand.ExecuteAsync(null));
+        Assert.False(_vm.IsDirty);
+        Assert.Equal("zusammen.pdf", _vm.FileName);
+        Assert.Equal([1, 2, 1, 2, 3], PageOrder(target));
+        Assert.Equal([1, 2], PageOrder(a)); // Quellen unverändert
+    }
+
+    [AvaloniaFact]
+    public void Inserts_protected_file_after_password_and_undoes()
+    {
+        var a = TestPdf.Create(_tmp.File("a.pdf"), pages: 3);
+        var secret = TestPdf.Create(_tmp.File("geheim.pdf"), pages: 2, password: "pw");
+        Run(_vm.OpenFileAsync(a));
+        _vm.GoToPage(0);
+
+        _dialogs.Passwords.Enqueue("falsch");
+        _dialogs.Passwords.Enqueue("pw");
+        Assert.Equal(1, Run(_vm.InsertFilesAsync([secret], at: 1)));
+        Assert.Equal(5, _vm.PageCount);
+        Assert.True(_vm.CanUndo);
+        Assert.Contains("eingefügt", _vm.StatusText);
+
+        Run(_vm.UndoCommand.ExecuteAsync(null));
+        Assert.Equal(3, _vm.PageCount);
+        Assert.False(_vm.IsDirty);
+    }
+
+    [AvaloniaFact]
+    public void Cancelled_password_and_broken_files_are_reported_not_inserted()
+    {
+        Run(_vm.OpenFileAsync(TestPdf.Create(_tmp.File("a.pdf"), pages: 2)));
+        var secret = TestPdf.Create(_tmp.File("geheim.pdf"), pages: 2, password: "pw");
+        var broken = _tmp.File("kaputt.pdf");
+        File.WriteAllText(broken, "kein pdf");
+
+        Assert.Equal(0, Run(_vm.InsertFilesAsync([secret, broken], at: 2)));
+        Assert.Equal(2, _vm.PageCount);
+        Assert.Contains(_dialogs.Errors, e => e.Contains("kaputt.pdf"));
+    }
+
+    [AvaloniaFact]
+    public void Split_dialog_result_is_exported_and_overwrite_is_confirmed()
+    {
+        Run(_vm.OpenFileAsync(TestPdf.Create(_tmp.File("bericht.pdf"), pages: 5)));
+        var outDir = Directory.CreateDirectory(_tmp.File("out")).FullName;
+        File.WriteAllText(Path.Combine(outDir, "bericht_Teil01.pdf"), "alt");
+
+        _dialogs.SplitResult = new SplitRequest(SplitMode.EveryN, "", 2, outDir, "bericht");
+        _dialogs.ConfirmResult = false;
+        Run(_vm.ExtractPagesCommand.ExecuteAsync(null));
+        Assert.Single(_dialogs.Confirms);
+        Assert.Equal("alt", File.ReadAllText(Path.Combine(outDir, "bericht_Teil01.pdf")));
+        Assert.Equal(SplitMode.Extract, _dialogs.LastSplitOptions!.Mode);
+        Assert.Equal("1", _dialogs.LastSplitOptions.Ranges);
+
+        _dialogs.ConfirmResult = true;
+        Run(_vm.ExtractPagesCommand.ExecuteAsync(null));
+        Assert.Equal([1, 2], PageOrder(Path.Combine(outDir, "bericht_Teil01.pdf")));
+        Assert.Equal([3, 4], PageOrder(Path.Combine(outDir, "bericht_Teil02.pdf")));
+        Assert.Equal([5], PageOrder(Path.Combine(outDir, "bericht_Teil03.pdf")));
+        Assert.False(_vm.IsDirty);
+    }
+
+    [AvaloniaFact]
+    public void Extract_asks_for_target_and_rejects_bad_ranges()
+    {
+        Run(_vm.OpenFileAsync(TestPdf.Create(_tmp.File("a.pdf"), pages: 4)));
+        var target = _tmp.File("auszug.pdf");
+
+        Assert.False(Run(_vm.ExportAsync(new SplitRequest(SplitMode.Extract, "9", 1, "", "a"))));
+        Assert.Contains(_dialogs.Errors, e => e.Contains("Seite 9 gibt es nicht"));
+
+        _dialogs.SavePaths.Enqueue(target);
+        Assert.True(Run(_vm.ExportAsync(new SplitRequest(SplitMode.Extract, "4, 2", 1, "", "a"))));
+        Assert.Equal([4, 2], PageOrder(target));
+    }
+
+    [AvaloniaFact]
+    public void Split_dialog_renders_preview()
+    {
+        var dir = Environment.GetEnvironmentVariable("VELLURA_SNAPSHOT_DIR");
+        var dialog = new SplitDialog(new SplitDialogOptions(12, "1-3, 5", SplitMode.Ranges, _tmp.File(""), "Bericht"));
+        var window = (Window)typeof(SplitDialog).GetField("_window", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(dialog)!;
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var preview = window.GetVisualDescendantsText();
+        Assert.Contains(preview, t => t.StartsWith("Ergibt 2 Dateien"));
+        Assert.Contains(preview, t => t.Contains("Bericht_Teil02.pdf  ·  Seite 5"));
+        if (!string.IsNullOrEmpty(dir)) window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "06-teilen.png"));
+        window.Close();
+    }
+}
+
+internal static class VisualTextExtensions
+{
+    public static List<string> GetVisualDescendantsText(this Window window) =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+}

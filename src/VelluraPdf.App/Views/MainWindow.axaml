@@ -40,6 +40,8 @@
     <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding ToggleSidebarCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ExtractPagesCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding AppendPdfCommand}" />
   </Window.KeyBindings>
 
   <Grid RowDefinitions="48,*,30">
@@ -81,6 +83,26 @@
         <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Seite(n) löschen (Entf in der Seitenleiste)">
           <mi:MaterialIcon Kind="TrashCanOutline" />
         </Button>
+        <Separator Classes="vertical" />
+        <Button Classes="icon" x:Name="InsertButton" IsEnabled="{Binding CanEdit}" ToolTip.Tip="PDF einfügen / zusammenführen">
+          <mi:MaterialIcon Kind="FilePlusOutline" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="Am Ende anhängen …" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseDown" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Nach aktueller Seite einfügen …" Command="{Binding InsertPdfAfterCurrentCommand}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseRight" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Am Anfang einfügen …" Command="{Binding InsertPdfAtStartCommand}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="icon" Command="{Binding ExtractPagesCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Seiten extrahieren / PDF teilen (Strg+E)">
+          <mi:MaterialIcon Kind="CallSplit" />
+        </Button>
       </StackPanel>
 
       <!-- Dateiname mittig, nicht klickbar -> Fenster lässt sich hier ziehen -->
@@ -114,6 +136,26 @@
           <TabItem Header="Seiten">
             <ListBox x:Name="ThumbList" Classes="thumbs" ItemsSource="{Binding Thumbnails}" SelectionMode="Multiple"
                      DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Im Uhrzeigersinn drehen" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="RotateRight" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Gegen den Uhrzeigersinn drehen" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Löschen" Command="{Binding DeletePagesCommand}" InputGesture="Delete">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
+                  </MenuItem>
+                  <Separator />
+                  <MenuItem Header="Als PDF extrahieren …" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="FileExportOutline" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="PDF danach einfügen …" Command="{Binding InsertPdfAfterCurrentCommand}">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
+                  </MenuItem>
+                </ContextMenu>
+              </ListBox.ContextMenu>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ThumbnailItem">
                   <StackPanel Spacing="6" HorizontalAlignment="Center">
@@ -208,6 +250,7 @@
                   </Border>
                   <TextBlock Text="PDF öffnen" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
                   <TextBlock Text="Datei hierher ziehen oder auswählen" Classes="subtle" FontSize="13" HorizontalAlignment="Center" />
+                  <TextBlock Text="Mehrere Dateien werden zu einem PDF zusammengeführt" Classes="subtle" FontSize="12" HorizontalAlignment="Center" Opacity="0.8" />
                   <Button Classes="accent" Command="{Binding OpenCommand}" HorizontalAlignment="Center" Margin="0,10,0,0"
                           Padding="18,8" CornerRadius="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">

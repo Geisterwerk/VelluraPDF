@@ -340,6 +340,95 @@ internal sealed unsafe class PdfiumDocument : IPdfDocument
         }
     }
 
+    public void InsertSnapshot(IPageSnapshot snapshot, int at)
+    {
+        if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
+        lock (Pdfium.Sync)
+        {
+            at = Math.Clamp(at, 0, Native.FPDF_GetPageCount(Doc));
+            fixed (byte* data = snap.Data)
+            {
+                var src = Native.FPDF_LoadMemDocument64(data, (nuint)snap.Data.Length, null);
+                if (src == 0) throw new PdfEditException("Die einzufügenden Seiten sind beschädigt.");
+                try
+                {
+                    // indices = null -> alle Seiten der Quelle
+                    if (Native.FPDF_ImportPagesByIndex(Doc, src, null, new CULong(0), at) == 0)
+                        throw new PdfEditException("Die Seiten konnten nicht eingefügt werden.");
+                }
+                finally
+                {
+                    Native.FPDF_CloseDocument(src);
+                }
+            }
+        }
+    }
+
+    public void ExportPages(IReadOnlyList<int> indices, string path)
+    {
+        var target = System.IO.Path.GetFullPath(path);
+        if (IsSameFile(target, Path))
+            throw new PdfSaveException("Die geöffnete Datei kann nicht als Ziel für extrahierte Seiten dienen.");
+        lock (Pdfium.Sync)
+        {
+            int n = Native.FPDF_GetPageCount(Doc);
+            var order = indices.ToArray();
+            if (order.Length == 0 || order.Any(i => i < 0 || i >= n))
+                throw new PdfEditException("Ungültige Seitenauswahl für den Export.");
+            var newDoc = Native.FPDF_CreateNewDocument();
+            try
+            {
+                fixed (int* p = order)
+                {
+                    if (Native.FPDF_ImportPagesByIndex(newDoc, Doc, p, new CULong((nuint)order.Length), 0) == 0)
+                        throw new PdfEditException("Die Seiten konnten nicht kopiert werden.");
+                }
+                var temp = WriteTemp(newDoc, target);
+                MoveIntoPlace(temp, target);
+            }
+            finally
+            {
+                Native.FPDF_CloseDocument(newDoc);
+            }
+        }
+    }
+
+    private static bool IsSameFile(string a, string b) =>
+        string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
+    private static string WriteTemp(nint doc, string target)
+    {
+        var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
+        var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
+        try
+        {
+            using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            lock (Pdfium.Sync) PdfStreamWriter.Save(doc, fs);
+            fs.Flush(flushToDisk: true);
+            return temp;
+        }
+        catch (Exception e)
+        {
+            TryDelete(temp);
+            if (e is PdfSaveException) throw;
+            throw new PdfSaveException($"Die Datei konnte nicht geschrieben werden:\n{e.Message}", e);
+        }
+    }
+
+    private static void MoveIntoPlace(string temp, string target)
+    {
+        try
+        {
+            File.Move(temp, target, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            TryDelete(temp);
+            throw new PdfSaveException(ReplaceError(e), e);
+        }
+    }
+
     public void DeletePages(IReadOnlyList<int> indices)
     {
         lock (Pdfium.Sync)
@@ -367,36 +456,12 @@ internal sealed unsafe class PdfiumDocument : IPdfDocument
     public void Save(string path)
     {
         var target = System.IO.Path.GetFullPath(path);
-        var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
-        var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
-
-        try
-        {
-            using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            lock (Pdfium.Sync) PdfStreamWriter.Save(Doc, fs);
-            fs.Flush(flushToDisk: true);
-        }
-        catch (Exception e)
-        {
-            TryDelete(temp);
-            if (e is PdfSaveException) throw;
-            throw new PdfSaveException($"Die Datei konnte nicht geschrieben werden:\n{e.Message}", e);
-        }
-
         lock (Pdfium.Sync)
         {
-            bool sameFile = string.Equals(target, Path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-            if (!sameFile)
+            var temp = WriteTemp(Doc, target);
+            if (!IsSameFile(target, Path))
             {
-                try
-                {
-                    File.Move(temp, target, overwrite: true);
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                {
-                    TryDelete(temp);
-                    throw new PdfSaveException(ReplaceError(e), e);
-                }
+                MoveIntoPlace(temp, target);
                 Path = target;
                 return;
             }

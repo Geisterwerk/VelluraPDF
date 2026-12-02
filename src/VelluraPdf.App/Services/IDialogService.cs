@@ -1,15 +1,26 @@
+using VelluraPdf.Core;
+
 namespace VelluraPdf.App.Services;
 
 public enum SaveChoice { Save, Discard, Cancel }
 
+/// <summary>Vorbelegung des Dialogs „Extrahieren / Teilen“.</summary>
+public sealed record SplitDialogOptions(int PageCount, string Ranges, SplitMode Mode, string Folder, string BaseName);
+
+/// <summary>Ergebnis des Dialogs „Extrahieren / Teilen“; die Dateien plant anschließend das ViewModel.</summary>
+public sealed record SplitRequest(SplitMode Mode, string Ranges, int EveryN, string Folder, string BaseName);
+
 /// <summary>Abstraktion für Dialoge, damit das ViewModel ohne Fenster testbar bleibt.</summary>
 public interface IDialogService
 {
-    Task<string?> PickOpenFileAsync();
-    Task<string?> PickSaveFileAsync(string suggestedName);
+    /// <summary>Eine oder mehrere PDF-Dateien wählen; leere Liste = abgebrochen.</summary>
+    Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple);
+    Task<string?> PickSaveFileAsync(string suggestedName, string title = "Speichern unter");
     Task ShowErrorAsync(string title, string message);
+    Task<bool> ConfirmAsync(string title, string message, string confirmText);
     Task<SaveChoice> AskSaveChangesAsync(string fileName);
     Task<string?> AskPasswordAsync(string fileName, bool wasWrong);
+    Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

@@ -44,7 +44,11 @@ public interface IPdfDocument : IDisposable
     void RotatePages(IReadOnlyList<int> indices, int delta);
     IPageSnapshot SnapshotPages(IReadOnlyList<int> indices);
     void InsertFromSnapshot(IPageSnapshot snapshot, int snapshotIndex, int at);
+    /// <summary>Alle Seiten des Snapshots ab Index <paramref name="at"/> einfügen (Zusammenführen).</summary>
+    void InsertSnapshot(IPageSnapshot snapshot, int at);
     void DeletePages(IReadOnlyList<int> indices);
+    /// <summary>Die angegebenen Seiten (in dieser Reihenfolge) als neues, unverschlüsseltes PDF atomar speichern.</summary>
+    void ExportPages(IReadOnlyList<int> indices, string path);
     /// <summary>Seite <paramref name="source"/> so verschieben, dass sie danach den Index <paramref name="target"/> hat.</summary>
     void MovePage(int source, int target);
 
