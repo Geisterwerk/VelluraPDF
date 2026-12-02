@@ -283,4 +283,25 @@ public sealed class AnnotationUiTests : IDisposable
             _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "08-zoom.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         }
     }
+
+    [AvaloniaFact]
+    public void Editing_keeps_the_scroll_position()
+    {
+        Open(5);
+        var scroller = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroller");
+        var r = Canvas.PageRect(2);
+        scroller.Offset = new Vector(scroller.Offset.X, r.Y + r.Height * 0.45); // mitten in Seite 3
+        Pump(200);
+        var before = scroller.Offset;
+        int revision = _session.Revision;
+        _ = _vm.AddAnnotation(2, new Annotation("a", AnnotationKind.Ellipse, new PdfRect(100, 300, 200, 360), new PdfColor(229, 57, 53)));
+        WaitUntil(() => _session.Revision > revision);
+        Pump(200);
+        Assert.Equal(before, scroller.Offset);
+
+        _ = _session.Undo();
+        WaitUntil(() => _session.Revision > revision + 1);
+        Pump(200);
+        Assert.Equal(before, scroller.Offset);
+    }
 }

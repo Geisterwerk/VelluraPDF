@@ -77,12 +77,27 @@ public partial class DocumentView : UserControl, IViewport
     public void UpdatePages(int? keepPage)
     {
         int page = keepPage ?? _vm?.CurrentPage ?? 0;
-        Canvas.SetPages(_vm?.Session.Pages ?? []);
+        var pages = _vm?.Session.Pages ?? [];
+        if ((keepPage is null || keepPage == _vm?.CurrentPage) && SameGeometry(Canvas.Pages, pages))
+        {
+            // Inhalt geändert (Anmerkung, Bild, Text, Formular), Seitenanordnung gleich: Ansicht bleibt, wo sie ist.
+            var offset = Scroller.Offset;
+            Canvas.SetPages(pages);
+            Scroller.Offset = offset;
+            OnScrolled();
+            Canvas.InvalidateVisual();
+            return;
+        }
+        Canvas.SetPages(pages);
         if (_vm is { FitMode: not FitMode.None }) ApplyZoom(FitZoom(_vm.FitMode), null);
         UpdateLayout();
         GoToPage(Math.Clamp(page, 0, Math.Max(0, Canvas.Pages.Count - 1)));
         Canvas.InvalidateVisual();
     }
+
+    private static bool SameGeometry(IReadOnlyList<PageInfo> a, IReadOnlyList<PageInfo> b) =>
+        a.Count > 0 && a.Count == b.Count &&
+        a.Zip(b).All(p => p.First.Width == p.Second.Width && p.First.Height == p.Second.Height && p.First.Rotation == p.Second.Rotation);
 
     public void GoToPage(int index)
     {
