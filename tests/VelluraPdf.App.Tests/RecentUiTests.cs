@@ -84,7 +84,7 @@ public sealed class RecentUiTests : IDisposable
         var buttons = panel.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("recent")).ToList();
         Assert.Equal(2, buttons.Count);
         if (Environment.GetEnvironmentVariable("VELLURA_SNAPSHOT_DIR") is { Length: > 0 } dir)
-            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "09-zuletzt.png"));
+            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "09-zuletzt.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
 
         // Klick auf „bericht.pdf“ öffnet sie wieder auf Seite 5
         buttons[1].Command!.Execute(buttons[1].CommandParameter);

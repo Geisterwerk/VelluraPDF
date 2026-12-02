@@ -55,7 +55,7 @@ public sealed class SplitDialog
         }).ToArray();
         body.Children.Add(modePanel);
 
-        _ranges = new TextBox { Text = options.Ranges, Watermark = "z. B. 1-3, 5, 8-", FontSize = 13.5 };
+        _ranges = new TextBox { Text = options.Ranges, PlaceholderText = "z. B. 1-3, 5, 8-", FontSize = 13.5 };
         _ranges.TextChanged += (_, _) => Update();
         _rangesHint = Subtle("");
         _rangesHint.FontSize = 12;

@@ -194,7 +194,7 @@ public sealed class MergeSplitUiTests : IDisposable
         var preview = window.GetVisualDescendantsText();
         Assert.Contains(preview, t => t.StartsWith("Ergibt 2 Dateien"));
         Assert.Contains(preview, t => t.Contains("Bericht_Teil02.pdf  ·  Seite 5"));
-        if (!string.IsNullOrEmpty(dir)) window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "06-teilen.png"));
+        if (!string.IsNullOrEmpty(dir)) window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "06-teilen.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         window.Close();
     }
 }

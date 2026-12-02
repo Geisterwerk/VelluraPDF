@@ -19,6 +19,7 @@ public partial class MainWindow : Window
 
     // Seitenumsortierung per Drag-and-Drop
     private Point? _dragStart;
+    private PointerPressedEventArgs? _dragPress; // Avalonia 12: Drag&Drop startet aus dem Drück-Ereignis
     private int _dragIndex = -1;
     private ListBoxItem? _dropHighlight;
 
@@ -130,18 +131,20 @@ public partial class MainWindow : Window
     {
         if (!e.GetCurrentPoint(ThumbList).Properties.IsLeftButtonPressed || ItemFromSource(e.Source) is not { } item) return;
         _dragStart = e.GetPosition(ThumbList);
+        _dragPress = e;
         _dragIndex = ThumbList.IndexFromContainer(item);
     }
 
     private async void OnThumbPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragStart is not { } start || _dragIndex < 0 || _vm?.CanEdit != true) return;
+        if (_dragStart is not { } start || _dragPress is not { } press || _dragIndex < 0 || _vm?.CanEdit != true) return;
         var delta = e.GetPosition(ThumbList) - start;
         if (Math.Abs(delta.X) + Math.Abs(delta.Y) < 8) return;
         _dragStart = null;
+        _dragPress = null;
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(PageDragFormat, _dragIndex.ToString()));
-        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Move);
+        await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Move);
         ClearDropHighlight();
     }
 

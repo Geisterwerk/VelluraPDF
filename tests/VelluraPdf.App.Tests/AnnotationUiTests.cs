@@ -215,7 +215,7 @@ public sealed class AnnotationUiTests : IDisposable
             Drag(At(74, 95), At(200, 95));
             _vm.SidebarTab = MainViewModel.AnnotationsTab;
             Pump(800);
-            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "07-anmerkungen.png"));
+            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "07-anmerkungen.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         }
     }
 
@@ -229,7 +229,7 @@ public sealed class AnnotationUiTests : IDisposable
             for (int i = 0; i < px.Length; i += 4) { px[i] = 0; px[i + 1] = 0; px[i + 2] = 255; px[i + 3] = 255; }
             System.Runtime.InteropServices.Marshal.Copy(px, 0, fb.Address, px.Length);
         }
-        wb.Save(path);
+        wb.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         return path;
     }
 
@@ -280,7 +280,7 @@ public sealed class AnnotationUiTests : IDisposable
         if (!string.IsNullOrEmpty(dir))
         {
             Pump(500);
-            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "08-zoom.png"));
+            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "08-zoom.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         }
     }
 }

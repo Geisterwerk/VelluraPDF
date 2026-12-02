@@ -86,7 +86,7 @@ public sealed class UiTests : IDisposable
         var dir = Environment.GetEnvironmentVariable("VELLURA_SNAPSHOT_DIR");
         if (string.IsNullOrEmpty(dir)) return;
         Settle(300);
-        _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, name + ".png"));
+        _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, name + ".png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
     }
 
     private void Key(Key key, RawInputModifiers mods = RawInputModifiers.None) =>

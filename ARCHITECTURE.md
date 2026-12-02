@@ -6,7 +6,7 @@
 |---|---|---|
 | Plattform | Native Desktop-App (Windows, Linux, macOS) | Lokale Verarbeitung, kein Cloud-Zwang |
 | Sprache | C# / .NET 9 | Performance, Tooling, einfache Weitergabe als Self-contained-Build |
-| UI | Avalonia 11.3 + Fluent-Theme, MVVM (CommunityToolkit.Mvvm) | Natives, eigenständig gezeichnetes UI ohne Web-Technik; modernes Design inkl. Dark Mode |
+| UI | Avalonia 12 + Fluent-Theme, MVVM (CommunityToolkit.Mvvm) | Natives, eigenständig gezeichnetes UI ohne Web-Technik; modernes Design inkl. Dark Mode |
 | PDF-Engine | PDFium (Google, BSD-3) über eigene schlanke P/Invoke-Bindings | Sehr schnelles Rendering, Reparatur defekter Dateien, Verschlüsselung, Seitenbearbeitung; MIT-kompatibel |
 
 Alle Abhängigkeiten sind MIT-kompatibel (siehe `THIRD-PARTY-NOTICES.md`).
@@ -107,6 +107,11 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Anmerkungen anderer Art (z. B. Stempel, Linien, Formularfelder) werden angezeigt, aber nicht bearbeitet.
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.
+
+**Fensterrahmen:** Das Hauptfenster zieht seinen Inhalt in die Titelleiste (`ExtendClientAreaToDecorationsHint`).
+Seit Avalonia 12 zeichnet Avalonia die Fensterknöpfe selbst; `WindowDrawnDecorations.TitleBarDecorations` blendet
+den eingebauten Titel aus, weil die eigene Werkzeugleiste Logo und Dateinamen zeigt. Die UI-Tests laufen mit
+`Avalonia.Headless.XUnit` auf xUnit v3.
 
 ## Auslieferung
 

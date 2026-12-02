@@ -39,7 +39,7 @@ public static class ImageLoader
                 using var target = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
                 using (var fb = target.Lock())
                 {
-                    bmp.CopyPixels(fb, AlphaFormat.Unpremul);
+                    bmp.CopyPixels(fb); // wandelt in das Unpremul-Format des Ziels um
                     var pixels = new byte[fb.RowBytes * size.Height];
                     System.Runtime.InteropServices.Marshal.Copy(fb.Address, pixels, 0, pixels.Length);
                     return new RasterImage(size.Width, size.Height, fb.RowBytes, pixels, 1);

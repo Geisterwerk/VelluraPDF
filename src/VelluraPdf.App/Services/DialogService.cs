@@ -57,7 +57,7 @@ public sealed class DialogService(Window owner) : IDialogService
         var box = new TextBox
         {
             Text = initial, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 260,
-            FontSize = 13.5, Watermark = "Umschalt+Eingabe für eine neue Zeile",
+            FontSize = 13.5, PlaceholderText = "Umschalt+Eingabe für eine neue Zeile",
         };
         object? result = null;
         // Eingabe bestätigt, Umschalt+Eingabe bricht die Zeile um.
@@ -88,7 +88,7 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public async Task<string?> AskPasswordAsync(string fileName, bool wasWrong)
     {
-        var box = new TextBox { PasswordChar = '•', Watermark = "Passwort", RevealPassword = false, Classes = { "revealPasswordButton" } };
+        var box = new TextBox { PasswordChar = '•', PlaceholderText = "Passwort", RevealPassword = false, Classes = { "revealPasswordButton" } };
         var message = wasWrong ? "Das Passwort war falsch. Bitte erneut versuchen." : $"„{fileName}“ ist passwortgeschützt.";
         var result = await Show("Passwort erforderlich", message, [("Öffnen", true, (object?)"ok"), ("Abbrechen", false, null)], box);
         return result is "ok" ? box.Text ?? "" : null;
@@ -106,9 +106,8 @@ public sealed class DialogService(Window owner) : IDialogService
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ExtendClientAreaToDecorationsHint = true,
-            ExtendClientAreaChromeHints = Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome,
             ExtendClientAreaTitleBarHeightHint = -1,
-            SystemDecorations = SystemDecorations.BorderOnly,
+            WindowDecorations = WindowDecorations.BorderOnly,
         };
         dialog.Bind(Window.BackgroundProperty, dialog.GetResourceObservable("CardBrush"));
         return dialog;

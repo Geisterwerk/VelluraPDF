@@ -3,6 +3,7 @@
         xmlns:vm="using:VelluraPdf.App.ViewModels"
         xmlns:v="using:VelluraPdf.App.Views"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         x:Class="VelluraPdf.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
@@ -12,6 +13,7 @@
         Background="{DynamicResource ChromeBrush}"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="48"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
         DragDrop.AllowDrop="True">
 
   <Window.KeyBindings>
@@ -218,7 +220,7 @@
           <TabItem Header="Suche">
             <DockPanel Margin="10,4,10,10">
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto">
-                <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="Im Dokument suchen …"
+                <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="Im Dokument suchen …"
                          Classes="clearButton" FontSize="13">
                   <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding RunSearchCommand}" />

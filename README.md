@@ -94,7 +94,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Kachel-Rendering für sehr hohe Zoomstufen
 - [x] Zuletzt geöffnete Dateien (mit „weiterlesen, wo man aufgehört hat“)
 - [x] Installer und Releases (Windows-Installer, Linux-Paket, macOS-App) per GitHub Actions
-- [ ] Update auf Avalonia 12
+- [x] Update auf Avalonia 12
 
 ## Lizenz
 
