@@ -334,11 +334,16 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    /// <summary>Hat die letzte Änderung nur Inhalt geändert (Seitenzahl, -größen und Drehung gleich)?</summary>
+    public bool LayoutUnchanged { get; private set; }
+
     private void UpdatePages(IReadOnlyList<PageInfo> pages)
     {
+        LayoutUnchanged = pages.Count == Pages.Count &&
+            pages.Zip(Pages).All(p => p.First.Width == p.Second.Width && p.First.Height == p.Second.Height && p.First.Rotation == p.Second.Rotation);
         Pages = pages;
         Revision++;
-        Render.Reset(Document, Revision);
+        Render.Reset(Document, Revision, keepPlaceholders: LayoutUnchanged);
         PagesChanged?.Invoke();
         StateChanged?.Invoke();
     }

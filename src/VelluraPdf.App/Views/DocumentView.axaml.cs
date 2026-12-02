@@ -67,6 +67,7 @@ public partial class DocumentView : UserControl, IViewport
     {
         Canvas.Hits = new Dictionary<int, IReadOnlyList<PdfRect>>();
         Canvas.ActiveHit = null;
+        Canvas.Pending = null;
         Canvas.RenderScaling = RenderScaling;
         Canvas.SetPages(_vm?.Session.Pages ?? []);
         Scroller.Offset = default;

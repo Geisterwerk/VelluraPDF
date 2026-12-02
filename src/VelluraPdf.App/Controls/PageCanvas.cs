@@ -35,6 +35,8 @@ public sealed class PageCanvas : Control
     public (int Page, int Index)? ActiveHit { get; set; }
     /// <summary>Entstehende bzw. verschobene Anmerkung (Anzeige-Koordinaten der Seite).</summary>
     public (int Page, Annotation Shape)? Preview { get; set; }
+    /// <summary>Gerade abgeschlossene Form: wird gezeichnet, bis ein Seitenbild einer neueren Revision vorliegt.</summary>
+    public (int Page, Annotation Shape, int Revision)? Pending { get; set; }
     /// <summary>Rahmen der ausgewählten Anmerkung.</summary>
     public (int Page, PdfRect Bounds)? Selection { get; set; }
     public IBrush SelectionBrush { get; set; } = Brushes.MediumSlateBlue;
@@ -159,6 +161,11 @@ public sealed class PageCanvas : Control
                 }
             }
 
+            if (Pending is { } pd && pd.Page == i)
+            {
+                if (Renderer.Revision > pd.Revision && Renderer.GetCached(i, baseScale) is not null) Pending = null;
+                else DrawShape(ctx, r, pd.Shape);
+            }
             if (Preview is { } pv && pv.Page == i) DrawShape(ctx, r, pv.Shape);
             if (Selection is { } sel && sel.Page == i)
             {

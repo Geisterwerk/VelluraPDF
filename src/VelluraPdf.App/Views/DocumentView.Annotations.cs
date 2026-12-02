@@ -151,9 +151,32 @@ public partial class DocumentView
         var moving = _moving;
         var tool = _vm.Tool;
         var ink = _ink.ToList();
+        // Form bleibt sichtbar, bis das neue Seitenbild mit der fertigen Anmerkung gerendert ist (kein Aufblitzen).
+        var pending = gesture == Gesture.Move || tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut
+            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink ? Canvas.Preview : null;
+        int revision = _vm.Session.Revision;
         CancelGesture();
+        if (pending is { } pv) Canvas.Pending = (pv.Page, pv.Shape, revision);
         e.Pointer.Capture(null);
         e.Handled = true;
+        try
+        {
+            await FinishGesture(gesture, page, start, end, moving, tool, ink);
+        }
+        finally
+        {
+            // Nichts geändert (z. B. kein Text getroffen, abgebrochen): Vorschau sofort entfernen.
+            if (Canvas.Pending is { } p && p.Revision == _vm.Session.Revision)
+            {
+                Canvas.Pending = null;
+                Canvas.InvalidateVisual();
+            }
+        }
+    }
+
+    private async Task FinishGesture(Gesture gesture, int page, PdfPoint start, PdfPoint end, Annotation? moving, AnnotationTool tool, List<PdfPoint> ink)
+    {
+        if (_vm is null) return;
 
         var bounds = new PdfRect(Math.Min(start.X, end.X), Math.Min(start.Y, end.Y), Math.Max(start.X, end.X), Math.Max(start.Y, end.Y));
         var color = PdfColor.FromHex(_vm.CurrentColor);

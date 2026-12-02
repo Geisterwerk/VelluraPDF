@@ -304,4 +304,29 @@ public sealed class AnnotationUiTests : IDisposable
         Pump(200);
         Assert.Equal(before, scroller.Offset);
     }
+
+    [AvaloniaFact]
+    public void Finished_shape_stays_visible_until_the_page_is_rerendered()
+    {
+        Open();
+        Key(Avalonia.Input.Key.R);
+        _window.MouseMove(At(100, 300));
+        _window.MouseDown(At(100, 300), MouseButton.Left);
+        _window.MouseMove(At(180, 350));
+        Pump(20);
+        _window.MouseMove(At(250, 400));
+        Pump(20);
+        Assert.NotNull(Canvas.Preview);
+        int revision = _session.Revision;
+        _window.MouseUp(At(250, 400), MouseButton.Left);
+        // Sofort nach dem Loslassen bleibt die Form sichtbar – oder die Bearbeitung ist (headless) schon fertig.
+        Assert.True(Canvas.Pending is not null || _session.Revision > revision);
+        WaitUntil(() => _vm.CanUndo && Canvas.Pending is null);
+        Assert.NotNull(_session.Render.GetBestAvailable(0));
+
+        // Markieren ohne Text: nichts geändert, Vorschau verschwindet gleich.
+        Key(Avalonia.Input.Key.H);
+        Drag(At(300, 600), At(450, 650));
+        WaitUntil(() => Canvas.Pending is null);
+    }
 }

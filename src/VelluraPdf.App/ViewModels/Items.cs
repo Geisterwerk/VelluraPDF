@@ -15,6 +15,9 @@ public sealed partial class ThumbnailItem(int index, double width, double height
     public double Height { get; } = height;
 
     [ObservableProperty] private Bitmap? _image;
+
+    /// <summary>Das Bild zeigt einen älteren Stand der Seite und wird neu angefordert, sobald die Miniatur sichtbar ist.</summary>
+    public bool Stale { get; set; }
 }
 
 public sealed class OutlineNode(string title, int pageIndex)

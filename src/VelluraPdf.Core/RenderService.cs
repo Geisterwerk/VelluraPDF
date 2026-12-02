@@ -46,16 +46,34 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     public int Revision => _revision;
     public int CachedTileCount => _cache.Keys.Count(k => k.TileX >= 0 && k.Revision == _revision);
 
-    public void Reset(IPdfDocument? doc, int revision)
+    /// <summary>Epoche veralteter Bilder, die nach einer Änderung nur noch als Platzhalter dienen.</summary>
+    private const int StaleEpoch = -1;
+
+    /// <summary>
+    /// Neue Revision. <paramref name="keepPlaceholders"/>: Die Seitenanordnung ist gleich geblieben (nur Inhalt geändert) –
+    /// die bisherigen Seitenbilder bleiben als Platzhalter (<see cref="GetBestAvailable"/>), bis die neuen gerendert sind.
+    /// So flackert die Ansicht nach einer Bearbeitung nicht.
+    /// </summary>
+    public void Reset(IPdfDocument? doc, int revision, bool keepPlaceholders = false)
     {
+        var keep = keepPlaceholders && doc is not null && doc == _doc
+            ? _lru.Where(n => n.Key.TileX < 0 && n.Key.Revision == _revision).ToList()
+            : [];
         _doc = doc;
         _revision = revision;
         _lru.Clear();
         _cache.Clear();
+        _bytes = 0;
+        foreach (var (key, entry) in keep)
+        {
+            var stale = key with { Revision = revision, Epoch = StaleEpoch };
+            if (_cache.ContainsKey(stale)) continue;
+            _cache[stale] = _lru.AddLast((stale, entry));
+            _bytes += entry.Bytes;
+        }
         _pending.Clear();
         _failed.Clear();
         _epochs.Clear();
-        _bytes = 0;
     }
 
     private int Epoch(int page) => _epochs.GetValueOrDefault(page);
@@ -103,13 +121,38 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         return node.Value.Entry.Image;
     }
 
+    /// <summary>Platzhalter einer Seite verwerfen, sobald ein aktuelles Seitenbild da ist.</summary>
+    private void RemoveStale(int page)
+    {
+        for (var n = _lru.First; n is not null;)
+        {
+            var next = n.Next;
+            if (n.Value.Key.Epoch == StaleEpoch && n.Value.Key.Page == page)
+            {
+                _lru.Remove(n);
+                _cache.Remove(n.Value.Key);
+                _bytes -= n.Value.Entry.Bytes;
+            }
+            n = next;
+        }
+    }
+
     /// <summary>Bestes vorhandenes Bild einer ganzen Seite (beliebige Skalierung) als Platzhalter beim Zoomen.</summary>
     public TImage? GetBestAvailable(int page)
     {
+        // Aktuelle Bilder vor veralteten Platzhaltern, sonst das schärfste.
         Entry? best = null;
+        bool bestStale = true;
         foreach (var (key, entry) in _lru)
-            if (key.Revision == _revision && key.Page == page && key.TileX < 0 && (best is null || entry.Scale > best.Scale))
+        {
+            if (key.Revision != _revision || key.Page != page || key.TileX >= 0) continue;
+            bool stale = key.Epoch == StaleEpoch;
+            if (best is null || (bestStale && !stale) || (stale == bestStale && entry.Scale > best.Scale))
+            {
                 best = entry;
+                bestStale = stale;
+            }
+        }
         return best?.Image;
     }
 
@@ -179,6 +222,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         var node = _lru.AddLast((key, new Entry(r.Image, r.Bytes, r.Scale)));
         _cache[key] = node;
         _bytes += r.Bytes;
+        if (key.TileX < 0) RemoveStale(key.Page);
         while (_bytes > maxCacheBytes && _lru.Count > 1)
         {
             var oldest = _lru.First!;

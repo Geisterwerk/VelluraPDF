@@ -529,7 +529,17 @@ public sealed partial class MainViewModel : ObservableObject
     {
         ResetSearch();
         ResetAnnotationCacheKeepSelection();
-        BuildThumbnails();
+        if (Session.LayoutUnchanged && Thumbnails.Count == Session.Pages.Count)
+        {
+            // Nur Inhalt geändert: Miniaturen behalten ihr Bild, bis das neue gerendert ist (kein Flackern).
+            foreach (var item in Thumbnails)
+                if (item.Image is not null)
+                {
+                    item.Stale = true;
+                    RequestThumbnail(item);
+                }
+        }
+        else BuildThumbnails();
         PageCount = Session.Pages.Count;
         var keep = _keepPageAfterEdit;
         _keepPageAfterEdit = null;
@@ -555,14 +565,20 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Von der Miniaturliste aufgerufen, sobald ein Element sichtbar wird.</summary>
     public void RequestThumbnail(ThumbnailItem item)
     {
-        if (item.Image is null && item.Index < Session.Pages.Count)
-            item.Image = Session.Render.Request(item.Index, ThumbScale(item.Index), RenderChannel.Thumbnail);
+        if ((item.Image is not null && !item.Stale) || item.Index >= Session.Pages.Count) return;
+        if (Session.Render.Request(item.Index, ThumbScale(item.Index), RenderChannel.Thumbnail) is { } image)
+        {
+            item.Image = image;
+            item.Stale = false;
+        }
     }
 
     private void OnRendered(RenderChannel channel, int page, int revision)
     {
         if (channel != RenderChannel.Thumbnail || revision != Session.Revision || page >= Thumbnails.Count) return;
-        Thumbnails[page].Image = Session.Render.GetCached(page, ThumbScale(page));
+        if (Session.Render.GetCached(page, ThumbScale(page)) is not { } image) return;
+        Thumbnails[page].Image = image;
+        Thumbnails[page].Stale = false;
     }
 
     private void RefreshState()
