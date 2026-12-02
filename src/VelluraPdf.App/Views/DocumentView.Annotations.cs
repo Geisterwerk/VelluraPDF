@@ -96,7 +96,8 @@ public partial class DocumentView
                 _moving = hit;
                 _gesture = Gesture.Move;
                 break;
-            case AnnotationTool.Note:
+            case AnnotationTool.Note or AnnotationTool.Text:
+                if (!_vm.CanEdit) return;
                 _gesture = Gesture.Click;
                 break;
             default:
@@ -158,6 +159,9 @@ public partial class DocumentView
             case Gesture.Click when tool == AnnotationTool.Note:
                 await _vm.CreateNoteAsync(page, end);
                 break;
+            case Gesture.Click when tool == AnnotationTool.Text:
+                await _vm.InsertTextAsync(page, end);
+                break;
             case Gesture.Draw:
                 switch (tool)
                 {
@@ -172,6 +176,10 @@ public partial class DocumentView
                         break;
                     case AnnotationTool.Ink when ink.Count > 1:
                         await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [ink]));
+                        break;
+                    case AnnotationTool.Image:
+                        bool fit = bounds.Width > 10 && bounds.Height > 10;
+                        await _vm.InsertImageAsync(page, fit ? bounds : new PdfRect(end.X, end.Y, end.X, end.Y), fit);
                         break;
                     case AnnotationTool.FreeText:
                         bool sized = bounds.Width > 20 && bounds.Height > 10;
@@ -242,6 +250,8 @@ public partial class DocumentView
             Key.P => AnnotationTool.Ink,
             Key.N => AnnotationTool.Note,
             Key.T => AnnotationTool.FreeText,
+            Key.B => AnnotationTool.Image,
+            Key.F => AnnotationTool.Text,
             _ => null,
         };
         if (tool is { } t) { _vm.Tool = t; return true; }

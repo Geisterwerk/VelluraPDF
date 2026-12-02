@@ -56,6 +56,15 @@
           <mi:MaterialIcon Kind="FormatText" />
         </Button>
         <Separator Classes="horizontal" />
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Image}" ToolTip.Tip="Bild einfügen – fester Seiteninhalt (B)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Image}}">
+          <mi:MaterialIcon Kind="ImagePlusOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Text}" ToolTip.Tip="Text einfügen – fester Seiteninhalt (F)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Text}}">
+          <mi:MaterialIcon Kind="TextBoxPlusOutline" />
+        </Button>
+        <Separator Classes="horizontal" />
         <Button Classes="icon" ToolTip.Tip="Farbe und Strichstärke" IsEnabled="{Binding CanEdit}">
           <Ellipse Width="18" Height="18" Fill="{Binding CurrentColor, Converter={x:Static app:Converters.HexToBrush}}"
                    Stroke="{DynamicResource DividerBrush}" StrokeThickness="1" />
@@ -80,6 +89,13 @@
                   <Button Content="Fein" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />
                   <Button Content="Mittel" Command="{Binding SetLineWidthCommand}" CommandParameter="2" />
                   <Button Content="Kräftig" Command="{Binding SetLineWidthCommand}" CommandParameter="4" />
+                </StackPanel>
+                <TextBlock Text="Schriftgröße (Text)" FontSize="12" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="10" Command="{Binding SetFontSizeCommand}" CommandParameter="10" />
+                  <Button Content="14" Command="{Binding SetFontSizeCommand}" CommandParameter="14" />
+                  <Button Content="18" Command="{Binding SetFontSizeCommand}" CommandParameter="18" />
+                  <Button Content="24" Command="{Binding SetFontSizeCommand}" CommandParameter="24" />
                 </StackPanel>
               </StackPanel>
             </Flyout>

@@ -39,6 +39,17 @@ public sealed class DialogService(Window owner) : IDialogService
         return path;
     }
 
+    public async Task<string?> PickImageFileAsync()
+    {
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Bild einfügen",
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = ImageLoader.Extensions }, FilePickerFileTypes.All],
+        });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) => new SplitDialog(options).ShowAsync(owner);
 
     public async Task<string?> AskTextAsync(string title, string message, string initial, string acceptText)

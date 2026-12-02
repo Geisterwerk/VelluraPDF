@@ -59,6 +59,13 @@ public interface IPdfDocument : IDisposable
     /// <summary>Zeilenrechtecke des Textes zwischen zwei Punkten (für Markierungen); leer, wenn dort kein Text ist.</summary>
     IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to);
 
+    /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
+    PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
+    /// <summary>Text (mehrzeilig) in einer PDF-Standardschrift als festen Seiteninhalt einfügen; <paramref name="topLeft"/> in Anzeige-Koordinaten.</summary>
+    PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
+    /// <summary>Entfernt zuvor eingefügte Seitenobjekte (Rückgängig).</summary>
+    void RemovePageObjects(int pageIndex, PageObjectRange range);
+
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
 }
@@ -120,3 +127,8 @@ public sealed record Annotation(
 
     private static PdfRect Move(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
 }
+
+/// <summary>Bereich von Seitenobjekten (Index in der Objektliste der Seite).</summary>
+public readonly record struct PageObjectRange(int First, int Count);
+
+public enum StandardFont { Helvetica, TimesRoman, Courier }

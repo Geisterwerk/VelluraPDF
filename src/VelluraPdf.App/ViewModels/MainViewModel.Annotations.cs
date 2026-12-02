@@ -48,6 +48,8 @@ public sealed partial class MainViewModel
             AnnotationTool.Ink => "Mit gedrückter Maustaste zeichnen",
             AnnotationTool.Note => "Klicken, um eine Notiz zu setzen",
             AnnotationTool.FreeText => "Klicken oder Bereich aufziehen, um Text zu setzen",
+            AnnotationTool.Image => "Klicken (Originalgröße) oder Bereich aufziehen, um ein Bild einzufügen",
+            AnnotationTool.Text => "Klicken, um festen Text einzufügen",
             _ => "",
         };
     }

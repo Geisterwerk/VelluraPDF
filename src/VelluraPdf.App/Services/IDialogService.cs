@@ -23,6 +23,7 @@ public interface IDialogService
     Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options);
     /// <summary>Mehrzeiliger Text; null = abgebrochen.</summary>
     Task<string?> AskTextAsync(string title, string message, string initial, string acceptText);
+    Task<string?> PickImageFileAsync();
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

@@ -218,4 +218,47 @@ public sealed class AnnotationUiTests : IDisposable
             _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "07-anmerkungen.png"));
         }
     }
+
+    private string RedPng()
+    {
+        var path = _tmp.File("rot.png");
+        using var wb = new WriteableBitmap(new PixelSize(40, 20), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Unpremul);
+        using (var fb = wb.Lock())
+        {
+            var px = new byte[fb.RowBytes * 20];
+            for (int i = 0; i < px.Length; i += 4) { px[i] = 0; px[i + 1] = 0; px[i + 2] = 255; px[i + 3] = 255; }
+            System.Runtime.InteropServices.Marshal.Copy(px, 0, fb.Address, px.Length);
+        }
+        wb.Save(path);
+        return path;
+    }
+
+    [AvaloniaFact]
+    public void Image_and_text_tools_insert_page_content()
+    {
+        Open();
+        _dialogs.ImagePaths.Enqueue(RedPng());
+        Key(Avalonia.Input.Key.B);
+        Assert.Equal(AnnotationTool.Image, _vm.Tool);
+        Drag(At(100, 200), At(300, 400)); // Bild seitenverhältnistreu (2:1) in den Bereich
+        WaitUntil(() => _vm.CanUndo);
+
+        using (var doc = new PdfiumEngine().Open(_tmp.File("a.pdf")).Document) { } // Quelle unverändert lesbar
+        var img = _session.Document!.Render(0, 1);
+        int Red(int x, int y) { int i = y * img.Stride + x * 4; return img.Pixels[i + 2] > 200 && img.Pixels[i + 1] < 60 ? 1 : 0; }
+        Assert.Equal(1, Red(150, 230));   // innerhalb: 200×100 ab (100,200)
+        Assert.Equal(0, Red(150, 330));   // unterhalb des Bildes
+
+        Key(Avalonia.Input.Key.F);
+        _dialogs.Texts.Enqueue("Geprüft am 1.12.");
+        Drag(At(100, 450), At(100, 450));
+        WaitUntil(() => _session.Document!.Search(0, "Geprüft am").Count == 1);
+
+        Key(Avalonia.Input.Key.Z, RawInputModifiers.Control);
+        WaitUntil(() => _session.Document!.Search(0, "Geprüft am").Count == 0);
+        Key(Avalonia.Input.Key.Z, RawInputModifiers.Control);
+        WaitUntil(() => !_vm.CanUndo);
+        img = _session.Document!.Render(0, 1);
+        Assert.Equal(0, Red(150, 230));
+    }
 }

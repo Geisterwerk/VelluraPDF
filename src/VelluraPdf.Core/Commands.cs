@@ -151,3 +151,20 @@ public static class AnnotationLabels
         _ => "Anmerkung",
     };
 }
+
+// ---------------------------------------------------------------------- Fester Seiteninhalt
+public sealed class InsertImageCommand(int page, RasterImage image, PdfRect target) : IEditCommand
+{
+    private PageObjectRange _range;
+    public string Label => "Bild einfügen";
+    public void Do(IPdfDocument doc) => _range = doc.InsertImage(page, image, target);
+    public void Undo(IPdfDocument doc) => doc.RemovePageObjects(page, _range);
+}
+
+public sealed class InsertTextCommand(int page, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font) : IEditCommand
+{
+    private PageObjectRange _range;
+    public string Label => "Text einfügen";
+    public void Do(IPdfDocument doc) => _range = doc.InsertText(page, text, topLeft, fontSize, color, font);
+    public void Undo(IPdfDocument doc) => doc.RemovePageObjects(page, _range);
+}

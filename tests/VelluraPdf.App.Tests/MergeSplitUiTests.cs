@@ -36,6 +36,8 @@ internal sealed class FakeDialogs : IDialogService
     public Queue<string?> Texts { get; } = new();
     public Task<string?> AskTextAsync(string title, string message, string initial, string acceptText) =>
         Task.FromResult(Texts.TryDequeue(out var t) ? t : null);
+    public Queue<string?> ImagePaths { get; } = new();
+    public Task<string?> PickImageFileAsync() => Task.FromResult(ImagePaths.TryDequeue(out var p) ? p : null);
 }
 
 public sealed class MergeSplitUiTests : IDisposable

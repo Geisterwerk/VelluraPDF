@@ -31,7 +31,7 @@ public sealed class SearchResultItem(int page, int count)
     public string CountText { get; } = count == 1 ? "1 Treffer" : $"{count} Treffer";
 }
 
-public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText }
+public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text }
 
 /// <summary>Farbe der Palette (für Bindungen als Pinsel).</summary>
 public sealed class ColorChoice(string name, string hex)
