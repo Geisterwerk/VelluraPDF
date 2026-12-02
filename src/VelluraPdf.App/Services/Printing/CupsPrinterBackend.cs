@@ -28,15 +28,52 @@ public static partial class Cups
         return name.Length > 0 ? name : null;
     }
 
-    /// <summary>
-    /// Papiergröße in Punkten (Hochformat) aus <c>lpoptions -p NAME -l</c>: der mit * markierte Wert der Zeile
-    /// „PageSize“ bzw. „media“, z. B. <c>A4</c>, <c>Letter</c> oder <c>iso_a4_210x297mm</c>. Unbekannt: A4.
-    /// </summary>
-    public static (double Width, double Height) ParsePaperSize(string output)
+    /// <summary>Werte einer Option aus <c>lpoptions -p NAME -l</c> („Name/Text: A *B C“); Voreinstellung mit *.</summary>
+    private static (IReadOnlyList<string> Values, string? Default) Option(string output, params string[] names)
     {
-        var line = output.Split('\n').FirstOrDefault(l => l.StartsWith("PageSize", StringComparison.OrdinalIgnoreCase))
-                   ?? output.Split('\n').FirstOrDefault(l => l.StartsWith("media", StringComparison.OrdinalIgnoreCase));
-        var token = line?.Split(' ').FirstOrDefault(t => t.StartsWith('*'))?[1..].Trim().ToLowerInvariant();
+        foreach (var name in names)
+        {
+            var line = output.Split('\n').FirstOrDefault(l => l.StartsWith(name + "/", StringComparison.OrdinalIgnoreCase) || l.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase));
+            if (line is null) continue;
+            int colon = line.IndexOf(':');
+            var tokens = line[(colon + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var values = tokens.Select(t => t.TrimStart('*')).ToArray();
+            var def = tokens.FirstOrDefault(t => t.StartsWith('*'))?[1..];
+            return (values, def);
+        }
+        return ([], null);
+    }
+
+    /// <summary>Papierformate, Farbe und Duplex aus <c>lpoptions -p NAME -l</c>.</summary>
+    public static PrinterCapabilities ParseCapabilities(string output)
+    {
+        var (papers, defPaper) = Option(output, "PageSize", "media");
+        var (colors, defColor) = Option(output, "ColorModel", "print-color-mode");
+        var (duplex, _) = Option(output, "Duplex", "sides");
+        bool color = colors.Any(c => !IsGray(c));
+        bool mono = !color || (defColor is not null && IsGray(defColor));
+        bool canDuplex = duplex.Any(d => d.Contains("NoTumble", StringComparison.OrdinalIgnoreCase) || d.Contains("two-sided", StringComparison.OrdinalIgnoreCase));
+        return new PrinterCapabilities(
+            papers.Select(p => new PaperInfo(p, PaperName(p))).DistinctBy(p => p.Id).ToArray(),
+            defPaper, color || colors.Count == 0, mono && colors.Count > 0, canDuplex);
+    }
+
+    private static bool IsGray(string value) =>
+        value.Contains("gray", StringComparison.OrdinalIgnoreCase) || value.Contains("grey", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("mono", StringComparison.OrdinalIgnoreCase) || value.Equals("KGray", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Lesbarer Name eines Formats, z. B. <c>iso_a4_210x297mm</c> → „A4“.</summary>
+    public static string PaperName(string id)
+    {
+        var parts = id.Split('_');
+        if (parts.Length >= 3) return parts[1].ToUpperInvariant() is var n && n.Length <= 3 ? n : char.ToUpper(parts[1][0]) + parts[1][1..];
+        return id;
+    }
+
+    /// <summary>Größe eines Papierformats in Punkten (Hochformat), z. B. <c>A4</c>, <c>Letter</c>, <c>iso_a4_210x297mm</c>. Unbekannt: A4.</summary>
+    public static (double Width, double Height) PaperSize(string? id)
+    {
+        var token = id?.Trim().ToLowerInvariant();
         if (token is null) return A4;
         if (SizeInName().Match(token) is { Success: true } m)
         {
@@ -50,10 +87,14 @@ public static partial class Cups
             "legal" or "us-legal" => (612, 1008),
             "a3" => (842, 1191),
             "a5" => (420, 595),
+            "a6" => (298, 420),
             "b5" => (499, 709),
             _ => A4,
         };
     }
+
+    /// <summary>Voreingestelltes Papierformat aus <c>lpoptions -p NAME -l</c>.</summary>
+    public static (double Width, double Height) ParsePaperSize(string output) => PaperSize(Option(output, "PageSize", "media").Default);
 
     private static readonly (double, double) A4 = (595, 842);
 
@@ -69,13 +110,25 @@ public static partial class Cups
         return new PaperMetrics(pw, ph, m, m, pw - 2 * m, ph - 2 * m, Dpi, Dpi);
     }
 
-    /// <summary>Argumente für <c>lp</c>: Drucker, Kopien (sortiert), Ausrichtung, auf Papier einpassen, Titel, Datei.</summary>
-    public static IReadOnlyList<string> LpArguments(string printer, int copies, bool collate, bool landscape, string title, string file)
+    /// <summary>Argumente für <c>lp</c>: Drucker, Kopien, Papier, Farbe, Duplex, Seiten pro Blatt, Skalierung, Titel, Datei.</summary>
+    public static IReadOnlyList<string> LpArguments(PrintJob job, string title, string file)
     {
-        var args = new List<string> { "-d", printer, "-n", Math.Max(1, copies).ToString(CultureInfo.InvariantCulture) };
-        if (copies > 1 && collate) args.AddRange(["-o", "collate=true"]);
-        if (landscape) args.AddRange(["-o", "landscape"]);
-        args.AddRange(["-o", "fit-to-page", "-t", title, "--", file]);
+        var s = job.Settings;
+        var args = new List<string> { "-d", s.Printer, "-n", Math.Max(1, job.Copies).ToString(CultureInfo.InvariantCulture) };
+        void O(string option) => args.AddRange(["-o", option]);
+        if (job.Copies > 1 && (job.Collate || s.Duplex != DuplexMode.Off)) O("collate=true");
+        if (s.Landscape) O("landscape");
+        if (s.Paper is not null) O($"media={s.Paper}");
+        if (s.Monochrome) O("print-color-mode=monochrome");
+        O(s.Duplex switch { DuplexMode.LongEdge => "sides=two-sided-long-edge", DuplexMode.ShortEdge => "sides=two-sided-short-edge", _ => "sides=one-sided" });
+        if (job.Layout.PagesPerSheet > 1) O($"number-up={job.Layout.PagesPerSheet}");
+        else switch (job.Layout.Scaling)
+        {
+            case PrintScaling.Fit: O("print-scaling=fit"); break;
+            case PrintScaling.Custom: O("print-scaling=none"); O($"natural-scaling={job.Layout.CustomPercent}"); break;
+            default: O("fit-to-page"); break;
+        }
+        args.AddRange(["-t", title, "--", file]);
         return args;
     }
 
@@ -96,11 +149,11 @@ public static partial class Cups
 /// <summary>Drucken unter Linux/macOS: die Druckfassung geht als PDF an <c>lp</c> (CUPS).</summary>
 public sealed class CupsPrinterBackend : IPrinterBackend
 {
-    private readonly Dictionary<string, (double, double)> _paper = [];
+    private readonly Dictionary<string, PrinterCapabilities> _caps = [];
 
     public bool HasPrinterSettings => false;
 
-    public Task<bool?> ShowPrinterSettingsAsync(Window owner, string printer, bool landscape) => Task.FromResult<bool?>(null);
+    public Task<PrinterSettings?> ShowPrinterSettingsAsync(Window owner, PrinterSettings settings) => Task.FromResult<PrinterSettings?>(null);
 
     public async Task<PrinterList> GetPrintersAsync()
     {
@@ -116,22 +169,25 @@ public sealed class CupsPrinterBackend : IPrinterBackend
         }
     }
 
-    public async Task<PaperMetrics> GetPaperAsync(string printer, bool landscape)
+    public async Task<PrinterCapabilities> GetCapabilitiesAsync(string printer)
     {
-        if (!_paper.TryGetValue(printer, out var size))
+        if (_caps.TryGetValue(printer, out var caps)) return caps;
+        try
         {
-            try
-            {
-                var (exit, output, _) = await Cups.RunAsync("lpoptions", ["-p", printer, "-l"]);
-                size = exit == 0 ? Cups.ParsePaperSize(output) : (595, 842);
-            }
-            catch (Win32Exception)
-            {
-                size = (595, 842);
-            }
-            _paper[printer] = size;
+            var (exit, output, _) = await Cups.RunAsync("lpoptions", ["-p", printer, "-l"]);
+            caps = exit == 0 ? Cups.ParseCapabilities(output) : Cups.ParseCapabilities("");
         }
-        return Cups.Metrics(size, landscape);
+        catch (Win32Exception)
+        {
+            caps = Cups.ParseCapabilities("");
+        }
+        return _caps[printer] = caps;
+    }
+
+    public async Task<PaperMetrics> GetPaperAsync(PrinterSettings settings)
+    {
+        var caps = await GetCapabilitiesAsync(settings.Printer);
+        return Cups.Metrics(Cups.PaperSize(settings.Paper ?? caps.DefaultPaper), settings.Landscape);
     }
 
     public async Task<PrintOutcome> PrintAsync(PrintJob job, IPrintDocument copy, string title, IProgress<string> status)
@@ -141,9 +197,9 @@ public sealed class CupsPrinterBackend : IPrinterBackend
         {
             status.Report("Druckfassung wird erstellt …");
             await Task.Run(() => copy.SaveAs(file, job.Pages));
-            status.Report($"Sende an {job.Printer} …");
-            var (exit, _, err) = await Cups.RunAsync("lp", Cups.LpArguments(job.Printer, job.Copies, job.Collate, job.Landscape, title, file));
-            if (exit != 0) throw new PrintException($"Der Drucker „{job.Printer}“ hat den Auftrag abgelehnt:\n{err.Trim()}");
+            status.Report($"Sende an {job.Settings.Printer} …");
+            var (exit, _, err) = await Cups.RunAsync("lp", Cups.LpArguments(job, title, file));
+            if (exit != 0) throw new PrintException($"Der Drucker „{job.Settings.Printer}“ hat den Auftrag abgelehnt:\n{err.Trim()}");
             return PrintOutcome.Printed;
         }
         catch (Win32Exception)

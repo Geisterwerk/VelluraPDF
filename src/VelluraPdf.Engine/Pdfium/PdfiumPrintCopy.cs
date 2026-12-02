@@ -88,7 +88,7 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
         }
     }
 
-    public RasterImage Render(int index, double scale, bool rotate = false)
+    public RasterImage Render(int index, double scale, bool rotate = false, bool grayscale = false)
     {
         lock (Pdfium.Sync)
         {
@@ -117,6 +117,7 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
                         Native.FPDFBitmap_Destroy(bmp);
                     }
                 }
+                if (grayscale) ToGray(pixels);
                 return new RasterImage(pw, ph, stride, pixels, scale);
             }
             finally
@@ -126,14 +127,24 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
         }
     }
 
-    public void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false)
+    /// <summary>BGRA in Graustufen umrechnen (Luminanz nach ITU-R BT.601).</summary>
+    private static void ToGray(byte[] bgra)
+    {
+        for (int i = 0; i + 3 < bgra.Length; i += 4)
+        {
+            byte g = (byte)((bgra[i] * 29 + bgra[i + 1] * 150 + bgra[i + 2] * 77) >> 8);
+            bgra[i] = bgra[i + 1] = bgra[i + 2] = g;
+        }
+    }
+
+    public void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false, bool grayscale = false)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Drucken über GDI gibt es nur unter Windows.");
         lock (Pdfium.Sync)
         {
             EnsureFlat(index);
             var page = LoadPage(index);
-            try { Native.FPDF_RenderPage(hdc, page, x, y, width, height, rotate ? 1 : 0, Native.FPDF_ANNOT | Native.FPDF_PRINTING); }
+            try { Native.FPDF_RenderPage(hdc, page, x, y, width, height, rotate ? 1 : 0, Native.FPDF_ANNOT | Native.FPDF_PRINTING | (grayscale ? Native.FPDF_GRAYSCALE : 0)); }
             finally { Native.FPDF_ClosePage(page); }
         }
     }

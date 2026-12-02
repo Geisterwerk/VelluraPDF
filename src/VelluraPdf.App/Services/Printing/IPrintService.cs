@@ -14,8 +14,20 @@ public interface IPrintService
 
 public sealed class PrintException(string message, Exception? inner = null) : Exception(message, inner);
 
+/// <summary>Papierformat eines Druckers; <see cref="Id"/> versteht nur das jeweilige Drucksystem.</summary>
+public sealed record PaperInfo(string Id, string Name)
+{
+    public override string ToString() => Name;
+}
+
+/// <summary>Was der Drucker kann, und seine Voreinstellungen.</summary>
+public sealed record PrinterCapabilities(IReadOnlyList<PaperInfo> Papers, string? DefaultPaper, bool Color, bool DefaultMonochrome, bool Duplex);
+
+/// <summary>Einstellungen, die das Drucksystem betreffen (Papier, Ausrichtung, Farbe, Duplex). Paper null = Voreinstellung.</summary>
+public sealed record PrinterSettings(string Printer, bool Landscape, string? Paper = null, bool Monochrome = false, DuplexMode Duplex = DuplexMode.Off);
+
 /// <summary>Auswahl im Druckdialog. Seiten 0-basiert und aufsteigend.</summary>
-public sealed record PrintJob(string Printer, IReadOnlyList<int> Pages, int Copies, bool Collate, bool Landscape);
+public sealed record PrintJob(PrinterSettings Settings, IReadOnlyList<int> Pages, int Copies, bool Collate, SheetLayout Layout);
 
 /// <summary>Verfügbare Drucker; <see cref="Default"/> ist der Standarddrucker des Systems, falls bekannt.</summary>
 public sealed record PrinterList(IReadOnlyList<string> Names, string? Default);
@@ -26,14 +38,17 @@ public interface IPrinterBackend
     /// <summary>Drucker ermitteln. Wirft <see cref="PrintException"/>, wenn das Drucksystem fehlt.</summary>
     Task<PrinterList> GetPrintersAsync();
 
-    /// <summary>Papiermaße des Druckers in der gewählten Ausrichtung (für die Vorschau).</summary>
-    Task<PaperMetrics> GetPaperAsync(string printer, bool landscape);
+    /// <summary>Papierformate, Farbe, Duplex des Druckers.</summary>
+    Task<PrinterCapabilities> GetCapabilitiesAsync(string printer);
+
+    /// <summary>Papiermaße für diese Einstellungen (für die Vorschau).</summary>
+    Task<PaperMetrics> GetPaperAsync(PrinterSettings settings);
 
     /// <summary>Gibt es einen Einstellungsdialog des Druckertreibers?</summary>
     bool HasPrinterSettings { get; }
 
-    /// <summary>Einstellungsdialog des Treibers zeigen; liefert die danach gewählte Ausrichtung (Querformat?) oder null bei Abbruch.</summary>
-    Task<bool?> ShowPrinterSettingsAsync(Window owner, string printer, bool landscape);
+    /// <summary>Einstellungsdialog des Treibers zeigen; liefert die danach geltenden Einstellungen oder null bei Abbruch.</summary>
+    Task<PrinterSettings?> ShowPrinterSettingsAsync(Window owner, PrinterSettings settings);
 
     /// <summary>Drucken; <see cref="PrintOutcome.Cancelled"/>, wenn z. B. ein Speichern-Dialog des Treibers abgebrochen wurde.</summary>
     Task<PrintOutcome> PrintAsync(PrintJob job, IPrintDocument copy, string title, IProgress<string> status);

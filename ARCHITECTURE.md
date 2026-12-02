@@ -70,17 +70,23 @@ fehlende Feld-Erscheinungsbilder erzeugt vorher eine Formularumgebung auf der Ko
 GDI-Druck keine Formularfelder zeichnet; außerdem bleibt so die Feld-Hervorhebung der Ansicht weg. Eingebrannt wird
 je Seite erst bei Bedarf, damit die Vorschau auch bei großen Dokumenten sofort erscheint; die Kopie ist threadsicher.
 Ablauf (`PrintDialogService`): Drucker ermitteln, Druckfassung aller Seiten erzeugen, eigener Dialog `PrintDialog`
-mit Vorschau, dann druckt ein `IPrinterBackend`. Die Vorschau rendert die Druckfassung (`IPrintDocument.Render`) und
-legt sie mit denselben Papiermaßen und derselben `PrintLayout`-Berechnung aufs Blatt wie der Druck selbst: Seiten,
-die nicht zur Papierausrichtung passen, werden gedreht, Originalgröße wenn sie in den bedruckbaren Bereich passt,
-sonst verkleinert, mittig.
+mit Vorschau, dann druckt ein `IPrinterBackend`. Der Dialog fragt das Backend nach den Fähigkeiten des Druckers
+(Papierformate, Farbe, Duplex) und nach den Papiermaßen der gewählten Einstellungen. Die Vorschau rendert die
+Druckfassung (`IPrintDocument.Render`, wahlweise grau) und legt sie mit denselben Papiermaßen und derselben
+`PrintLayout`-Berechnung aufs Blatt wie der Druck selbst (Core, testbar): Seiten, die nicht zur Papierausrichtung
+passen, werden gedreht; Skalierung „Standard“ (nur verkleinern), „anpassen“ oder Prozent, mittig. Bei mehreren
+Seiten pro Blatt wählt `PrintLayout.Grid` das Raster, dessen Zellen am besten zur Seite passen (2 Hochformatseiten
+auf Hochformatpapier liegen gedreht untereinander). `PrintLayout.SideOrder` bestimmt die Reihenfolge der Blattseiten
+für Kopien (sortiert oder nicht); beidseitig beginnt jede Kopie auf einem neuen Blatt.
 *Windows* (`WindowsPrinterBackend`): Drucker aus dem Spooler (`EnumPrinters`), Einstellungen als DEVMODE je Drucker
-(„Druckereinstellungen …“ öffnet `DocumentProperties` des Treibers; dessen Ausrichtung übernimmt der Dialog),
-Papiermaße über `CreateIC`/`GetDeviceCaps`. Gedruckt wird mit `CreateDC` und diesem DEVMODE; `StartDoc`/`EndDoc`
+(„Druckereinstellungen …“ öffnet `DocumentProperties` des Treibers; Ausrichtung, Papier, Farbe und Duplex von dort
+übernimmt der Dialog), Fähigkeiten über `DeviceCapabilities`, Papiermaße über `CreateIC`/`GetDeviceCaps`. Gedruckt wird mit `CreateDC` und diesem DEVMODE; `StartDoc`/`EndDoc`
 laufen im UI-Thread (z. B. „Microsoft Print to PDF“ fragt dort nach dem Dateinamen), die Seiten zeichnet ein
 Hintergrund-Thread vektoriell mit `FPDF_RenderPage`. Kopien erzeugt VelluraPDF selbst (sortiert oder nicht).
-*Linux/macOS* (`CupsPrinterBackend`): Drucker aus `lpstat`, Papierformat aus `lpoptions -l`, die gewählten Seiten
-der Druckfassung gehen als temporäre PDF-Datei an `lp -o fit-to-page` und werden danach gelöscht.
+*Linux/macOS* (`CupsPrinterBackend`): Drucker aus `lpstat`, Papierformate, Farbe und Duplex aus `lpoptions -l`, die
+gewählten Seiten der Druckfassung gehen als temporäre PDF-Datei an `lp` (mit `media`, `print-color-mode`, `sides`,
+`number-up` und Skalierung) und werden danach gelöscht. Ein Test druckt unter Windows echt mit „Microsoft Print to
+PDF“ in eine Datei (`WindowsPrinterBackend.PrintToFile`), sofern der Drucker vorhanden ist.
 
 **Bilder und Text** werden dagegen fester Seiteninhalt (Seitenobjekte, `FPDFPage_GenerateContent`). Rückgängig entfernt
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die

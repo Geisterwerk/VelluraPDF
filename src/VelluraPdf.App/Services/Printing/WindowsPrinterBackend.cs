@@ -17,36 +17,49 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
     private readonly Dictionary<string, byte[]> _devModes = [];
     private readonly Lock _sync = new();
 
+    /// <summary>Für Tests: in diese Datei drucken (z. B. mit „Microsoft Print to PDF“, ohne Speichern-Dialog).</summary>
+    public string? PrintToFile { get; set; }
+
     public bool HasPrinterSettings => true;
 
     public Task<PrinterList> GetPrintersAsync() => Task.Run(() => new PrinterList(EnumPrinters(), DefaultPrinter()));
 
-    public Task<PaperMetrics> GetPaperAsync(string printer, bool landscape) => Task.Run(() =>
+    public Task<PrinterCapabilities> GetCapabilitiesAsync(string printer) => Task.Run(() =>
     {
-        var devMode = DevModeFor(printer, landscape);
-        var dc = CreateDc(printer, devMode, infoOnly: true);
+        var dm = StoredDevMode(printer);
+        uint fields = BitConverter.ToUInt32(dm, OffsetFields);
+        string? defaultPaper = (fields & DM_PAPERSIZE) != 0 ? BitConverter.ToInt16(dm, OffsetPaperSize).ToString() : null;
+        bool defaultMono = (fields & DM_COLOR) != 0 && BitConverter.ToInt16(dm, OffsetColor) == DMCOLOR_MONOCHROME;
+        bool color = Capability(printer, DC_COLORDEVICE) == 1;
+        bool duplex = Capability(printer, DC_DUPLEX) == 1;
+        return new PrinterCapabilities(Papers(printer), defaultPaper, color, defaultMono || !color, duplex);
+    });
+
+    public Task<PaperMetrics> GetPaperAsync(PrinterSettings settings) => Task.Run(() =>
+    {
+        var dc = CreateDc(settings.Printer, DevModeFor(settings), infoOnly: true);
         try { return Metrics(dc); }
         finally { DeleteDC(dc); }
     });
 
-    public async Task<bool?> ShowPrinterSettingsAsync(Window owner, string printer, bool landscape)
+    public async Task<PrinterSettings?> ShowPrinterSettingsAsync(Window owner, PrinterSettings settings)
     {
-        var current = await Task.Run(() => DevModeFor(printer, landscape));
+        var current = await Task.Run(() => DevModeFor(settings));
         var hwnd = owner.TryGetPlatformHandle()?.Handle ?? 0;
-        if (!OpenPrinterW(printer, out var handle, 0)) throw new PrintException($"Der Drucker „{printer}“ ist nicht erreichbar.");
+        if (!OpenPrinterW(settings.Printer, out var handle, 0)) throw new PrintException($"Der Drucker „{settings.Printer}“ ist nicht erreichbar.");
         try
         {
-            var result = new byte[Math.Max(current.Length, DocumentPropertiesSize(handle, printer))];
+            var result = new byte[Math.Max(current.Length, DocumentPropertiesSize(handle, settings.Printer))];
             int answer;
             unsafe
             {
                 fixed (byte* input = current)
                 fixed (byte* output = result)
-                    answer = DocumentPropertiesW(hwnd, handle, printer, output, input, DM_IN_BUFFER | DM_OUT_BUFFER | DM_IN_PROMPT);
+                    answer = DocumentPropertiesW(hwnd, handle, settings.Printer, output, input, DM_IN_BUFFER | DM_OUT_BUFFER | DM_IN_PROMPT);
             }
             if (answer != IDOK) return null;
-            lock (_sync) _devModes[printer] = result;
-            return BitConverter.ToInt16(result, OffsetOrientation) == DMORIENT_LANDSCAPE;
+            lock (_sync) _devModes[settings.Printer] = result;
+            return ReadSettings(settings.Printer, result);
         }
         finally
         {
@@ -56,11 +69,12 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
 
     public async Task<PrintOutcome> PrintAsync(PrintJob job, IPrintDocument copy, string title, IProgress<string> status)
     {
-        var devMode = await Task.Run(() => DevModeFor(job.Printer, job.Landscape));
-        var dc = CreateDc(job.Printer, devMode, infoOnly: false);
+        var s = job.Settings;
+        var devMode = await Task.Run(() => DevModeFor(s));
+        var dc = CreateDc(s.Printer, devMode, infoOnly: false);
         try
         {
-            var docInfo = new DOCINFOW { Size = Marshal.SizeOf<DOCINFOW>(), DocName = title };
+            var docInfo = new DOCINFOW { Size = Marshal.SizeOf<DOCINFOW>(), DocName = title, Output = PrintToFile };
             if (StartDocW(dc, ref docInfo) <= 0)
             {
                 int err = Marshal.GetLastPInvokeError();
@@ -71,17 +85,24 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
             try
             {
                 var paper = Metrics(dc);
-                var order = Order(job.Pages.Count, job.Copies, job.Collate);
+                var sheets = PrintLayout.Sheets(job.Pages, job.Layout.PagesPerSheet);
+                var order = PrintLayout.SideOrder(sheets.Count, job.Copies, job.Collate, s.Duplex != DuplexMode.Off);
                 await Task.Run(() =>
                 {
                     for (int n = 0; n < order.Count; n++)
                     {
-                        status.Report($"Drucke Seite {n + 1} von {order.Count} …");
-                        int k = job.Pages[order[n]];
+                        status.Report($"Drucke Blatt {n + 1} von {order.Count} …");
                         if (StartPage(dc) <= 0) throw new PrintException("Der Drucker hat die Seite abgelehnt.");
-                        var (w, h) = copy.PageSize(k);
-                        var p = PrintLayout.Place(w, h, paper);
-                        copy.RenderToDeviceContext(k, dc, p.X, p.Y, p.Width, p.Height, p.Rotate);
+                        if (order[n] is { } side)
+                        {
+                            var pages = sheets[side];
+                            var places = PrintLayout.PlaceSheet(pages.Select(copy.PageSize).ToArray(), paper, job.Layout);
+                            for (int i = 0; i < places.Count; i++)
+                            {
+                                var p = places[i];
+                                copy.RenderToDeviceContext(pages[i], dc, p.X, p.Y, p.Width, p.Height, p.Rotate, s.Monochrome);
+                            }
+                        }
                         if (EndPage(dc) <= 0) throw new PrintException("Der Drucker hat die Seite abgelehnt.");
                     }
                 });
@@ -100,40 +121,53 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
         }
     }
 
-    /// <summary>
-    /// Reihenfolge der Druckseiten als Index in die Seitenauswahl. Kopien werden hier wiederholt (der Treiber
-    /// druckt jede Seite einmal) – sortiert (1,2,3,1,2,3) oder nicht (1,1,2,2,3,3).
-    /// </summary>
-    public static IReadOnlyList<int> Order(int pageCount, int copies, bool collate)
+    // ------------------------------------------------------------------ DEVMODE
+    private byte[] StoredDevMode(string printer)
     {
-        var order = new List<int>(pageCount * copies);
-        if (collate)
-            for (int c = 0; c < copies; c++) order.AddRange(Enumerable.Range(0, pageCount));
-        else
-            for (int i = 0; i < pageCount; i++) order.AddRange(Enumerable.Repeat(i, copies));
-        return order;
+        lock (_sync)
+            if (_devModes.TryGetValue(printer, out var stored)) return stored;
+        var dm = DefaultDevMode(printer);
+        lock (_sync) return _devModes.TryAdd(printer, dm) ? dm : _devModes[printer];
     }
 
-    // ------------------------------------------------------------------ DEVMODE
-    /// <summary>Einstellungen des Druckers (zwischengespeichert) mit gewünschter Ausrichtung und einer Kopie.</summary>
-    private byte[] DevModeFor(string printer, bool landscape)
+    /// <summary>Einstellungen des Druckers (zwischengespeichert) mit den gewählten Werten und einer Kopie.</summary>
+    private byte[] DevModeFor(PrinterSettings s)
     {
-        byte[]? stored;
-        lock (_sync) _devModes.TryGetValue(printer, out stored);
-        if (stored is null)
+        var dm = (byte[])StoredDevMode(s.Printer).Clone();
+        if (dm.Length < OffsetDuplex + 2) return dm;
+        uint fields = BitConverter.ToUInt32(dm, OffsetFields) | DM_ORIENTATION | DM_COPIES | DM_COLOR | DM_DUPLEX;
+        Write(dm, OffsetOrientation, s.Landscape ? DMORIENT_LANDSCAPE : DMORIENT_PORTRAIT);
+        Write(dm, OffsetCopies, 1);
+        Write(dm, OffsetColor, s.Monochrome ? DMCOLOR_MONOCHROME : DMCOLOR_COLOR);
+        Write(dm, OffsetDuplex, s.Duplex switch { DuplexMode.LongEdge => DMDUP_VERTICAL, DuplexMode.ShortEdge => DMDUP_HORIZONTAL, _ => DMDUP_SIMPLEX });
+        if (s.Paper is not null && short.TryParse(s.Paper, out short paper))
         {
-            stored = DefaultDevMode(printer);
-            lock (_sync) _devModes.TryAdd(printer, stored);
+            fields = (fields | DM_PAPERSIZE) & ~(DM_PAPERLENGTH | DM_PAPERWIDTH); // Format statt freier Maße
+            Write(dm, OffsetPaperSize, paper);
         }
-        var dm = (byte[])stored.Clone();
-        if (dm.Length >= OffsetCopies + 2)
-        {
-            uint fields = BitConverter.ToUInt32(dm, OffsetFields) | DM_ORIENTATION | DM_COPIES;
-            BitConverter.TryWriteBytes(dm.AsSpan(OffsetFields), fields);
-            BitConverter.TryWriteBytes(dm.AsSpan(OffsetOrientation), landscape ? DMORIENT_LANDSCAPE : DMORIENT_PORTRAIT);
-            BitConverter.TryWriteBytes(dm.AsSpan(OffsetCopies), (short)1);
-        }
+        BitConverter.TryWriteBytes(dm.AsSpan(OffsetFields), fields);
         return dm;
+    }
+
+    private static void Write(byte[] dm, int offset, short value) => BitConverter.TryWriteBytes(dm.AsSpan(offset), value);
+
+    /// <summary>Einstellungen aus einem DEVMODE lesen (nach dem Treiber-Dialog).</summary>
+    public static PrinterSettings ReadSettings(string printer, byte[] dm)
+    {
+        if (dm.Length < OffsetDuplex + 2) return new PrinterSettings(printer, false);
+        uint fields = BitConverter.ToUInt32(dm, OffsetFields);
+        short Read(int offset) => BitConverter.ToInt16(dm, offset);
+        return new PrinterSettings(
+            printer,
+            Landscape: (fields & DM_ORIENTATION) != 0 && Read(OffsetOrientation) == DMORIENT_LANDSCAPE,
+            Paper: (fields & DM_PAPERSIZE) != 0 ? Read(OffsetPaperSize).ToString() : null,
+            Monochrome: (fields & DM_COLOR) != 0 && Read(OffsetColor) == DMCOLOR_MONOCHROME,
+            Duplex: (fields & DM_DUPLEX) == 0 ? DuplexMode.Off : Read(OffsetDuplex) switch
+            {
+                DMDUP_VERTICAL => DuplexMode.LongEdge,
+                DMDUP_HORIZONTAL => DuplexMode.ShortEdge,
+                _ => DuplexMode.Off,
+            });
     }
 
     private static byte[] DefaultDevMode(string printer)
@@ -177,6 +211,29 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
         GetDeviceCaps(dc, HORZRES), GetDeviceCaps(dc, VERTRES),
         GetDeviceCaps(dc, LOGPIXELSX), GetDeviceCaps(dc, LOGPIXELSY));
 
+    private static unsafe int Capability(string printer, ushort capability) => DeviceCapabilitiesW(printer, null, capability, null, null);
+
+    /// <summary>Papierformate des Treibers (Nummer und Name), doppelte Namen nur einmal.</summary>
+    private static unsafe IReadOnlyList<PaperInfo> Papers(string printer)
+    {
+        int count = DeviceCapabilitiesW(printer, null, DC_PAPERS, null, null);
+        if (count <= 0) return [];
+        var ids = new short[count];
+        var names = new char[count * 64];
+        fixed (short* pi = ids)
+            if (DeviceCapabilitiesW(printer, null, DC_PAPERS, pi, null) != count) return [];
+        fixed (char* pn = names)
+            if (DeviceCapabilitiesW(printer, null, DC_PAPERNAMES, pn, null) != count) return [];
+        var result = new List<PaperInfo>(count);
+        var seen = new HashSet<string>();
+        for (int i = 0; i < count; i++)
+        {
+            var name = new string(names, i * 64, 64).TrimEnd('\0').Trim();
+            if (name.Length > 0 && seen.Add(name)) result.Add(new PaperInfo(ids[i].ToString(), name));
+        }
+        return result;
+    }
+
     // ------------------------------------------------------------------ Druckerliste
     private static unsafe IReadOnlyList<string> EnumPrinters()
     {
@@ -208,11 +265,14 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
     // ------------------------------------------------------------------ Win32
     private const int HORZRES = 8, VERTRES = 10, LOGPIXELSX = 88, LOGPIXELSY = 90, PHYSICALWIDTH = 110, PHYSICALHEIGHT = 111,
         PHYSICALOFFSETX = 112, PHYSICALOFFSETY = 113, ErrorCancelled = 1223, IDOK = 1;
-    private const uint DM_OUT_BUFFER = 2, DM_IN_PROMPT = 4, DM_IN_BUFFER = 8, DM_ORIENTATION = 0x1, DM_COPIES = 0x100,
-        PRINTER_ENUM_LOCAL = 2, PRINTER_ENUM_CONNECTIONS = 4;
-    private const short DMORIENT_PORTRAIT = 1, DMORIENT_LANDSCAPE = 2;
-    // DEVMODEW: dmDeviceName[32] (64 Bytes), 4 WORD, dmFields (DWORD) bei 72, dann dmOrientation … dmCopies.
-    private const int OffsetFields = 72, OffsetOrientation = 76, OffsetCopies = 86;
+    private const uint DM_OUT_BUFFER = 2, DM_IN_PROMPT = 4, DM_IN_BUFFER = 8,
+        DM_ORIENTATION = 0x1, DM_PAPERSIZE = 0x2, DM_PAPERLENGTH = 0x4, DM_PAPERWIDTH = 0x8, DM_COPIES = 0x100,
+        DM_COLOR = 0x800, DM_DUPLEX = 0x1000, PRINTER_ENUM_LOCAL = 2, PRINTER_ENUM_CONNECTIONS = 4;
+    private const ushort DC_PAPERS = 2, DC_DUPLEX = 7, DC_PAPERNAMES = 16, DC_COLORDEVICE = 32;
+    private const short DMORIENT_PORTRAIT = 1, DMORIENT_LANDSCAPE = 2, DMCOLOR_MONOCHROME = 1, DMCOLOR_COLOR = 2,
+        DMDUP_SIMPLEX = 1, DMDUP_VERTICAL = 2, DMDUP_HORIZONTAL = 3;
+    // DEVMODEW: dmDeviceName[32] (64 Bytes), 4 WORD, dmFields (DWORD) bei 72, dann dmOrientation, dmPaperSize …
+    private const int OffsetFields = 72, OffsetOrientation = 76, OffsetPaperSize = 78, OffsetCopies = 86, OffsetColor = 92, OffsetDuplex = 94;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PRINTER_INFO_4 { public nint PrinterName, ServerName; public uint Attributes; }
@@ -235,6 +295,8 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
     [LibraryImport("winspool.drv")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool ClosePrinter(nint handle);
     [LibraryImport("winspool.drv", StringMarshalling = StringMarshalling.Utf16)]
     private static unsafe partial int DocumentPropertiesW(nint hwnd, nint printer, string name, byte* output, byte* input, uint mode);
+    [LibraryImport("winspool.drv", StringMarshalling = StringMarshalling.Utf16)]
+    private static unsafe partial int DeviceCapabilitiesW(string device, string? port, ushort capability, void* output, byte* devMode);
     [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)] private static unsafe partial nint CreateDCW(string? driver, string device, string? port, byte* devMode);
     [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)] private static unsafe partial nint CreateICW(string? driver, string device, string? port, byte* devMode);
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern int StartDocW(nint dc, ref DOCINFOW info);

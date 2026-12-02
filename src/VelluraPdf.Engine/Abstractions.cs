@@ -106,10 +106,11 @@ public interface IPrintDocument : IDisposable
     /// <summary>
     /// Nur Windows: Seite vektoriell in einen GDI-Gerätekontext (Drucker) zeichnen; Rechteck in Gerätepixeln.
     /// <paramref name="rotate"/>: um 90° im Uhrzeigersinn gedreht (Querformat auf Hochformatpapier).
+    /// <paramref name="grayscale"/>: in Graustufen.
     /// </summary>
-    void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false);
-    /// <summary>Druckbild als Rasterbild für die Vorschau (Maßstab: Pixel je Punkt), wahlweise um 90° gedreht.</summary>
-    RasterImage Render(int index, double scale, bool rotate = false);
+    void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false, bool grayscale = false);
+    /// <summary>Druckbild als Rasterbild für die Vorschau (Maßstab: Pixel je Punkt), wahlweise um 90° gedreht oder grau.</summary>
+    RasterImage Render(int index, double scale, bool rotate = false, bool grayscale = false);
     /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS), wahlweise nur ausgewählte Seiten.</summary>
     void SaveAs(string path, IReadOnlyList<int>? pages = null);
 }

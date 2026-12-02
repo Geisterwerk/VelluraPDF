@@ -192,6 +192,54 @@ public sealed class PrintLayoutTests
     }
 
     [Fact]
+    public void Fit_enlarges_and_custom_scale_is_centered()
+    {
+        var fit = PrintLayout.Place(297.64, 419.53, A4, PrintScaling.Fit, 100); // A6 auf A4 vergrößert
+        Assert.InRange(fit.Width, 4755, 4760);
+        var half = PrintLayout.Place(595.28, 841.89, A4, PrintScaling.Custom, 50);
+        Assert.InRange(half.Width, 2475, 2485);
+        Assert.InRange(half.X + 100 + half.Width / 2, 2475, 2485);
+        var big = PrintLayout.Place(595.28, 841.89, A4, PrintScaling.Custom, 200); // ragt über, bleibt mittig
+        Assert.InRange(big.X + big.Width / 2, 2375, 2385);
+    }
+
+    [Fact]
+    public void Several_pages_per_sheet_use_a_fitting_grid()
+    {
+        Assert.Equal((1, 2), PrintLayout.Grid(2, 595, 842, A4)); // gedreht untereinander
+        Assert.Equal((2, 2), PrintLayout.Grid(4, 595, 842, A4));
+        Assert.Equal((3, 3), PrintLayout.Grid(9, 595, 842, A4));
+        Assert.Equal((4, 4), PrintLayout.Grid(16, 595, 842, A4));
+        Assert.Equal((2, 3), PrintLayout.Grid(6, 595, 842, A4));
+
+        var two = PrintLayout.PlaceSheet([(595, 842), (595, 842)], A4, new SheetLayout(2));
+        Assert.Equal(2, two.Count);
+        Assert.All(two, p => Assert.True(p.Rotate));
+        Assert.True(two[1].Y > two[0].Y + two[0].Height); // untereinander, mit Abstand
+        Assert.All(two, p => Assert.True(p.X >= 0 && p.X + p.Width <= 4760 && p.Y + p.Height <= 6816));
+
+        var four = PrintLayout.PlaceSheet([(595, 842), (595, 842), (595, 842)], A4, new SheetLayout(4));
+        Assert.Equal(3, four.Count);
+        Assert.All(four, p => Assert.False(p.Rotate));
+        Assert.True(four[1].X > four[0].X && four[1].Y == four[0].Y);
+        Assert.True(four[2].Y > four[0].Y && four[2].X == four[0].X);
+    }
+
+    [Fact]
+    public void Side_order_handles_copies_collation_and_duplex()
+    {
+        Assert.Equal([0, 1, 2, 0, 1, 2], PrintLayout.SideOrder(3, 2, collate: true, duplex: false).Select(i => i!.Value));
+        Assert.Equal([0, 0, 1, 1, 2, 2], PrintLayout.SideOrder(3, 2, collate: false, duplex: false).Select(i => i!.Value));
+        // beidseitig: jede Kopie auf neuem Blatt, also leere Rückseite nach ungerader Seitenzahl
+        Assert.Equal(new int?[] { 0, 1, 2, null, 0, 1, 2 }, PrintLayout.SideOrder(3, 2, collate: false, duplex: true));
+        Assert.Equal(new int?[] { 0, 1, 0, 1 }, PrintLayout.SideOrder(2, 2, collate: true, duplex: true));
+        Assert.Equal([[0, 1, 2, 3], [4]], PrintLayout.Sheets([0, 1, 2, 3, 4], 4));
+        Assert.Equal(4, PrintLayout.SheetCount(5, new SheetLayout(4), copies: 2, duplex: false));
+        Assert.Equal(2, PrintLayout.SheetCount(5, new SheetLayout(4), copies: 2, duplex: true));
+        Assert.Equal(6, PrintLayout.SheetCount(3, new SheetLayout(), copies: 2, duplex: false));
+    }
+
+    [Fact]
     public void Oversized_page_is_shrunk_to_printable_area()
     {
         var p = PrintLayout.Place(1190.55, 1683.78, A4); // A2
