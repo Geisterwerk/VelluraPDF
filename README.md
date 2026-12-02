@@ -12,12 +12,13 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 
 ## Funktionen
 
+- **Tabs:** mehrere Dokumente gleichzeitig offen, jedes in einem eigenen Tab mit eigener Ansicht und eigenem Rückgängig-Verlauf; ist eine Datei schon offen, wird nur zu ihrem Tab gewechselt. Schließen per Kreuz, mittlerer Maustaste oder Strg+W, beim Beenden wird für jedes geänderte Dokument nachgefragt
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom bis 1600 % (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite; bei hohem Zoom gestochen scharf durch Kachel-Rendering), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
 - **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
 - **Formulare ausfüllen:** Textfelder, Kontrollkästchen, Optionsfelder, Auswahl- und Listenfelder direkt im Dokument bedienen (Tab springt zum nächsten Feld, Strg+A/C/X/V und Rückgängig im Feld); ausfüllbare Felder sind dezent hervorgehoben, die Werte werden normal gespeichert
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
-- **Zusammenführen:** mehrere PDFs auf einmal öffnen oder ablegen ergibt ein neues Dokument; weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
+- **Zusammenführen:** mehrere PDFs auf einmal öffnen oder auf der Startseite ablegen ergibt ein neues Dokument (auf ein offenes Dokument abgelegte Dateien öffnen sich in eigenen Tabs); weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
 - **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
 - **Drucken:** eigener Druckdialog mit Seitenvorschau – Drucker, Seiten, Kopien, Hoch-/Querformat, Farbe oder Schwarz-Weiß; unter „Weitere Einstellungen“ Papierformat, Seiten pro Blatt (bis 16), Skalieren (Standard, an Papier anpassen, Prozent) und beidseitiger Druck. Unter Windows zusätzlich die Einstellungen des Druckertreibers. Die Vorschau zeigt das Blatt so, wie es aus dem Drucker kommt. Unter Windows gehen die Seiten vektoriell an den Drucker, unter Linux und macOS über CUPS (`lp`). Seiten, die nicht zur Papierausrichtung passen, werden gedreht, zu große passend verkleinert; ausgefüllte Formularfelder und Anmerkungen werden mitgedruckt
 - **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
@@ -66,7 +67,9 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 
 | Aktion | Kürzel |
 |---|---|
-| Öffnen / Speichern / Speichern unter / Schließen | Strg+O / Strg+S / Strg+Umschalt+S / Strg+W |
+| Öffnen / Speichern / Speichern unter | Strg+O / Strg+S / Strg+Umschalt+S |
+| Neuer Tab / Tab schließen | Strg+T / Strg+W (Strg+F4) |
+| Nächster / vorheriger Tab | Strg+Tab / Strg+Umschalt+Tab |
 | Drucken | Strg+P |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
 | Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |
@@ -101,6 +104,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Update auf Avalonia 12
 - [x] Formulare (AcroForm) ausfüllen
 - [x] Drucken
+- [x] Mehrere Dokumente in Tabs
 
 ## Lizenz
 

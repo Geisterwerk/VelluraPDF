@@ -138,6 +138,46 @@
     <Setter Property="BorderThickness" Value="0,0,0,3" />
   </Style>
 
+  <!-- Dokument-Tabs -->
+  <Style Selector="ListBox.tabs">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.tabs ListBoxItem">
+    <Setter Property="Padding" Value="10,0,6,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinWidth" Value="140" />
+    <Setter Property="MaxWidth" Value="240" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="8,8,0,0" />
+  </Style>
+  <Style Selector="ListBox.tabs ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.tabs ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+  </Style>
+  <Style Selector="ListBox.tabs ListBoxItem:selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+  </Style>
+  <Style Selector="ListBox.tabs ListBoxItem:selected TextBlock">
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.tabClose">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="Button.tabClose:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+  </Style>
+
   <Style Selector="ListBox.plain ListBoxItem">
     <Setter Property="Padding" Value="10,7" />
     <Setter Property="Margin" Value="6,1" />

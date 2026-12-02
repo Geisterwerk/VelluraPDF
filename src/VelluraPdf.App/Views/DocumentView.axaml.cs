@@ -60,6 +60,9 @@ public partial class DocumentView : UserControl, IViewport
         Canvas.RenderScaling = RenderScaling;
     }
 
+    /// <summary>Tastaturfokus in die Dokumentfläche (nach dem Tabwechsel).</summary>
+    public void FocusDocument() => Scroller.Focus();
+
     public double RenderScaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     // ================================================================== IViewport

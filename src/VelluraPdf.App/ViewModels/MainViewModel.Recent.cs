@@ -40,7 +40,15 @@ public sealed partial class MainViewModel
     public ObservableCollection<RecentItem> RecentItems { get; } = [];
     [ObservableProperty] private bool _hasRecent;
 
-    private void RefreshRecent()
+    /// <summary>Liste neu aufbauen – in allen Tabs, die dieselbe Liste nutzen.</summary>
+    public void RefreshRecent()
+    {
+        RefreshRecentItems();
+        foreach (var tab in Host?.Items ?? [])
+            if (tab != this && tab._recent == _recent) tab.RefreshRecentItems();
+    }
+
+    private void RefreshRecentItems()
     {
         RecentItems.Clear();
         foreach (var f in _recent?.Items ?? []) RecentItems.Add(new RecentItem(f));
@@ -84,7 +92,8 @@ public sealed partial class MainViewModel
             if (Dialogs is not null) await Dialogs.ShowErrorAsync("Datei nicht gefunden", $"„{System.IO.Path.GetFileName(path)}“ gibt es nicht mehr:\n{path}\n\nSie wurde aus der Liste entfernt.");
             return;
         }
-        await OpenFileAsync(path);
+        if (Host is not null) await Host.OpenAsync([path]);
+        else await OpenFileAsync(path);
     }
 
     [RelayCommand]

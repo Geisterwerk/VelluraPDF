@@ -13,6 +13,7 @@ namespace VelluraPdf.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     public const string AppName = "VelluraPDF";
+    public const string NewTabTitle = "Neuer Tab";
     private static readonly Size ThumbBox = new(120, 160);
 
     public DocumentSession<Bitmap> Session { get; }
@@ -21,6 +22,8 @@ public sealed partial class MainViewModel : ObservableObject
     public IViewport? Viewport { get; set; }
     /// <summary>Von der Ansicht gesetzt: aktuell markierte Miniaturen.</summary>
     public Func<IReadOnlyList<int>>? SelectedPages { get; set; }
+    /// <summary>Tableiste des Fensters; ohne (z. B. in Tests) ersetzt Öffnen das aktuelle Dokument.</summary>
+    public TabsViewModel? Host { get; set; }
 
     public ObservableCollection<ThumbnailItem> Thumbnails { get; } = [];
     public ObservableCollection<OutlineNode> Outline { get; } = [];
@@ -29,6 +32,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _hasDocument;
     [ObservableProperty] private string _windowTitle = AppName;
     [ObservableProperty] private string _fileName = "";
+    [ObservableProperty] private string _tabTitle = NewTabTitle;
+    [ObservableProperty] private string _tabTip = NewTabTitle;
     [ObservableProperty] private bool _isDirty;
     [ObservableProperty] private bool _isEncrypted;
     [ObservableProperty] private bool _canEdit;
@@ -101,7 +106,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Dialogs is null) return;
         var files = await Dialogs.PickOpenFilesAsync("PDF öffnen – mehrere Dateien werden zusammengeführt", allowMultiple: true);
-        await OpenFilesAsync(files);
+        if (Host is not null) await Host.OpenAsync(files);
+        else await OpenFilesAsync(files);
     }
 
     /// <summary>Eine Datei öffnen oder mehrere zu einem neuen, unbenannten Dokument zusammenführen.</summary>
@@ -593,6 +599,8 @@ public sealed partial class MainViewModel : ObservableObject
         CanRedo = s.CanEdit && s.History.CanRedo;
         UndoTip = CanUndo ? $"Rückgängig: {s.History.UndoLabel} (Strg+Z)" : "Rückgängig (Strg+Z)";
         RedoTip = CanRedo ? $"Wiederholen: {s.History.RedoLabel} (Strg+Y)" : "Wiederholen (Strg+Y)";
+        TabTitle = s.HasDocument ? s.DisplayName : NewTabTitle;
+        TabTip = s.FilePath ?? TabTitle;
         WindowTitle = s.HasDocument ? $"{s.DisplayName}{(s.IsDirty ? " •" : "")} – {AppName}" : AppName;
     }
 }

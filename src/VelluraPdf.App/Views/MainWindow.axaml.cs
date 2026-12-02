@@ -1,13 +1,17 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using VelluraPdf.App.Services;
 using VelluraPdf.App.ViewModels;
+using VelluraPdf.Core;
+using VelluraPdf.Engine.Pdfium;
 
 namespace VelluraPdf.App.Views;
 
@@ -15,6 +19,10 @@ public partial class MainWindow : Window
 {
     private static readonly DataFormat<string> PageDragFormat = DataFormat.CreateStringApplicationFormat("vellura-page");
     private MainViewModel? _vm;
+    private TabsViewModel? _tabs;
+    private readonly Dictionary<MainViewModel, DocumentView> _views = [];
+    private DialogService? _dialogs;
+    private Services.Printing.IPrintService? _printing;
     private bool _closingConfirmed;
 
     // Seitenumsortierung per Drag-and-Drop
@@ -35,8 +43,19 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Handled || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
-            if (DocView.HandleAnnotationKey(e.Key)) e.Handled = true;
+            if (CurrentView?.HandleAnnotationKey(e.Key) == true) e.Handled = true;
         });
+        // Tab-Kürzel vor allem anderen (Strg+Tab würde sonst den Fokus weiterreichen).
+        AddHandler(KeyDownEvent, OnTabKeyDown, RoutingStrategies.Tunnel);
+        TabList.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            // Mittlere Maustaste schließt den Tab – wie im Browser.
+            if (e.InitialPressMouseButton == MouseButton.Middle && ItemFromSource(e.Source)?.DataContext is MainViewModel tab)
+            {
+                _ = Tabs.CloseAsync(tab);
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
 
         // Sichtbare Miniaturen selbst mitführen: Nur diese werden gerendert, beim schnellen Scrollen
         // verworfene Aufträge kosten nichts. Erst als sichtbar melden, dann anfordern.
@@ -89,20 +108,104 @@ public partial class MainWindow : Window
         };
     }
 
+    // ================================================================== Tabs
+    /// <summary>Die Tabs dieses Fensters. Der DataContext des Fensters ist immer der aktuelle Tab.</summary>
+    public TabsViewModel Tabs
+    {
+        get => _tabs ?? AttachTabs(new TabsViewModel(CreateTab));
+        set => AttachTabs(value);
+    }
+
+    /// <summary>Dokumentansicht des aktuellen Tabs.</summary>
+    public DocumentView? CurrentView => _vm is not null && _views.TryGetValue(_vm, out var v) ? v : null;
+
+    private MainViewModel CreateTab() =>
+        new(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)) { Recent = _tabs?.Items.FirstOrDefault()?.Recent };
+
+    private TabsViewModel AttachTabs(TabsViewModel tabs)
+    {
+        if (_tabs == tabs) return tabs;
+        if (_tabs is not null) throw new InvalidOperationException("Die Tabs eines Fensters lassen sich nicht austauschen.");
+        _tabs = tabs;
+        TabStrip.DataContext = tabs;
+        foreach (var tab in tabs.Items) Wire(tab);
+        tabs.Items.CollectionChanged += (_, e) =>
+        {
+            foreach (var tab in e.NewItems?.OfType<MainViewModel>() ?? []) Wire(tab);
+            foreach (var tab in e.OldItems?.OfType<MainViewModel>() ?? []) Unwire(tab);
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+                foreach (var gone in _views.Keys.Except(tabs.Items).ToList()) Unwire(gone);
+        };
+        tabs.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TabsViewModel.Current) && tabs.Current is { } current && current != DataContext)
+                DataContext = current;
+        };
+        if (tabs.Current is { } c && c != DataContext) DataContext = c;
+        return tabs;
+    }
+
+    /// <summary>Einmal je Tab: Dienste setzen, eigene Dokumentansicht anlegen.</summary>
+    private void Wire(MainViewModel tab)
+    {
+        if (_views.ContainsKey(tab)) return;
+        tab.Dialogs ??= _dialogs ??= new DialogService(this);
+        tab.Printing ??= _printing ??= Services.Printing.PrintServices.Create(this);
+        tab.SelectedPages = () => tab == _vm ? ThumbList.Selection.SelectedIndexes.Order().ToList() : [];
+        tab.FocusSearchRequested += () =>
+        {
+            if (tab == _vm) Dispatcher.UIThread.Post(() => { SearchBox.Focus(); SearchBox.SelectAll(); });
+        };
+        tab.PropertyChanged += (_, args) =>
+        {
+            if (tab == _vm && args.PropertyName is nameof(MainViewModel.CurrentPage) or nameof(MainViewModel.PageCount))
+                Dispatcher.UIThread.Post(SyncThumbnailSelection);
+        };
+        var view = new DocumentView { DataContext = tab, IsVisible = tab == _vm };
+        _views[tab] = view;
+        DocHost.Children.Add(view);
+    }
+
+    private void Unwire(MainViewModel tab)
+    {
+        if (!_views.Remove(tab, out var view)) return;
+        DocHost.Children.Remove(view);
+    }
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
         _vm = DataContext as MainViewModel;
         if (_vm is null) return;
-        _vm.Dialogs = new DialogService(this);
-        _vm.Printing = Services.Printing.PrintServices.Create(this);
-        _vm.SelectedPages = () => ThumbList.Selection.SelectedIndexes.Order().ToList();
-        _vm.FocusSearchRequested += () => Dispatcher.UIThread.Post(() => { SearchBox.Focus(); SearchBox.SelectAll(); });
-        _vm.PropertyChanged += (_, args) =>
+        var tabs = Tabs;
+        if (!tabs.Items.Contains(_vm)) tabs.Add(_vm);
+        tabs.Current = _vm;
+        foreach (var (tab, view) in _views) view.IsVisible = tab == _vm;
+        _vm.RefreshRecent(); // die Liste teilen sich alle Tabs
+        Dispatcher.UIThread.Post(SyncThumbnailSelection);
+        if (_vm.HasDocument) Dispatcher.UIThread.Post(() => CurrentView?.FocusDocument());
+    }
+
+    private void OnTabKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        switch (e.Key)
         {
-            if (args.PropertyName is nameof(MainViewModel.CurrentPage) or nameof(MainViewModel.PageCount))
-                Dispatcher.UIThread.Post(SyncThumbnailSelection);
-        };
+            case Key.Tab:
+                if (shift) Tabs.PreviousTabCommand.Execute(null);
+                else Tabs.NextTabCommand.Execute(null);
+                break;
+            case Key.T when !shift:
+                Tabs.NewTab();
+                break;
+            case Key.W or Key.F4 when !shift:
+                _ = Tabs.CloseAsync(Tabs.Current);
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
     }
 
     // ================================================================== Miniaturen
@@ -243,9 +346,10 @@ public partial class MainWindow : Window
         if (_vm is null || e.DataTransfer.Contains(PageDragFormat)) return;
         var files = PdfFiles(e).ToList();
         if (files.Count == 0) return;
-        // Ohne Dokument: öffnen (mehrere = zusammenführen). Mit Dokument: hinten anhängen (rückgängig machbar).
-        if (_vm.CanEdit) await _vm.InsertFilesAsync(files, _vm.PageCount);
-        else await _vm.OpenFilesAsync(files);
+        // Auf die Startseite: öffnen (mehrere = zusammenführen). Auf ein offenes Dokument: jede Datei in einem
+        // eigenen Tab. Einfügen ins Dokument geht über die Seitenleiste.
+        if (_vm.HasDocument) await Tabs.OpenEachAsync(files);
+        else await Tabs.OpenAsync(files);
     }
 
     private void SetDropHighlight(bool on) =>
@@ -255,14 +359,17 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
-        _vm?.RememberPosition();
-        if (_closingConfirmed || _vm is null || (!_vm.Session.IsDirty && !_vm.Session.IsSaving)) return;
+        if (_tabs is null) return;
+        foreach (var tab in _tabs.Items) tab.RememberPosition();
+        if (_closingConfirmed || !_tabs.Dirty.Any()) return;
         e.Cancel = true;
-        if (_vm.Session.IsSaving) return;
-        if (await _vm.ConfirmDiscardAsync())
+        if (_tabs.Items.Any(t => t.Session.IsSaving)) return;
+        foreach (var tab in _tabs.Dirty.ToList())
         {
-            _closingConfirmed = true;
-            Close();
+            _tabs.Current = tab; // zeigen, worum es geht
+            if (!await tab.ConfirmDiscardAsync()) return;
         }
+        _closingConfirmed = true;
+        Close();
     }
 }

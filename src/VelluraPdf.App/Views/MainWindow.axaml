@@ -20,7 +20,6 @@
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
-    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
@@ -48,7 +47,7 @@
     <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding AppendPdfCommand}" />
   </Window.KeyBindings>
 
-  <Grid RowDefinitions="48,*,30">
+  <Grid RowDefinitions="48,Auto,*,30">
 
     <!-- ============================ Titelleiste mit Werkzeugen ============================ -->
     <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,146">
@@ -144,14 +143,7 @@
         </Button>
       </StackPanel>
 
-      <!-- Dateiname mittig, nicht klickbar -> Fenster lässt sich hier ziehen -->
-      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                  Spacing="6" IsHitTestVisible="False">
-        <mi:MaterialIcon Kind="LockOutline" Width="14" Height="14" IsVisible="{Binding IsEncrypted}"
-                         Foreground="{DynamicResource SubtleTextBrush}" />
-        <TextBlock Text="{Binding FileName}" FontSize="13" Classes="subtle" TextTrimming="CharacterEllipsis" MaxWidth="360" />
-        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsDirty}" VerticalAlignment="Center" />
-      </StackPanel>
+      <!-- Spalte 2 bleibt frei: hier lässt sich das Fenster ziehen. Dateinamen stehen in den Tabs. -->
 
       <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
         <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Suchen (Strg+F)">
@@ -166,8 +158,49 @@
       </StackPanel>
     </Grid>
 
+    <!-- ============================ Tabs ============================ -->
+    <Grid Grid.Row="1" x:Name="TabStrip" x:DataType="vm:TabsViewModel" ColumnDefinitions="Auto,*" Margin="8,0,8,0" Height="36">
+      <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <ListBox x:Name="TabList" Classes="tabs" ItemsSource="{Binding Items}" SelectedItem="{Binding Current}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:MainViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding TabTip}">
+                <Panel Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                  <mi:MaterialIcon Kind="FilePdfBox" Width="16" Height="16" Foreground="{DynamicResource AccentBrush}"
+                                   IsVisible="{Binding HasDocument}" />
+                  <mi:MaterialIcon Kind="TabPlus" Width="16" Height="16" Foreground="{DynamicResource SubtleTextBrush}"
+                                   IsVisible="{Binding !HasDocument}" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text="{Binding TabTitle}" FontSize="12.5" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
+                  <mi:MaterialIcon Kind="LockOutline" Width="13" Height="13" IsVisible="{Binding IsEncrypted}"
+                                   Foreground="{DynamicResource SubtleTextBrush}" ToolTip.Tip="Verschlüsselt" />
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsDirty}"
+                           ToolTip.Tip="Ungespeicherte Änderungen" />
+                </StackPanel>
+                <Button Grid.Column="3" Classes="tabClose" Margin="6,0,0,0" ToolTip.Tip="Tab schließen (Strg+W)"
+                        Command="{Binding $parent[ListBox].((vm:TabsViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
+                  <mi:MaterialIcon Kind="Close" Width="12" Height="12" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </ScrollViewer>
+      <Button Grid.Column="1" x:Name="NewTabButton" Classes="icon" Width="30" Height="30" Margin="4,0,0,0" HorizontalAlignment="Left"
+              Command="{Binding AddTabCommand}" ToolTip.Tip="Neuer Tab (Strg+T)">
+        <mi:MaterialIcon Kind="Plus" />
+      </Button>
+    </Grid>
+
     <!-- ============================ Inhalt ============================ -->
-    <Grid Grid.Row="1" x:Name="ContentGrid" ColumnDefinitions="270,Auto,*">
+    <Grid Grid.Row="2" x:Name="ContentGrid" ColumnDefinitions="270,Auto,*">
 
       <!-- Seitenleiste -->
       <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding IsSidebarOpen}">
@@ -295,7 +328,8 @@
             </DockPanel>
           </Border>
 
-          <v:DocumentView Grid.Row="1" x:Name="DocView" IsVisible="{Binding HasDocument}" />
+          <!-- Eine Dokumentansicht je Tab (behält Zoom und Scrollposition); sichtbar ist die des aktuellen Tabs. -->
+          <Panel Grid.Row="1" x:Name="DocHost" IsVisible="{Binding HasDocument}" />
 
           <!-- Startbildschirm / Ablagefläche -->
           <Grid Grid.Row="1" IsVisible="{Binding !HasDocument}">
@@ -358,7 +392,7 @@
     </Grid>
 
     <!-- ============================ Statusleiste ============================ -->
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="14,0">
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="14,0">
       <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
                    IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />

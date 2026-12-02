@@ -24,12 +24,12 @@ public partial class App : Application
             var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath) };
             var window = new MainWindow { DataContext = vm };
             desktop.MainWindow = window;
-            desktop.Exit += (_, _) => session.Dispose();
+            desktop.Exit += (_, _) => window.Tabs.DisposeAll();
             var args = desktop.Args ?? [];
             if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
             if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-            if (args.FirstOrDefault(a => !a.StartsWith("--")) is { } file)
-                window.Opened += async (_, _) => await vm.OpenFileAsync(file);
+            var files = args.Where(a => !a.StartsWith("--")).ToList();
+            if (files.Count > 0) window.Opened += async (_, _) => await window.Tabs.OpenEachAsync(files); // je Datei ein Tab
         }
         base.OnFrameworkInitializationCompleted();
     }

@@ -30,7 +30,9 @@ internal sealed class FakeDialogs : IDialogService
         Task.FromResult(SavePaths.TryDequeue(out var p) ? p : null);
     public Task ShowErrorAsync(string title, string message) { Errors.Add($"{title}: {message}"); return Task.CompletedTask; }
     public Task<bool> ConfirmAsync(string title, string message, string confirmText) { Confirms.Add(message); return Task.FromResult(ConfirmResult); }
-    public Task<SaveChoice> AskSaveChangesAsync(string fileName) => Task.FromResult(SaveChoice.Discard);
+    public SaveChoice SaveAnswer { get; set; } = SaveChoice.Discard;
+    public List<string> SaveQuestions { get; } = [];
+    public Task<SaveChoice> AskSaveChangesAsync(string fileName) { SaveQuestions.Add(fileName); return Task.FromResult(SaveAnswer); }
     public Task<string?> AskPasswordAsync(string fileName, bool wasWrong) => Task.FromResult(Passwords.TryDequeue(out var p) ? p : null);
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) { LastSplitOptions = options; return Task.FromResult(SplitResult); }
     public Queue<string?> Texts { get; } = new();

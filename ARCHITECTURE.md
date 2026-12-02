@@ -112,6 +112,15 @@ Der Undo-Verlauf wird optimistisch im UI-Thread geführt; da der Worker Befehle 
 abarbeitet, bleiben beide konsistent. Schlägt ein Schritt fehl, wird der Verlauf verworfen.
 Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
 
+**Tabs:** Jeder Tab ist ein eigenes `MainViewModel` mit eigener `DocumentSession` (eigener Worker-Thread; PDFium
+selbst ist über `Pdfium.Sync` global serialisiert). `TabsViewModel` verwaltet die Liste und den aktuellen Tab und
+entscheidet beim Öffnen: leerer aktueller Tab wird benutzt, sonst ein neuer; eine bereits offene Datei wird nur
+angezeigt; bricht das Öffnen ab, verschwindet der neue Tab wieder. Das Fenster setzt seinen `DataContext` immer auf
+den aktuellen Tab, sodass Werkzeugleiste, Seitenleiste und Statuszeile unverändert binden. Die Dokumentfläche gibt
+es dagegen einmal je Tab (`DocHost` enthält pro Tab eine `DocumentView`, nur die aktuelle ist sichtbar) – so
+behält jeder Tab Zoom und Scrollposition ohne Umrechnen. Der letzte Tab wird beim Schließen nicht entfernt, sondern
+zur Startseite. Beim Beenden fragt das Fenster für jeden geänderten Tab einzeln nach.
+
 **Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
 `%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird
 atomar geschrieben und bei Beschädigung stillschweigend neu angelegt. Die Position wird beim Schließen, beim
