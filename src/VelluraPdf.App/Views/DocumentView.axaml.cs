@@ -86,6 +86,7 @@ public partial class DocumentView : UserControl, IViewport
     public void GoToPage(int index)
     {
         if (index < 0 || index >= Canvas.Pages.Count) return;
+        UpdateLayout(); // direkt nach dem Öffnen ist der Scrollbereich sonst noch leer
         var r = Canvas.PageRect(index);
         Scroller.Offset = new Vector(Scroller.Offset.X, Math.Max(0, r.Y - PageCanvas.Gap / 2));
         OnScrolled();

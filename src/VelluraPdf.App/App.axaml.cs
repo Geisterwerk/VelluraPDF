@@ -21,7 +21,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var session = new DocumentSession<Bitmap>(new PdfiumEngine(), ToBitmap);
-            var vm = new MainViewModel(session);
+            var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath) };
             var window = new MainWindow { DataContext = vm };
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => session.Dispose();

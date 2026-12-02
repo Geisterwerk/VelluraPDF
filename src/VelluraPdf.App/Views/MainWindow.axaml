@@ -60,6 +60,38 @@
         <Button Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="Öffnen (Strg+O)">
           <mi:MaterialIcon Kind="FolderOpenOutline" />
         </Button>
+        <Button Classes="icon" x:Name="RecentButton" IsEnabled="{Binding HasRecent}" ToolTip.Tip="Zuletzt geöffnet">
+          <mi:MaterialIcon Kind="History" />
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Width="380" Spacing="4">
+                <DockPanel Margin="6,2,2,4">
+                  <Button DockPanel.Dock="Right" Classes="link" Content="Liste leeren" Command="{Binding ClearRecentCommand}" />
+                  <TextBlock Text="Zuletzt geöffnet" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer MaxHeight="420">
+                  <ItemsControl x:Name="RecentMenuList" ItemsSource="{Binding RecentItems}">
+                    <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecentItem">
+                <Button Classes="recent" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenRecentCommand}"
+                        CommandParameter="{Binding Path}" ToolTip.Tip="{Binding Path}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Folder}" Classes="subtle" FontSize="11" TextTrimming="PrefixCharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding When}" Classes="subtle" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Button Classes="icon" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern (Strg+S)">
           <mi:MaterialIcon Kind="ContentSaveOutline" />
         </Button>
@@ -260,8 +292,9 @@
 
           <!-- Startbildschirm / Ablagefläche -->
           <Grid Grid.Row="1" IsVisible="{Binding !HasDocument}">
+           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" Margin="0,20">
             <Border x:Name="DropZone" Width="460" Height="300" CornerRadius="20" Background="{DynamicResource CardBrush}"
-                    BoxShadow="0 8 32 0 #1A000000" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    BoxShadow="0 8 32 0 #1A000000">
               <Grid>
                 <Rectangle x:Name="DropOutline" Margin="12" RadiusX="14" RadiusY="14" StrokeThickness="2"
                            StrokeDashArray="5,4" Stroke="{DynamicResource DividerBrush}" />
@@ -283,6 +316,35 @@
                 </StackPanel>
               </Grid>
             </Border>
+            <Border x:Name="RecentPanel" Width="460" CornerRadius="16" Background="{DynamicResource CardBrush}" Padding="10"
+                    BoxShadow="0 8 32 0 #12000000" IsVisible="{Binding HasRecent}">
+              <StackPanel Spacing="4">
+                <DockPanel Margin="6,0,2,4">
+                  <Button DockPanel.Dock="Right" Classes="link" Content="Liste leeren" Command="{Binding ClearRecentCommand}" />
+                  <TextBlock Text="Zuletzt geöffnet" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer MaxHeight="232">
+                  <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentItems}">
+                    <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecentItem">
+                <Button Classes="recent" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenRecentCommand}"
+                        CommandParameter="{Binding Path}" ToolTip.Tip="{Binding Path}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Folder}" Classes="subtle" FontSize="11" TextTrimming="PrefixCharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding When}" Classes="subtle" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Border>
+           </StackPanel>
           </Grid>
         </Grid>
       </Border>

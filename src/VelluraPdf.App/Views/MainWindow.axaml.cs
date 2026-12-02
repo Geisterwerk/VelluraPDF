@@ -251,6 +251,7 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
+        _vm?.RememberPosition();
         if (_closingConfirmed || _vm is null || (!_vm.Session.IsDirty && !_vm.Session.IsSaving)) return;
         e.Cancel = true;
         if (_vm.Session.IsSaving) return;

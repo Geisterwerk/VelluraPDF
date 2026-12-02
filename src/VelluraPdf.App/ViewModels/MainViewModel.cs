@@ -120,9 +120,11 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task<bool> OpenFileAsync(string path)
     {
         if (!await ConfirmDiscardAsync()) return false;
+        RememberPosition();
         var result = await WithPasswordAsync(path, pw => Session.OpenAsync(path, pw));
         if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
             await Dialogs.ShowErrorAsync("PDF kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+        if (result.Outcome == OpenOutcome.Opened) OnFileOpened(Session.FilePath ?? path);
         return result.Outcome == OpenOutcome.Opened;
     }
 
@@ -285,6 +287,7 @@ public sealed partial class MainViewModel : ObservableObject
         var error = await Session.SaveAsync(path);
         if (error is null)
         {
+            if (path is not null && Session.FilePath is { } saved) OnFileSavedAs(saved);
             StatusText = $"Gespeichert: {Session.FilePath}";
             return true;
         }
@@ -297,7 +300,9 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CloseDocument()
     {
-        if (HasDocument && await ConfirmDiscardAsync()) Session.Close();
+        if (!HasDocument || !await ConfirmDiscardAsync()) return;
+        RememberPosition();
+        Session.Close();
     }
 
     // ================================================================== Bearbeiten

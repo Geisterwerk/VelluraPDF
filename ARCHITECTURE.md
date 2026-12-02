@@ -76,6 +76,13 @@ Der Undo-Verlauf wird optimistisch im UI-Thread geführt; da der Worker Befehle 
 abarbeitet, bleiben beide konsistent. Schlägt ein Schritt fehl, wird der Verlauf verworfen.
 Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
 
+**Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
+`%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird
+atomar geschrieben und bei Beschädigung stillschweigend neu angelegt. Die Position wird beim Schließen, beim
+Öffnen einer anderen Datei und beim Beenden gespeichert; beim erneuten Öffnen springt die Ansicht dorthin.
+Nicht mehr vorhandene Dateien werden beim Anklicken mit Hinweis aus der Liste entfernt. Tests übergeben
+einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
+
 ## Fehlerbehandlung
 
 | Fall | Behandlung |

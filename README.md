@@ -74,7 +74,8 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Annotationen: Markieren, Formen, Kommentare, Freitext
 - [x] Bilder und Textfelder einfügen
 - [x] Kachel-Rendering für sehr hohe Zoomstufen
-- [ ] Zuletzt geöffnete Dateien, Installer/Releases
+- [x] Zuletzt geöffnete Dateien (mit „weiterlesen, wo man aufgehört hat“)
+- [ ] Installer/Releases
 - [ ] Update auf Avalonia 12
 
 ## Lizenz
