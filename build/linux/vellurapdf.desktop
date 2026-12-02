@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VelluraPDF
+GenericName=PDF-Editor
+Comment=PDFs lokal ansehen und bearbeiten
+Exec=VelluraPDF %f
+Icon=vellurapdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;

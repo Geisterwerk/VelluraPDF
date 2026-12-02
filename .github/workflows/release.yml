@@ -1,0 +1,114 @@
+name: Release
+
+# Ein Tag „v1.2.3“ baut alle Pakete und veröffentlicht ein GitHub-Release.
+# Manuell gestartet (workflow_dispatch) entstehen nur die Pakete als Build-Artefakte – zum Testen.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64,     os: windows-latest }
+          - { rid: linux-x64,   os: ubuntu-latest }
+          - { rid: osx-arm64,   os: macos-latest }
+          - { rid: osx-x64,     os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Version bestimmen
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0-dev.${GITHUB_RUN_NUMBER}"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "Version: $v"
+
+      - name: Tests
+        if: matrix.rid != 'osx-x64'
+        run: dotnet test VelluraPdf.sln -c Release
+
+      - name: Veröffentlichen (self-contained)
+        shell: bash
+        run: >
+          dotnet publish src/VelluraPdf.App -c Release -r ${{ matrix.rid }} --self-contained
+          -p:PublishReadyToRun=true -p:Version=${VERSION%%-*} -p:InformationalVersion=$VERSION
+          -p:DebugType=none -o publish/${{ matrix.rid }}
+
+      - name: Paket Windows (ZIP + Installer)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path "publish/win-x64/*" -DestinationPath "artifacts/VelluraPDF-$env:VERSION-win-x64.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
+          $numeric = $env:VERSION -replace '-.*$', ''
+          & $iscc "/DAppVersion=$numeric" "/DSourceDir=..\publish\win-x64" "/DOutputDir=..\artifacts" build\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($numeric -ne $env:VERSION) { Rename-Item "artifacts/VelluraPDF-$numeric-win-x64-setup.exe" "VelluraPDF-$env:VERSION-win-x64-setup.exe" }
+
+      - name: Paket Linux (tar.gz)
+        if: runner.os == 'Linux'
+        run: |
+          name="VelluraPDF-$VERSION-linux-x64"
+          mkdir -p "staging/$name" artifacts
+          cp -R publish/linux-x64 "staging/$name/app"
+          cp build/linux/vellurapdf.desktop build/linux/install.sh "staging/$name/"
+          cp src/VelluraPdf.App/Assets/vellura.png "staging/$name/vellurapdf.png"
+          cp LICENSE THIRD-PARTY-NOTICES.md "staging/$name/"
+          chmod +x "staging/$name/install.sh" "staging/$name/app/VelluraPDF"
+          tar -C staging -czf "artifacts/$name.tar.gz" "$name"
+
+      - name: Paket macOS (.app als ZIP)
+        if: runner.os == 'macOS'
+        run: |
+          app="staging/VelluraPDF.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" artifacts
+          cp -R publish/${{ matrix.rid }}/. "$app/Contents/MacOS/"
+          sed "s/__VERSION__/${VERSION%%-*}/g" build/macos/Info.plist > "$app/Contents/Info.plist"
+          cp src/VelluraPdf.App/Assets/vellura.icns "$app/Contents/Resources/"
+          chmod +x "$app/Contents/MacOS/VelluraPDF"
+          codesign --force --deep --sign - "$app"   # Ad-hoc-Signatur (nötig auf Apple Silicon), nicht notarisiert
+          ditto -c -k --keepParent "$app" "artifacts/VelluraPDF-$VERSION-${{ matrix.rid }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VelluraPDF-${{ matrix.rid }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Prüfsummen
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"
+          --title "VelluraPDF ${GITHUB_REF_NAME#v}" --generate-notes
+          $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)

@@ -6,6 +6,7 @@
         x:Class="VelluraPdf.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
+        Icon="/Assets/vellura.ico"
         Width="1280" Height="860" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ChromeBrush}"

@@ -107,3 +107,12 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Anmerkungen anderer Art (z. B. Stempel, Linien, Formularfelder) werden angezeigt, aber nicht bearbeitet.
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.
+
+## Auslieferung
+
+`dotnet publish` erzeugt pro Plattform eine eigenständige Anwendung (self-contained, ReadyToRun) inklusive der
+passenden PDFium-Bibliothek. [release.yml](.github/workflows/release.yml) verpackt sie bei einem Tag `v*`:
+Windows als ZIP und Inno-Setup-Installer ([build/installer.iss](build/installer.iss), Installation ohne
+Administratorrechte, optional „Öffnen mit“), Linux als `tar.gz` mit `.desktop`-Datei und Installationsskript,
+macOS als ad-hoc-signiertes `.app`-Bundle (arm64 und x64). Das Symbol in `src/VelluraPdf.App/Assets` erzeugt
+`build/make-icon.py` ohne Fremdbibliotheken. Code-Signierung und Notarisierung sind nicht eingerichtet.

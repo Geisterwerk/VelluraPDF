@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>VelluraPDF</string>
+  <key>CFBundleDisplayName</key>
+  <string>VelluraPDF</string>
+  <key>CFBundleIdentifier</key>
+  <string>io.github.geisterwerk.vellurapdf</string>
+  <key>CFBundleVersion</key>
+  <string>__VERSION__</string>
+  <key>CFBundleShortVersionString</key>
+  <string>__VERSION__</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>VelluraPDF</string>
+  <key>CFBundleIconFile</key>
+  <string>vellura.icns</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>12.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright (c) 2026 VelluraPDF contributors – MIT-Lizenz</string>
+</dict>
+</plist>

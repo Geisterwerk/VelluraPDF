@@ -20,9 +20,22 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 - **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
 - **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
 - **Robust:** beschädigte PDFs werden repariert, passwortgeschützte Dokumente per Dialog geöffnet, verständliche Fehlermeldungen
+- **Zuletzt geöffnet:** Liste auf dem Startbildschirm und in der Titelleiste; jede Datei öffnet wieder auf der zuletzt gelesenen Seite
 - **Modern:** Fluent-Design, helles und dunkles Theme (folgt dem System), eigene Titelleiste, Drag-and-Drop von Dateien
 
-## Installation & Start
+## Installation
+
+Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – ohne .NET-Installation lauffähig:
+
+| System | Paket | Hinweis |
+|---|---|---|
+| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; optional „Öffnen mit“ für PDFs. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
+| Linux (x64) | `…-linux-x64.tar.gz` | Entpacken, `./install.sh` (installiert nach `~/.local`, mit Menüeintrag) oder direkt `app/VelluraPDF` starten. |
+| macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert: beim ersten Start Rechtsklick → „Öffnen“ oder `xattr -cr /Applications/VelluraPDF.app`. |
+
+Die Prüfsummen stehen in `SHA256SUMS.txt`.
+
+## Aus dem Quellcode starten
 
 Voraussetzung: [.NET 9 SDK](https://dotnet.microsoft.com/download).
 
@@ -41,6 +54,11 @@ dotnet publish src/VelluraPdf.App -c Release -r win-x64 --self-contained -o publ
 ```
 
 Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
+
+Release erstellen: Tag `vX.Y.Z` pushen – der Workflow [release.yml](.github/workflows/release.yml) testet, baut für
+Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den Windows-Installer baut lokal
+`ISCC.exe /DAppVersion=X.Y.Z build\installer.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) nach einem
+`dotnet publish … -o publish/win-x64`. Das App-Symbol entsteht mit `python build/make-icon.py`.
 
 ## Tastenkürzel
 
@@ -75,7 +93,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Bilder und Textfelder einfügen
 - [x] Kachel-Rendering für sehr hohe Zoomstufen
 - [x] Zuletzt geöffnete Dateien (mit „weiterlesen, wo man aufgehört hat“)
-- [ ] Installer/Releases
+- [x] Installer und Releases (Windows-Installer, Linux-Paket, macOS-App) per GitHub Actions
 - [ ] Update auf Avalonia 12
 
 ## Lizenz
