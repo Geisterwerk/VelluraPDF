@@ -13,7 +13,7 @@ namespace VelluraPdf.App.Views;
 /// <summary>Scroll-/Zoomlogik der Dokumentfläche. Kennt das ViewModel, aber keine PDF-Details.</summary>
 public partial class DocumentView : UserControl, IViewport
 {
-    private const double MinZoom = 0.1, MaxZoom = 8;
+    private const double MinZoom = 0.1, MaxZoom = 16;
     private MainViewModel? _vm;
 
     public DocumentView()
@@ -204,10 +204,9 @@ public partial class DocumentView : UserControl, IViewport
         var (first, last) = Canvas.VisibleRange();
         var (pf, pl) = Canvas.VisibleRange(margin: 1);
         renderer.SetVisible(RenderChannel.View, Enumerable.Range(pf, pl - pf + 1));
-        double scale = Canvas.Scale * Canvas.RenderScaling;
-        for (int i = first; i <= last; i++) renderer.Request(i, scale, RenderChannel.View);
-        if (pf < first) renderer.Request(pf, scale, RenderChannel.View);
-        if (pl > last) renderer.Request(pl, scale, RenderChannel.View);
+        for (int i = first; i <= last; i++) Canvas.Prefetch(i);
+        if (pf < first) Canvas.Prefetch(pf);
+        if (pl > last) Canvas.Prefetch(pl);
         if (_vm is not null) for (int i = first; i <= last; i++) _vm.AnnotationsOf(i); // für Auswahl/Trefferprüfung vorladen
 
         if (_vm is not null)

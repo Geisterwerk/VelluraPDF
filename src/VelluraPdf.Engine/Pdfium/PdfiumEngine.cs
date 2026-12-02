@@ -213,6 +213,45 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
+    public RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                long fw = (long)Math.Round(Native.FPDF_GetPageWidthF(page) * scale), fh = (long)Math.Round(Native.FPDF_GetPageHeightF(page) * scale);
+                if (fw > int.MaxValue / 2 || fh > int.MaxValue / 2) throw new PdfException("Zoomstufe zu hoch.");
+                // Ausschnitt auf die Seite begrenzen
+                width = (int)Math.Min(width, fw - x);
+                height = (int)Math.Min(height, fh - y);
+                if (x < 0 || y < 0 || width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(x), "Ausschnitt liegt außerhalb der Seite.");
+                int stride = width * 4;
+                var pixels = GC.AllocateUninitializedArray<byte>(stride * height);
+                fixed (byte* buffer = pixels)
+                {
+                    var bmp = Native.FPDFBitmap_CreateEx(width, height, Native.FPDFBitmap_BGRA, buffer, stride);
+                    if (bmp == 0) throw new PdfException("Nicht genug Speicher, um die Seite darzustellen.");
+                    try
+                    {
+                        Native.FPDFBitmap_FillRect(bmp, 0, 0, width, height, 0xFFFFFFFF);
+                        // Ganze Seite virtuell in voller Größe, verschoben um den Ausschnitt -> PDFium zeichnet nur den sichtbaren Teil.
+                        Native.FPDF_RenderPageBitmap(bmp, page, -x, -y, (int)fw, (int)fh, 0, Native.FPDF_ANNOT);
+                    }
+                    finally
+                    {
+                        Native.FPDFBitmap_Destroy(bmp);
+                    }
+                }
+                return new RasterImage(width, height, stride, pixels, scale);
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
     public IReadOnlyList<PdfRect> Search(int pageIndex, string query)
     {
         if (string.IsNullOrEmpty(query)) return [];

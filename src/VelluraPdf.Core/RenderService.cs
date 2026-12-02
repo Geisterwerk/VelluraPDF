@@ -4,17 +4,26 @@ namespace VelluraPdf.Core;
 
 public enum RenderChannel { View, Thumbnail }
 
+/// <summary>Eine Kachel: Seite und Kachelindex bei einer bestimmten Skalierung.</summary>
+public readonly record struct TileId(int Page, int X, int Y);
+
 /// <summary>
 /// Asynchrones Rendering mit LRU-Cache. <typeparamref name="TImage"/> ist der Bildtyp der UI
 /// (z. B. Avalonia-Bitmap); die Umwandlung läuft per Fabrik im Worker-Thread.
 /// Veraltete Aufträge (alte Revision / aus dem Bild gescrollt) werden ohne Rendern verworfen.
+/// Bei hohem Zoom wird statt der ganzen Seite in Kacheln (<see cref="TileSize"/>²) gerendert.
 /// </summary>
 public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImage, TImage> factory, long maxCacheBytes = 384L << 20)
     where TImage : class
 {
     public const long MaxPixels = 32_000_000;
+    public const int TileSize = 512;
+    /// <summary>Ab dieser Pixelzahl einer Seite wird gekachelt.</summary>
+    public const long TileThreshold = 6_000_000;
+    /// <summary>Pixelzahl des festen Hintergrundbilds gekachelter Seiten (Platzhalter während Kacheln laden).</summary>
+    public const long BackgroundPixels = 3_000_000;
 
-    private readonly record struct Key(int Revision, int Page, int ScaleBucket);
+    private readonly record struct Key(int Revision, int Page, int ScaleBucket, int TileX = -1, int TileY = -1);
     private sealed record Entry(TImage Image, long Bytes, double Scale);
 
     private readonly LinkedList<(Key Key, Entry Entry)> _lru = new();
@@ -23,15 +32,17 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     private readonly HashSet<(int Revision, int Page)> _failed = [];
     private readonly Lock _visibleLock = new();
     private readonly Dictionary<RenderChannel, HashSet<int>?> _visible = new();
+    private HashSet<(TileId Tile, int Bucket)> _visibleTiles = [];
     private IPdfDocument? _doc;
     private volatile int _revision;
     private long _bytes;
 
-    /// <summary>Kanal, Seite, Revision – wird im UI-Thread ausgelöst.</summary>
+    /// <summary>Kanal, Seite, Revision – wird im UI-Thread ausgelöst (auch für Kacheln).</summary>
     public event Action<RenderChannel, int, int>? Rendered;
     public event Action<int, string>? RenderFailed;
 
     public int Revision => _revision;
+    public int CachedTileCount => _cache.Keys.Count(k => k.TileX >= 0 && k.Revision == _revision);
 
     public void Reset(IPdfDocument? doc, int revision)
     {
@@ -49,22 +60,40 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         lock (_visibleLock) _visible[channel] = pages is null ? null : [.. pages];
     }
 
+    /// <summary>Gerade sichtbare Kacheln; Aufträge für andere Kacheln werden verworfen.</summary>
+    public void SetVisibleTiles(IEnumerable<TileId> tiles, double scale)
+    {
+        int bucket = Bucket(scale);
+        var set = tiles.Select(t => (t, bucket)).ToHashSet();
+        lock (_visibleLock) _visibleTiles = set;
+    }
+
     private static int Bucket(double scale) => (int)Math.Round(scale * 1000);
 
-    public TImage? GetCached(int page, double scale)
+    /// <summary>Soll die Seite bei dieser Skalierung gekachelt werden?</summary>
+    public static bool ShouldTile(double width, double height, double scale) => width * scale * height * scale > TileThreshold;
+
+    /// <summary>Feste Skalierung des Hintergrundbilds einer gekachelten Seite (unabhängig vom Zoom → nur einmal gerendert).</summary>
+    public static double BackgroundScale(double width, double height) => Math.Sqrt(BackgroundPixels / Math.Max(width * height, 1));
+
+    public TImage? GetCached(int page, double scale) => Lookup(new Key(_revision, page, Bucket(scale)));
+
+    public TImage? GetCachedTile(TileId tile, double scale) => Lookup(new Key(_revision, tile.Page, Bucket(scale), tile.X, tile.Y));
+
+    private TImage? Lookup(Key key)
     {
-        if (!_cache.TryGetValue(new Key(_revision, page, Bucket(scale)), out var node)) return null;
+        if (!_cache.TryGetValue(key, out var node)) return null;
         _lru.Remove(node);
         _lru.AddLast(node);
         return node.Value.Entry.Image;
     }
 
-    /// <summary>Bestes vorhandenes Bild einer Seite (beliebige Skalierung) als Platzhalter beim Zoomen.</summary>
+    /// <summary>Bestes vorhandenes Bild einer ganzen Seite (beliebige Skalierung) als Platzhalter beim Zoomen.</summary>
     public TImage? GetBestAvailable(int page)
     {
         Entry? best = null;
         foreach (var (key, entry) in _lru)
-            if (key.Revision == _revision && key.Page == page && (best is null || entry.Scale > best.Scale))
+            if (key.Revision == _revision && key.Page == page && key.TileX < 0 && (best is null || entry.Scale > best.Scale))
                 best = entry;
         return best?.Image;
     }
@@ -72,14 +101,25 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>Liefert das Bild aus dem Cache oder plant das Rendern ein (Ergebnis über <see cref="Rendered"/>).</summary>
     public TImage? Request(int page, double scale, RenderChannel channel)
     {
-        if (GetCached(page, scale) is { } img) return img;
-        var doc = _doc;
-        if (doc is null) return null;
         var key = new Key(_revision, page, Bucket(scale));
-        if (_pending.Contains(key) || _failed.Contains((key.Revision, page))) return null;
+        if (Lookup(key) is { } img) return img;
+        var doc = _doc;
+        if (doc is null || _pending.Contains(key) || _failed.Contains((key.Revision, page))) return null;
         _pending.Add(key);
         var prio = channel == RenderChannel.View ? WorkPriority.View : WorkPriority.Thumbnail;
         _ = CompleteAsync(worker.Run(prio, () => RenderJob(doc, key, scale, channel)), key, channel);
+        return null;
+    }
+
+    /// <summary>Kachel aus dem Cache oder einplanen.</summary>
+    public TImage? RequestTile(TileId tile, double scale)
+    {
+        var key = new Key(_revision, tile.Page, Bucket(scale), tile.X, tile.Y);
+        if (Lookup(key) is { } img) return img;
+        var doc = _doc;
+        if (doc is null || _pending.Contains(key) || _failed.Contains((key.Revision, tile.Page))) return null;
+        _pending.Add(key);
+        _ = CompleteAsync(worker.Run(WorkPriority.View, () => RenderTileJob(doc, key, tile, scale)), key, RenderChannel.View);
         return null;
     }
 
@@ -91,6 +131,16 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         if (key.Page >= doc.PageCount) return null;
         var raster = doc.Render(key.Page, scale, MaxPixels);
         return (factory(raster), raster.Pixels.LongLength, raster.Scale);
+    }
+
+    private (TImage Image, long Bytes, double Scale)? RenderTileJob(IPdfDocument doc, Key key, TileId tile, double scale)
+    {
+        if (key.Revision != _revision) return null;
+        lock (_visibleLock)
+            if (!_visibleTiles.Contains((tile, key.ScaleBucket))) return null; // inzwischen weggescrollt/gezoomt
+        if (tile.Page >= doc.PageCount) return null;
+        var raster = doc.RenderRegion(tile.Page, scale, tile.X * TileSize, tile.Y * TileSize, TileSize, TileSize);
+        return (factory(raster), raster.Pixels.LongLength, scale);
     }
 
     private async Task CompleteAsync(Task<(TImage Image, long Bytes, double Scale)?> task, Key key, RenderChannel channel)

@@ -93,19 +93,60 @@ public sealed class PageCanvas : Control
         return (Math.Max(0, first - margin), Math.Min(_pages.Count - 1, last + margin));
     }
 
+    private bool IsTiled(int page, double renderScale) => RenderService<Bitmap>.ShouldTile(_pages[page].Width, _pages[page].Height, renderScale);
+
+    /// <summary>Sichtbare Kacheln einer Seite (Ziel-Ursprung in Canvas-Koordinaten).</summary>
+    private void CollectTiles(int page, double renderScale, List<(TileId, Rect)> into)
+    {
+        var r = PageRect(page);
+        var vis = r.Intersect(VisibleRect);
+        if (vis.Width <= 0 || vis.Height <= 0) return;
+        double rs = RenderScaling, t = RenderService<Bitmap>.TileSize;
+        int maxX = (int)Math.Ceiling(_pages[page].Width * renderScale / t) - 1, maxY = (int)Math.Ceiling(_pages[page].Height * renderScale / t) - 1;
+        int x0 = Math.Max(0, (int)((vis.X - r.X) * rs / t)), x1 = Math.Min(maxX, (int)((vis.Right - r.X) * rs / t));
+        int y0 = Math.Max(0, (int)((vis.Y - r.Y) * rs / t)), y1 = Math.Min(maxY, (int)((vis.Bottom - r.Y) * rs / t));
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++)
+                into.Add((new TileId(page, x, y), new Rect(r.X + x * t / rs, r.Y + y * t / rs, t / rs, t / rs)));
+    }
+
+    /// <summary>Seite vorab anfordern: normal in voller Auflösung, gekachelt nur das Hintergrundbild.</summary>
+    public void Prefetch(int page)
+    {
+        if (Renderer is null || page < 0 || page >= _pages.Count) return;
+        double renderScale = Scale * RenderScaling;
+        Renderer.Request(page, IsTiled(page, renderScale) ? RenderService<Bitmap>.BackgroundScale(_pages[page].Width, _pages[page].Height) : renderScale, RenderChannel.View);
+    }
+
     public override void Render(DrawingContext ctx)
     {
         if (_pages.Count == 0 || Renderer is null) return;
         double renderScale = Scale * RenderScaling;
         var (first, last) = VisibleRange();
         using var _ = ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality });
+        // Kacheln: erst die sichtbaren bestimmen und melden, dann anfordern (sonst verwirft der Worker sie evtl.).
+        var tiles = new List<(TileId Id, Rect Dest)>();
+        for (int i = first; i <= last; i++)
+            if (IsTiled(i, renderScale)) CollectTiles(i, renderScale, tiles);
+        Renderer.SetVisibleTiles(tiles.Select(t => t.Id), renderScale);
+
         for (int i = first; i <= last; i++)
         {
             var r = PageRect(i);
-            var image = Renderer.GetCached(i, renderScale) ?? Renderer.Request(i, renderScale, RenderChannel.View) ?? Renderer.GetBestAvailable(i);
+            bool tiled = IsTiled(i, renderScale);
+            double baseScale = tiled ? RenderService<Bitmap>.BackgroundScale(_pages[i].Width, _pages[i].Height) : renderScale;
+            var image = Renderer.GetCached(i, baseScale) ?? Renderer.Request(i, baseScale, RenderChannel.View) ?? Renderer.GetBestAvailable(i);
             ctx.DrawRectangle(image is null ? LoadingBrush : Brushes.White, null, new RoundedRect(r, 2), PageShadow);
             if (image is not null)
                 ctx.DrawImage(image, new Rect(0, 0, image.PixelSize.Width, image.PixelSize.Height), r);
+            if (tiled)
+            {
+                using (ctx.PushClip(r))
+                    foreach (var (id, dest) in tiles)
+                        if (id.Page == i && Renderer.RequestTile(id, renderScale) is { } tile)
+                            ctx.DrawImage(tile, new Rect(0, 0, tile.PixelSize.Width, tile.PixelSize.Height),
+                                new Rect(dest.X, dest.Y, tile.PixelSize.Width / RenderScaling, tile.PixelSize.Height / RenderScaling));
+            }
 
             if (Hits.TryGetValue(i, out var hits))
             {

@@ -98,4 +98,23 @@ public sealed class ContentTests : IDisposable
         Assert.Throws<PdfEditException>(() => doc.RemovePageObjects(0, new PageObjectRange(50, 3)));
         Assert.Throws<PdfEditException>(() => doc.InsertText(0, "  ", new PdfPoint(10, 10), 12, default));
     }
+
+    [Fact]
+    public void Region_render_matches_full_render()
+    {
+        using var doc = _engine.Open(TestPdf.Create(_tmp.File("a.pdf"), pages: 1)).Document;
+        var full = doc.Render(0, 2);
+        var tile = doc.RenderRegion(0, 2, 120, 160, 300, 100);
+        Assert.Equal((300, 100), (tile.Width, tile.Height));
+        int diff = 0;
+        for (int y = 0; y < 100; y++)
+            for (int x = 0; x < 300; x++)
+                for (int c = 0; c < 3; c++)
+                    if (Math.Abs(tile.Pixels[y * tile.Stride + x * 4 + c] - full.Pixels[(y + 160) * full.Stride + (x + 120) * 4 + c]) > 8) diff++;
+        Assert.True(diff < 50, $"{diff} abweichende Werte");
+        Assert.Contains(tile.Pixels, b => b < 128); // der Ausschnitt enthält Text
+
+        var edge = doc.RenderRegion(0, 2, full.Width - 10, full.Height - 10, 512, 512);
+        Assert.Equal((10, 10), (edge.Width, edge.Height)); // am Seitenrand beschnitten
+    }
 }

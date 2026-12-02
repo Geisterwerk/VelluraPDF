@@ -39,6 +39,8 @@ public interface IPdfDocument : IDisposable
     IReadOnlyList<PageInfo> GetPageInfos();
     IReadOnlyList<OutlineItem> GetOutline();
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
+    /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
+    RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);
     IReadOnlyList<PdfRect> Search(int pageIndex, string query);
 
     void RotatePages(IReadOnlyList<int> indices, int delta);

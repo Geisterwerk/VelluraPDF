@@ -59,6 +59,11 @@ App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate
 Mehrere Dateien zu öffnen erzeugt ein **unbenanntes Dokument** (`DocumentSession.MarkUntitled`): Es basiert
 technisch auf der ersten Datei, gilt aber als neu – „Speichern“ fragt nach einem Ziel, die Quellen bleiben unverändert.
 
+**Kachel-Rendering:** Würde eine Seite bei der aktuellen Skalierung mehr als 6 Megapixel ergeben, rendert der
+`RenderService` nur die sichtbaren 512×512-Kacheln (`IPdfDocument.RenderRegion`). Darunter liegt ein Hintergrundbild
+fester Auflösung (≈ 3 MP), das unabhängig vom Zoom nur einmal entsteht und beim Scrollen/Zoomen sofort etwas zeigt.
+Kachelaufträge, die beim Abarbeiten nicht mehr sichtbar sind, werden verworfen.
+
 `DocumentWorker` ist ein einzelner Hintergrund-Thread mit Prioritätswarteschlange:
 Bearbeiten/Öffnen/Speichern (strikt FIFO) vor sichtbaren Seiten vor Suche vor Miniaturen.
 `await` kehrt über den SynchronizationContext automatisch in den UI-Thread zurück.
@@ -88,7 +93,6 @@ Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
   größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
-* Ab etwa 32 Megapixeln pro Seite wird skaliert statt gekachelt gerendert.
 * Freitext nutzt die PDF-Standardschrift Helvetica (Zeichensatz WinAnsi, also u. a. alle deutschen und
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
 * Eingefügte Bilder und Texte sind nach dem Einfügen nur über Rückgängig entfernbar, nicht verschiebbar.

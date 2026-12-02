@@ -128,7 +128,7 @@
     </Grid>
 
     <!-- ============================ Inhalt ============================ -->
-    <Grid Grid.Row="1" x:Name="ContentGrid" ColumnDefinitions="260,Auto,*">
+    <Grid Grid.Row="1" x:Name="ContentGrid" ColumnDefinitions="270,Auto,*">
 
       <!-- Seitenleiste -->
       <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding IsSidebarOpen}">
@@ -169,7 +169,7 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </TabItem>
-          <TabItem Header="Gliederung">
+          <TabItem Header="Inhalt" ToolTip.Tip="Gliederung / Lesezeichen des Dokuments">
             <Grid>
               <TreeView x:Name="OutlineTree" ItemsSource="{Binding Outline}" Margin="4,0">
                 <TreeView.ItemTemplate>

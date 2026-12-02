@@ -137,6 +137,7 @@
               <MenuItem Header="150 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="150" />
               <MenuItem Header="200 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="200" />
               <MenuItem Header="400 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="400" />
+              <MenuItem Header="800 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="800" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>

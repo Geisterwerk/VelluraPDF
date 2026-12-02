@@ -261,4 +261,26 @@ public sealed class AnnotationUiTests : IDisposable
         img = _session.Document!.Render(0, 1);
         Assert.Equal(0, Red(150, 230));
     }
+
+    [AvaloniaFact]
+    public void High_zoom_renders_sharp_tiles()
+    {
+        Open();
+        _vm.SetZoomPercentCommand.Execute("800");
+        Pump(200);
+        WaitUntil(() => _session.Render.CachedTileCount >= 4);
+        Assert.True(RenderService<Bitmap>.ShouldTile(595, 842, Canvas.Scale * Canvas.RenderScaling));
+        var dir = Environment.GetEnvironmentVariable("VELLURA_SNAPSHOT_DIR");
+        // Zum Text oben links scrollen: Dort müssen Kacheln mit Inhalt erscheinen.
+        var scroller = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroller");
+        var r = Canvas.PageRect(0);
+        scroller.Offset = new Vector(r.X + 60 * Canvas.Scale, r.Y + 70 * Canvas.Scale);
+        Pump(200);
+        WaitUntil(() => _session.Render.CachedTileCount >= 8);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Pump(500);
+            _window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "08-zoom.png"));
+        }
+    }
 }
