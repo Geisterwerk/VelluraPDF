@@ -83,6 +83,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         _source = source;
         Path = path;
         _password = password is null ? null : Encoding.UTF8.GetBytes(password + "\0");
+        InitForm();
     }
 
     internal static nint LoadFrom(StreamSource source, string? password, out int error)
@@ -181,7 +182,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         lock (Pdfium.Sync)
         {
-            var page = LoadPage(pageIndex);
+            var page = AcquirePage(pageIndex, out bool owned);
             try
             {
                 double w = Native.FPDF_GetPageWidthF(page), h = Native.FPDF_GetPageHeightF(page);
@@ -198,6 +199,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     {
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, pw, ph, 0xFFFFFFFF);
                         Native.FPDF_RenderPageBitmap(bmp, page, 0, 0, pw, ph, 0, Native.FPDF_ANNOT);
+                        DrawForm(bmp, page, 0, 0, pw, ph);
                     }
                     finally
                     {
@@ -208,7 +210,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             }
             finally
             {
-                Native.FPDF_ClosePage(page);
+                ReturnPage(page, owned);
             }
         }
     }
@@ -217,7 +219,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         lock (Pdfium.Sync)
         {
-            var page = LoadPage(pageIndex);
+            var page = AcquirePage(pageIndex, out bool owned);
             try
             {
                 long fw = (long)Math.Round(Native.FPDF_GetPageWidthF(page) * scale), fh = (long)Math.Round(Native.FPDF_GetPageHeightF(page) * scale);
@@ -237,6 +239,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, width, height, 0xFFFFFFFF);
                         // Ganze Seite virtuell in voller Größe, verschoben um den Ausschnitt -> PDFium zeichnet nur den sichtbaren Teil.
                         Native.FPDF_RenderPageBitmap(bmp, page, -x, -y, (int)fw, (int)fh, 0, Native.FPDF_ANNOT);
+                        DrawForm(bmp, page, -x, -y, (int)fw, (int)fh);
                     }
                     finally
                     {
@@ -247,7 +250,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             }
             finally
             {
-                Native.FPDF_ClosePage(page);
+                ReturnPage(page, owned);
             }
         }
     }
@@ -322,6 +325,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         if (delta % 90 != 0) throw new PdfEditException("Drehung nur in 90°-Schritten möglich.");
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             foreach (var i in CheckIndices(indices))
             {
                 var page = LoadPage(i);
@@ -336,6 +340,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var idx = CheckIndices(indices);
             var tmp = Native.FPDF_CreateNewDocument();
             try
@@ -361,6 +366,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             fixed (byte* data = snap.Data)
             {
                 var src = Native.FPDF_LoadMemDocument64(data, (nuint)snap.Data.Length, null);
@@ -384,6 +390,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             at = Math.Clamp(at, 0, Native.FPDF_GetPageCount(Doc));
             fixed (byte* data = snap.Data)
             {
@@ -410,6 +417,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             throw new PdfSaveException("Die geöffnete Datei kann nicht als Ziel für extrahierte Seiten dienen.");
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             int n = Native.FPDF_GetPageCount(Doc);
             var order = indices.ToArray();
             if (order.Length == 0 || order.Any(i => i < 0 || i >= n))
@@ -472,6 +480,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var idx = CheckIndices(indices);
             if (idx.Length >= Native.FPDF_GetPageCount(Doc))
                 throw new PdfEditException("Ein PDF muss mindestens eine Seite behalten.");
@@ -483,6 +492,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             int n = Native.FPDF_GetPageCount(Doc);
             if (source < 0 || source >= n || target < 0 || target >= n) throw new PdfEditException("Ungültige Seitenposition.");
             if (source == target) return;
@@ -497,6 +507,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         var target = System.IO.Path.GetFullPath(path);
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage(); // laufende Feldeingabe übernehmen
             var temp = WriteTemp(Doc, target);
             if (!IsSameFile(target, Path))
             {
@@ -541,10 +552,12 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
         _doc = handle;
         _source = source;
+        InitForm();
     }
 
     private void CloseHandles(bool deleteBackingTemp)
     {
+        ExitForm();
         if (_doc != 0) Native.FPDF_CloseDocument(_doc);
         _doc = 0;
         _source?.Dispose();
@@ -563,7 +576,11 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 
     public void Dispose()
     {
-        lock (Pdfium.Sync) CloseHandles(deleteBackingTemp: true);
+        lock (Pdfium.Sync)
+        {
+            CloseHandles(deleteBackingTemp: true);
+            FreeFormInfo();
+        }
         if (_password != null) Array.Clear(_password);
     }
 }

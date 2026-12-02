@@ -11,6 +11,7 @@ internal sealed unsafe partial class PdfiumDocument
             throw new PdfEditException("Das Bild ist leer.");
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var page = LoadPage(pageIndex);
             try
             {
@@ -70,6 +71,7 @@ internal sealed unsafe partial class PdfiumDocument
 
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var page = LoadPage(pageIndex);
             try
             {
@@ -116,6 +118,7 @@ internal sealed unsafe partial class PdfiumDocument
     {
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var page = LoadPage(pageIndex);
             try
             {

@@ -27,6 +27,7 @@ public partial class DocumentView
         Canvas.PointerReleased += OnCanvasReleased;
         Canvas.PointerCaptureLost += (_, _) => CancelGesture();
         Canvas.DoubleTapped += OnCanvasDoubleTapped;
+        InitFormInput();
     }
 
     private void OnAnnotationsChanged()
@@ -84,6 +85,8 @@ public partial class DocumentView
         if (PageUnder(pos) is not { } page) { _vm.SelectAnnotation(null); return; }
         Scroller.Focus();
         var pt = ToPagePoint(page, pos);
+        if (_vm.Tool == AnnotationTool.Select && HitTest(page, pt) is null && TryBeginFormGesture(page, pt, e)) return;
+        if (_vm.FormFocused) _ = _vm.FormKillFocusAsync(); // anderes Werkzeug: Feldeingabe abschließen
         _gPage = page;
         _gStart = _gLast = pt;
 
@@ -115,6 +118,8 @@ public partial class DocumentView
 
     private void OnCanvasMoved(object? sender, PointerEventArgs e)
     {
+        if (ContinueFormGesture(e)) return;
+        if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas))) UpdateCursor();
         if (_gesture == Gesture.None || _vm is null) return;
         var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
         if (pt == _gLast) return;
@@ -137,6 +142,7 @@ public partial class DocumentView
 
     private async void OnCanvasReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (EndFormGesture(e)) return;
         if (_gesture == Gesture.None || _vm is null) return;
         var gesture = _gesture;
         int page = _gPage;
@@ -192,7 +198,7 @@ public partial class DocumentView
 
     private void OnCanvasDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (_vm is not { Tool: AnnotationTool.Select } || PageUnder(e.GetPosition(Canvas)) is not { } page) return;
+        if (_vm is not { Tool: AnnotationTool.Select, FormFocused: false } || PageUnder(e.GetPosition(Canvas)) is not { } page) return;
         if (HitTest(page, ToPagePoint(page, e.GetPosition(Canvas))) is { Kind: AnnotationKind.Note or AnnotationKind.FreeText } a)
         {
             e.Handled = true;
@@ -202,6 +208,7 @@ public partial class DocumentView
 
     private void CancelGesture()
     {
+        _formGesture = false;
         _gesture = Gesture.None;
         _moving = null;
         _textRequest++;
@@ -238,7 +245,7 @@ public partial class DocumentView
     /// <summary>Werkzeug-Tastenkürzel ohne Modifikatoren. true = behandelt.</summary>
     public bool HandleAnnotationKey(Key key)
     {
-        if (_vm is null || !_vm.HasDocument) return false;
+        if (_vm is null || !_vm.HasDocument || _vm.FormFocused) return false; // Buchstaben gehören dann ins Feld
         AnnotationTool? tool = key switch
         {
             Key.V => AnnotationTool.Select,

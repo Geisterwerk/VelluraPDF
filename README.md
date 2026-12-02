@@ -15,6 +15,7 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom bis 1600 % (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite; bei hohem Zoom gestochen scharf durch Kachel-Rendering), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
 - **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
+- **Formulare ausfüllen:** Textfelder, Kontrollkästchen, Optionsfelder, Auswahl- und Listenfelder direkt im Dokument bedienen (Tab springt zum nächsten Feld, Strg+A/C/X/V und Rückgängig im Feld); ausfüllbare Felder sind dezent hervorgehoben, die Werte werden normal gespeichert
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
 - **Zusammenführen:** mehrere PDFs auf einmal öffnen oder ablegen ergibt ein neues Dokument; weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
 - **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
@@ -80,6 +81,7 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 | Werkzeuge: Rechteck / Ellipse / Freihand / Notiz / Freitext | R / E / P / N / T |
 | Werkzeuge: Bild / Text einfügen (fester Seiteninhalt) | B / F |
 | Anmerkung löschen / Werkzeug verlassen | Entf / Esc |
+| Formularfeld: nächstes Feld / Eingabe beenden | Tab / Esc |
 
 ## Architektur
 
@@ -95,6 +97,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Zuletzt geöffnete Dateien (mit „weiterlesen, wo man aufgehört hat“)
 - [x] Installer und Releases (Windows-Installer, Linux-Paket, macOS-App) per GitHub Actions
 - [x] Update auf Avalonia 12
+- [x] Formulare (AcroForm) ausfüllen
 
 ## Lizenz
 

@@ -140,6 +140,72 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial nint FPDFPageObj_NewImageObj(nint doc);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetBitmap(nint* pages, int count, nint imageObj, nint bitmap);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetMatrix(nint imageObj, double a, double b, double c, double d, double e, double f);
+
+    // ------------------------------------------------------------------ fpdf_formfill.h
+    public const int FORMTYPE_NONE = 0;
+    public const int FPDF_FORMFIELD_UNKNOWN = 0, FPDF_FORMFIELD_PUSHBUTTON = 1, FPDF_FORMFIELD_CHECKBOX = 2, FPDF_FORMFIELD_RADIOBUTTON = 3,
+        FPDF_FORMFIELD_COMBOBOX = 4, FPDF_FORMFIELD_LISTBOX = 5, FPDF_FORMFIELD_TEXTFIELD = 6, FPDF_FORMFIELD_SIGNATURE = 7;
+    public const int FPDF_ANNOT_WIDGET = 20;
+
+    [LibraryImport(Lib)] public static partial int FPDF_GetFormType(nint doc);
+    [LibraryImport(Lib)] public static partial nint FPDFDOC_InitFormFillEnvironment(nint doc, FPDF_FORMFILLINFO* info);
+    [LibraryImport(Lib)] public static partial void FPDFDOC_ExitFormFillEnvironment(nint form);
+    [LibraryImport(Lib)] public static partial void FORM_OnAfterLoadPage(nint page, nint form);
+    [LibraryImport(Lib)] public static partial void FORM_OnBeforeClosePage(nint page, nint form);
+    [LibraryImport(Lib)] public static partial int FORM_OnMouseMove(nint form, nint page, int modifier, double x, double y);
+    [LibraryImport(Lib)] public static partial int FORM_OnLButtonDown(nint form, nint page, int modifier, double x, double y);
+    [LibraryImport(Lib)] public static partial int FORM_OnLButtonUp(nint form, nint page, int modifier, double x, double y);
+    [LibraryImport(Lib)] public static partial int FORM_OnLButtonDoubleClick(nint form, nint page, int modifier, double x, double y);
+    [LibraryImport(Lib)] public static partial int FORM_OnKeyDown(nint form, nint page, int keyCode, int modifier);
+    [LibraryImport(Lib)] public static partial int FORM_OnKeyUp(nint form, nint page, int keyCode, int modifier);
+    [LibraryImport(Lib)] public static partial int FORM_OnChar(nint form, nint page, int ch, int modifier);
+    [LibraryImport(Lib)] public static partial CULong FORM_GetSelectedText(nint form, nint page, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial void FORM_ReplaceSelection(nint form, nint page, char* text);
+    [LibraryImport(Lib)] public static partial int FORM_SelectAllText(nint form, nint page);
+    [LibraryImport(Lib)] public static partial int FORM_Undo(nint form, nint page);
+    [LibraryImport(Lib)] public static partial int FORM_Redo(nint form, nint page);
+    [LibraryImport(Lib)] public static partial int FORM_ForceToKillFocus(nint form);
+    [LibraryImport(Lib)] public static partial int FORM_GetFocusedAnnot(nint form, int* pageIndex, nint* annot);
+    [LibraryImport(Lib)] public static partial int FPDFPage_HasFormFieldAtPoint(nint form, nint page, double x, double y);
+    [LibraryImport(Lib)] public static partial void FPDF_SetFormFieldHighlightColor(nint form, int fieldType, CULong color);
+    [LibraryImport(Lib)] public static partial void FPDF_SetFormFieldHighlightAlpha(nint form, byte alpha);
+    [LibraryImport(Lib)] public static partial void FPDF_FFLDraw(nint form, nint bitmap, nint page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetFormFieldType(nint form, nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetFormFieldFlags(nint form, nint annot);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetFormFieldName(nint form, nint annot, char* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetFormFieldValue(nint form, nint annot, char* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_IsChecked(nint form, nint annot);
+}
+
+/// <summary>FPDF_FORMFILLINFO, Version 1 (fpdf_formfill.h). Nicht benötigte Rückrufe bleiben null – PDFium prüft das.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct FPDF_FORMFILLINFO
+{
+    public int Version;
+    public nint Release;
+    public delegate* unmanaged[Cdecl]<FPDF_FORMFILLINFO*, nint, double, double, double, double, void> FFI_Invalidate;
+    public nint FFI_OutputSelectedRect;
+    public nint FFI_SetCursor;
+    public nint FFI_SetTimer;
+    public nint FFI_KillTimer;
+    public nint FFI_GetLocalTime;
+    public delegate* unmanaged[Cdecl]<FPDF_FORMFILLINFO*, void> FFI_OnChange;
+    public nint FFI_GetPage;
+    public nint FFI_GetCurrentPage;
+    public nint FFI_GetRotation;
+    public nint FFI_ExecuteNamedAction;
+    public nint FFI_SetTextFieldFocus;
+    public nint FFI_DoURIAction;
+    public nint FFI_DoGoToAction;
+    public nint JsPlatform;
+}
+
+/// <summary>FPDF_FORMFILLINFO plus Kontextzeiger direkt dahinter (PDFium übergibt nur pThis).</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct FormFillInfoWithContext
+{
+    public FPDF_FORMFILLINFO Base;
+    public nint Handle;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -74,6 +74,54 @@ internal static class TestPdf
         return path;
     }
 
+    /// <summary>
+    /// Einseitiges AcroForm-Formular: Textfeld „Name“ (ohne Erscheinungsbild, NeedAppearances),
+    /// Kontrollkästchen „Zustimmung“ (mit Erscheinungsbild) und Auswahlliste „Land“.
+    /// Feldpositionen in Anzeige-Koordinaten (y nach unten) stehen in <see cref="FormLayout"/>.
+    /// </summary>
+    public static string CreateForm(string path)
+    {
+        string Stream(string dict, string data) => $"<< {dict} /Length {data.Length} >>\nstream\n{data}\nendstream";
+        var objects = new List<string>
+        {
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm 5 0 R >>",                                                         // 1
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",                                                                   // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R 9 0 R] >>", // 3
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                          // 4
+            "<< /Fields [7 0 R 8 0 R 9 0 R] /NeedAppearances true /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 4 0 R >> >> >>", // 5
+            Stream("", "BT /F1 12 Tf 40 748 Td (Name:) Tj 0 -50 Td (Zustimmung:) Tj 0 -50 Td (Land:) Tj ET"),           // 6
+            "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Name) /Rect [140 742 440 766] /F 4 /P 3 0 R /DA (/Helv 12 Tf 0 g) /MK << /BC [0 0 0] >> >>", // 7
+            "<< /Type /Annot /Subtype /Widget /FT /Btn /T (Zustimmung) /Rect [140 692 158 710] /F 4 /P 3 0 R /V /Off /AS /Off /MK << /BC [0 0 0] >> /AP << /N << /Yes 10 0 R /Off 11 0 R >> >> >>", // 8
+            "<< /Type /Annot /Subtype /Widget /FT /Ch /Ff 131072 /T (Land) /Rect [140 642 340 666] /F 4 /P 3 0 R /DA (/Helv 12 Tf 0 g) /Opt [(Deutschland) (Schweiz) (Liechtenstein)] /V (Deutschland) /MK << /BC [0 0 0] >> >>", // 9
+            Stream("/Type /XObject /Subtype /Form /BBox [0 0 18 18]", "0 g 0.5 w 0.25 0.25 17.5 17.5 re S 4 4 10 10 re f"), // 10
+            Stream("/Type /XObject /Subtype /Form /BBox [0 0 18 18]", "0 g 0.5 w 0.25 0.25 17.5 17.5 re S"),                // 11
+        };
+        var ms = new MemoryStream();
+        void W(string s) => ms.Write(Encoding.Latin1.GetBytes(s));
+        W("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n");
+        var offsets = new List<long>();
+        for (int i = 0; i < objects.Count; i++)
+        {
+            offsets.Add(ms.Position);
+            W($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        long xref = ms.Position;
+        W($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) W($"{o:D10} 00000 n \n");
+        W($"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        File.WriteAllBytes(path, ms.ToArray());
+        return path;
+    }
+
+    /// <summary>Mittelpunkte der Felder aus <see cref="CreateForm"/> (Anzeige-Koordinaten, Seite 842 pt hoch).</summary>
+    public static class FormLayout
+    {
+        public static readonly (double X, double Y) Name = (290, 842 - 754);
+        public static readonly (double X, double Y) Zustimmung = (149, 842 - 701);
+        public static readonly (double X, double Y) Land = (240, 842 - 654);
+        public static readonly (double X, double Y) Outside = (500, 400);
+    }
+
     /// <summary>PDF Standard Security Handler, Revision 2 (RC4, 40 Bit) – nur für Tests.</summary>
     private sealed class Encryption
     {

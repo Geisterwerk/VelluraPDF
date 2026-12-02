@@ -70,6 +70,46 @@ public interface IPdfDocument : IDisposable
 
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
+
+    // ------------------------------------------------------------------ Formulare (AcroForm)
+    /// <summary>Enthält das Dokument ein ausfüllbares Formular?</summary>
+    bool HasForm { get; }
+    /// <summary>Formularfelder der Seite (Anzeige-Koordinaten), ohne versteckte.</summary>
+    IReadOnlyList<FormField> GetFormFields(int pageIndex);
+    /// <summary>Mausereignis an das Formular weiterreichen (Punkt in Anzeige-Koordinaten).</summary>
+    FormResult FormMouse(int pageIndex, FormMouseAction action, PdfPoint point, FormModifiers modifiers);
+    /// <summary>Taste (Windows-Virtual-Key-Code, z. B. 0x08 = Rücktaste) an das fokussierte Feld.</summary>
+    FormResult FormKey(int virtualKey, FormModifiers modifiers);
+    /// <summary>Eingegebenen Text an das fokussierte Feld.</summary>
+    FormResult FormText(string text);
+    FormResult FormCommand(FormEditCommand command);
+    /// <summary>Markierung im fokussierten Feld durch Text ersetzen (Einfügen).</summary>
+    FormResult FormPaste(string text);
+    /// <summary>Markierter Text im fokussierten Feld (für „Kopieren“).</summary>
+    string FormSelectedText();
+    /// <summary>Fokus vom Feld nehmen; eine laufende Eingabe wird dabei übernommen.</summary>
+    FormResult FormKillFocus();
+}
+
+public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox, ListBox, Text, Signature }
+
+/// <summary>Ein Formularfeld-Widget. <see cref="Value"/>: aktueller Wert (Text, Auswahl bzw. Exportwert).</summary>
+public sealed record FormField(string Name, PdfRect Bounds, FormFieldKind Kind, bool ReadOnly, string Value, bool IsChecked);
+
+public enum FormMouseAction { Move, Down, Up, DoubleClick }
+
+public enum FormEditCommand { SelectAll, Undo, Redo, Cut }
+
+[Flags]
+public enum FormModifiers { None = 0, Shift = 1, Control = 2, Alt = 4 }
+
+/// <summary>
+/// Ergebnis eines Formular-Ereignisses. <see cref="Changed"/>: ein Feldwert hat sich geändert.
+/// <see cref="FocusPage"/>: Seite des fokussierten Felds (null = kein Fokus). <see cref="Repaint"/>: neu zu zeichnende Seiten.
+/// </summary>
+public sealed record FormResult(bool Handled, bool Changed, int? FocusPage, IReadOnlyList<int> Repaint)
+{
+    public static readonly FormResult None = new(false, false, null, []);
 }
 
 /// <summary>Basis aller Engine-Fehler; <see cref="Exception.Message"/> ist für Nutzer formuliert.</summary>

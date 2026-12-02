@@ -285,6 +285,7 @@ public sealed partial class MainViewModel : ObservableObject
             path = chosen;
         }
         var error = await Session.SaveAsync(path);
+        FormRepainted?.Invoke();
         if (error is null)
         {
             if (path is not null && Session.FilePath is { } saved) OnFileSavedAs(saved);
@@ -306,8 +307,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // ================================================================== Bearbeiten
-    [RelayCommand] private Task Undo() => Session.Undo();
-    [RelayCommand] private Task Redo() => Session.Redo();
+    // Hat ein Formularfeld den Fokus, gelten Rückgängig/Wiederholen der laufenden Eingabe.
+    [RelayCommand] private Task Undo() => FormFocused ? FormCommandAsync(FormEditCommand.Undo) : Session.Undo();
+    [RelayCommand] private Task Redo() => FormFocused ? FormCommandAsync(FormEditCommand.Redo) : Session.Redo();
 
     private IReadOnlyList<int> TargetPages()
     {

@@ -23,7 +23,8 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>Pixelzahl des festen Hintergrundbilds gekachelter Seiten (Platzhalter während Kacheln laden).</summary>
     public const long BackgroundPixels = 3_000_000;
 
-    private readonly record struct Key(int Revision, int Page, int ScaleBucket, int TileX = -1, int TileY = -1);
+    /// <summary><paramref name="Epoch"/>: Stand der einzelnen Seite (steigt bei <see cref="InvalidatePage"/>).</summary>
+    private readonly record struct Key(int Revision, int Page, int Epoch, int ScaleBucket, int TileX = -1, int TileY = -1);
     private sealed record Entry(TImage Image, long Bytes, double Scale);
 
     private readonly LinkedList<(Key Key, Entry Entry)> _lru = new();
@@ -33,6 +34,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     private readonly Lock _visibleLock = new();
     private readonly Dictionary<RenderChannel, HashSet<int>?> _visible = new();
     private HashSet<(TileId Tile, int Bucket)> _visibleTiles = [];
+    private readonly Dictionary<int, int> _epochs = [];
     private IPdfDocument? _doc;
     private volatile int _revision;
     private long _bytes;
@@ -52,7 +54,20 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         _cache.Clear();
         _pending.Clear();
         _failed.Clear();
+        _epochs.Clear();
         _bytes = 0;
+    }
+
+    private int Epoch(int page) => _epochs.GetValueOrDefault(page);
+
+    /// <summary>
+    /// Eine Seite hat sich geändert (z. B. Formulareingabe): neu rendern. Die alten Bilder bleiben als
+    /// Platzhalter (<see cref="GetBestAvailable"/>) im Zwischenspeicher, bis die neuen da sind – kein Flackern.
+    /// </summary>
+    public void InvalidatePage(int page)
+    {
+        _epochs[page] = Epoch(page) + 1;
+        _failed.Remove((_revision, page));
     }
 
     public void SetVisible(RenderChannel channel, IEnumerable<int>? pages)
@@ -76,9 +91,9 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>Feste Skalierung des Hintergrundbilds einer gekachelten Seite (unabhängig vom Zoom → nur einmal gerendert).</summary>
     public static double BackgroundScale(double width, double height) => Math.Sqrt(BackgroundPixels / Math.Max(width * height, 1));
 
-    public TImage? GetCached(int page, double scale) => Lookup(new Key(_revision, page, Bucket(scale)));
+    public TImage? GetCached(int page, double scale) => Lookup(new Key(_revision, page, Epoch(page), Bucket(scale)));
 
-    public TImage? GetCachedTile(TileId tile, double scale) => Lookup(new Key(_revision, tile.Page, Bucket(scale), tile.X, tile.Y));
+    public TImage? GetCachedTile(TileId tile, double scale) => Lookup(new Key(_revision, tile.Page, Epoch(tile.Page), Bucket(scale), tile.X, tile.Y));
 
     private TImage? Lookup(Key key)
     {
@@ -101,7 +116,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>Liefert das Bild aus dem Cache oder plant das Rendern ein (Ergebnis über <see cref="Rendered"/>).</summary>
     public TImage? Request(int page, double scale, RenderChannel channel)
     {
-        var key = new Key(_revision, page, Bucket(scale));
+        var key = new Key(_revision, page, Epoch(page), Bucket(scale));
         if (Lookup(key) is { } img) return img;
         var doc = _doc;
         if (doc is null || _pending.Contains(key) || _failed.Contains((key.Revision, page))) return null;
@@ -114,7 +129,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>Kachel aus dem Cache oder einplanen.</summary>
     public TImage? RequestTile(TileId tile, double scale)
     {
-        var key = new Key(_revision, tile.Page, Bucket(scale), tile.X, tile.Y);
+        var key = new Key(_revision, tile.Page, Epoch(tile.Page), Bucket(scale), tile.X, tile.Y);
         if (Lookup(key) is { } img) return img;
         var doc = _doc;
         if (doc is null || _pending.Contains(key) || _failed.Contains((key.Revision, tile.Page))) return null;

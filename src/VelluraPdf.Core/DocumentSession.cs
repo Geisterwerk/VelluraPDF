@@ -34,7 +34,12 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public string? FilePath => IsUntitled ? null : Document?.Path;
     public string DisplayName => IsUntitled ? _untitledName : FilePath is { } p ? System.IO.Path.GetFileName(p) : "";
     public bool HasDocument => Document is not null;
-    public bool IsDirty => Document is not null && (IsUntitled || History.IsDirty);
+    public bool IsDirty => Document is not null && (IsUntitled || History.IsDirty || FormDirty);
+    /// <summary>Formularfelder wurden seit dem Öffnen/Speichern ausgefüllt (nicht Teil des Rückgängig-Verlaufs).</summary>
+    public bool FormDirty { get; private set; }
+    /// <summary>Hat ein Formularfeld gerade den Eingabefokus?</summary>
+    public bool FormFocused { get; private set; }
+    private int? _formFocusPage;
     public bool CanEdit => Document is not null && !IsSaving;
 
     public event Action? Opened;
@@ -85,6 +90,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         IsEncrypted = encrypted;
         Revision++;
         History.Clear();
+        FormDirty = FormFocused = false;
         Render.Reset(Document, Revision);
         Opened?.Invoke();
         StateChanged?.Invoke();
@@ -100,6 +106,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         Outline = [];
         IsEncrypted = false;
         IsUntitled = false;
+        FormDirty = FormFocused = false;
         Revision++;
         Render.Reset(null, Revision);
     }
@@ -217,6 +224,48 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Formulare
+    /// <summary>Formularfelder einer Seite; null, wenn sich das Dokument inzwischen geändert hat.</summary>
+    public async Task<IReadOnlyList<FormField>?> GetFormFieldsAsync(int page)
+    {
+        if (Document is not { } doc) return null;
+        int revision = Revision;
+        try
+        {
+            var list = await Worker.Run(WorkPriority.View, () => page < doc.PageCount ? doc.GetFormFields(page) : []);
+            return doc == Document && revision == Revision ? list : null;
+        }
+        catch (Exception)
+        {
+            return doc == Document && revision == Revision ? [] : null;
+        }
+    }
+
+    /// <summary>
+    /// Formular-Ereignis im Worker ausführen. Betroffene Seiten werden neu gerendert.
+    /// <paramref name="edits"/>: Das Ereignis verändert (wahrscheinlich) einen Feldinhalt – PDFium meldet Änderungen
+    /// an Textfeldern erst beim Verlassen, das Dokument soll aber schon während der Eingabe als geändert gelten.
+    /// </summary>
+    public async Task<FormResult> FormAsync(Func<IPdfDocument, FormResult> action, bool edits = false)
+    {
+        if (Document is not { } doc || !CanEdit) return FormResult.None;
+        FormResult result;
+        try { result = await Worker.Run(WorkPriority.Edit, () => action(doc)); }
+        catch (Exception) { return FormResult.None; }
+        if (doc != Document) return FormResult.None;
+        foreach (var page in result.Repaint) Render.InvalidatePage(page);
+        _formFocusPage = result.FocusPage;
+        bool dirty = FormDirty || result.Changed || (edits && result.Handled);
+        bool focused = result.FocusPage is not null;
+        if (dirty != FormDirty || focused != FormFocused)
+        {
+            FormDirty = dirty;
+            FormFocused = focused;
+            StateChanged?.Invoke();
+        }
+        return result;
+    }
+
     public async Task<IReadOnlyList<PdfRect>> GetTextRectsAsync(int page, PdfPoint from, PdfPoint to)
     {
         if (Document is not { } doc) return [];
@@ -292,6 +341,9 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             {
                 History.MarkClean();
                 IsUntitled = false;
+                FormDirty = FormFocused = false; // Speichern übernimmt die laufende Feldeingabe
+                if (_formFocusPage is { } fp) Render.InvalidatePage(fp); // Schreibmarke entfernen
+                _formFocusPage = null;
             }
             return null;
         }

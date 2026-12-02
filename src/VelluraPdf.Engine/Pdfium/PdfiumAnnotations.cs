@@ -197,6 +197,7 @@ internal sealed unsafe partial class PdfiumDocument
 
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var page = LoadPage(pageIndex);
             try
             {
@@ -291,6 +292,7 @@ internal sealed unsafe partial class PdfiumDocument
     {
         lock (Pdfium.Sync)
         {
+            ReleaseFormPage();
             var page = LoadPage(pageIndex);
             try
             {

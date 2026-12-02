@@ -52,6 +52,18 @@ Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – 
 ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
 damit andere Programme die Anmerkungen identisch anzeigen.
 
+**Formulare** (AcroForm) bedient PDFium selbst (`fpdf_formfill.h`): Beim Laden entsteht eine Formularumgebung,
+Seiten werden mit `FPDF_FFLDraw` zusätzlich um die Felder ergänzt gezeichnet. Die Ansicht reicht Maus- und
+Tastaturereignisse im Auswahlwerkzeug an `IPdfDocument.FormMouse/FormKey/FormText` weiter (Punkte in
+Anzeige-Koordinaten); PDFium kümmert sich um Fokus, Schreibmarke, Auswahllisten und Erscheinungsbilder. Die Seite mit
+dem aktiven Feld bleibt in der Engine geöffnet, bis eine andere Seite bedient wird; jede strukturelle Änderung
+(Seiten, Anmerkungen, Inhalte, Speichern) schließt sie vorher und übernimmt dabei die laufende Eingabe. Nach einem
+Ereignis rendert der `RenderService` nur die betroffene Seite neu (`InvalidatePage`: neue Seiten-Epoche im
+Cache-Schlüssel, das alte Bild bleibt bis dahin als Platzhalter). Feldwerte gehören nicht zum Rückgängig-Verlauf;
+`DocumentSession.FormDirty` markiert das Dokument als geändert, Strg+Z wirkt im fokussierten Feld auf dessen Eingabe.
+Unter Windows darf ein Buchstaben-`KeyDown` nicht als verarbeitet gelten, sonst unterdrückt Avalonia das Zeichen
+(`WM_CHAR`) – deshalb sperrt die Ansicht bei Feldfokus nur die Werkzeug-Kürzel.
+
 **Bilder und Text** werden dagegen fester Seiteninhalt (Seitenobjekte, `FPDFPage_GenerateContent`). Rückgängig entfernt
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die
 App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate.
@@ -104,7 +116,12 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
 * Eingefügte Bilder und Texte sind nach dem Einfügen nur über Rückgängig entfernbar, nicht verschiebbar.
   Bilder werden verlustfrei (Flate) eingebettet; sehr große Fotos auf 4000 Pixel Kantenlänge begrenzt.
-* Anmerkungen anderer Art (z. B. Stempel, Linien, Formularfelder) werden angezeigt, aber nicht bearbeitet.
+* Anmerkungen anderer Art (z. B. Stempel, Linien) werden angezeigt, aber nicht bearbeitet. Formularfelder lassen
+  sich ausfüllen, aber nicht anlegen oder verschieben.
+* Formular-JavaScript (Berechnungen, Formatierungen, Plausibilitätsprüfungen) wird nicht ausgeführt – die
+  verwendete PDFium-Ausgabe enthält keine JavaScript-Engine. Reine XFA-Formulare (Adobe LiveCycle) werden nicht
+  unterstützt; Formulare mit XFA und AcroForm-Fallback funktionieren über den AcroForm-Teil.
+* Kontrollkästchen und Auswahlfelder werden sofort übernommen; Rückgängig gilt dort nicht (nur bei Texteingaben im Feld).
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.
 
