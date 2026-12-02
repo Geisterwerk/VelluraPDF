@@ -22,8 +22,9 @@ jobs:
         include:
           - { rid: win-x64,     os: windows-latest }
           - { rid: linux-x64,   os: ubuntu-latest }
-          - { rid: osx-arm64,   os: macos-latest }
-          - { rid: osx-x64,     os: macos-latest }
+          # macOS wird auf Linux cross-gebaut: macOS-Runner sind oft stundenlang nicht verfügbar.
+          - { rid: osx-arm64,   os: ubuntu-latest }
+          - { rid: osx-x64,     os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -39,7 +40,7 @@ jobs:
           echo "Version: $v"
 
       - name: Tests
-        if: matrix.rid != 'osx-x64'
+        if: ${{ !startsWith(matrix.rid, 'osx') }}
         run: dotnet test VelluraPdf.sln -c Release
 
       - name: Veröffentlichen (self-contained)
@@ -63,7 +64,7 @@ jobs:
           if ($numeric -ne $env:VERSION) { Rename-Item "artifacts/VelluraPDF-$numeric-win-x64-setup.exe" "VelluraPDF-$env:VERSION-win-x64-setup.exe" }
 
       - name: Paket Linux (tar.gz)
-        if: runner.os == 'Linux'
+        if: matrix.rid == 'linux-x64'
         run: |
           name="VelluraPDF-$VERSION-linux-x64"
           mkdir -p "staging/$name" artifacts
@@ -75,7 +76,7 @@ jobs:
           tar -C staging -czf "artifacts/$name.tar.gz" "$name"
 
       - name: Paket macOS (.app als ZIP)
-        if: runner.os == 'macOS'
+        if: startsWith(matrix.rid, 'osx')
         run: |
           app="staging/VelluraPDF.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" artifacts
@@ -83,8 +84,15 @@ jobs:
           sed "s/__VERSION__/${VERSION%%-*}/g" build/macos/Info.plist > "$app/Contents/Info.plist"
           cp src/VelluraPdf.App/Assets/vellura.icns "$app/Contents/Resources/"
           chmod +x "$app/Contents/MacOS/VelluraPDF"
-          codesign --force --deep --sign - "$app"   # Ad-hoc-Signatur (nötig auf Apple Silicon), nicht notarisiert
-          ditto -c -k --keepParent "$app" "artifacts/VelluraPDF-$VERSION-${{ matrix.rid }}.zip"
+          # Ad-hoc-Signatur des ganzen Bundles (Apple Silicon startet nur signierte Programme); nicht notarisiert.
+          # rcodesign (MPL-2.0) signiert auf Linux; Version und Prüfsumme sind fest vorgegeben.
+          rc=apple-codesign-0.29.0-x86_64-unknown-linux-musl
+          curl -sSLf -o /tmp/rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/$rc.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  /tmp/rc.tgz" | sha256sum -c -
+          tar -xzf /tmp/rc.tgz -C /tmp
+          /tmp/$rc/rcodesign sign "$app"
+          /tmp/$rc/rcodesign verify "$app/Contents/MacOS/VelluraPDF"
+          (cd staging && zip -r -y -q "../artifacts/VelluraPDF-$VERSION-${{ matrix.rid }}.zip" VelluraPDF.app)
 
       - uses: actions/upload-artifact@v7
         with:
