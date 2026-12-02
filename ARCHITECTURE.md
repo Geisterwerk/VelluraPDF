@@ -64,6 +64,17 @@ Cache-Schlüssel, das alte Bild bleibt bis dahin als Platzhalter). Feldwerte geh
 Unter Windows darf ein Buchstaben-`KeyDown` nicht als verarbeitet gelten, sonst unterdrückt Avalonia das Zeichen
 (`WM_CHAR`) – deshalb sperrt die Ansicht bei Feldfokus nur die Werkzeug-Kürzel.
 
+**Drucken** arbeitet immer mit einer **Druckfassung** (`IPdfDocument.CreatePrintCopy`): eine unverschlüsselte Kopie
+der gewählten Seiten im Speicher, in der Formularfelder und druckbare Anmerkungen fest im Seiteninhalt stehen
+(`FPDFPage_Flatten`; fehlende Feld-Erscheinungsbilder erzeugt vorher eine Formularumgebung auf der Kopie). Nötig,
+weil PDFium beim GDI-Druck keine Formularfelder zeichnet; außerdem bleibt so die Feld-Hervorhebung der Ansicht weg.
+*Windows* (`WindowsPrintService`): `PrintDlgEx` liefert Drucker-Gerätekontext, Seiten und Kopien; `StartDoc`/`EndDoc`
+laufen im UI-Thread (z. B. „Microsoft Print to PDF“ fragt dort nach dem Dateinamen), die Seiten zeichnet der Worker
+vektoriell mit `FPDF_RenderPage`. Lage auf dem Papier berechnet `PrintLayout` (Core, testbar): Querformat auf
+Hochformatpapier wird gedreht, Originalgröße wenn sie in den bedruckbaren Bereich passt, sonst verkleinert, mittig.
+*Linux/macOS* (`CupsPrintService`): Drucker aus `lpstat`, eigener Dialog, die Druckfassung geht als temporäre
+PDF-Datei an `lp -o fit-to-page` und wird danach gelöscht.
+
 **Bilder und Text** werden dagegen fester Seiteninhalt (Seitenobjekte, `FPDFPage_GenerateContent`). Rückgängig entfernt
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die
 App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate.
@@ -121,6 +132,8 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Formular-JavaScript (Berechnungen, Formatierungen, Plausibilitätsprüfungen) wird nicht ausgeführt – die
   verwendete PDFium-Ausgabe enthält keine JavaScript-Engine. Reine XFA-Formulare (Adobe LiveCycle) werden nicht
   unterstützt; Formulare mit XFA und AcroForm-Fallback funktionieren über den AcroForm-Teil.
+* Drucken: Der Windows-Druckdialog zeigt keine Seitenvorschau. Der CUPS-Weg (Linux/macOS) ist nur mit Attrappen
+  getestet, nicht an einem echten Linux- oder Mac-Drucker.
 * Kontrollkästchen und Auswahlfelder werden sofort übernommen; Rückgängig gilt dort nicht (nur bei Texteingaben im Feld).
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.

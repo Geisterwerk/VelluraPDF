@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using VelluraPdf.Core;
 using VelluraPdf.Engine;
 using VelluraPdf.Engine.Pdfium;
 
@@ -117,4 +118,46 @@ public sealed partial class PrintTests : IDisposable
     [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DeleteObject(nint obj);
     [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DeleteDC(nint dc);
     [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GdiFlush();
+}
+
+public sealed class PrintLayoutTests
+{
+    // A4 bei 600 dpi: 4960 × 7016, bedruckbar mit 100 px Rand
+    private static readonly PaperMetrics A4 = new(4960, 7016, 100, 100, 4760, 6816, 600, 600);
+
+    [Fact]
+    public void A4_page_shrinks_slightly_into_printable_area_and_stays_centered()
+    {
+        var p = PrintLayout.Place(595.28, 841.89, A4);
+        Assert.False(p.Rotate);
+        Assert.InRange(p.Width, 4755, 4760); // durch die Breite begrenzt
+        Assert.InRange(p.Height, 6725, 6740);
+        Assert.Equal(0, p.X);
+        Assert.InRange(p.Y + 100 + p.Height / 2, 3505, 3511); // senkrecht mittig auf dem Blatt
+    }
+
+    [Fact]
+    public void Small_page_keeps_size_and_is_centered_on_paper()
+    {
+        var p = PrintLayout.Place(297.64, 419.53, A4); // A6
+        Assert.False(p.Rotate);
+        Assert.InRange(p.Width, 2475, 2485);
+        Assert.InRange(p.X + 100 + p.Width / 2, 2475, 2485); // Mitte des Blatts
+    }
+
+    [Fact]
+    public void Landscape_page_is_rotated_on_portrait_paper()
+    {
+        var p = PrintLayout.Place(841.89, 595.28, A4);
+        Assert.True(p.Rotate);
+        Assert.True(p.Height > p.Width);
+    }
+
+    [Fact]
+    public void Oversized_page_is_shrunk_to_printable_area()
+    {
+        var p = PrintLayout.Place(1190.55, 1683.78, A4); // A2
+        Assert.True(p.Width <= 4760 && p.Height <= 6816);
+        Assert.InRange(p.Width, 4755, 4760);
+    }
 }

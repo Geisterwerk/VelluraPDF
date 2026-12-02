@@ -88,13 +88,13 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
         }
     }
 
-    public void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height)
+    public void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Drucken über GDI gibt es nur unter Windows.");
         lock (Pdfium.Sync)
         {
             var page = LoadPage(index);
-            try { Native.FPDF_RenderPage(hdc, page, x, y, width, height, 0, Native.FPDF_ANNOT | Native.FPDF_PRINTING); }
+            try { Native.FPDF_RenderPage(hdc, page, x, y, width, height, rotate ? 1 : 0, Native.FPDF_ANNOT | Native.FPDF_PRINTING); }
             finally { Native.FPDF_ClosePage(page); }
         }
     }

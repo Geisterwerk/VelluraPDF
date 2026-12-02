@@ -103,8 +103,11 @@ public interface IPrintDocument : IDisposable
     int PageCount { get; }
     /// <summary>Seitengröße in Punkten, Drehung berücksichtigt.</summary>
     (double Width, double Height) PageSize(int index);
-    /// <summary>Nur Windows: Seite vektoriell in einen GDI-Gerätekontext (Drucker) zeichnen; Rechteck in Gerätepixeln.</summary>
-    void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height);
+    /// <summary>
+    /// Nur Windows: Seite vektoriell in einen GDI-Gerätekontext (Drucker) zeichnen; Rechteck in Gerätepixeln.
+    /// <paramref name="rotate"/>: um 90° im Uhrzeigersinn gedreht (Querformat auf Hochformatpapier).
+    /// </summary>
+    void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false);
     /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS).</summary>
     void SaveAs(string path);
 }

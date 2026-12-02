@@ -17,6 +17,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public DocumentSession<Bitmap> Session { get; }
     public IDialogService? Dialogs { get; set; }
+    public Services.Printing.IPrintService? Printing { get; set; }
     public IViewport? Viewport { get; set; }
     /// <summary>Von der Ansicht gesetzt: aktuell markierte Miniaturen.</summary>
     public Func<IReadOnlyList<int>>? SelectedPages { get; set; }
@@ -267,6 +268,32 @@ public sealed partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private async Task Save() => await SaveToAsync(null);
+
+    [RelayCommand]
+    private async Task Print()
+    {
+        if (!HasDocument || Printing is null || Session.IsSaving || _printing) return;
+        _printing = true;
+        var request = new PrintRequest(Session.DisplayName, Session.Pages.Count, CurrentPage, Session.WithPrintCopyAsync,
+            new Progress<string>(s => StatusText = s));
+        try
+        {
+            var outcome = await Printing.PrintAsync(request);
+            StatusText = outcome == Services.Printing.PrintOutcome.Printed ? "Druckauftrag gesendet" : "Drucken abgebrochen";
+        }
+        catch (Services.Printing.PrintException e)
+        {
+            StatusText = "Drucken fehlgeschlagen";
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Drucken fehlgeschlagen", e.Message);
+        }
+        finally
+        {
+            _printing = false;
+            FormRepainted?.Invoke(); // die Druckfassung übernimmt eine laufende Feldeingabe
+        }
+    }
+
+    private bool _printing;
 
     [RelayCommand]
     private async Task SaveAs()

@@ -19,6 +19,7 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
 - **Zusammenführen:** mehrere PDFs auf einmal öffnen oder ablegen ergibt ein neues Dokument; weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
 - **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
+- **Drucken:** Windows mit dem System-Druckdialog (Drucker, Seiten, Kopien); die Seiten gehen vektoriell an den Drucker, Querformat wird automatisch gedreht, zu große Seiten passend verkleinert. Ausgefüllte Formularfelder und Anmerkungen werden mitgedruckt. Unter Linux und macOS eigener Dialog und Ausgabe über CUPS (`lp`)
 - **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
 - **Robust:** beschädigte PDFs werden repariert, passwortgeschützte Dokumente per Dialog geöffnet, verständliche Fehlermeldungen
 - **Zuletzt geöffnet:** Liste auf dem Startbildschirm und in der Titelleiste; jede Datei öffnet wieder auf der zuletzt gelesenen Seite
@@ -66,6 +67,7 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 | Aktion | Kürzel |
 |---|---|
 | Öffnen / Speichern / Speichern unter / Schließen | Strg+O / Strg+S / Strg+Umschalt+S / Strg+W |
+| Drucken | Strg+P |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
 | Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |
 | Erste / letzte Seite | Strg+Pos1 / Strg+Ende |
@@ -98,6 +100,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Installer und Releases (Windows-Installer, Linux-Paket, macOS-App) per GitHub Actions
 - [x] Update auf Avalonia 12
 - [x] Formulare (AcroForm) ausfüllen
+- [x] Drucken
 
 ## Lizenz
 

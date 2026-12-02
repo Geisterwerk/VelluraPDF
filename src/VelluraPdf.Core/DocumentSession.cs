@@ -266,6 +266,28 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         return result;
     }
 
+    // ------------------------------------------------------------------ Drucken
+    /// <summary>
+    /// Druckfassung der Seiten im Worker erzeugen, <paramref name="work"/> darauf ausführen (ebenfalls im Worker,
+    /// z. B. an den Drucker senden) und wieder freigeben. Laufende Feldeingaben werden dabei übernommen.
+    /// </summary>
+    public async Task WithPrintCopyAsync(IReadOnlyList<int> pages, Action<IPrintDocument> work)
+    {
+        if (Document is not { } doc) throw new InvalidOperationException("Kein Dokument geöffnet.");
+        await Worker.Run(WorkPriority.Edit, () =>
+        {
+            using var copy = doc.CreatePrintCopy(pages);
+            work(copy);
+        });
+        if (doc == Document && FormFocused)
+        {
+            FormFocused = false;
+            if (_formFocusPage is { } fp) Render.InvalidatePage(fp);
+            _formFocusPage = null;
+            StateChanged?.Invoke();
+        }
+    }
+
     public async Task<IReadOnlyList<PdfRect>> GetTextRectsAsync(int page, PdfPoint from, PdfPoint to)
     {
         if (Document is not { } doc) return [];

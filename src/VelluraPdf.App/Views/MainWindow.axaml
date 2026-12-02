@@ -21,6 +21,7 @@
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
     <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
@@ -100,6 +101,9 @@
         </Button>
         <Button Classes="icon" Command="{Binding SaveAsCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern unter … (Strg+Umschalt+S)">
           <mi:MaterialIcon Kind="ContentSaveEditOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding PrintCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Drucken (Strg+P)">
+          <mi:MaterialIcon Kind="PrinterOutline" />
         </Button>
         <Separator Classes="vertical" />
         <Button Classes="icon" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding UndoTip}">

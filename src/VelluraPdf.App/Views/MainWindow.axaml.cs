@@ -95,6 +95,7 @@ public partial class MainWindow : Window
         _vm = DataContext as MainViewModel;
         if (_vm is null) return;
         _vm.Dialogs = new DialogService(this);
+        _vm.Printing = Services.Printing.PrintServices.Create(this);
         _vm.SelectedPages = () => ThumbList.Selection.SelectedIndexes.Order().ToList();
         _vm.FocusSearchRequested += () => Dispatcher.UIThread.Post(() => { SearchBox.Focus(); SearchBox.SelectAll(); });
         _vm.PropertyChanged += (_, args) =>
