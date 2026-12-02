@@ -274,7 +274,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (!HasDocument || Printing is null || Session.IsSaving || _printing) return;
         _printing = true;
-        var request = new PrintRequest(Session.DisplayName, Session.Pages.Count, CurrentPage, Session.WithPrintCopyAsync,
+        var request = new PrintRequest(Session.DisplayName, Session.Pages.Count, CurrentPage, Session.CreatePrintCopyAsync,
             new Progress<string>(s => StatusText = s));
         try
         {

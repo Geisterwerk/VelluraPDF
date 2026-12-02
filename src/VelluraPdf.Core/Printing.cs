@@ -35,6 +35,6 @@ public sealed record PrintRequest(
     string Title,
     int PageCount,
     int CurrentPage,
-    /// <summary>Druckfassung der Seiten (0-basiert, aufsteigend) im Worker erzeugen und darauf arbeiten.</summary>
-    Func<IReadOnlyList<int>, Action<VelluraPdf.Engine.IPrintDocument>, Task> WithPrintCopy,
+    /// <summary>Druckfassung aller Seiten erzeugen (gehört danach dem Aufrufer, der sie freigibt).</summary>
+    Func<Task<VelluraPdf.Engine.IPrintDocument>> CreateCopy,
     IProgress<string> Status);

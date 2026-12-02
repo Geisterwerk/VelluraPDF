@@ -97,7 +97,7 @@ public interface IPdfDocument : IDisposable
     FormResult FormKillFocus();
 }
 
-/// <summary>Druckfassung eines Dokuments (siehe <see cref="IPdfDocument.CreatePrintCopy"/>). Nicht threadsicher.</summary>
+/// <summary>Druckfassung eines Dokuments (siehe <see cref="IPdfDocument.CreatePrintCopy"/>). Threadsicher; Dispose erst, wenn nichts mehr darauf arbeitet.</summary>
 public interface IPrintDocument : IDisposable
 {
     int PageCount { get; }
@@ -108,8 +108,10 @@ public interface IPrintDocument : IDisposable
     /// <paramref name="rotate"/>: um 90° im Uhrzeigersinn gedreht (Querformat auf Hochformatpapier).
     /// </summary>
     void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height, bool rotate = false);
-    /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS).</summary>
-    void SaveAs(string path);
+    /// <summary>Druckbild als Rasterbild für die Vorschau (Maßstab: Pixel je Punkt), wahlweise um 90° gedreht.</summary>
+    RasterImage Render(int index, double scale, bool rotate = false);
+    /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS), wahlweise nur ausgewählte Seiten.</summary>
+    void SaveAs(string path, IReadOnlyList<int>? pages = null);
 }
 
 public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox, ListBox, Text, Signature }

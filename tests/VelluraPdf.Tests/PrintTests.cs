@@ -104,6 +104,44 @@ public sealed partial class PrintTests : IDisposable
         Assert.Equal(5, doc.PageCount);
     }
 
+    [Fact]
+    public void Preview_shows_form_values_and_can_be_rotated()
+    {
+        using var doc = _engine.Open(TestPdf.CreateForm(_tmp.File("f.pdf"))).Document;
+        var name = doc.GetFormFields(0).Single(f => f.Name == "Name").Bounds;
+        var at = new PdfPoint(TestPdf.FormLayout.Name.X, TestPdf.FormLayout.Name.Y);
+        doc.FormMouse(0, FormMouseAction.Down, at, FormModifiers.None);
+        doc.FormMouse(0, FormMouseAction.Up, at, FormModifiers.None);
+        doc.FormText("Vorschau");
+
+        using var print = doc.CreatePrintCopy([0]);
+        var img = print.Render(0, 2);
+        Assert.Equal((1190, 1684), (img.Width, img.Height));
+        Assert.True(Dark(img.Pixels, img.Width, new PdfRect(name.X0 + 3, name.Y0 + 3, name.X1 - 3, name.Y1 - 3), 2) > 100, "Feldwert fehlt in der Vorschau");
+        var rotated = print.Render(0, 1, rotate: true);
+        Assert.Equal((842, 595), (rotated.Width, rotated.Height));
+    }
+
+    [Fact]
+    public void Print_copy_saves_a_page_subset_flattened()
+    {
+        using var doc = _engine.Open(TestPdf.Create(_tmp.File("a.pdf"), 5)).Document;
+        using var print = doc.CreatePrintCopy([0, 1, 2, 3, 4]);
+        var path = _tmp.File("teil.pdf");
+        print.SaveAs(path, [1, 3]);
+        using var saved = _engine.Open(path).Document;
+        Assert.Equal(2, saved.PageCount);
+        Assert.NotEmpty(saved.Search(0, "SuchwortX"));
+        Assert.Equal(5, print.PageCount);
+
+        using var form = _engine.Open(TestPdf.CreateForm(_tmp.File("f.pdf"))).Document;
+        using var formPrint = form.CreatePrintCopy([0]);
+        var flat = _tmp.File("flach.pdf");
+        formPrint.SaveAs(flat, [0]);
+        using var flatDoc = _engine.Open(flat).Document;
+        Assert.Empty(flatDoc.GetFormFields(0));
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct BITMAPINFOHEADER
     {
