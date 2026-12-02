@@ -36,8 +36,9 @@ internal static unsafe partial class Native
     public const int FPDF_ERR_SUCCESS = 0, FPDF_ERR_UNKNOWN = 1, FPDF_ERR_FILE = 2, FPDF_ERR_FORMAT = 3,
         FPDF_ERR_PASSWORD = 4, FPDF_ERR_SECURITY = 5, FPDF_ERR_PAGE = 6;
     public const int FPDFBitmap_BGRA = 4;
-    public const int FPDF_ANNOT = 0x01;
-    public const uint FPDF_NO_INCREMENTAL = 2;
+    public const int FPDF_ANNOT = 0x01, FPDF_PRINTING = 0x800;
+    public const uint FPDF_NO_INCREMENTAL = 2, FPDF_REMOVE_SECURITY = 3;
+    public const int FLAT_PRINT = 1, FLATTEN_FAIL = 0;
 
     [LibraryImport(Lib)] public static partial void FPDF_InitLibrary();
     [LibraryImport(Lib)] public static partial CULong FPDF_GetLastError();
@@ -60,6 +61,9 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial void FPDFBitmap_FillRect(nint bitmap, int left, int top, int width, int height, uint color);
     [LibraryImport(Lib)] public static partial void FPDFBitmap_Destroy(nint bitmap);
     [LibraryImport(Lib)] public static partial void FPDF_RenderPageBitmap(nint bitmap, nint page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);
+    [LibraryImport(Lib)] public static partial int FPDFPage_Flatten(nint page, int flag);
+    /// <summary>Nur in Windows-Builds von PDFium vorhanden (GDI).</summary>
+    [LibraryImport(Lib)] public static partial void FPDF_RenderPage(nint hdc, nint page, int startX, int startY, int sizeX, int sizeY, int rotate, int flags);
     [LibraryImport(Lib)] public static partial int FPDF_PageToDevice(nint page, int startX, int startY, int sizeX, int sizeY, int rotate, double pageX, double pageY, int* deviceX, int* deviceY);
 
     [LibraryImport(Lib)] public static partial nint FPDFText_LoadPage(nint page);

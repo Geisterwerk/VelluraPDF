@@ -1,0 +1,120 @@
+using System.Runtime.InteropServices;
+using VelluraPdf.Engine;
+using VelluraPdf.Engine.Pdfium;
+
+namespace VelluraPdf.Tests;
+
+/// <summary>Druckausgabe (GDI) – geprüft über einen Speicher-Gerätekontext statt eines echten Druckers.</summary>
+public sealed partial class PrintTests : IDisposable
+{
+    private readonly TempDir _tmp = new();
+    private readonly PdfiumEngine _engine = new();
+
+    public void Dispose() => _tmp.Dispose();
+
+    /// <summary>Seite in einen 32-Bit-DIB zeichnen und die BGRA-Pixel zurückgeben.</summary>
+    private static unsafe byte[] PrintToBitmap(IPrintDocument doc, int page, int width, int height)
+    {
+        var dc = CreateCompatibleDC(0);
+        var info = new BITMAPINFOHEADER { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
+        void* bits;
+        var bmp = CreateDIBSection(dc, &info, 0, &bits, 0, 0);
+        var old = SelectObject(dc, bmp);
+        try
+        {
+            new Span<byte>(bits, width * height * 4).Fill(0xFF);
+            doc.RenderToDeviceContext(page, dc, 0, 0, width, height);
+            GdiFlush();
+            return new Span<byte>(bits, width * height * 4).ToArray();
+        }
+        finally
+        {
+            SelectObject(dc, old);
+            DeleteObject(bmp);
+            DeleteDC(dc);
+        }
+    }
+
+    private static int Dark(byte[] px, int width, PdfRect area, double scale)
+    {
+        int n = 0;
+        for (int y = (int)(area.Y0 * scale); y < (int)(area.Y1 * scale); y++)
+            for (int x = (int)(area.X0 * scale); x < (int)(area.X1 * scale); x++)
+            {
+                int i = (y * width + x) * 4;
+                if (px[i] < 128 && px[i + 1] < 128 && px[i + 2] < 128) n++;
+            }
+        return n;
+    }
+
+    [Fact]
+    public void Page_content_is_printed()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var doc = _engine.Open(TestPdf.Create(_tmp.File("a.pdf"), 2)).Document;
+        using var print = doc.CreatePrintCopy([0, 1]);
+        Assert.Equal(2, print.PageCount);
+        Assert.Equal((595, 842), print.PageSize(0));
+        var px = PrintToBitmap(print, 0, 1190, 1684); // Maßstab 2
+        Assert.True(Dark(px, 1190, new PdfRect(72, 85, 300, 105), 2) > 200, "Text der Seite fehlt");
+        Assert.Equal(0, Dark(px, 1190, new PdfRect(72, 300, 500, 700), 2));
+    }
+
+    [Fact]
+    public void Filled_form_values_are_printed_without_highlight()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var doc = _engine.Open(TestPdf.CreateForm(_tmp.File("f.pdf"))).Document;
+        var fields = doc.GetFormFields(0);
+        PdfRect Inner(string name) { var b = fields.Single(f => f.Name == name).Bounds; return new PdfRect(b.X0 + 3, b.Y0 + 3, b.X1 - 3, b.Y1 - 3); }
+        void Click((double X, double Y) p)
+        {
+            doc.FormMouse(0, FormMouseAction.Down, new PdfPoint(p.X, p.Y), FormModifiers.None);
+            doc.FormMouse(0, FormMouseAction.Up, new PdfPoint(p.X, p.Y), FormModifiers.None);
+        }
+        Click(TestPdf.FormLayout.Zustimmung);
+        Click(TestPdf.FormLayout.Name);
+        doc.FormText("Gedruckt"); // noch im Feld – die Druckfassung übernimmt die Eingabe
+
+        using var print = doc.CreatePrintCopy([0]);
+        var px = PrintToBitmap(print, 0, 1190, 1684);
+        Assert.True(Dark(px, 1190, Inner("Name"), 2) > 100, "Feldwert fehlt im Druck");
+        Assert.True(Dark(px, 1190, Inner("Zustimmung"), 2) > 30, "Häkchen fehlt im Druck");
+        Assert.True(Dark(px, 1190, Inner("Land"), 2) > 100, "Vorbelegter Wert ohne Erscheinungsbild fehlt im Druck");
+        // Keine Feld-Hervorhebung: rechts im leeren Teil des Namensfelds bleibt es weiß.
+        var name = fields.Single(f => f.Name == "Name").Bounds;
+        int i = ((int)(name.Y0 + name.Y1) * 1190 + (int)((name.X1 - 20) * 2)) * 4;
+        Assert.True(px[i] > 240 && px[i + 1] > 240 && px[i + 2] > 240, $"Hintergrund nicht weiß: {px[i]},{px[i + 1]},{px[i + 2]}");
+        // Das Original bleibt ein bedienbares Formular.
+        Assert.Equal("Gedruckt", doc.GetFormFields(0).Single(f => f.Name == "Name").Value);
+    }
+
+    [Fact]
+    public void Print_copy_contains_only_selected_pages_and_is_unencrypted()
+    {
+        using var doc = _engine.Open(TestPdf.Create(_tmp.File("geheim.pdf"), 5, password: "pw"), "pw").Document;
+        using var print = doc.CreatePrintCopy([1, 3]);
+        Assert.Equal(2, print.PageCount);
+        var path = _tmp.File("druck.pdf");
+        print.SaveAs(path);
+        using var saved = _engine.Open(path).Document; // ohne Passwort lesbar
+        Assert.Equal(2, saved.PageCount);
+        Assert.NotEmpty(saved.Search(0, "SuchwortX")); // Seite 2 (ungerade Marker)
+        Assert.Equal(5, doc.PageCount);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BITMAPINFOHEADER
+    {
+        public int Size, Width, Height;
+        public short Planes, BitCount;
+        public int Compression, SizeImage, XPelsPerMeter, YPelsPerMeter, ClrUsed, ClrImportant;
+    }
+
+    [LibraryImport("gdi32.dll")] private static partial nint CreateCompatibleDC(nint dc);
+    [LibraryImport("gdi32.dll")] private static unsafe partial nint CreateDIBSection(nint dc, BITMAPINFOHEADER* info, uint usage, void** bits, nint section, uint offset);
+    [LibraryImport("gdi32.dll")] private static partial nint SelectObject(nint dc, nint obj);
+    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DeleteObject(nint obj);
+    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DeleteDC(nint dc);
+    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GdiFlush();
+}

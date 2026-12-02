@@ -255,6 +255,18 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
+    public IPrintDocument CreatePrintCopy(IReadOnlyList<int> pages)
+    {
+        lock (Pdfium.Sync)
+        {
+            ReleaseFormPage(); // laufende Feldeingabe übernehmen
+            var keep = CheckIndices(pages);
+            using var ms = new MemoryStream();
+            PdfStreamWriter.Save(Doc, ms, Native.FPDF_REMOVE_SECURITY);
+            return PdfiumPrintCopy.Load(ms.ToArray(), keep);
+        }
+    }
+
     public IReadOnlyList<PdfRect> Search(int pageIndex, string query)
     {
         if (string.IsNullOrEmpty(query)) return [];

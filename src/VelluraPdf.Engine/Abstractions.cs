@@ -68,6 +68,12 @@ public interface IPdfDocument : IDisposable
     /// <summary>Entfernt zuvor eingefügte Seitenobjekte (Rückgängig).</summary>
     void RemovePageObjects(int pageIndex, PageObjectRange range);
 
+    /// <summary>
+    /// Unabhängige Druckfassung der Seiten <paramref name="pages"/> (aufsteigend): unverschlüsselt, Formularfelder und
+    /// druckbare Anmerkungen fest in den Seiteninhalt eingebrannt, laufende Feldeingaben übernommen.
+    /// </summary>
+    IPrintDocument CreatePrintCopy(IReadOnlyList<int> pages);
+
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
 
@@ -89,6 +95,18 @@ public interface IPdfDocument : IDisposable
     string FormSelectedText();
     /// <summary>Fokus vom Feld nehmen; eine laufende Eingabe wird dabei übernommen.</summary>
     FormResult FormKillFocus();
+}
+
+/// <summary>Druckfassung eines Dokuments (siehe <see cref="IPdfDocument.CreatePrintCopy"/>). Nicht threadsicher.</summary>
+public interface IPrintDocument : IDisposable
+{
+    int PageCount { get; }
+    /// <summary>Seitengröße in Punkten, Drehung berücksichtigt.</summary>
+    (double Width, double Height) PageSize(int index);
+    /// <summary>Nur Windows: Seite vektoriell in einen GDI-Gerätekontext (Drucker) zeichnen; Rechteck in Gerätepixeln.</summary>
+    void RenderToDeviceContext(int index, nint hdc, int x, int y, int width, int height);
+    /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS).</summary>
+    void SaveAs(string path);
 }
 
 public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox, ListBox, Text, Signature }
