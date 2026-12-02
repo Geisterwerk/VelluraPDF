@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:VelluraPdf.App.ViewModels"
              xmlns:c="using:VelluraPdf.App.Controls"
+             xmlns:app="using:VelluraPdf.App"
              xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="VelluraPdf.App.Views.DocumentView"
              x:DataType="vm:MainViewModel">
@@ -10,6 +11,82 @@
                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Visible">
       <c:PageCanvas x:Name="Canvas" HorizontalAlignment="Left" VerticalAlignment="Top" />
     </ScrollViewer>
+
+    <!-- Schwebende Werkzeugleiste für Anmerkungen -->
+    <Border Classes="floating" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Padding="5"
+            IsVisible="{Binding HasDocument}">
+      <StackPanel Spacing="2">
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="Auswählen und verschieben (V)"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Select}}">
+          <mi:MaterialIcon Kind="CursorDefaultOutline" />
+        </Button>
+        <Separator Classes="horizontal" />
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Highlight}" ToolTip.Tip="Text markieren (H)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Highlight}}">
+          <mi:MaterialIcon Kind="Marker" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Underline}" ToolTip.Tip="Unterstreichen (U)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Underline}}">
+          <mi:MaterialIcon Kind="FormatUnderline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.StrikeOut}" ToolTip.Tip="Durchstreichen (S)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.StrikeOut}}">
+          <mi:MaterialIcon Kind="FormatStrikethrough" />
+        </Button>
+        <Separator Classes="horizontal" />
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Rectangle}" ToolTip.Tip="Rechteck (R)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Rectangle}}">
+          <mi:MaterialIcon Kind="RectangleOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" ToolTip.Tip="Ellipse (E)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ellipse}}">
+          <mi:MaterialIcon Kind="EllipseOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" ToolTip.Tip="Freihand zeichnen (P)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ink}}">
+          <mi:MaterialIcon Kind="Draw" />
+        </Button>
+        <Separator Classes="horizontal" />
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Note}" ToolTip.Tip="Notiz / Kommentar (N)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Note}}">
+          <mi:MaterialIcon Kind="CommentTextOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FreeText}" ToolTip.Tip="Freitext (T)" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.FreeText}}">
+          <mi:MaterialIcon Kind="FormatText" />
+        </Button>
+        <Separator Classes="horizontal" />
+        <Button Classes="icon" ToolTip.Tip="Farbe und Strichstärke" IsEnabled="{Binding CanEdit}">
+          <Ellipse Width="18" Height="18" Fill="{Binding CurrentColor, Converter={x:Static app:Converters.HexToBrush}}"
+                   Stroke="{DynamicResource DividerBrush}" StrokeThickness="1" />
+          <Button.Flyout>
+            <Flyout Placement="RightEdgeAlignedTop">
+              <StackPanel Spacing="10" Margin="2">
+                <TextBlock Text="Farbe" FontSize="12" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{x:Static vm:MainViewModel.Palette}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Width="180" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ColorChoice">
+                      <Button Classes="swatch" Margin="2" Background="{Binding Brush}" ToolTip.Tip="{Binding Name}"
+                              Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SetColorCommand}"
+                              CommandParameter="{Binding Hex}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Strichstärke" FontSize="12" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="Fein" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />
+                  <Button Content="Mittel" Command="{Binding SetLineWidthCommand}" CommandParameter="2" />
+                  <Button Content="Kräftig" Command="{Binding SetLineWidthCommand}" CommandParameter="4" />
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Border>
 
     <!-- Schwebende Navigations- und Zoomleiste -->
     <Border Classes="floating" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22"

@@ -33,6 +33,11 @@ public sealed class PageCanvas : Control
     public double RenderScaling { get; set; } = 1;
     public IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> Hits { get; set; } = new Dictionary<int, IReadOnlyList<PdfRect>>();
     public (int Page, int Index)? ActiveHit { get; set; }
+    /// <summary>Entstehende bzw. verschobene Anmerkung (Anzeige-Koordinaten der Seite).</summary>
+    public (int Page, Annotation Shape)? Preview { get; set; }
+    /// <summary>Rahmen der ausgewählten Anmerkung.</summary>
+    public (int Page, PdfRect Bounds)? Selection { get; set; }
+    public IBrush SelectionBrush { get; set; } = Brushes.MediumSlateBlue;
 
     public IReadOnlyList<PageInfo> Pages => _pages;
     public double Zoom => _zoom;
@@ -112,6 +117,64 @@ public sealed class PageCanvas : Control
                     ctx.DrawRectangle(ActiveHit == (i, k) ? ActiveHitBrush : HitBrush, null, new RoundedRect(hr, 2));
                 }
             }
+
+            if (Preview is { } pv && pv.Page == i) DrawShape(ctx, r, pv.Shape);
+            if (Selection is { } sel && sel.Page == i)
+            {
+                double s = Scale;
+                var b = sel.Bounds;
+                var box = new Rect(r.X + b.X0 * s, r.Y + b.Y0 * s, Math.Max(b.Width * s, 1), Math.Max(b.Height * s, 1)).Inflate(4);
+                ctx.DrawRectangle(null, new Pen(SelectionBrush, 1.5, new DashStyle([4, 3], 0)), new RoundedRect(box, 3));
+            }
+        }
+    }
+
+    /// <summary>Vektor-Vorschau einer Anmerkung, solange sie gezeichnet oder verschoben wird.</summary>
+    private void DrawShape(DrawingContext ctx, Rect page, Annotation a)
+    {
+        double s = Scale;
+        Point P(double x, double y) => new(page.X + x * s, page.Y + y * s);
+        Rect R(PdfRect q) => new(P(q.X0, q.Y0), P(q.X1, q.Y1));
+        var color = Color.FromRgb(a.Color.R, a.Color.G, a.Color.B);
+        var pen = new Pen(new SolidColorBrush(color), Math.Max(1, a.LineWidth * s), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        switch (a.Kind)
+        {
+            case AnnotationKind.Highlight:
+                var fill = new SolidColorBrush(color, 0.4);
+                foreach (var q in a.Quads ?? []) ctx.DrawRectangle(fill, null, R(q));
+                break;
+            case AnnotationKind.Underline or AnnotationKind.StrikeOut:
+                var thin = new Pen(new SolidColorBrush(color), Math.Max(1, s));
+                foreach (var q in a.Quads ?? [])
+                {
+                    double y = a.Kind == AnnotationKind.Underline ? q.Y1 : (q.Y0 + q.Y1) / 2;
+                    ctx.DrawLine(thin, P(q.X0, y), P(q.X1, y));
+                }
+                break;
+            case AnnotationKind.Rectangle:
+                ctx.DrawRectangle(null, pen, R(a.Bounds));
+                break;
+            case AnnotationKind.Ellipse:
+                var e = R(a.Bounds);
+                ctx.DrawEllipse(null, pen, e.Center, e.Width / 2, e.Height / 2);
+                break;
+            case AnnotationKind.Ink:
+                foreach (var stroke in a.Strokes ?? [])
+                {
+                    if (stroke.Count == 0) continue;
+                    var geo = new StreamGeometry();
+                    using (var g = geo.Open())
+                    {
+                        g.BeginFigure(P(stroke[0].X, stroke[0].Y), false);
+                        foreach (var p in stroke.Skip(1)) g.LineTo(P(p.X, p.Y));
+                        g.EndFigure(false);
+                    }
+                    ctx.DrawGeometry(null, pen, geo);
+                }
+                break;
+            default:
+                ctx.DrawRectangle(new SolidColorBrush(color, 0.08), new Pen(new SolidColorBrush(color), 1, new DashStyle([4, 3], 0)), R(a.Bounds));
+                break;
         }
     }
 }

@@ -455,6 +455,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnOpened()
     {
         ResetSearch();
+        Tool = AnnotationTool.Select;
+        ResetAnnotations();
         WarningText = null;
         BuildThumbnails();
         Outline.Clear();
@@ -479,6 +481,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnClosed()
     {
         ResetSearch();
+        Tool = AnnotationTool.Select;
+        ResetAnnotations();
         Thumbnails.Clear();
         Outline.Clear();
         HasOutline = false;
@@ -490,6 +494,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnPagesChanged()
     {
         ResetSearch();
+        ResetAnnotationCacheKeepSelection();
         BuildThumbnails();
         PageCount = Session.Pages.Count;
         var keep = _keepPageAfterEdit;

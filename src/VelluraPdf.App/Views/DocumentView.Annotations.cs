@@ -1,0 +1,263 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using VelluraPdf.App.ViewModels;
+using VelluraPdf.Engine;
+
+namespace VelluraPdf.App.Views;
+
+/// <summary>Maus-Interaktion für Anmerkungen: auswählen, verschieben, zeichnen.</summary>
+public partial class DocumentView
+{
+    private enum Gesture { None, Move, Draw, Click }
+
+    private Gesture _gesture;
+    private int _gPage;
+    private PdfPoint _gStart, _gLast;
+    private Annotation? _moving;
+    private readonly List<PdfPoint> _ink = [];
+    private IReadOnlyList<PdfRect> _textRects = [];
+    private int _textRequest;
+
+    private void InitAnnotationInput()
+    {
+        Canvas.PointerPressed += OnCanvasPressed;
+        Canvas.PointerMoved += OnCanvasMoved;
+        Canvas.PointerReleased += OnCanvasReleased;
+        Canvas.PointerCaptureLost += (_, _) => CancelGesture();
+        Canvas.DoubleTapped += OnCanvasDoubleTapped;
+    }
+
+    private void OnAnnotationsChanged()
+    {
+        if (_vm?.SelectedAnnotation is { } s && _vm.FindAnnotation(s.Page, s.Id) is { } a)
+            Canvas.Selection = (s.Page, _moving is { } m && m.Id == a.Id ? Offset(a.Bounds, _gLast.X - _gStart.X, _gLast.Y - _gStart.Y) : a.Bounds);
+        else Canvas.Selection = null;
+        Canvas.SelectionBrush = (IBrush?)this.FindResource("AccentBrush") ?? Brushes.MediumSlateBlue;
+        Canvas.InvalidateVisual();
+    }
+
+    private void UpdateCursor()
+    {
+        Canvas.Cursor = _vm?.Tool switch
+        {
+            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => new Cursor(StandardCursorType.Ibeam),
+            AnnotationTool.Select or null => Cursor.Default,
+            _ => new Cursor(StandardCursorType.Cross),
+        };
+    }
+
+    /// <summary>Canvas-Punkt → (Seite, Anzeige-Koordinaten in Punkten), auf die Seite begrenzt.</summary>
+    private PdfPoint ToPagePoint(int page, Point p)
+    {
+        var r = Canvas.PageRect(page);
+        double s = Canvas.Scale;
+        var info = Canvas.Pages[page];
+        return new PdfPoint(Math.Clamp((p.X - r.X) / s, 0, info.Width), Math.Clamp((p.Y - r.Y) / s, 0, info.Height));
+    }
+
+    private int? PageUnder(Point p)
+    {
+        if (Canvas.Pages.Count == 0) return null;
+        int page = Canvas.PageAtY(p.Y);
+        return Canvas.PageRect(page).Contains(p) ? page : null;
+    }
+
+    private Annotation? HitTest(int page, PdfPoint p)
+    {
+        if (_vm is null) return null;
+        var list = _vm.AnnotationsOf(page);
+        for (int i = list.Count - 1; i >= 0; i--)
+        {
+            var a = list[i];
+            var boxes = a.IsTextMarkup && a.Quads is { Count: > 0 } q ? q : [a.Bounds];
+            if (boxes.Any(b => p.X >= b.X0 - 3 && p.X <= b.X1 + 3 && p.Y >= b.Y0 - 3 && p.Y <= b.Y1 + 3)) return a;
+        }
+        return null;
+    }
+
+    private void OnCanvasPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null || !e.GetCurrentPoint(Canvas).Properties.IsLeftButtonPressed) return;
+        var pos = e.GetPosition(Canvas);
+        if (PageUnder(pos) is not { } page) { _vm.SelectAnnotation(null); return; }
+        Scroller.Focus();
+        var pt = ToPagePoint(page, pos);
+        _gPage = page;
+        _gStart = _gLast = pt;
+
+        switch (_vm.Tool)
+        {
+            case AnnotationTool.Select:
+                var hit = HitTest(page, pt);
+                _vm.SelectAnnotation(hit is null ? null : (page, hit.Id));
+                if (hit is null || !_vm.CanEdit || !hit.IsEditable || e.ClickCount > 1) return;
+                _moving = hit;
+                _gesture = Gesture.Move;
+                break;
+            case AnnotationTool.Note:
+                _gesture = Gesture.Click;
+                break;
+            default:
+                if (!_vm.CanEdit) return;
+                _gesture = Gesture.Draw;
+                _ink.Clear();
+                _ink.Add(pt);
+                _textRects = [];
+                break;
+        }
+        e.Pointer.Capture(Canvas);
+        e.Handled = true;
+        UpdatePreview();
+    }
+
+    private void OnCanvasMoved(object? sender, PointerEventArgs e)
+    {
+        if (_gesture == Gesture.None || _vm is null) return;
+        var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
+        if (pt == _gLast) return;
+        _gLast = pt;
+        if (_vm.Tool == AnnotationTool.Ink && Distance(_ink[^1], pt) >= 1.2 / Math.Max(Canvas.Zoom, 0.1)) _ink.Add(pt);
+        if (_vm.Tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut) _ = RequestTextRects();
+        UpdatePreview();
+        e.Handled = true;
+    }
+
+    private async Task RequestTextRects()
+    {
+        if (_vm is null) return;
+        int req = ++_textRequest;
+        var rects = await _vm.TextRectsAsync(_gPage, _gStart, _gLast);
+        if (req != _textRequest || _gesture != Gesture.Draw) return;
+        _textRects = rects;
+        UpdatePreview();
+    }
+
+    private async void OnCanvasReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_gesture == Gesture.None || _vm is null) return;
+        var gesture = _gesture;
+        int page = _gPage;
+        var start = _gStart;
+        var end = ToPagePoint(page, e.GetPosition(Canvas));
+        var moving = _moving;
+        var tool = _vm.Tool;
+        var ink = _ink.ToList();
+        CancelGesture();
+        e.Pointer.Capture(null);
+        e.Handled = true;
+
+        var bounds = new PdfRect(Math.Min(start.X, end.X), Math.Min(start.Y, end.Y), Math.Max(start.X, end.X), Math.Max(start.Y, end.Y));
+        var color = PdfColor.FromHex(_vm.CurrentColor);
+        switch (gesture)
+        {
+            case Gesture.Move when moving is not null:
+                await _vm.MoveAnnotation(page, moving, end.X - start.X, end.Y - start.Y);
+                break;
+            case Gesture.Click when tool == AnnotationTool.Note:
+                await _vm.CreateNoteAsync(page, end);
+                break;
+            case Gesture.Draw:
+                switch (tool)
+                {
+                    case AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut:
+                        var rects = await _vm.TextRectsAsync(page, start, end);
+                        if (rects.Count > 0)
+                            await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, rects[0], color, Quads: rects));
+                        else _vm.StatusText = "Hier wurde kein Text gefunden – zum Markieren über Text ziehen (bei gescannten Seiten ein Rechteck verwenden).";
+                        break;
+                    case AnnotationTool.Rectangle or AnnotationTool.Ellipse when bounds.Width > 3 && bounds.Height > 3:
+                        await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, bounds, color, LineWidth: _vm.LineWidth));
+                        break;
+                    case AnnotationTool.Ink when ink.Count > 1:
+                        await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [ink]));
+                        break;
+                    case AnnotationTool.FreeText:
+                        bool sized = bounds.Width > 20 && bounds.Height > 10;
+                        await _vm.CreateFreeTextAsync(page, sized ? bounds : new PdfRect(end.X, end.Y, end.X, end.Y), sized, Canvas.Pages[page].Width);
+                        break;
+                }
+                break;
+        }
+    }
+
+    private void OnCanvasDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (_vm is not { Tool: AnnotationTool.Select } || PageUnder(e.GetPosition(Canvas)) is not { } page) return;
+        if (HitTest(page, ToPagePoint(page, e.GetPosition(Canvas))) is { Kind: AnnotationKind.Note or AnnotationKind.FreeText } a)
+        {
+            e.Handled = true;
+            _ = _vm.EditAnnotationTextAsync(page, a);
+        }
+    }
+
+    private void CancelGesture()
+    {
+        _gesture = Gesture.None;
+        _moving = null;
+        _textRequest++;
+        Canvas.Preview = null;
+        OnAnnotationsChanged();
+    }
+
+    private void UpdatePreview()
+    {
+        if (_vm is null) return;
+        var color = PdfColor.FromHex(_vm.CurrentColor);
+        var bounds = new PdfRect(Math.Min(_gStart.X, _gLast.X), Math.Min(_gStart.Y, _gLast.Y), Math.Max(_gStart.X, _gLast.X), Math.Max(_gStart.Y, _gLast.Y));
+        Canvas.Preview = _gesture switch
+        {
+            Gesture.Move when _moving is not null => (_gPage, _moving.Offset(_gLast.X - _gStart.X, _gLast.Y - _gStart.Y) is var m && m.Kind is AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Other
+                ? m with { Kind = AnnotationKind.Other } : m),
+            Gesture.Draw => _vm.Tool switch
+            {
+                AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut =>
+                    (_gPage, new Annotation("", MainViewModel.KindOf(_vm.Tool)!.Value, bounds, color, Quads: _textRects)),
+                AnnotationTool.Ink => (_gPage, new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()])),
+                AnnotationTool.Rectangle => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth)),
+                AnnotationTool.Ellipse => (_gPage, new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth)),
+                _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
+            },
+            _ => null,
+        };
+        OnAnnotationsChanged();
+    }
+
+    private static PdfRect Offset(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
+    private static double Distance(PdfPoint a, PdfPoint b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    /// <summary>Werkzeug-Tastenkürzel ohne Modifikatoren. true = behandelt.</summary>
+    public bool HandleAnnotationKey(Key key)
+    {
+        if (_vm is null || !_vm.HasDocument) return false;
+        AnnotationTool? tool = key switch
+        {
+            Key.V => AnnotationTool.Select,
+            Key.H => AnnotationTool.Highlight,
+            Key.U => AnnotationTool.Underline,
+            Key.S => AnnotationTool.StrikeOut,
+            Key.R => AnnotationTool.Rectangle,
+            Key.E => AnnotationTool.Ellipse,
+            Key.P => AnnotationTool.Ink,
+            Key.N => AnnotationTool.Note,
+            Key.T => AnnotationTool.FreeText,
+            _ => null,
+        };
+        if (tool is { } t) { _vm.Tool = t; return true; }
+        switch (key)
+        {
+            case Key.Escape when _gesture != Gesture.None:
+                CancelGesture();
+                return true;
+            case Key.Escape when _vm.Tool != AnnotationTool.Select || _vm.SelectedAnnotation is not null:
+                _vm.Tool = AnnotationTool.Select;
+                _vm.SelectAnnotation(null);
+                return true;
+            case Key.Delete or Key.Back when _vm.SelectedAnnotation is not null:
+                _vm.DeleteAnnotationCommand.Execute(null);
+                return true;
+        }
+        return false;
+    }
+}

@@ -1,0 +1,263 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VelluraPdf.Core;
+using VelluraPdf.Engine;
+
+namespace VelluraPdf.App.ViewModels;
+
+/// <summary>Anmerkungen: Werkzeuge, Auswahl, Zwischenspeicher je Seite und die Seitenleiste „Anmerkungen“.</summary>
+public sealed partial class MainViewModel
+{
+    public const int AnnotationsTab = 3;
+
+    public static IReadOnlyList<ColorChoice> Palette { get; } =
+    [
+        new("Gelb", "#FFD600"), new("Grün", "#43A047"), new("Blau", "#1E88E5"),
+        new("Rot", "#E53935"), new("Violett", "#8E24AA"), new("Schwarz", "#212121"),
+    ];
+
+    [ObservableProperty] private AnnotationTool _tool = AnnotationTool.Select;
+    [ObservableProperty] private string _markupColor = "#FFD600";
+    [ObservableProperty] private string _penColor = "#E53935";
+    [ObservableProperty] private double _lineWidth = 2;
+    [ObservableProperty] private double _fontSize = 14;
+    [ObservableProperty] private string _annotationStatus = "";
+
+    /// <summary>Ausgewählte Anmerkung (Seite, Id); wird von der Ansicht gezeichnet.</summary>
+    public (int Page, string Id)? SelectedAnnotation { get; private set; }
+
+    public ObservableCollection<AnnotationItem> AnnotationList { get; } = [];
+
+    /// <summary>Anmerkungen einer Seite sind (neu) verfügbar oder die Auswahl hat sich geändert.</summary>
+    public event Action? AnnotationsChanged;
+
+    private readonly Dictionary<int, IReadOnlyList<Annotation>> _annotCache = [];
+    private readonly HashSet<int> _annotLoading = [];
+    private int _annotRevision = -1;
+
+    public string CurrentColor => Tool == AnnotationTool.Highlight ? MarkupColor : PenColor;
+    partial void OnToolChanged(AnnotationTool value)
+    {
+        OnPropertyChanged(nameof(CurrentColor));
+        if (value != AnnotationTool.Select) SelectAnnotation(null);
+        AnnotationStatus = value switch
+        {
+            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => "Text mit gedrückter Maustaste überstreichen",
+            AnnotationTool.Rectangle or AnnotationTool.Ellipse => "Rahmen aufziehen",
+            AnnotationTool.Ink => "Mit gedrückter Maustaste zeichnen",
+            AnnotationTool.Note => "Klicken, um eine Notiz zu setzen",
+            AnnotationTool.FreeText => "Klicken oder Bereich aufziehen, um Text zu setzen",
+            _ => "",
+        };
+    }
+    partial void OnMarkupColorChanged(string value) => OnPropertyChanged(nameof(CurrentColor));
+    partial void OnPenColorChanged(string value) => OnPropertyChanged(nameof(CurrentColor));
+
+    [RelayCommand] private void SetTool(AnnotationTool tool) => Tool = HasDocument ? tool : AnnotationTool.Select;
+
+    [RelayCommand]
+    private async Task SetColor(string hex)
+    {
+        if (Tool == AnnotationTool.Highlight) MarkupColor = hex; else PenColor = hex;
+        // Ausgewählte Anmerkung direkt umfärben
+        if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.Color.ToHex() != hex)
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Color = PdfColor.FromHex(hex) }, "Farbe ändern"));
+    }
+
+    [RelayCommand] private void SetLineWidth(string width) => LineWidth = double.Parse(width, System.Globalization.CultureInfo.InvariantCulture);
+
+    // ================================================================== Zwischenspeicher
+    /// <summary>Anmerkungen der Seite aus dem Zwischenspeicher; lädt im Hintergrund nach und meldet sich per <see cref="AnnotationsChanged"/>.</summary>
+    public IReadOnlyList<Annotation> AnnotationsOf(int page)
+    {
+        if (_annotRevision != Session.Revision)
+        {
+            _annotCache.Clear();
+            _annotLoading.Clear();
+            _annotRevision = Session.Revision;
+        }
+        if (_annotCache.TryGetValue(page, out var list)) return list;
+        if (HasDocument && _annotLoading.Add(page)) _ = LoadAnnotationsAsync(page);
+        return [];
+    }
+
+    private async Task LoadAnnotationsAsync(int page)
+    {
+        var result = await Session.GetAnnotationsAsync(page, page);
+        if (result is null || _annotRevision != Session.Revision) return;
+        _annotCache[page] = result.Select(r => r.Annotation).ToList();
+        AnnotationsChanged?.Invoke();
+    }
+
+    /// <summary>Für die Ansicht: zuletzt bekannte Anmerkungen (ohne Nachladen).</summary>
+    public Annotation? FindAnnotation(int page, string id) =>
+        _annotCache.TryGetValue(page, out var list) ? list.FirstOrDefault(a => a.Id == id) : null;
+
+    private (int Page, Annotation A)? SelectedAnnotationData() =>
+        SelectedAnnotation is { } s && FindAnnotation(s.Page, s.Id) is { } a ? (s.Page, a) : null;
+
+    public void SelectAnnotation((int Page, string Id)? selection)
+    {
+        if (SelectedAnnotation == selection) return;
+        SelectedAnnotation = selection;
+        if (selection is { } s && FindAnnotation(s.Page, s.Id) is { } a)
+            StatusText = a.IsEditable
+                ? $"{AnnotationLabels.Name(a.Kind)} ausgewählt – ziehen verschiebt, Entf löscht{(a.Kind is AnnotationKind.Note or AnnotationKind.FreeText ? ", Doppelklick bearbeitet" : "")}"
+                : "Diese Anmerkung wurde mit einem anderen Programm erstellt und kann hier nicht bearbeitet werden.";
+        AnnotationsChanged?.Invoke();
+    }
+
+    private void ResetAnnotations()
+    {
+        _annotCache.Clear();
+        _annotLoading.Clear();
+        _annotRevision = -1;
+        SelectedAnnotation = null;
+        AnnotationList.Clear();
+        AnnotationsChanged?.Invoke();
+        if (SidebarTab == AnnotationsTab) _ = LoadAnnotationListAsync();
+    }
+
+    /// <summary>Nach einer Bearbeitung: Zwischenspeicher neu laden, Auswahl behalten, sofern es die Anmerkung noch gibt.</summary>
+    private void ResetAnnotationCacheKeepSelection()
+    {
+        var keep = SelectedAnnotation;
+        ResetAnnotations();
+        SelectedAnnotation = keep;
+    }
+
+    partial void OnSidebarTabChanged(int value)
+    {
+        if (value == AnnotationsTab) _ = LoadAnnotationListAsync();
+    }
+
+    private int _listGeneration;
+
+    /// <summary>Alle Anmerkungen des Dokuments für die Seitenleiste – in Häppchen, damit große Dokumente flüssig bleiben.</summary>
+    private async Task LoadAnnotationListAsync()
+    {
+        int gen = ++_listGeneration;
+        AnnotationList.Clear();
+        int count = Session.Pages.Count;
+        for (int first = 0; first < count; first += 40)
+        {
+            var chunk = await Session.GetAnnotationsAsync(first, Math.Min(count, first + 40) - 1, WorkPriority.Search);
+            if (chunk is null || gen != _listGeneration) return;
+            foreach (var (page, a) in chunk) AnnotationList.Add(new AnnotationItem(page, a));
+        }
+    }
+
+    public void ShowAnnotation(AnnotationItem item)
+    {
+        GoToPage(item.Page);
+        Tool = AnnotationTool.Select;
+        _annotCache.TryAdd(item.Page, AnnotationList.Where(i => i.Page == item.Page).Select(i => i.Annotation).ToList());
+        SelectAnnotation((item.Page, item.Annotation.Id));
+    }
+
+    // ================================================================== Bearbeiten
+    public Task AddAnnotation(int page, Annotation annotation)
+    {
+        if (!CanEdit) return Task.CompletedTask;
+        _keepPageAfterEdit = CurrentPage;
+        return Session.Execute(new AddAnnotationCommand(page, annotation));
+    }
+
+    public Task MoveAnnotation(int page, Annotation annotation, double dx, double dy)
+    {
+        if (!CanEdit || !annotation.IsEditable || (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)) return Task.CompletedTask;
+        _keepPageAfterEdit = CurrentPage;
+        return Session.Execute(new ReplaceAnnotationCommand(page, annotation, annotation.Offset(dx, dy), $"{AnnotationLabels.Name(annotation.Kind)} verschieben"));
+    }
+
+    [RelayCommand]
+    private async Task DeleteAnnotation()
+    {
+        if (SelectedAnnotationData() is not { } sel || !CanEdit) return;
+        if (!sel.A.IsEditable)
+        {
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Löschen nicht möglich", "Diese Art von Anmerkung kann VelluraPDF (noch) nicht wiederherstellen und deshalb nicht löschen.");
+            return;
+        }
+        _keepPageAfterEdit = CurrentPage;
+        SelectAnnotation(null);
+        await Session.Execute(new RemoveAnnotationCommand(sel.Page, sel.A));
+        StatusText = $"{AnnotationLabels.Name(sel.A.Kind)} gelöscht – Strg+Z macht das rückgängig";
+    }
+
+    /// <summary>Notiz an der Stelle <paramref name="at"/> (Anzeige-Koordinaten) setzen; fragt nach dem Text.</summary>
+    public async Task CreateNoteAsync(int page, PdfPoint at)
+    {
+        if (Dialogs is null || !CanEdit) return;
+        var text = await Dialogs.AskTextAsync("Notiz", "Kommentar zu dieser Stelle:", "", "Hinzufügen");
+        if (string.IsNullOrWhiteSpace(text)) return;
+        var bounds = new PdfRect(at.X, at.Y, at.X + 22, at.Y + 22);
+        await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.Note, bounds, PdfColor.FromHex(PenColor), text.Trim()));
+    }
+
+    /// <summary>Freitext setzen; ohne aufgezogenen Bereich wird die Größe aus dem Text geschätzt.</summary>
+    public async Task CreateFreeTextAsync(int page, PdfRect area, bool sized, double pageWidth)
+    {
+        if (Dialogs is null || !CanEdit) return;
+        var text = await Dialogs.AskTextAsync("Text einfügen", "Text, der auf der Seite erscheinen soll:", "", "Einfügen");
+        if (string.IsNullOrWhiteSpace(text) || !await CheckStandardFontAsync(text)) return;
+        await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.FreeText, FreeTextBounds(text, area, sized, pageWidth),
+            PdfColor.FromHex(PenColor), text.TrimEnd(), FontSize: FontSize));
+    }
+
+    private PdfRect FreeTextBounds(string text, PdfRect area, bool sized, double pageWidth)
+    {
+        var lines = text.TrimEnd().Split('\n');
+        double width = sized ? area.Width : Math.Min(Math.Max(40, lines.Max(l => l.Length) * FontSize * 0.56 + 10), Math.Max(40, pageWidth - area.X0));
+        double height = Math.Max(sized ? area.Height : 0, lines.Length * FontSize * 1.25 + 8);
+        return new PdfRect(area.X0, area.Y0, area.X0 + width, area.Y0 + height);
+    }
+
+    public async Task EditAnnotationTextAsync(int page, Annotation a)
+    {
+        if (Dialogs is null || !CanEdit || a.Kind is not (AnnotationKind.Note or AnnotationKind.FreeText)) return;
+        var title = a.Kind == AnnotationKind.Note ? "Notiz bearbeiten" : "Text bearbeiten";
+        var text = await Dialogs.AskTextAsync(title, a.Kind == AnnotationKind.Note ? "Kommentar:" : "Text:", a.Contents, "Übernehmen");
+        if (text is null || text == a.Contents) return;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SelectAnnotation((page, a.Id));
+            await DeleteAnnotation();
+            return;
+        }
+        if (a.Kind == AnnotationKind.FreeText && !await CheckStandardFontAsync(text)) return;
+        var updated = a with { Contents = text.TrimEnd() };
+        if (a.Kind == AnnotationKind.FreeText) updated = updated with { Bounds = FreeTextBounds(text, a.Bounds, sized: false, pageWidth: double.MaxValue) };
+        _keepPageAfterEdit = CurrentPage;
+        await Session.Execute(new ReplaceAnnotationCommand(page, a, updated, title.Replace("bearbeiten", "ändern")));
+    }
+
+    /// <summary>Freitext nutzt die PDF-Standardschrift (WinAnsi): andere Zeichen würden fehlen.</summary>
+    private async Task<bool> CheckStandardFontAsync(string text)
+    {
+        var bad = text.Where(c => !IsWinAnsi(c)).Distinct().Take(5).ToArray();
+        if (bad.Length == 0) return true;
+        if (Dialogs is not null)
+            await Dialogs.ShowErrorAsync("Zeichen nicht darstellbar",
+                $"Folgende Zeichen kann die PDF-Standardschrift nicht darstellen: {string.Join(" ", bad)}\n\nBitte als Notiz (Kommentar) hinzufügen – dort ist jeder Text möglich.");
+        return false;
+    }
+
+    private static bool IsWinAnsi(char c) => c is '\n' or '\r' or '\t' || (c >= 0x20 && c <= 0x7E) || (c >= 0xA0 && c <= 0xFF) || "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ".Contains(c);
+
+    public Task<IReadOnlyList<PdfRect>> TextRectsAsync(int page, PdfPoint from, PdfPoint to) => Session.GetTextRectsAsync(page, from, to);
+
+    public static AnnotationKind? KindOf(AnnotationTool tool) => tool switch
+    {
+        AnnotationTool.Highlight => AnnotationKind.Highlight,
+        AnnotationTool.Underline => AnnotationKind.Underline,
+        AnnotationTool.StrikeOut => AnnotationKind.StrikeOut,
+        AnnotationTool.Rectangle => AnnotationKind.Rectangle,
+        AnnotationTool.Ellipse => AnnotationKind.Ellipse,
+        AnnotationTool.Ink => AnnotationKind.Ink,
+        AnnotationTool.Note => AnnotationKind.Note,
+        AnnotationTool.FreeText => AnnotationKind.FreeText,
+        _ => null,
+    };
+}

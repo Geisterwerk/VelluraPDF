@@ -52,6 +52,13 @@ public interface IPdfDocument : IDisposable
     /// <summary>Seite <paramref name="source"/> so verschieben, dass sie danach den Index <paramref name="target"/> hat.</summary>
     void MovePage(int source, int target);
 
+    /// <summary>Sichtbare Anmerkungen der Seite (ohne Links, Formularfelder und Popups).</summary>
+    IReadOnlyList<Annotation> GetAnnotations(int pageIndex);
+    void AddAnnotation(int pageIndex, Annotation annotation);
+    void RemoveAnnotation(int pageIndex, string id);
+    /// <summary>Zeilenrechtecke des Textes zwischen zwei Punkten (für Markierungen); leer, wenn dort kein Text ist.</summary>
+    IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to);
+
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
 }
@@ -66,3 +73,50 @@ public class PdfPasswordRequiredException(string path, string? message = null) :
 public sealed class PdfWrongPasswordException(string path) : PdfPasswordRequiredException(path, "Das Passwort ist falsch.");
 public sealed class PdfSaveException(string message, Exception? inner = null) : PdfException(message, inner);
 public sealed class PdfEditException(string message, Exception? inner = null) : PdfException(message, inner);
+
+public readonly record struct PdfPoint(double X, double Y);
+
+/// <summary>RGB-Farbe (0–255).</summary>
+public readonly record struct PdfColor(byte R, byte G, byte B)
+{
+    public static PdfColor FromHex(string hex)
+    {
+        var v = Convert.ToUInt32(hex.TrimStart('#'), 16);
+        return new PdfColor((byte)(v >> 16), (byte)(v >> 8), (byte)v);
+    }
+
+    public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";
+}
+
+public enum AnnotationKind { Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Other }
+
+/// <summary>
+/// Anmerkung in Anzeige-Koordinaten der Seite (Punkte, gedreht, y nach unten). <see cref="Id"/> entspricht dem PDF-Schlüssel /NM.
+/// Für alle Arten außer <see cref="AnnotationKind.Other"/> lässt sich die Anmerkung aus diesen Daten vollständig neu erzeugen.
+/// </summary>
+public sealed record Annotation(
+    string Id,
+    AnnotationKind Kind,
+    PdfRect Bounds,
+    PdfColor Color,
+    string Contents = "",
+    double LineWidth = 2,
+    double FontSize = 14,
+    IReadOnlyList<PdfRect>? Quads = null,
+    IReadOnlyList<IReadOnlyList<PdfPoint>>? Strokes = null)
+{
+    public bool IsEditable => Kind != AnnotationKind.Other;
+    public bool IsTextMarkup => Kind is AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut;
+
+    public static string NewId() => "vellura-" + Guid.NewGuid().ToString("N");
+
+    /// <summary>Um (dx, dy) verschobene Kopie (gleiche Id).</summary>
+    public Annotation Offset(double dx, double dy) => this with
+    {
+        Bounds = Move(Bounds, dx, dy),
+        Quads = Quads?.Select(q => Move(q, dx, dy)).ToArray(),
+        Strokes = Strokes?.Select(s => (IReadOnlyList<PdfPoint>)s.Select(p => new PdfPoint(p.X + dx, p.Y + dy)).ToArray()).ToArray(),
+    };
+
+    private static PdfRect Move(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
+}

@@ -21,6 +21,8 @@ public interface IDialogService
     Task<SaveChoice> AskSaveChangesAsync(string fileName);
     Task<string?> AskPasswordAsync(string fileName, bool wasWrong);
     Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options);
+    /// <summary>Mehrzeiliger Text; null = abgebrochen.</summary>
+    Task<string?> AskTextAsync(string title, string message, string initial, string acceptText);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

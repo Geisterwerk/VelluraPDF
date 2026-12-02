@@ -29,6 +29,13 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DragOverEvent, OnWindowDragOver);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => { SetDropHighlight(false); ClearDropHighlight(); });
         AddHandler(DragDrop.DropEvent, OnWindowDrop);
+        // Werkzeug-Kürzel (Buchstaben ohne Modifikator) auch, wenn der Fokus nicht in der Dokumentfläche liegt –
+        // aber nie beim Tippen in Textfeldern.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Handled || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
+            if (DocView.HandleAnnotationKey(e.Key)) e.Handled = true;
+        });
 
         // Sichtbare Miniaturen selbst mitführen: Nur diese werden gerendert, beim schnellen Scrollen
         // verworfene Aufträge kosten nichts. Erst als sichtbar melden, dann anfordern.
@@ -74,6 +81,10 @@ public partial class MainWindow : Window
         SearchList.SelectionChanged += (_, _) =>
         {
             if (SearchList.SelectedItem is SearchResultItem item) _vm?.ShowResult(item);
+        };
+        AnnotationList.SelectionChanged += (_, _) =>
+        {
+            if (AnnotationList.SelectedItem is AnnotationItem item) _vm?.ShowAnnotation(item);
         };
     }
 

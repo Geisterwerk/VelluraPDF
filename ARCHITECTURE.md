@@ -46,6 +46,12 @@ Einfügen ─► Worker: Quelle öffnen, Seiten-Snapshot, schließen ─► Inse
 Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
 ```
 
+**Anmerkungen** sind echte PDF-Annotationen (Highlight, Underline, StrikeOut, Square, Circle, Ink, Text, FreeText).
+Die Engine liefert sie als `Annotation`-Datensätze in Anzeige-Koordinaten; jede trägt eine stabile Kennung (`/NM`).
+Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – Verschieben, Umfärben und Textänderungen
+ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
+damit andere Programme die Anmerkungen identisch anzeigen.
+
 Mehrere Dateien zu öffnen erzeugt ein **unbenanntes Dokument** (`DocumentSession.MarkUntitled`): Es basiert
 technisch auf der ersten Datei, gilt aber als neu – „Speichern“ fragt nach einem Ziel, die Quellen bleiben unverändert.
 
@@ -79,5 +85,8 @@ Ansichtszustand (Zoom, Fit-Modus, aktuelle Seite) liegt im `MainViewModel`.
   größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
 * Ab etwa 32 Megapixeln pro Seite wird skaliert statt gekachelt gerendert.
+* Freitext nutzt die PDF-Standardschrift Helvetica (Zeichensatz WinAnsi, also u. a. alle deutschen und
+  westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
+* Anmerkungen anderer Art (z. B. Stempel, Linien, Formularfelder) werden angezeigt, aber nicht bearbeitet.
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.

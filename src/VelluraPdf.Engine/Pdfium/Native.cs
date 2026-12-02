@@ -84,7 +84,73 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDF_MovePages(nint doc, int* indices, CULong length, int destIndex);
     [LibraryImport(Lib)] public static partial int FPDF_ImportPagesByIndex(nint dest, nint src, int* indices, CULong length, int index);
     [LibraryImport(Lib)] public static partial int FPDF_SaveAsCopy(nint doc, FPDF_FILEWRITE* fileWrite, uint flags);
+    [LibraryImport(Lib)] public static partial int FPDF_DeviceToPage(nint page, int startX, int startY, int sizeX, int sizeY, int rotate, int deviceX, int deviceY, double* pageX, double* pageY);
+    [LibraryImport(Lib)] public static partial int FPDFText_GetCharIndexAtPos(nint textPage, double x, double y, double xTolerance, double yTolerance);
+    [LibraryImport(Lib)] public static partial int FPDFText_CountChars(nint textPage);
+    [LibraryImport(Lib)] public static partial int FPDFText_GetCharBox(nint textPage, int index, double* left, double* right, double* bottom, double* top);
+
+    // ------------------------------------------------------------------ fpdf_annot.h
+    public const int FPDF_ANNOT_TEXT = 1, FPDF_ANNOT_LINK = 2, FPDF_ANNOT_FREETEXT = 3, FPDF_ANNOT_LINE = 4, FPDF_ANNOT_SQUARE = 5,
+        FPDF_ANNOT_CIRCLE = 6, FPDF_ANNOT_POLYGON = 7, FPDF_ANNOT_POLYLINE = 8, FPDF_ANNOT_HIGHLIGHT = 9, FPDF_ANNOT_UNDERLINE = 10,
+        FPDF_ANNOT_SQUIGGLY = 11, FPDF_ANNOT_STRIKEOUT = 12, FPDF_ANNOT_STAMP = 13, FPDF_ANNOT_CARET = 14, FPDF_ANNOT_INK = 15,
+        FPDF_ANNOT_POPUP = 16, FPDF_ANNOT_FILEATTACHMENT = 17;
+    public const int FPDF_ANNOT_FLAG_HIDDEN = 1 << 1, FPDF_ANNOT_FLAG_PRINT = 1 << 2;
+    public const int COLORTYPE_Color = 0, COLORTYPE_Interior = 1;
+
+    [LibraryImport(Lib)] public static partial nint FPDFPage_CreateAnnot(nint page, int subtype);
+    [LibraryImport(Lib)] public static partial int FPDFPage_GetAnnotCount(nint page);
+    [LibraryImport(Lib)] public static partial nint FPDFPage_GetAnnot(nint page, int index);
+    [LibraryImport(Lib)] public static partial void FPDFPage_CloseAnnot(nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFPage_RemoveAnnot(nint page, int index);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetSubtype(nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetColor(nint annot, int type, uint r, uint g, uint b, uint a);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetColor(nint annot, int type, uint* r, uint* g, uint* b, uint* a);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_AppendAttachmentPoints(nint annot, FS_QUADPOINTSF* quad);
+    [LibraryImport(Lib)] public static partial nuint FPDFAnnot_CountAttachmentPoints(nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetAttachmentPoints(nint annot, nuint index, FS_QUADPOINTSF* quad);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetRect(nint annot, FS_RECTF* rect);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetRect(nint annot, FS_RECTF* rect);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetStringValue(nint annot, byte* key, char* value);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetStringValue(nint annot, byte* key, char* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_AddInkStroke(nint annot, FS_POINTF* points, nuint count);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetInkListCount(nint annot);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetInkListPath(nint annot, CULong index, FS_POINTF* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetBorder(nint annot, float hRadius, float vRadius, float width);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetBorder(nint annot, float* hRadius, float* vRadius, float* width);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetFlags(nint annot, int flags);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetFlags(nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_SetAP(nint annot, int mode, char* value);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_AppendObject(nint annot, nint obj);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetNumberValue(nint annot, byte* key, float* value);
+    [LibraryImport(Lib)] public static partial nint FPDFAnnot_GetLinkedAnnot(nint annot, byte* key);
+    [LibraryImport(Lib)] public static partial int FPDFPage_GetAnnotIndex(nint page, nint annot);
+
+    // ------------------------------------------------------------------ fpdf_edit.h
+    [LibraryImport(Lib)] public static partial nint FPDFPageObj_NewTextObj(nint doc, byte* font, float size);
+    [LibraryImport(Lib)] public static partial int FPDFText_SetText(nint textObj, char* text);
+    [LibraryImport(Lib)] public static partial void FPDFPageObj_Transform(nint obj, double a, double b, double c, double d, double e, double f);
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_SetFillColor(nint obj, uint r, uint g, uint b, uint a);
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_GetBounds(nint obj, float* left, float* bottom, float* right, float* top);
+    [LibraryImport(Lib)] public static partial void FPDFPageObj_Destroy(nint obj);
+    [LibraryImport(Lib)] public static partial void FPDFPage_InsertObject(nint page, nint obj);
+    [LibraryImport(Lib)] public static partial int FPDFPage_RemoveObject(nint page, nint obj);
+    [LibraryImport(Lib)] public static partial int FPDFPage_CountObjects(nint page);
+    [LibraryImport(Lib)] public static partial nint FPDFPage_GetObject(nint page, int index);
+    [LibraryImport(Lib)] public static partial int FPDFPage_GenerateContent(nint page);
+    [LibraryImport(Lib)] public static partial nint FPDFPageObj_NewImageObj(nint doc);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_SetBitmap(nint* pages, int count, nint imageObj, nint bitmap);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_SetMatrix(nint imageObj, double a, double b, double c, double d, double e, double f);
 }
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct FS_RECTF { public float Left, Top, Right, Bottom; }
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct FS_POINTF { public float X, Y; }
+
+/// <summary>Viereck einer Textmarkierung: 1 = oben links, 2 = oben rechts, 3 = unten links, 4 = unten rechts.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct FS_QUADPOINTSF { public float X1, Y1, X2, Y2, X3, Y3, X4, Y4; }
 
 /// <summary>Globale Serialisierung: PDFium ist nicht threadsicher (auch nicht über Dokumente hinweg).</summary>
 internal static class Pdfium

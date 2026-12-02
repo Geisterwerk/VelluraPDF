@@ -41,6 +41,28 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) => new SplitDialog(options).ShowAsync(owner);
 
+    public async Task<string?> AskTextAsync(string title, string message, string initial, string acceptText)
+    {
+        var box = new TextBox
+        {
+            Text = initial, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 260,
+            FontSize = 13.5, Watermark = "Umschalt+Eingabe für eine neue Zeile",
+        };
+        object? result = null;
+        // Eingabe bestätigt, Umschalt+Eingabe bricht die Zeile um.
+        box.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && TopLevel.GetTopLevel(box) is Window w)
+            {
+                result = "ok";
+                w.Close();
+                e.Handled = true;
+            }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        var r = await Show(title, message, [(acceptText, true, (object?)"ok"), ("Abbrechen", false, null)], box);
+        return (r ?? result) is "ok" ? box.Text ?? "" : null;
+    }
+
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
         await Show(title, message, [(confirmText, true, (object?)"ok"), ("Abbrechen", false, null)]) is "ok";
 

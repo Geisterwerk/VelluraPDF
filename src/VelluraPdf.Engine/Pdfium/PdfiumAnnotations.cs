@@ -1,0 +1,422 @@
+using System.Runtime.InteropServices;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace VelluraPdf.Engine.Pdfium;
+
+/// <summary>Anmerkungen (fpdf_annot.h). Alle öffentlichen Koordinaten sind Anzeige-Koordinaten (siehe <see cref="Annotation"/>).</summary>
+internal sealed unsafe partial class PdfiumDocument
+{
+    private static readonly PdfColor DefaultColor = new(229, 57, 53);
+    private const string ColorKey = "VelluraColor";
+
+    /// <summary>Umrechnung Seitenraum (PDF, y nach oben, ungedreht) ⇄ Anzeige (Punkte, gedreht, y nach unten).</summary>
+    private readonly struct Geometry(nint page)
+    {
+        // FPDF_PageToDevice rundet auf ganze Pixel -> mit Faktor 100 rechnen.
+        private readonly int _sx = (int)Math.Round(Native.FPDF_GetPageWidthF(page) * 100);
+        private readonly int _sy = (int)Math.Round(Native.FPDF_GetPageHeightF(page) * 100);
+
+        public PdfPoint ToDisplay(double x, double y)
+        {
+            int dx, dy;
+            Native.FPDF_PageToDevice(page, 0, 0, _sx, _sy, 0, x, y, &dx, &dy);
+            return new PdfPoint(dx / 100.0, dy / 100.0);
+        }
+
+        public (float X, float Y) ToPage(PdfPoint p)
+        {
+            double x, y;
+            Native.FPDF_DeviceToPage(page, 0, 0, _sx, _sy, 0, (int)Math.Round(p.X * 100), (int)Math.Round(p.Y * 100), &x, &y);
+            return ((float)x, (float)y);
+        }
+
+        public PdfRect ToDisplay(float left, float top, float right, float bottom)
+        {
+            var a = ToDisplay(left, top);
+            var b = ToDisplay(right, bottom);
+            return new PdfRect(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
+        }
+
+        public FS_RECTF ToPage(PdfRect r)
+        {
+            var (x1, y1) = ToPage(new PdfPoint(r.X0, r.Y0));
+            var (x2, y2) = ToPage(new PdfPoint(r.X1, r.Y1));
+            return new FS_RECTF { Left = Math.Min(x1, x2), Right = Math.Max(x1, x2), Bottom = Math.Min(y1, y2), Top = Math.Max(y1, y2) };
+        }
+    }
+
+    // ------------------------------------------------------------------ Lesen
+    public IReadOnlyList<Annotation> GetAnnotations(int pageIndex)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                var geo = new Geometry(page);
+                var result = new List<Annotation>();
+                int n = Native.FPDFPage_GetAnnotCount(page);
+                for (int i = 0; i < n; i++)
+                {
+                    var annot = Native.FPDFPage_GetAnnot(page, i);
+                    if (annot == 0) continue;
+                    try
+                    {
+                        if (ReadAnnotation(annot, geo) is { } a) result.Add(a);
+                    }
+                    finally
+                    {
+                        Native.FPDFPage_CloseAnnot(annot);
+                    }
+                }
+                return result;
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    private static Annotation? ReadAnnotation(nint annot, Geometry geo)
+    {
+        int subtype = Native.FPDFAnnot_GetSubtype(annot);
+        if (subtype is 0 or Native.FPDF_ANNOT_LINK or Native.FPDF_ANNOT_POPUP or 20 /* Widget */) return null;
+        if ((Native.FPDFAnnot_GetFlags(annot) & Native.FPDF_ANNOT_FLAG_HIDDEN) != 0) return null;
+
+        var kind = subtype switch
+        {
+            Native.FPDF_ANNOT_HIGHLIGHT => AnnotationKind.Highlight,
+            Native.FPDF_ANNOT_UNDERLINE => AnnotationKind.Underline,
+            Native.FPDF_ANNOT_STRIKEOUT => AnnotationKind.StrikeOut,
+            Native.FPDF_ANNOT_SQUARE => AnnotationKind.Rectangle,
+            Native.FPDF_ANNOT_CIRCLE => AnnotationKind.Ellipse,
+            Native.FPDF_ANNOT_INK => AnnotationKind.Ink,
+            Native.FPDF_ANNOT_TEXT => AnnotationKind.Note,
+            Native.FPDF_ANNOT_FREETEXT => AnnotationKind.FreeText,
+            _ => AnnotationKind.Other,
+        };
+
+        // Stabile Kennung über /NM; fehlt sie (fremde PDFs), wird sie einmalig vergeben.
+        var id = GetString(annot, "NM");
+        if (id.Length == 0)
+        {
+            id = Annotation.NewId();
+            SetString(annot, "NM", id);
+        }
+
+        FS_RECTF r;
+        if (Native.FPDFAnnot_GetRect(annot, &r) == 0) return null;
+        var bounds = geo.ToDisplay(r.Left, r.Top, r.Right, r.Bottom);
+
+        // PDFium liefert die Farbe nicht, sobald ein Erscheinungsbild existiert -> eigene Kopie in /VelluraColor.
+        uint cr, cg, cb, ca;
+        var color = GetString(annot, ColorKey) is { Length: 7 } hex ? PdfColor.FromHex(hex)
+            : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Color, &cr, &cg, &cb, &ca) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
+            : kind == AnnotationKind.Highlight ? new PdfColor(255, 214, 0)
+            : DefaultColor;
+
+        float hr, vr, width;
+        double lineWidth = Native.FPDFAnnot_GetBorder(annot, &hr, &vr, &width) != 0 && width > 0 ? width : 1;
+        double fontSize = 14;
+        var contents = GetString(annot, "Contents");
+
+        List<PdfRect>? quads = null;
+        List<IReadOnlyList<PdfPoint>>? strokes = null;
+        switch (kind)
+        {
+            case AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut:
+                quads = [];
+                nuint count = Native.FPDFAnnot_CountAttachmentPoints(annot);
+                for (nuint q = 0; q < count; q++)
+                {
+                    FS_QUADPOINTSF qp;
+                    if (Native.FPDFAnnot_GetAttachmentPoints(annot, q, &qp) == 0) continue;
+                    var pts = new[] { geo.ToDisplay(qp.X1, qp.Y1), geo.ToDisplay(qp.X2, qp.Y2), geo.ToDisplay(qp.X3, qp.Y3), geo.ToDisplay(qp.X4, qp.Y4) };
+                    quads.Add(new PdfRect(pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y)));
+                }
+                if (quads.Count == 0) quads.Add(bounds);
+                break;
+
+            case AnnotationKind.Ink:
+                strokes = [];
+                var paths = Native.FPDFAnnot_GetInkListCount(annot).Value;
+                for (nuint s = 0; s < paths; s++)
+                {
+                    var len = Native.FPDFAnnot_GetInkListPath(annot, new CULong(s), null, new CULong(0)).Value;
+                    if (len == 0) continue;
+                    var buf = new FS_POINTF[(int)len];
+                    fixed (FS_POINTF* b = buf) Native.FPDFAnnot_GetInkListPath(annot, new CULong(s), b, new CULong(len));
+                    strokes.Add(buf.Select(p => geo.ToDisplay(p.X, p.Y)).ToArray());
+                }
+                break;
+
+            case AnnotationKind.FreeText:
+                (fontSize, color) = ParseDefaultAppearance(GetString(annot, "DA"), color);
+                break;
+        }
+
+        return new Annotation(id, kind, bounds, color, contents, lineWidth, fontSize, quads, strokes);
+    }
+
+    private static readonly Regex DaSize = new(@"([\d.]+)\s+Tf", RegexOptions.CultureInvariant);
+    private static readonly Regex DaColor = new(@"([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+rg", RegexOptions.CultureInvariant);
+
+    private static (double Size, PdfColor Color) ParseDefaultAppearance(string da, PdfColor fallback)
+    {
+        double size = 14;
+        var color = new PdfColor(0, 0, 0);
+        if (DaSize.Match(da) is { Success: true } m && double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var s) && s > 0)
+            size = s;
+        if (DaColor.Match(da) is { Success: true } c)
+        {
+            byte Comp(int g) => (byte)Math.Clamp(Math.Round(double.Parse(c.Groups[g].Value, CultureInfo.InvariantCulture) * 255), 0, 255);
+            color = new PdfColor(Comp(1), Comp(2), Comp(3));
+        }
+        else if (da.Length == 0) color = fallback;
+        return (size, color);
+    }
+
+    // ------------------------------------------------------------------ Schreiben
+    public void AddAnnotation(int pageIndex, Annotation a)
+    {
+        if (!a.IsEditable) throw new PdfEditException("Diese Art von Anmerkung kann nicht erstellt werden.");
+        int subtype = a.Kind switch
+        {
+            AnnotationKind.Highlight => Native.FPDF_ANNOT_HIGHLIGHT,
+            AnnotationKind.Underline => Native.FPDF_ANNOT_UNDERLINE,
+            AnnotationKind.StrikeOut => Native.FPDF_ANNOT_STRIKEOUT,
+            AnnotationKind.Rectangle => Native.FPDF_ANNOT_SQUARE,
+            AnnotationKind.Ellipse => Native.FPDF_ANNOT_CIRCLE,
+            AnnotationKind.Ink => Native.FPDF_ANNOT_INK,
+            AnnotationKind.Note => Native.FPDF_ANNOT_TEXT,
+            _ => Native.FPDF_ANNOT_FREETEXT,
+        };
+
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                var geo = new Geometry(page);
+                var annot = Native.FPDFPage_CreateAnnot(page, subtype);
+                if (annot == 0) throw new PdfEditException("Die Anmerkung konnte nicht erstellt werden.");
+                try
+                {
+                    SetString(annot, "NM", a.Id);
+                    SetString(annot, ColorKey, a.Color.ToHex());
+                    Native.FPDFAnnot_SetFlags(annot, Native.FPDF_ANNOT_FLAG_PRINT);
+                    if (a.Contents.Length > 0) SetString(annot, "Contents", a.Contents);
+                    if (a.Kind != AnnotationKind.FreeText)
+                        Native.FPDFAnnot_SetColor(annot, Native.COLORTYPE_Color, a.Color.R, a.Color.G, a.Color.B, 255);
+
+                    var bounds = a.Bounds;
+                    switch (a.Kind)
+                    {
+                        case AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut:
+                            var quads = a.Quads is { Count: > 0 } q ? q : [a.Bounds];
+                            foreach (var rect in quads)
+                            {
+                                var (x1, y1) = geo.ToPage(new PdfPoint(rect.X0, rect.Y0));
+                                var (x2, y2) = geo.ToPage(new PdfPoint(rect.X1, rect.Y1));
+                                float l = Math.Min(x1, x2), r = Math.Max(x1, x2), b = Math.Min(y1, y2), t = Math.Max(y1, y2);
+                                var qp = new FS_QUADPOINTSF { X1 = l, Y1 = t, X2 = r, Y2 = t, X3 = l, Y3 = b, X4 = r, Y4 = b };
+                                Native.FPDFAnnot_AppendAttachmentPoints(annot, &qp);
+                            }
+                            bounds = Union(quads);
+                            break;
+
+                        case AnnotationKind.Ink:
+                            var strokes = a.Strokes ?? [];
+                            foreach (var stroke in strokes.Where(s => s.Count > 0))
+                            {
+                                var pts = stroke.Select(p => { var (x, y) = geo.ToPage(p); return new FS_POINTF { X = x, Y = y }; }).ToArray();
+                                fixed (FS_POINTF* pp = pts)
+                                    if (Native.FPDFAnnot_AddInkStroke(annot, pp, (nuint)pts.Length) < 0)
+                                        throw new PdfEditException("Die Freihandlinie konnte nicht gespeichert werden.");
+                            }
+                            var all = strokes.SelectMany(s => s).ToArray();
+                            if (all.Length > 0)
+                            {
+                                double pad = a.LineWidth / 2 + 1;
+                                bounds = new PdfRect(all.Min(p => p.X) - pad, all.Min(p => p.Y) - pad, all.Max(p => p.X) + pad, all.Max(p => p.Y) + pad);
+                            }
+                            Native.FPDFAnnot_SetBorder(annot, 0, 0, (float)a.LineWidth);
+                            break;
+
+                        case AnnotationKind.Rectangle or AnnotationKind.Ellipse:
+                            Native.FPDFAnnot_SetBorder(annot, 0, 0, (float)a.LineWidth);
+                            break;
+
+                        case AnnotationKind.FreeText:
+                            var inv = CultureInfo.InvariantCulture;
+                            SetString(annot, "DA", string.Create(inv,
+                                $"{a.Color.R / 255.0:0.###} {a.Color.G / 255.0:0.###} {a.Color.B / 255.0:0.###} rg /Helv {a.FontSize:0.##} Tf"));
+                            Native.FPDFAnnot_SetBorder(annot, 0, 0, 0);
+                            break;
+                    }
+
+                    var pageRect = geo.ToPage(bounds);
+                    Native.FPDFAnnot_SetRect(annot, &pageRect);
+                }
+                finally
+                {
+                    Native.FPDFPage_CloseAnnot(annot);
+                }
+                GenerateAppearances(page);
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    /// <summary>
+    /// PDFium erzeugt fehlende Erscheinungsbilder (/AP) beim Rendern. Ein Mini-Rendering sorgt dafür, dass sie sofort
+    /// im Dokument stehen – auch wenn die Seite vor dem Speichern nie angezeigt wird (andere Programme zeigen sie dann korrekt).
+    /// </summary>
+    private static void GenerateAppearances(nint page)
+    {
+        uint pixel = 0;
+        var bmp = Native.FPDFBitmap_CreateEx(1, 1, Native.FPDFBitmap_BGRA, &pixel, 4);
+        if (bmp == 0) return;
+        Native.FPDF_RenderPageBitmap(bmp, page, 0, 0, 1, 1, 0, Native.FPDF_ANNOT);
+        Native.FPDFBitmap_Destroy(bmp);
+    }
+
+    public void RemoveAnnotation(int pageIndex, string id)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                int n = Native.FPDFPage_GetAnnotCount(page);
+                for (int i = 0; i < n; i++)
+                {
+                    var annot = Native.FPDFPage_GetAnnot(page, i);
+                    if (annot == 0) continue;
+                    int popup = -1;
+                    bool match;
+                    try
+                    {
+                        match = GetString(annot, "NM") == id;
+                        if (match)
+                        {
+                            // Zugehöriges Popup (Kommentarfenster fremder Programme) mit entfernen.
+                            fixed (byte* key = "Popup\0"u8)
+                            {
+                                var linked = Native.FPDFAnnot_GetLinkedAnnot(annot, key);
+                                if (linked != 0)
+                                {
+                                    popup = Native.FPDFPage_GetAnnotIndex(page, linked);
+                                    Native.FPDFPage_CloseAnnot(linked);
+                                }
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        Native.FPDFPage_CloseAnnot(annot);
+                    }
+                    if (!match) continue;
+
+                    foreach (var idx in new[] { i, popup }.Where(x => x >= 0).OrderDescending())
+                        if (Native.FPDFPage_RemoveAnnot(page, idx) == 0)
+                            throw new PdfEditException("Die Anmerkung konnte nicht entfernt werden.");
+                    return;
+                }
+                throw new PdfEditException("Die Anmerkung wurde nicht gefunden.");
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Textauswahl
+    public IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            var text = Native.FPDFText_LoadPage(page);
+            try
+            {
+                if (text == 0) return [];
+                var geo = new Geometry(page);
+                int a = CharAt(text, geo, from), b = CharAt(text, geo, to);
+                if (a < 0 || b < 0) return [];
+                int start = Math.Min(a, b), count = Math.Abs(a - b) + 1;
+                int n = Native.FPDFText_CountRects(text, start, count);
+                var result = new List<PdfRect>(n);
+                for (int i = 0; i < n; i++)
+                {
+                    double l, t, r, bo;
+                    if (Native.FPDFText_GetRect(text, i, &l, &t, &r, &bo) != 0)
+                        result.Add(geo.ToDisplay((float)l, (float)t, (float)r, (float)bo));
+                }
+                return result;
+            }
+            finally
+            {
+                if (text != 0) Native.FPDFText_ClosePage(text);
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    private static int CharAt(nint text, Geometry geo, PdfPoint p)
+    {
+        var (x, y) = geo.ToPage(p);
+        int hit = Native.FPDFText_GetCharIndexAtPos(text, x, y, 3, 3);
+        if (hit >= 0) return hit;
+
+        // Neben dem Text (z. B. rechts vom Zeilenende): nächstgelegenes Zeichen, Zeilenabstand zählt stärker.
+        int best = -1, n = Native.FPDFText_CountChars(text);
+        double bestDist = double.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            double l, r, b, t;
+            if (Native.FPDFText_GetCharBox(text, i, &l, &r, &b, &t) == 0 || r <= l) continue;
+            double dx = x < l ? l - x : x > r ? x - r : 0;
+            double dy = y < b ? b - y : y > t ? y - t : 0;
+            if (dy > 30) continue; // nur Text auf (fast) gleicher Höhe
+            double d = dx * dx + 9 * dy * dy;
+            if (d < bestDist) { bestDist = d; best = i; }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------ Hilfen
+    private static PdfRect Union(IEnumerable<PdfRect> rects)
+    {
+        var list = rects.ToList();
+        return new PdfRect(list.Min(r => r.X0), list.Min(r => r.Y0), list.Max(r => r.X1), list.Max(r => r.Y1));
+    }
+
+    private static string GetString(nint annot, string key)
+    {
+        var k = Encoding.ASCII.GetBytes(key + "\0");
+        fixed (byte* kp = k)
+        {
+            var len = (int)Native.FPDFAnnot_GetStringValue(annot, kp, null, new CULong(0)).Value;
+            if (len <= 2) return "";
+            var buf = new char[len / 2];
+            fixed (char* b = buf) Native.FPDFAnnot_GetStringValue(annot, kp, b, new CULong((nuint)len));
+            return new string(buf, 0, buf.Length - 1);
+        }
+    }
+
+    private static void SetString(nint annot, string key, string value)
+    {
+        var k = Encoding.ASCII.GetBytes(key + "\0");
+        fixed (byte* kp = k)
+        fixed (char* v = value + "\0")
+            Native.FPDFAnnot_SetStringValue(annot, kp, v);
+    }
+}

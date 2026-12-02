@@ -111,3 +111,43 @@ public sealed class EditHistory(int limit = 200)
         _cleanIndex = clean ? 0 : null;
     }
 }
+
+// ---------------------------------------------------------------------- Anmerkungen
+public sealed class AddAnnotationCommand(int page, Annotation annotation) : IEditCommand
+{
+    public Annotation Annotation => annotation;
+    public string Label => $"{AnnotationLabels.Name(annotation.Kind)} hinzufügen";
+    public void Do(IPdfDocument doc) => doc.AddAnnotation(page, annotation);
+    public void Undo(IPdfDocument doc) => doc.RemoveAnnotation(page, annotation.Id);
+}
+
+public sealed class RemoveAnnotationCommand(int page, Annotation annotation) : IEditCommand
+{
+    public string Label => $"{AnnotationLabels.Name(annotation.Kind)} löschen";
+    public void Do(IPdfDocument doc) => doc.RemoveAnnotation(page, annotation.Id);
+    public void Undo(IPdfDocument doc) => doc.AddAnnotation(page, annotation);
+}
+
+/// <summary>Ändern = ersetzen (verschieben, Text oder Farbe ändern). Beide Fassungen tragen dieselbe Id.</summary>
+public sealed class ReplaceAnnotationCommand(int page, Annotation before, Annotation after, string? label = null) : IEditCommand
+{
+    public string Label => label ?? $"{AnnotationLabels.Name(after.Kind)} ändern";
+    public void Do(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, after with { Id = before.Id }); }
+    public void Undo(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, before); }
+}
+
+public static class AnnotationLabels
+{
+    public static string Name(AnnotationKind kind) => kind switch
+    {
+        AnnotationKind.Highlight => "Markierung",
+        AnnotationKind.Underline => "Unterstreichung",
+        AnnotationKind.StrikeOut => "Durchstreichung",
+        AnnotationKind.Rectangle => "Rechteck",
+        AnnotationKind.Ellipse => "Ellipse",
+        AnnotationKind.Ink => "Freihandlinie",
+        AnnotationKind.Note => "Notiz",
+        AnnotationKind.FreeText => "Text",
+        _ => "Anmerkung",
+    };
+}

@@ -215,6 +215,27 @@
               </ListBox>
             </DockPanel>
           </TabItem>
+          <TabItem Header="Notizen" ToolTip.Tip="Anmerkungen und Kommentare">
+            <Grid>
+              <ListBox x:Name="AnnotationList" Classes="plain" ItemsSource="{Binding AnnotationList}" Background="Transparent" Margin="6,0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AnnotationItem">
+                    <DockPanel>
+                      <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Fill="{Binding Brush}" Margin="0,4,10,0" VerticalAlignment="Top" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Text}" FontSize="12" Classes="subtle" TextTrimming="CharacterEllipsis" MaxLines="2"
+                                   TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Keine Anmerkungen. Werkzeuge links in der Dokumentansicht: markieren, zeichnen, kommentieren."
+                         Classes="subtle" FontSize="13" Margin="16" TextWrapping="Wrap"
+                         IsVisible="{Binding !AnnotationList.Count}" />
+            </Grid>
+          </TabItem>
         </TabControl>
       </Border>
       <GridSplitter Grid.Column="1" Width="4" MinWidth="4" Background="Transparent" IsVisible="{Binding IsSidebarOpen}"

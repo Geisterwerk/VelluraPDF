@@ -68,7 +68,7 @@ public sealed class PdfiumEngine : IPdfEngine
     }
 }
 
-internal sealed unsafe class PdfiumDocument : IPdfDocument
+internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 {
     private nint _doc;
     private StreamSource? _source;

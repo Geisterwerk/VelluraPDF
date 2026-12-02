@@ -33,6 +33,9 @@ internal sealed class FakeDialogs : IDialogService
     public Task<SaveChoice> AskSaveChangesAsync(string fileName) => Task.FromResult(SaveChoice.Discard);
     public Task<string?> AskPasswordAsync(string fileName, bool wasWrong) => Task.FromResult(Passwords.TryDequeue(out var p) ? p : null);
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) { LastSplitOptions = options; return Task.FromResult(SplitResult); }
+    public Queue<string?> Texts { get; } = new();
+    public Task<string?> AskTextAsync(string title, string message, string initial, string acceptText) =>
+        Task.FromResult(Texts.TryDequeue(out var t) ? t : null);
 }
 
 public sealed class MergeSplitUiTests : IDisposable

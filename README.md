@@ -14,6 +14,7 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
+- **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
 - **Zusammenführen:** mehrere PDFs auf einmal öffnen oder ablegen ergibt ein neues Dokument; weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
 - **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
 - **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
@@ -56,6 +57,9 @@ Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
 | PDF am Ende anhängen | Strg+Umschalt+I |
 | Suchen / nächster / vorheriger Treffer | Strg+F / F3 / Umschalt+F3 |
 | Seitenleiste ein/aus | F9 |
+| Werkzeuge: Auswählen / Markieren / Unterstreichen / Durchstreichen | V / H / U / S |
+| Werkzeuge: Rechteck / Ellipse / Freihand / Notiz / Freitext | R / E / P / N / T |
+| Anmerkung löschen / Werkzeug verlassen | Entf / Esc |
 
 ## Architektur
 
@@ -65,7 +69,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Roadmap
 
 - [x] PDFs zusammenführen und teilen
-- [ ] Annotationen: Markieren, Formen, Kommentare, Freitext
+- [x] Annotationen: Markieren, Formen, Kommentare, Freitext
 - [ ] Bilder und Textfelder einfügen
 - [ ] Kachel-Rendering für sehr hohe Zoomstufen
 - [ ] Zuletzt geöffnete Dateien, Installer/Releases

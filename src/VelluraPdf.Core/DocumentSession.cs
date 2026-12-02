@@ -194,6 +194,36 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Anmerkungen (lesend)
+    /// <summary>Anmerkungen der Seiten <paramref name="first"/>..<paramref name="last"/>; null, wenn sich das Dokument inzwischen geändert hat.</summary>
+    public async Task<IReadOnlyList<(int Page, Annotation Annotation)>?> GetAnnotationsAsync(int first, int last, WorkPriority priority = WorkPriority.View)
+    {
+        if (Document is not { } doc) return null;
+        int revision = Revision;
+        try
+        {
+            var list = await Worker.Run(priority, () =>
+            {
+                var result = new List<(int, Annotation)>();
+                for (int p = first; p <= last && p < doc.PageCount; p++)
+                    foreach (var a in doc.GetAnnotations(p)) result.Add((p, a));
+                return result;
+            });
+            return doc == Document && revision == Revision ? list : null;
+        }
+        catch (Exception)
+        {
+            return doc == Document && revision == Revision ? [] : null;
+        }
+    }
+
+    public async Task<IReadOnlyList<PdfRect>> GetTextRectsAsync(int page, PdfPoint from, PdfPoint to)
+    {
+        if (Document is not { } doc) return [];
+        try { return await Worker.Run(WorkPriority.View, () => doc.GetTextRects(page, from, to)); }
+        catch (Exception) { return []; }
+    }
+
     // ------------------------------------------------------------------ Bearbeiten
     // Der Verlauf wird sofort (optimistisch) im UI-Thread angepasst; der Worker arbeitet die Befehle in
     // exakt dieser Reihenfolge ab (FIFO bei gleicher Priorität). Schlägt ein Schritt fehl, wird der

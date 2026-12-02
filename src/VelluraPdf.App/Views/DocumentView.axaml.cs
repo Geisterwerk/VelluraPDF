@@ -32,6 +32,7 @@ public partial class DocumentView : UserControl, IViewport
             else if (e.Key == Key.Escape) { Scroller.Focus(); e.Handled = true; }
         };
         PageBox.LostFocus += (_, _) => _vm?.CommitPageInputCommand.Execute(null);
+        InitAnnotationInput();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -44,6 +45,11 @@ public partial class DocumentView : UserControl, IViewport
         _vm.Session.Render.Rendered += (channel, page, revision) =>
         {
             if (channel == RenderChannel.View && revision == _vm.Session.Revision) Canvas.InvalidateVisual();
+        };
+        _vm.AnnotationsChanged += OnAnnotationsChanged;
+        _vm.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.Tool)) { CancelGesture(); UpdateCursor(); }
         };
     }
 
@@ -202,6 +208,7 @@ public partial class DocumentView : UserControl, IViewport
         for (int i = first; i <= last; i++) renderer.Request(i, scale, RenderChannel.View);
         if (pf < first) renderer.Request(pf, scale, RenderChannel.View);
         if (pl > last) renderer.Request(pl, scale, RenderChannel.View);
+        if (_vm is not null) for (int i = first; i <= last; i++) _vm.AnnotationsOf(i); // für Auswahl/Trefferprüfung vorladen
 
         if (_vm is not null)
         {
@@ -225,6 +232,7 @@ public partial class DocumentView : UserControl, IViewport
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (_vm is null || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
+        if (HandleAnnotationKey(e.Key)) { e.Handled = true; return; }
         double vh = Scroller.Viewport.Height;
         switch (e.Key)
         {

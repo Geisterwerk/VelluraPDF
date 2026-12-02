@@ -30,3 +30,25 @@ public sealed class SearchResultItem(int page, int count)
     public string Label { get; } = $"Seite {page + 1}";
     public string CountText { get; } = count == 1 ? "1 Treffer" : $"{count} Treffer";
 }
+
+public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText }
+
+/// <summary>Farbe der Palette (für Bindungen als Pinsel).</summary>
+public sealed class ColorChoice(string name, string hex)
+{
+    public string Name { get; } = name;
+    public string Hex { get; } = hex;
+    public Avalonia.Media.IBrush Brush { get; } = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex));
+}
+
+/// <summary>Eintrag in der Seitenleiste „Anmerkungen“.</summary>
+public sealed class AnnotationItem(int page, VelluraPdf.Engine.Annotation annotation)
+{
+    public int Page { get; } = page;
+    public VelluraPdf.Engine.Annotation Annotation { get; } = annotation;
+    public string Title { get; } = $"{VelluraPdf.Core.AnnotationLabels.Name(annotation.Kind)} · Seite {page + 1}";
+    public string Text { get; } = annotation.Contents.ReplaceLineEndings(" ");
+    public bool HasText => Text.Length > 0;
+    public Avalonia.Media.IBrush Brush { get; } = new Avalonia.Media.SolidColorBrush(
+        Avalonia.Media.Color.FromRgb(annotation.Color.R, annotation.Color.G, annotation.Color.B));
+}
