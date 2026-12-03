@@ -60,6 +60,10 @@ public interface IPdfDocument : IDisposable
     void RemoveAnnotation(int pageIndex, string id);
     /// <summary>Zeilenrechtecke des Textes zwischen zwei Punkten (für Markierungen); leer, wenn dort kein Text ist.</summary>
     IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to);
+    /// <summary>Text zwischen zwei Punkten samt Zeilenrechtecken (Textauswahl zum Kopieren); leer, wenn dort kein Text ist.</summary>
+    TextSpan GetText(int pageIndex, PdfPoint from, PdfPoint to);
+    /// <summary>Gesamter Text der Seite samt Zeilenrechtecken.</summary>
+    TextSpan GetPageText(int pageIndex);
 
     /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
@@ -148,6 +152,13 @@ public sealed class PdfSaveException(string message, Exception? inner = null) : 
 public sealed class PdfEditException(string message, Exception? inner = null) : PdfException(message, inner);
 
 public readonly record struct PdfPoint(double X, double Y);
+
+/// <summary>Ausgewählter Text einer Seite: Zeilenrechtecke (Anzeige-Koordinaten) und der Text selbst.</summary>
+public sealed record TextSpan(IReadOnlyList<PdfRect> Rects, string Text)
+{
+    public static readonly TextSpan Empty = new([], "");
+    public bool IsEmpty => Rects.Count == 0;
+}
 
 /// <summary>RGB-Farbe (0–255).</summary>
 public readonly record struct PdfColor(byte R, byte G, byte B)

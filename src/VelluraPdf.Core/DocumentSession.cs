@@ -292,6 +292,22 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         catch (Exception) { return []; }
     }
 
+    /// <summary>Text zwischen zwei Punkten (Textauswahl); <see cref="TextSpan.Empty"/>, wenn dort keiner ist.</summary>
+    public async Task<TextSpan> GetTextAsync(int page, PdfPoint from, PdfPoint to)
+    {
+        if (Document is not { } doc) return TextSpan.Empty;
+        try { return await Worker.Run(WorkPriority.View, () => page < doc.PageCount ? doc.GetText(page, from, to) : TextSpan.Empty); }
+        catch (Exception) { return TextSpan.Empty; }
+    }
+
+    /// <summary>Gesamter Text einer Seite samt Zeilenrechtecken.</summary>
+    public async Task<TextSpan> GetPageTextAsync(int page)
+    {
+        if (Document is not { } doc) return TextSpan.Empty;
+        try { return await Worker.Run(WorkPriority.View, () => page < doc.PageCount ? doc.GetPageText(page) : TextSpan.Empty); }
+        catch (Exception) { return TextSpan.Empty; }
+    }
+
     // ------------------------------------------------------------------ Bearbeiten
     // Der Verlauf wird sofort (optimistisch) im UI-Thread angepasst; der Worker arbeitet die Befehle in
     // exakt dieser Reihenfolge ab (FIFO bei gleicher Priorität). Schlägt ein Schritt fehl, wird der

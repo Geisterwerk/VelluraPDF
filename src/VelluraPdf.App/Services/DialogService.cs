@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -12,6 +13,11 @@ namespace VelluraPdf.App.Services;
 public sealed class DialogService(Window owner) : IDialogService
 {
     private static readonly FilePickerFileType PdfType = new("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+
+    public async Task SetClipboardTextAsync(string text)
+    {
+        if (owner.Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
+    }
 
     public async Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple)
     {

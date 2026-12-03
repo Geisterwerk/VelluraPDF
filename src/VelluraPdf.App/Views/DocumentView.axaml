@@ -9,14 +9,25 @@
   <Grid Background="{DynamicResource CanvasBrush}">
     <ScrollViewer x:Name="Scroller" Focusable="True"
                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Visible">
-      <c:PageCanvas x:Name="Canvas" HorizontalAlignment="Left" VerticalAlignment="Top" />
+      <c:PageCanvas x:Name="Canvas" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <c:PageCanvas.ContextMenu>
+          <ContextMenu x:Name="CanvasMenu" IsVisible="{Binding HasDocument}">
+            <MenuItem Header="Kopieren" Command="{Binding CopyTextCommand}" InputGesture="Ctrl+C">
+              <MenuItem.Icon><mi:MaterialIcon Kind="ContentCopy" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Text der Seite auswählen" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
+              <MenuItem.Icon><mi:MaterialIcon Kind="SelectAll" /></MenuItem.Icon>
+            </MenuItem>
+          </ContextMenu>
+        </c:PageCanvas.ContextMenu>
+      </c:PageCanvas>
     </ScrollViewer>
 
     <!-- Schwebende Werkzeugleiste für Anmerkungen -->
     <Border Classes="floating" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Padding="5"
             IsVisible="{Binding HasDocument}">
       <StackPanel Spacing="2">
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="Auswählen und verschieben (V)"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="Auswählen (V) – Text markieren und kopieren, Anmerkungen verschieben"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Select}}">
           <mi:MaterialIcon Kind="CursorDefaultOutline" />
         </Button>

@@ -361,7 +361,20 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     // ------------------------------------------------------------------ Textauswahl
-    public IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to)
+    public IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to) =>
+        WithTextPage<IReadOnlyList<PdfRect>>(pageIndex, [], (text, geo) => Range(text, geo, from, to) is var (start, count) ? Rects(text, geo, start, count) : []);
+
+    public TextSpan GetText(int pageIndex, PdfPoint from, PdfPoint to) =>
+        WithTextPage(pageIndex, TextSpan.Empty, (text, geo) => Range(text, geo, from, to) is var (start, count)
+            ? new TextSpan(Rects(text, geo, start, count), ReadText(text, start, count))
+            : TextSpan.Empty);
+
+    public TextSpan GetPageText(int pageIndex) =>
+        WithTextPage(pageIndex, TextSpan.Empty, (text, geo) => Native.FPDFText_CountChars(text) is var n and > 0
+            ? new TextSpan(Rects(text, geo, 0, n), ReadText(text, 0, n))
+            : TextSpan.Empty);
+
+    private T WithTextPage<T>(int pageIndex, T empty, Func<nint, Geometry, T> body)
     {
         lock (Pdfium.Sync)
         {
@@ -369,20 +382,8 @@ internal sealed unsafe partial class PdfiumDocument
             var text = Native.FPDFText_LoadPage(page);
             try
             {
-                if (text == 0) return [];
-                var geo = new Geometry(page);
-                int a = CharAt(text, geo, from), b = CharAt(text, geo, to);
-                if (a < 0 || b < 0) return [];
-                int start = Math.Min(a, b), count = Math.Abs(a - b) + 1;
-                int n = Native.FPDFText_CountRects(text, start, count);
-                var result = new List<PdfRect>(n);
-                for (int i = 0; i < n; i++)
-                {
-                    double l, t, r, bo;
-                    if (Native.FPDFText_GetRect(text, i, &l, &t, &r, &bo) != 0)
-                        result.Add(geo.ToDisplay((float)l, (float)t, (float)r, (float)bo));
-                }
-                return result;
+                if (text == 0) return empty;
+                return body(text, new Geometry(page));
             }
             finally
             {
@@ -390,6 +391,42 @@ internal sealed unsafe partial class PdfiumDocument
                 Native.FPDF_ClosePage(page);
             }
         }
+    }
+
+    /// <summary>Zeichenbereich zwischen zwei Punkten (Reihenfolge egal); null, wenn kein Text in der Nähe ist.</summary>
+    private static (int Start, int Count)? Range(nint text, Geometry geo, PdfPoint from, PdfPoint to)
+    {
+        int a = CharAt(text, geo, from), b = CharAt(text, geo, to);
+        if (a < 0 || b < 0) return null;
+        return (Math.Min(a, b), Math.Abs(a - b) + 1);
+    }
+
+    private static List<PdfRect> Rects(nint text, Geometry geo, int start, int count)
+    {
+        int n = Native.FPDFText_CountRects(text, start, count);
+        var result = new List<PdfRect>(n);
+        for (int i = 0; i < n; i++)
+        {
+            double l, t, r, bo;
+            if (Native.FPDFText_GetRect(text, i, &l, &t, &r, &bo) != 0)
+                result.Add(geo.ToDisplay((float)l, (float)t, (float)r, (float)bo));
+        }
+        return result;
+    }
+
+    /// <summary>Text eines Zeichenbereichs. PDFium liefert Zeilenumbrüche als \r\n; Steuerzeichen (z. B. weiche Trennstriche) entfallen.</summary>
+    private static string ReadText(nint text, int start, int count)
+    {
+        var buf = new char[count + 1];
+        int len;
+        fixed (char* b = buf) len = Native.FPDFText_GetText(text, start, count, b);
+        var sb = new StringBuilder(Math.Max(len, 0));
+        for (int i = 0; i < len - 1 && i < count; i++)
+        {
+            char c = buf[i];
+            if (c is '\r' or '\n' or '\t' || !char.IsControl(c) && c != '\uFFFE' && c != '\uFFFF') sb.Append(c);
+        }
+        return sb.ToString().Replace("\r\n", "\n").Replace('\r', '\n').TrimEnd();
     }
 
     private static int CharAt(nint text, Geometry geo, PdfPoint p)

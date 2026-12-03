@@ -10,7 +10,7 @@ namespace VelluraPdf.App.Views;
 /// <summary>Maus-Interaktion für Anmerkungen: auswählen, verschieben, zeichnen.</summary>
 public partial class DocumentView
 {
-    private enum Gesture { None, Move, Draw, Click }
+    private enum Gesture { None, Move, Draw, Click, Text }
 
     private Gesture _gesture;
     private int _gPage;
@@ -19,6 +19,7 @@ public partial class DocumentView
     private readonly List<PdfPoint> _ink = [];
     private IReadOnlyList<PdfRect> _textRects = [];
     private int _textRequest;
+    private int _selectRequest;
 
     private void InitAnnotationInput()
     {
@@ -39,14 +40,50 @@ public partial class DocumentView
         Canvas.InvalidateVisual();
     }
 
-    private void UpdateCursor()
+    private void OnTextSelectionChanged()
     {
-        Canvas.Cursor = _vm?.Tool switch
+        Canvas.TextSelection = _vm?.SelectedText is { } t ? (t.Page, t.Span.Rects) : null;
+        if (this.FindResource(ActualThemeVariant, "AccentBrush") is ISolidColorBrush accent)
+            Canvas.TextSelectionBrush = new SolidColorBrush(accent.Color, 0.35);
+        Canvas.InvalidateVisual();
+    }
+
+    /// <summary>Strg+C / Strg+A in der Dokumentfläche. true = behandelt.</summary>
+    private bool HandleTextKey(Key key)
+    {
+        if (_vm is not { HasDocument: true, FormFocused: false }) return false;
+        switch (key)
         {
-            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => new Cursor(StandardCursorType.Ibeam),
+            case Key.C when _vm.HasTextSelection:
+                _vm.CopyTextCommand.Execute(null);
+                return true;
+            case Key.A:
+                _vm.SelectPageTextCommand.Execute(null);
+                return true;
+        }
+        return false;
+    }
+
+    private static readonly Cursor IbeamCursor = new(StandardCursorType.Ibeam), CrossCursor = new(StandardCursorType.Cross);
+
+    /// <summary>Mauszeiger je Werkzeug; im Auswahl-Werkzeug über Text (ohne Anmerkung darüber) ein Textcursor.</summary>
+    private void UpdateCursor(Point? pos = null)
+    {
+        var cursor = _vm?.Tool switch
+        {
+            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => IbeamCursor,
+            AnnotationTool.Select when pos is { } p && OverText(p) => IbeamCursor,
             AnnotationTool.Select or null => Cursor.Default,
-            _ => new Cursor(StandardCursorType.Cross),
+            _ => CrossCursor,
         };
+        if (Canvas.Cursor != cursor) Canvas.Cursor = cursor;
+    }
+
+    private bool OverText(Point p)
+    {
+        if (_vm is null || PageUnder(p) is not { } page) return false;
+        var pt = ToPagePoint(page, p);
+        return HitTest(page, pt) is null && _vm.IsTextAt(page, pt);
     }
 
     /// <summary>Canvas-Punkt → (Seite, Anzeige-Koordinaten in Punkten), auf die Seite begrenzt.</summary>
@@ -95,7 +132,16 @@ public partial class DocumentView
             case AnnotationTool.Select:
                 var hit = HitTest(page, pt);
                 _vm.SelectAnnotation(hit is null ? null : (page, hit.Id));
-                if (hit is null || !_vm.CanEdit || !hit.IsEditable || e.ClickCount > 1) return;
+                _vm.ClearTextSelection();
+                if (hit is null)
+                {
+                    // Neben Anmerkungen: Text auswählen (zum Kopieren)
+                    if (e.ClickCount > 1) return;
+                    _gesture = Gesture.Text;
+                    _selectRequest++;
+                    break;
+                }
+                if (!_vm.CanEdit || !hit.IsEditable || e.ClickCount > 1) return;
                 _moving = hit;
                 _gesture = Gesture.Move;
                 break;
@@ -119,12 +165,13 @@ public partial class DocumentView
     private void OnCanvasMoved(object? sender, PointerEventArgs e)
     {
         if (ContinueFormGesture(e)) return;
-        if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas))) UpdateCursor();
+        if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas))) UpdateCursor(e.GetPosition(Canvas));
         if (_gesture == Gesture.None || _vm is null) return;
         var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
         if (pt == _gLast) return;
         _gLast = pt;
         if (_vm.Tool == AnnotationTool.Ink && Distance(_ink[^1], pt) >= 1.2 / Math.Max(Canvas.Zoom, 0.1)) _ink.Add(pt);
+        if (_gesture == Gesture.Text) { _ = RequestTextSelection(_gPage, _gStart, pt); e.Handled = true; return; }
         if (_vm.Tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut) _ = RequestTextRects();
         UpdatePreview();
         e.Handled = true;
@@ -140,10 +187,33 @@ public partial class DocumentView
         UpdatePreview();
     }
 
+    /// <summary>Textauswahl während des Ziehens nachführen; nur die jeweils neueste Anfrage zählt.</summary>
+    private async Task RequestTextSelection(int page, PdfPoint from, PdfPoint to)
+    {
+        if (_vm is null) return;
+        int req = ++_selectRequest;
+        var span = await _vm.TextAsync(page, from, to);
+        if (req != _selectRequest) return;
+        _vm.SelectText(page, span);
+    }
+
     private async void OnCanvasReleased(object? sender, PointerReleasedEventArgs e)
     {
         if (EndFormGesture(e)) return;
         if (_gesture == Gesture.None || _vm is null) return;
+        if (_gesture == Gesture.Text)
+        {
+            int tp = _gPage;
+            var from = _gStart;
+            var to = ToPagePoint(tp, e.GetPosition(Canvas));
+            CancelGesture();
+            e.Pointer.Capture(null);
+            e.Handled = true;
+            if (Distance(from, to) < 1.5) { _selectRequest++; _vm.ClearTextSelection(); return; } // einfacher Klick hebt auf
+            await RequestTextSelection(tp, from, to);
+            if (_vm.HasTextSelection) _vm.StatusText = "Text ausgewählt – Strg+C kopiert";
+            return;
+        }
         var gesture = _gesture;
         int page = _gPage;
         var start = _gStart;
@@ -289,6 +359,9 @@ public partial class DocumentView
         {
             case Key.Escape when _gesture != Gesture.None:
                 CancelGesture();
+                return true;
+            case Key.Escape when _vm.HasTextSelection:
+                _vm.ClearTextSelection();
                 return true;
             case Key.Escape when _vm.Tool != AnnotationTool.Select || _vm.SelectedAnnotation is not null:
                 _vm.Tool = AnnotationTool.Select;

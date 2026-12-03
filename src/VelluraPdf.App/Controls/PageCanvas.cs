@@ -40,6 +40,9 @@ public sealed class PageCanvas : Control
     /// <summary>Rahmen der ausgewählten Anmerkung.</summary>
     public (int Page, PdfRect Bounds)? Selection { get; set; }
     public IBrush SelectionBrush { get; set; } = Brushes.Teal;
+    /// <summary>Ausgewählter Text (Zeilenrechtecke, Anzeige-Koordinaten).</summary>
+    public (int Page, IReadOnlyList<PdfRect> Rects)? TextSelection { get; set; }
+    public IBrush TextSelectionBrush { get; set; } = new SolidColorBrush(Color.FromArgb(90, 0, 125, 125));
 
     public IReadOnlyList<PageInfo> Pages => _pages;
     public double Zoom => _zoom;
@@ -159,6 +162,13 @@ public sealed class PageCanvas : Control
                     var hr = new Rect(r.X + h.X0 * s - 1, r.Y + h.Y0 * s - 1, h.Width * s + 2, h.Height * s + 2);
                     ctx.DrawRectangle(ActiveHit == (i, k) ? ActiveHitBrush : HitBrush, null, new RoundedRect(hr, 2));
                 }
+            }
+
+            if (TextSelection is { } ts && ts.Page == i)
+            {
+                double s = Scale;
+                foreach (var t in ts.Rects)
+                    ctx.DrawRectangle(TextSelectionBrush, null, new Rect(r.X + t.X0 * s, r.Y + t.Y0 * s - 1, t.Width * s, t.Height * s + 2));
             }
 
             if (Pending is { } pd && pd.Page == i)

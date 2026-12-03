@@ -207,6 +207,7 @@ public sealed partial class MainViewModel
         _annotLoading.Clear();
         _annotRevision = -1;
         SelectedAnnotation = null;
+        SelectedText = null;
         AnnotationList.Clear();
         AnnotationsChanged?.Invoke();
         if (SidebarTab == AnnotationsTab) _ = LoadAnnotationListAsync();

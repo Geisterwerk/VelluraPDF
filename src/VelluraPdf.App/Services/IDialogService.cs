@@ -26,6 +26,8 @@ public interface IDialogService
     Task<string?> PickImageFileAsync();
     /// <summary>Freie Farbwahl, vorbelegt mit <paramref name="initialHex"/>; Ergebnis „#RRGGBB“ oder null = abgebrochen.</summary>
     Task<string?> PickColorAsync(string initialHex);
+    /// <summary>Text in die Zwischenablage legen.</summary>
+    Task SetClipboardTextAsync(string text);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

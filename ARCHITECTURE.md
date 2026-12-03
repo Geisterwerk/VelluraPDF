@@ -51,6 +51,12 @@ Die Engine liefert sie als `Annotation`-Datensätze in Anzeige-Koordinaten; jede
 Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – Verschieben, Umfärben und Textänderungen
 ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
 damit andere Programme die Anmerkungen identisch anzeigen.
+
+**Text auswählen und kopieren** nutzt dieselbe Zeichensuche wie das Markieren (`FPDFText_GetCharIndexAtPos`, daneben
+das nächstgelegene Zeichen auf etwa gleicher Höhe): Die Engine liefert für zwei Punkte einen `TextSpan` aus
+Zeilenrechtecken (`FPDFText_GetRect`) und Text (`FPDFText_GetText`, Steuerzeichen wie weiche Trennstriche entfernt).
+Die Auswahl ist reiner Ansichtszustand im ViewModel, ändert das Dokument nicht und wird bei jeder Bearbeitung
+aufgehoben. Für den Textcursor hält das ViewModel je Seite die Zeilenrechtecke im Zwischenspeicher.
 Deckkraft steht als Standardeintrag `/CA` (Alphawert von `FPDFAnnot_SetColor`), die Füllfarbe von Rechteck und
 Ellipse als `/IC`; PDFiums Erscheinungsbilder berücksichtigen beides. Weil PDFium Farben nicht mehr ausliest, sobald
 ein Erscheinungsbild existiert, legt die Engine zusätzlich Kopien in `/VelluraColor` und `/VelluraFill` ab.
@@ -148,6 +154,8 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 ## Bekannte Grenzen
 
 * Bestehenden PDF-Text „wie in Word“ umbrechen ist nicht möglich (PDF hat kein Fließtextmodell).
+* Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
+  daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
   größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.

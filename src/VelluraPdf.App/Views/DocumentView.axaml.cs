@@ -48,6 +48,7 @@ public partial class DocumentView : UserControl, IViewport
         };
         _vm.AnnotationsChanged += OnAnnotationsChanged;
         _vm.FormRepainted += Canvas.InvalidateVisual;
+        _vm.TextSelectionChanged += OnTextSelectionChanged;
         _vm.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MainViewModel.Tool)) { CancelGesture(); UpdateCursor(); }
@@ -253,6 +254,7 @@ public partial class DocumentView : UserControl, IViewport
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (HandleFormKey(e)) return;
+        if (_vm is not null && e.KeyModifiers == KeyModifiers.Control && e.Source is not TextBox && HandleTextKey(e.Key)) { e.Handled = true; return; }
         if (_vm is null || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
         if (HandleAnnotationKey(e.Key)) { e.Handled = true; return; }
         double vh = Scroller.Viewport.Height;
