@@ -187,6 +187,7 @@ public sealed class TabOrderSessionTests : IDisposable
         var (tabs, window) = NewWindow(new SessionStore(storePath));
         var more = window.FindControl<Button>("MoreButton")!;
         var item = window.FindControl<MenuItem>("RestoreSessionMenuItem")!;
+        bool Checked() => ((Control)item.Icon!).IsVisible;   // Häkchen steht in der Symbolspalte
         void ClickItem()
         {
             more.Flyout!.ShowAt(more);
@@ -198,22 +199,27 @@ public sealed class TabOrderSessionTests : IDisposable
         more.Flyout!.ShowAt(more);                           // Menüeinträge bekommen ihren DataContext erst beim Öffnen
         Pump(50);
         Assert.True(item.IsVisible);
-        Assert.True(item.IsChecked);
+        Assert.True(Checked());
+        // Häkchen steht genau unter dem Symbol des Vergleichs-Eintrags
+        var compareIcon = (Control)window.FindControl<MenuItem>("CompareMenuItem")!.Icon!;
+        var checkIcon = (Control)item.Icon!;
+        var root = (Visual)TopLevel.GetTopLevel(checkIcon)!;
+        Assert.Equal(compareIcon.TranslatePoint(default, root)!.Value.X, checkIcon.TranslatePoint(default, root)!.Value.X, 0.5);
         // Standard-PDF-Programm steht nur auf der Startseite, nicht im Menü ⋮
         var menu = (MenuFlyout)more.Flyout;
         Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Standard") == true);
         ClickItem();
-        Assert.False(item.IsChecked);
+        Assert.False(Checked());
         Assert.False(new SessionStore(storePath).Enabled);   // auch nach einem Neustart aus
         ClickItem();
-        Assert.True(item.IsChecked);
+        Assert.True(Checked());
         Assert.True(new SessionStore(storePath).Enabled);
 
         // Der Schalter gilt für alle Tabs
         ClickItem();
         tabs.NewTab();
         Pump(50);
-        Assert.False(item.IsChecked);
+        Assert.False(Checked());
     }
 }
 

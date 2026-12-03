@@ -168,9 +168,11 @@
               <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="RestoreSessionMenuItem" Header="Beim Start letzte Tabs wieder öffnen" ToggleType="CheckBox"
-                        Command="{Binding ToggleRestoreSessionOnStartCommand}"
-                        IsChecked="{Binding RestoreSessionOnStart, Mode=OneWay}" IsVisible="{Binding CanRestoreSession}" />
+              <!-- Häkchen als Symbol statt ToggleType: so steht es in derselben Spalte wie die anderen Symbole -->
+              <MenuItem x:Name="RestoreSessionMenuItem" Header="Beim Start letzte Tabs wieder öffnen"
+                        Command="{Binding ToggleRestoreSessionOnStartCommand}" IsVisible="{Binding CanRestoreSession}">
+                <MenuItem.Icon><mi:MaterialIcon x:Name="RestoreSessionCheck" Kind="Check" IsVisible="{Binding RestoreSessionOnStart}" /></MenuItem.Icon>
+              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
         </Button>
