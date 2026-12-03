@@ -116,6 +116,17 @@ public sealed class SignatureUiTests : IDisposable
     private Button SignatureButton =>
         _window.GetVisualDescendants().OfType<DocumentView>().Single().GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SignatureButton");
 
+    /// <summary>Mausklick auf die Mitte eines Steuerelements – auch in einem Menü (eigene Popup-Ebene).</summary>
+    private static void Click(Control control)
+    {
+        var top = TopLevel.GetTopLevel(control)!;
+        var p = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), top)!.Value;
+        top.MouseMove(p);
+        top.MouseDown(p, MouseButton.Left);
+        top.MouseUp(p, MouseButton.Left);
+        Pump(100);
+    }
+
     private static Control FlyoutContent(Button button) => (Control)((Flyout)button.Flyout!).Content!;
 
     [AvaloniaFact]
@@ -129,10 +140,8 @@ public sealed class SignatureUiTests : IDisposable
         Assert.DoesNotContain(content.GetVisualDescendants().OfType<Button>(), b => b.Classes.Contains("signature"));
 
         _dialogs.DrawnSignatures.Enqueue(Sample());
-        // Klick: Befehl ausführen und Klick-Ereignis melden (schließt das Menü) – wie ein echter Mausklick
-        var newButton = content.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "NewSignatureButton");
-        newButton.Command!.Execute(newButton.CommandParameter);
-        newButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        // Echter Mausklick im Menü (Reihenfolge wie in der App: erst Klick-Ereignis, dann Befehl)
+        Click(content.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "NewSignatureButton"));
         WaitUntil(() => _vm.Tool == AnnotationTool.Signature);
         Pump(200);
         Assert.False(button.Flyout.IsOpen); // Menü schließt, das Setzen beginnt
@@ -188,8 +197,14 @@ public sealed class SignatureUiTests : IDisposable
         Assert.Equal(AnnotationTool.Select, _vm.Tool);
         Assert.Null(_vm.PendingSignature);
 
-        // Rahmen 300 × 50 → Unterschrift 100 × 50, mittig im Rahmen
-        _vm.UseSignatureCommand.Execute(choice);
+        // Gespeicherte Unterschrift im Menü anklicken (echter Klick), dann Rahmen 300 × 50 → 100 × 50, mittig
+        var button = SignatureButton;
+        button.Flyout!.ShowAt(button);
+        Pump(300);
+        Click(FlyoutContent(button).GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("signature")));
+        WaitUntil(() => _vm.Tool == AnnotationTool.Signature);
+        Pump(100);
+        Assert.False(button.Flyout.IsOpen);
         Drag(At(100, 250), At(400, 300));
         WaitUntil(() => _vm.CanUndo);
         var sig = Assert.Single(Annotations());

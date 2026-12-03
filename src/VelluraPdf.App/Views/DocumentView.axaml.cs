@@ -33,9 +33,13 @@ public partial class DocumentView : UserControl, IViewport
         };
         PageBox.LostFocus += (_, _) => _vm?.CommitPageInputCommand.Execute(null);
         InitAnnotationInput();
+        // Menü schließen, sobald eine Unterschrift gewählt oder neu gezeichnet wird (Löschen lässt es offen).
+        // Erst nach dem Klick: Avalonia führt den Befehl nach dem Click-Ereignis aus – ein sofort geschlossenes Menü
+        // löst den Knopf aus dem Baum, seine Befehlsbindung wäre dann leer und es passierte nichts.
         SignaturePanel.AddHandler(Button.ClickEvent, (_, e) =>
         {
-            if (e.Source is Button b && !b.Classes.Contains("delete")) SignatureButton.Flyout?.Hide();
+            if (e.Source is Button b && !b.Classes.Contains("delete"))
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => SignatureButton.Flyout?.Hide());
         });
     }
 
