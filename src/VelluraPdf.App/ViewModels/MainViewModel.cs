@@ -31,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
             _host = value;
             OnPropertyChanged(nameof(CanRestoreSession));
             OnPropertyChanged(nameof(RestoreSessionOnStart));
+            NotifyTabsChanged();
         }
     }
     private TabsViewModel? _host;
@@ -85,6 +86,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private int _sidebarTab;
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private string _searchStatus = "";
+    /// <summary>Ergebnis der Suche in den anderen Tabs (leer, wenn nur im eigenen Dokument gesucht wird).</summary>
+    [ObservableProperty] private string _otherTabsStatus = "";
     [ObservableProperty] private bool _hasOutline;
 
     public string ZoomText => FitMode switch
@@ -101,6 +104,11 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly List<(int Page, int Index)> _hitOrder = [];
     private int _hitPos = -1;
     private string _lastQuery = "";
+    private int _searchGen;          // jede neue Suche macht laufende Suchen in anderen Tabs ungültig
+    private bool _grouped;           // Trefferliste nach Tabs gruppiert
+    private int _insertAt;           // dort kommen Treffer des eigenen Dokuments hin (vor die der anderen Tabs)
+    private SearchResultItem? _ownHeader;
+    private int? _jumpPage;          // nach dem Wechsel aus einem anderen Tab: zu dieser Seite springen
 
     public MainViewModel(DocumentSession<Bitmap> session)
     {
@@ -122,7 +130,7 @@ public sealed partial class MainViewModel : ObservableObject
         var search = session.Search;
         search.PageHits += OnPageHits;
         search.Progress += (done, total) => SearchStatus = $"Suche … {done} / {total} Seiten";
-        search.Finished += total => SearchStatus = total == 0 ? $"Keine Treffer für „{_lastQuery}“" : HitStatus();
+        search.Finished += OnSearchFinished;
         search.Failed += msg => SearchStatus = $"Suche fehlgeschlagen: {msg}";
     }
 
@@ -513,24 +521,40 @@ public sealed partial class MainViewModel : ObservableObject
         StartSearch(q);
     }
 
-    private void StartSearch(string query)
+    private void StartSearch(string query, int? jumpToPage = null)
     {
         ResetSearch();
         if (query.Length == 0 || Session.Document is not { } doc) return;
         _lastQuery = query;
+        _jumpPage = jumpToPage;
         Viewport?.SetHits(_hits);
+        if (SearchAllTabs && CanSearchAllTabs)
+        {
+            _grouped = true;
+            _ownHeader = SearchResultItem.Header(TabTitle, null);
+            SearchResults.Add(_ownHeader);
+            _insertAt = 1;
+            OtherTabsStatus = "Andere Tabs werden durchsucht …";
+            _ = SearchOtherTabsAsync(query, _searchGen);
+        }
         Session.Search.Start(doc, query, Session.Pages.Count);
     }
 
     private void ResetSearch()
     {
         Session.Search.Cancel();
+        _searchGen++;
         _hits.Clear();
         _hitOrder.Clear();
         _hitPos = -1;
         _lastQuery = "";
+        _grouped = false;
+        _ownHeader = null;
+        _insertAt = 0;
+        _jumpPage = null;
         SearchResults.Clear();
         SearchStatus = "";
+        OtherTabsStatus = "";
         Viewport?.SetHits(_hits);
     }
 
@@ -538,9 +562,80 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _hits[page] = rects;
         for (int i = 0; i < rects.Count; i++) _hitOrder.Add((page, i));
-        SearchResults.Add(new SearchResultItem(page, rects.Count));
+        var item = new SearchResultItem(page, rects.Count, null, _grouped);
+        if (_grouped) SearchResults.Insert(_insertAt++, item);
+        else SearchResults.Add(item);
+        if (_ownHeader is not null) _ownHeader.Count += rects.Count;
         Viewport?.SetHits(_hits);
-        if (_hitPos < 0) { _hitPos = 0; ShowCurrentHit(); }
+        if (_jumpPage == page)
+        {
+            _jumpPage = null;
+            _hitPos = _hitOrder.FindIndex(h => h.Page == page);
+            ShowCurrentHit();
+        }
+        else if (_hitPos < 0 && _jumpPage is null) { _hitPos = 0; ShowCurrentHit(); }
+    }
+
+    private void OnSearchFinished(int total)
+    {
+        if (_jumpPage is not null && _hitOrder.Count > 0) { _jumpPage = null; _hitPos = 0; ShowCurrentHit(); } // Seite hat keine Treffer mehr
+        _jumpPage = null;
+        SearchStatus = total == 0 ? $"Keine Treffer für „{_lastQuery}“" : HitStatus();
+    }
+
+    /// <summary>Durchsucht die Dokumente der anderen Tabs nacheinander und hängt ihre Treffer gruppiert an.</summary>
+    private async Task SearchOtherTabsAsync(string query, int gen)
+    {
+        if (_host is null) return;
+        int docs = 0, hits = 0;
+        foreach (var tab in _host.Items.Where(t => t != this && t.HasDocument).ToList())
+        {
+            IReadOnlyList<(int Page, IReadOnlyList<PdfRect> Rects)> found;
+            try { found = await tab.Session.SearchAllAsync(query); }
+            catch (Exception) { continue; } // Tab inzwischen geschlossen o. Ä.
+            if (gen != _searchGen) return;
+            if (found.Count == 0) continue;
+            int n = found.Sum(f => f.Rects.Count);
+            docs++;
+            hits += n;
+            SearchResults.Add(SearchResultItem.Header(tab.TabTitle, tab, n));
+            foreach (var (page, rects) in found) SearchResults.Add(new SearchResultItem(page, rects.Count, tab, grouped: true));
+        }
+        if (gen != _searchGen) return;
+        OtherTabsStatus = docs == 0 ? "In den anderen Tabs keine Treffer"
+            : $"Außerdem {hits} Treffer in {docs} {(docs == 1 ? "weiteren Tab" : "weiteren Tabs")}";
+    }
+
+    /// <summary>Suche über alle offenen Tabs (Schalter im Suchbereich, gilt für alle Tabs).</summary>
+    public bool SearchAllTabs
+    {
+        get => _host?.SearchAllTabs ?? false;
+        set
+        {
+            if (_host is null || _host.SearchAllTabs == value) return;
+            _host.SearchAllTabs = value;
+            OnPropertyChanged();
+            if (_lastQuery.Length > 0) StartSearch(_lastQuery); // laufende Suche mit neuer Einstellung wiederholen
+        }
+    }
+
+    /// <summary>Gibt es weitere Tabs, die man mitdurchsuchen kann?</summary>
+    public bool CanSearchAllTabs => _host is { } h && h.Items.Count > 1;
+
+    /// <summary>Vom Tab-Modell aufgerufen, wenn Tabs dazukommen oder wegfallen.</summary>
+    public void NotifyTabsChanged()
+    {
+        OnPropertyChanged(nameof(CanSearchAllTabs));
+        OnPropertyChanged(nameof(SearchAllTabs));
+    }
+
+    /// <summary>Begriff in diesem Tab suchen (Seitenleiste „Suche“ zeigen), optional gleich zu einer Seite springen.</summary>
+    public void SearchFor(string query, int? page)
+    {
+        IsSidebarOpen = true;
+        SidebarTab = 2;
+        SearchText = query;
+        StartSearch(query.Trim(), page);
     }
 
     [RelayCommand]
@@ -565,6 +660,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void ShowResult(SearchResultItem item)
     {
+        if (item.Tab is { } other && other != this)
+        {
+            _host?.ShowSearchResult(other, _lastQuery, item.IsHeader ? null : item.Page);
+            return;
+        }
+        if (item.IsHeader) { if (_hitOrder.Count > 0) { _hitPos = 0; ShowCurrentHit(); } return; }
         _hitPos = _hitOrder.FindIndex(h => h.Page == item.Page);
         if (_hitPos >= 0) ShowCurrentHit();
     }

@@ -65,11 +65,46 @@ public sealed class OutlineNode(string title, int pageIndex)
     public ObservableCollection<OutlineNode> Children { get; } = [];
 }
 
-public sealed class SearchResultItem(int page, int count)
+/// <summary>
+/// Zeile der Trefferliste: eine Seite mit Treffern, oder – bei der Suche über alle Tabs – die Überschrift eines Dokuments.
+/// <see cref="Tab"/> ist null für das Dokument des eigenen Tabs.
+/// </summary>
+public sealed partial class SearchResultItem : ObservableObject
 {
-    public int Page { get; } = page;
-    public string Label { get; } = $"Seite {page + 1}";
-    public string CountText { get; } = count == 1 ? "1 Treffer" : $"{count} Treffer";
+    public SearchResultItem(int page, int count, MainViewModel? tab = null, bool grouped = false)
+    {
+        Page = page;
+        Tab = tab;
+        Label = $"Seite {page + 1}";
+        IsGrouped = grouped;
+        _count = count;
+    }
+
+    private SearchResultItem(string title, MainViewModel? tab, int count)
+    {
+        Page = -1;
+        Tab = tab;
+        Label = title;
+        IsHeader = true;
+        _count = count;
+    }
+
+    /// <summary>Überschrift eines Dokuments (Tab-Titel und Gesamtzahl der Treffer).</summary>
+    public static SearchResultItem Header(string title, MainViewModel? tab, int count = 0) => new(title, tab, count);
+
+    public int Page { get; }
+    public MainViewModel? Tab { get; }
+    public string Label { get; }
+    public bool IsHeader { get; }
+    public bool IsGrouped { get; }
+    /// <summary>Seitenzeilen unter einer Dokument-Überschrift sind eingerückt.</summary>
+    public Avalonia.Thickness Indent => IsGrouped ? new(20, 0, 0, 0) : default;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CountText))]
+    private int _count;
+
+    public string CountText => Count == 1 ? "1 Treffer" : $"{Count} Treffer";
 }
 
 public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Redact }

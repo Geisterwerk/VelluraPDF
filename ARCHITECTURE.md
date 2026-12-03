@@ -178,6 +178,12 @@ zur Startseite. Beim Beenden fragt das Fenster für jeden geänderten Tab einzel
 (`MainWindow.InitTabDrag`) verschiebt ihn per `TabsViewModel.Move`, sobald der Zeiger die Mitte des Nachbarn
 überquert – so springt ein Tab neben einem breiteren Nachbarn nicht hin und her.
 
+**Suche über alle Tabs:** Ist der Schalter an (`TabsViewModel.SearchAllTabs`, gilt fürs ganze Fenster), sucht der
+aktive Tab sein Dokument wie gewohnt in Häppchen (`SearchService`) und durchsucht danach die anderen Tabs nacheinander
+mit `DocumentSession.SearchAllAsync` – jeweils auf deren eigenem Worker. Die Trefferliste bekommt je Dokument eine
+Überschrift; ein Klick auf einen fremden Treffer ruft `TabsViewModel.ShowSearchResult` auf, das in den Tab wechselt
+und dort dieselbe Suche mit Sprung zur Seite startet. Eine neue Suche macht laufende über einen Zähler ungültig.
+
 **Sitzung:** Beim Schließen des Fensters merkt `SessionStore` (Core) die Pfade der offenen Tabs in Reihenfolge und den
 aktiven Tab in `%APPDATA%/VelluraPDF/session.json` – nie Passwörter oder Inhalte. Startet VelluraPDF ohne Dateien,
 öffnet `TabsViewModel.RestoreSessionAsync` sie wieder; die Leseposition kommt aus `RecentFiles`. Nicht mehr vorhandene

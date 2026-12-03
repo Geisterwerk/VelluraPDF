@@ -13,11 +13,26 @@ public sealed partial class TabsViewModel : ObservableObject
 {
     private readonly Func<MainViewModel> _factory;
 
-    public TabsViewModel(Func<MainViewModel> factory) => _factory = factory;
+    public TabsViewModel(Func<MainViewModel> factory)
+    {
+        _factory = factory;
+        Items.CollectionChanged += (_, _) => { foreach (var t in Items) t.NotifyTabsChanged(); };
+    }
 
     public ObservableCollection<MainViewModel> Items { get; } = [];
 
     [ObservableProperty] private MainViewModel? _current;
+
+    /// <summary>Suche über alle offenen Tabs (gilt für alle Tabs des Fensters).</summary>
+    [ObservableProperty] private bool _searchAllTabs;
+
+    /// <summary>Treffer aus einem anderen Tab zeigen: zum Tab wechseln, dort suchen und zur Seite springen.</summary>
+    public void ShowSearchResult(MainViewModel tab, string query, int? page)
+    {
+        if (!Items.Contains(tab) || !tab.HasDocument) return;
+        Current = tab;
+        tab.SearchFor(query, page);
+    }
 
     public void Add(MainViewModel tab)
     {

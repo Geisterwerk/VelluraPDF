@@ -295,14 +295,26 @@
                   <mi:MaterialIcon Kind="ChevronDown" />
                 </Button>
               </Grid>
-              <TextBlock DockPanel.Dock="Top" Text="{Binding SearchStatus}" Classes="subtle" FontSize="12" Margin="2,8,0,6" />
-              <ListBox x:Name="SearchList" Classes="plain" ItemsSource="{Binding SearchResults}" Background="Transparent">
+              <CheckBox x:Name="SearchAllTabsBox" DockPanel.Dock="Top" Content="In allen offenen Tabs suchen" FontSize="12"
+                        Margin="2,6,0,0" IsChecked="{Binding SearchAllTabs}" IsVisible="{Binding CanSearchAllTabs}" />
+              <TextBlock DockPanel.Dock="Top" Text="{Binding SearchStatus}" Classes="subtle" FontSize="12" Margin="2,8,0,0" />
+              <TextBlock DockPanel.Dock="Top" Text="{Binding OtherTabsStatus}" Classes="subtle" FontSize="12" Margin="2,2,0,0"
+                         IsVisible="{Binding OtherTabsStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <ListBox x:Name="SearchList" Classes="plain" ItemsSource="{Binding SearchResults}" Background="Transparent" Margin="0,6,0,0">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:SearchResultItem">
-                    <DockPanel>
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="subtle" FontSize="12" />
-                      <TextBlock Text="{Binding Label}" FontSize="13" />
-                    </DockPanel>
+                    <Panel>
+                      <!-- Überschrift eines Dokuments (Suche über alle Tabs) -->
+                      <DockPanel IsVisible="{Binding IsHeader}" Margin="0,4,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="subtle" FontSize="12" VerticalAlignment="Center" />
+                        <mi:MaterialIcon DockPanel.Dock="Left" Kind="FileDocumentOutline" Width="14" Height="14" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <DockPanel IsVisible="{Binding !IsHeader}">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="subtle" FontSize="12" />
+                        <TextBlock Text="{Binding Label}" FontSize="13" Margin="{Binding Indent}" />
+                      </DockPanel>
+                    </Panel>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
