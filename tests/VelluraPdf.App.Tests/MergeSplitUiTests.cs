@@ -43,6 +43,8 @@ internal sealed class FakeDialogs : IDialogService
     public Queue<string?> PickedColors { get; } = new();
     public List<string> ColorRequests { get; } = [];
     public Task<string?> PickColorAsync(string initialHex) { ColorRequests.Add(initialHex); return Task.FromResult(PickedColors.TryDequeue(out var c) ? c : null); }
+    public Queue<SavedSignature?> DrawnSignatures { get; } = new();
+    public Task<SavedSignature?> DrawSignatureAsync() => Task.FromResult(DrawnSignatures.TryDequeue(out var s) ? s : null);
     public List<string> Clipboard { get; } = [];
     public Task SetClipboardTextAsync(string text) { Clipboard.Add(text); return Task.CompletedTask; }
 }

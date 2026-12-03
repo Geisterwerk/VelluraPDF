@@ -33,6 +33,10 @@ public partial class DocumentView : UserControl, IViewport
         };
         PageBox.LostFocus += (_, _) => _vm?.CommitPageInputCommand.Execute(null);
         InitAnnotationInput();
+        SignaturePanel.AddHandler(Button.ClickEvent, (_, e) =>
+        {
+            if (e.Source is Button b && !b.Classes.Contains("delete")) SignatureButton.Flyout?.Hide();
+        });
     }
 
     protected override void OnDataContextChanged(EventArgs e)

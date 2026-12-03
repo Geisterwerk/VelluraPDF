@@ -26,6 +26,8 @@ public interface IDialogService
     Task<string?> PickImageFileAsync();
     /// <summary>Freie Farbwahl, vorbelegt mit <paramref name="initialHex"/>; Ergebnis „#RRGGBB“ oder null = abgebrochen.</summary>
     Task<string?> PickColorAsync(string initialHex);
+    /// <summary>Unterschrift zeichnen; null = abgebrochen oder nichts gezeichnet.</summary>
+    Task<SavedSignature?> DrawSignatureAsync();
     /// <summary>Text in die Zwischenablage legen.</summary>
     Task SetClipboardTextAsync(string text);
 }

@@ -75,6 +75,46 @@
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Text}}">
           <mi:MaterialIcon Kind="TextBoxPlusOutline" />
         </Button>
+        <Button x:Name="SignatureButton" Classes="icon" ToolTip.Tip="Unterschreiben" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Signature}}">
+          <mi:MaterialIcon Kind="SignatureFreehand" />
+          <Button.Flyout>
+            <Flyout Placement="RightEdgeAlignedTop">
+              <StackPanel x:Name="SignaturePanel" Spacing="8" Width="236" Margin="2">
+                <TextBlock Text="Unterschreiben" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Classes="subtle" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasSavedSignatures}"
+                           Text="Noch keine Unterschrift gespeichert." />
+                <ItemsControl x:Name="SignatureList" ItemsSource="{Binding SavedSignatures}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SignatureChoice">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                        <Button Classes="signature" HorizontalAlignment="Stretch" ToolTip.Tip="Diese Unterschrift setzen"
+                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).UseSignatureCommand}"
+                                CommandParameter="{Binding}">
+                          <Path Data="{Binding Preview}" Stroke="{Binding Brush}" StrokeThickness="1.6" Stretch="Uniform"
+                                StrokeLineCap="Round" StrokeJoin="Round" Height="40" Margin="6,2" />
+                        </Button>
+                        <Button Grid.Column="1" Classes="icon delete" VerticalAlignment="Center" Margin="2,0,0,0" ToolTip.Tip="Unterschrift löschen"
+                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteSignatureCommand}"
+                                CommandParameter="{Binding}">
+                          <mi:MaterialIcon Kind="TrashCanOutline" Width="16" Height="16" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="NewSignatureButton" Command="{Binding NewSignatureCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+                    <TextBlock Text="Neue Unterschrift …" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Classes="subtle" FontSize="11" TextWrapping="Wrap"
+                           Text="Sichtbare Unterschrift als Freihand-Anmerkung – keine digitale (zertifikatsbasierte) Signatur." />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Separator Classes="horizontal" />
         <Button Classes="icon" ToolTip.Tip="Farbe und Strichstärke" IsEnabled="{Binding CanEdit}">
           <Ellipse Width="18" Height="18" Fill="{Binding CurrentColor, Converter={x:Static app:Converters.HexToBrush}}"

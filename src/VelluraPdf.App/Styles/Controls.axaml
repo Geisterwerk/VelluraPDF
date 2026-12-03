@@ -62,6 +62,20 @@
     <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
   </Style>
   <!-- Kleine Umschaltknöpfe im Farbmenü (Rand/Füllung, ohne Füllung) -->
+  <!-- Gespeicherte Unterschrift im Menü „Unterschreiben“ -->
+  <Style Selector="Button.signature">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.signature:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
   <Style Selector="Button.seg">
     <Setter Property="Padding" Value="9,3" />
     <Setter Property="FontSize" Value="12" />

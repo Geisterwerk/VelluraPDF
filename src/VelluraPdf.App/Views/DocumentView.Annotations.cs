@@ -27,6 +27,10 @@ public partial class DocumentView
         Canvas.PointerMoved += OnCanvasMoved;
         Canvas.PointerReleased += OnCanvasReleased;
         Canvas.PointerCaptureLost += (_, _) => CancelGesture();
+        Canvas.PointerExited += (_, _) =>
+        {
+            if (_vm is { Tool: AnnotationTool.Signature } && _gesture == Gesture.None) { Canvas.Preview = null; Canvas.InvalidateVisual(); }
+        };
         Canvas.DoubleTapped += OnCanvasDoubleTapped;
         InitFormInput();
     }
@@ -166,6 +170,7 @@ public partial class DocumentView
     {
         if (ContinueFormGesture(e)) return;
         if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas))) UpdateCursor(e.GetPosition(Canvas));
+        UpdateSignatureHover(e.GetPosition(Canvas));
         if (_gesture == Gesture.None || _vm is null) return;
         var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
         if (pt == _gLast) return;
@@ -223,7 +228,7 @@ public partial class DocumentView
         var ink = _ink.ToList();
         // Form bleibt sichtbar, bis das neue Seitenbild mit der fertigen Anmerkung gerendert ist (kein Aufblitzen).
         var pending = gesture == Gesture.Move || tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut
-            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink ? Canvas.Preview : null;
+            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink or AnnotationTool.Signature ? Canvas.Preview : null;
         int revision = _vm.Session.Revision;
         CancelGesture();
         if (pending is { } pv) Canvas.Pending = (pv.Page, pv.Shape, revision);
@@ -280,6 +285,9 @@ public partial class DocumentView
                         bool fit = bounds.Width > 10 && bounds.Height > 10;
                         await _vm.InsertImageAsync(page, fit ? bounds : new PdfRect(end.X, end.Y, end.X, end.Y), fit);
                         break;
+                    case AnnotationTool.Signature:
+                        await _vm.PlaceSignatureAsync(page, SignatureFrame(bounds), end);
+                        break;
                     case AnnotationTool.FreeText:
                         bool sized = bounds.Width > 20 && bounds.Height > 10;
                         await _vm.CreateFreeTextAsync(page, sized ? bounds : new PdfRect(end.X, end.Y, end.X, end.Y), sized, Canvas.Pages[page].Width);
@@ -323,6 +331,7 @@ public partial class DocumentView
                 AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut =>
                     (_gPage, _vm.Styled(new Annotation("", MainViewModel.KindOf(_vm.Tool)!.Value, bounds, color, Quads: _textRects))),
                 AnnotationTool.Ink => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()]))),
+                AnnotationTool.Signature when _vm.SignatureAnnotation(_gPage, SignatureFrame(bounds), _gLast) is { } sig => (_gPage, sig),
                 AnnotationTool.Rectangle => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth))),
                 AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
                 _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
@@ -330,6 +339,17 @@ public partial class DocumentView
             _ => null,
         };
         OnAnnotationsChanged();
+    }
+
+    /// <summary>Aufgezogener Rahmen für die Unterschrift – nur, wenn er groß genug ist; sonst Standardgröße am Klickpunkt.</summary>
+    private static PdfRect? SignatureFrame(PdfRect bounds) => bounds.Width > 20 && bounds.Height > 8 ? bounds : null;
+
+    /// <summary>Unterschrift folgt als Vorschau dem Mauszeiger, solange sie noch nicht gesetzt ist.</summary>
+    private void UpdateSignatureHover(Point pos)
+    {
+        if (_vm is not { Tool: AnnotationTool.Signature } || _gesture != Gesture.None) return;
+        Canvas.Preview = PageUnder(pos) is { } page && _vm.SignatureAnnotation(page, null, ToPagePoint(page, pos)) is { } sig ? (page, sig) : null;
+        Canvas.InvalidateVisual();
     }
 
     private static PdfRect Offset(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);

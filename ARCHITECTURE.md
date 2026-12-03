@@ -52,6 +52,12 @@ Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – 
 ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
 damit andere Programme die Anmerkungen identisch anzeigen.
 
+**Unterschriften** zeichnet der Dialog in einem eigenen Steuerelement (`SignaturePad`); `SavedSignature` (Core)
+verschiebt die Striche in den Ursprung und merkt Maße, Farbe und Strichstärke. `SignatureStore` legt bis zu fünf
+Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal). Beim Setzen werden die Striche unverzerrt in
+den Zielrahmen eingepasst und als Freihand-Anmerkung (`/Ink`, Inhalt „Unterschrift“) eingefügt; die Strichstärke wird
+mitskaliert. Eine kryptografische Signatur (Zertifikat, `/Sig`-Feld) entsteht dabei bewusst nicht.
+
 **Text auswählen und kopieren** nutzt dieselbe Zeichensuche wie das Markieren (`FPDFText_GetCharIndexAtPos`, daneben
 das nächstgelegene Zeichen auf etwa gleicher Höhe): Die Engine liefert für zwei Punkte einen `TextSpan` aus
 Zeilenrechtecken (`FPDFText_GetRect`) und Text (`FPDFText_GetText`, Steuerzeichen wie weiche Trennstriche entfernt).
@@ -154,6 +160,8 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 ## Bekannte Grenzen
 
 * Bestehenden PDF-Text „wie in Word“ umbrechen ist nicht möglich (PDF hat kein Fließtextmodell).
+* Unterschriften sind sichtbare Freihand-Anmerkungen, keine digitalen Signaturen: Sie lassen sich in anderen
+  Programmen verschieben oder entfernen und belegen nicht, wer unterschrieben hat.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch

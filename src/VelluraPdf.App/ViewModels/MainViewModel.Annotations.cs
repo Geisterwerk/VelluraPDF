@@ -88,6 +88,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CurrentColor));
         OnPropertyChanged(nameof(PaletteMark));
         if (value != AnnotationTool.Select) SelectAnnotation(null);
+        if (value != AnnotationTool.Signature) PendingSignature = null;
         AnnotationStatus = value switch
         {
             AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => "Text mit gedrückter Maustaste überstreichen",
@@ -97,6 +98,7 @@ public sealed partial class MainViewModel
             AnnotationTool.FreeText => "Klicken oder Bereich aufziehen, um Text zu setzen",
             AnnotationTool.Image => "Klicken (Originalgröße) oder Bereich aufziehen, um ein Bild einzufügen",
             AnnotationTool.Text => "Klicken, um festen Text einzufügen",
+            AnnotationTool.Signature => "Klicken, um die Unterschrift zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
             _ => "",
         };
     }

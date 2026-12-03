@@ -21,7 +21,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var session = new DocumentSession<Bitmap>(new PdfiumEngine(), ToBitmap);
-            var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath), Colors = new RecentColors(RecentColors.DefaultPath) };
+            var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath), Colors = new RecentColors(RecentColors.DefaultPath), Signatures = new SignatureStore(SignatureStore.DefaultPath) };
             var window = new MainWindow { DataContext = vm };
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => window.Tabs.DisposeAll();

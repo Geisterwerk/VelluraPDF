@@ -88,6 +88,43 @@ public sealed class DialogService(Window owner) : IDialogService
         return r is "ok" ? ColorPickerPanel.ToHex(panel.Color) : null;
     }
 
+    /// <summary>Kugelschreiber-Farben für die Unterschrift.</summary>
+    public static readonly (string Name, string Hex)[] SignatureInks = [("Schwarz", "#1A1A1A"), ("Blau", "#1E3A8A")];
+
+    public async Task<SavedSignature?> DrawSignatureAsync()
+    {
+        var pad = new VelluraPdf.App.Controls.SignaturePad { Name = "SignaturePad" };
+        var ink = SignatureInks[0].Hex;
+        var inkRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        foreach (var (name, hex) in SignatureInks)
+        {
+            var b = new Button { Content = name, Name = "Ink" + name };
+            b.Classes.Add("seg");
+            if (hex == ink) b.Classes.Add("active");
+            b.Click += (_, _) =>
+            {
+                ink = hex;
+                pad.Ink = Color.Parse(hex);
+                foreach (var other in inkRow.Children.OfType<Button>()) other.Classes.Set("active", other == b);
+            };
+            inkRow.Children.Add(b);
+        }
+        var clear = new Button { Content = "Löschen", Name = "ClearSignature", HorizontalAlignment = HorizontalAlignment.Right, IsEnabled = false };
+        clear.Classes.Add("seg");
+        clear.Click += (_, _) => pad.Clear();
+        pad.Changed += () => clear.IsEnabled = !pad.IsEmpty;
+        var tools = new DockPanel();
+        DockPanel.SetDock(clear, Dock.Right);
+        tools.Children.Add(clear);
+        tools.Children.Add(inkRow);
+        var panel = new StackPanel { Spacing = 8, Children = { pad, tools } };
+
+        var r = await Show("Unterschrift zeichnen",
+            "Mit Maus, Stift oder Finger im Feld unterschreiben. Die Unterschrift wird nur auf diesem Rechner gespeichert.",
+            [("Übernehmen", true, (object?)"ok"), ("Abbrechen", false, null)], panel, width: 520);
+        return r is "ok" ? SavedSignature.FromStrokes(pad.Strokes, ink, VelluraPdf.App.Controls.SignaturePad.Thickness) : null;
+    }
+
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
         await Show(title, message, [(confirmText, true, (object?)"ok"), ("Abbrechen", false, null)]) is "ok";
 
@@ -127,9 +164,9 @@ public sealed class DialogService(Window owner) : IDialogService
         return dialog;
     }
 
-    private async Task<object?> Show(string title, string message, (string Text, bool Primary, object? Result)[] buttons, Control? extra = null)
+    private async Task<object?> Show(string title, string message, (string Text, bool Primary, object? Result)[] buttons, Control? extra = null, double width = 440)
     {
-        var dialog = CreateDialogWindow(title, 440);
+        var dialog = CreateDialogWindow(title, width);
 
         object? result = null;
         var buttonRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
