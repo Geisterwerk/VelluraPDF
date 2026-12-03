@@ -613,6 +613,12 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task<bool> SaveToAsync(string? path)
     {
         if (!HasDocument) return false;
+        if (Session.IsSaving)
+        {
+            // z. B. Strg+S während eines laufenden Speicherns: kein Fehlerdialog, nur ein Hinweis
+            StatusText = DocumentSession<Bitmap>.SavingInProgress;
+            return false;
+        }
         if (path is null && Session.IsUntitled)
         {
             // Neues Dokument: erst einen Speicherort wählen.

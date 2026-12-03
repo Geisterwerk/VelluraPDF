@@ -556,10 +556,13 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     // ------------------------------------------------------------------ Speichern
+    public const string SavingInProgress = "Das Dokument wird gerade gespeichert – bitte einen Moment warten.";
+
     /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
     public async Task<string?> SaveAsync(string? path = null)
     {
-        if (Document is not { } doc || IsSaving) return "Kein Dokument geöffnet.";
+        if (Document is not { } doc) return "Kein Dokument geöffnet.";
+        if (IsSaving) return SavingInProgress;
         if (path is null && IsUntitled) return "Für ein neues Dokument bitte „Speichern unter“ verwenden.";
         var target = path ?? doc.Path;
         IsSaving = true;

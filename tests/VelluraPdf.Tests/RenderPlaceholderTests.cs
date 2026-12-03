@@ -34,6 +34,16 @@ public sealed class RenderPlaceholderTests : IDisposable
     }
 
     [Fact]
+    public async Task Saving_twice_at_once_reports_that_saving_is_in_progress()
+    {
+        await _session.OpenAsync(TestPdf.Create(_tmp.File("s.pdf"), 2));
+        var first = _session.SaveAsync(_tmp.File("s1.pdf"));
+        var second = await _session.SaveAsync(_tmp.File("s2.pdf"));
+        Assert.Equal(DocumentSession<RasterImage>.SavingInProgress, second);
+        Assert.Null(await first);
+    }
+
+    [Fact]
     public async Task Content_edits_keep_old_images_until_the_new_ones_are_rendered()
     {
         await _session.OpenAsync(TestPdf.Create(_tmp.File("a.pdf"), 2));
