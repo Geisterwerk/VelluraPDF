@@ -269,6 +269,20 @@
         <Button Classes="icon" Command="{Binding FitPageCommand}" ToolTip.Tip="Ganze Seite (Strg+2)">
           <mi:MaterialIcon Kind="FitToPageOutline" />
         </Button>
+        <Button x:Name="LayoutButton" Classes="icon" ToolTip.Tip="Seitenanordnung: Einzelseiten oder Buchansicht"
+                Classes.active="{Binding PageLayout, Converter={x:Static app:Converters.NotEqualsParameter}, ConverterParameter={x:Static vm:PageLayout.Single}}">
+          <mi:MaterialIcon Kind="BookOpenPageVariantOutline" />
+          <Button.Flyout>
+            <MenuFlyout Placement="Top">
+              <MenuItem Header="Einzelseiten" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.Single}"
+                        IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.Single}}" />
+              <MenuItem Header="Zwei Seiten nebeneinander" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPage}"
+                        IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPage}}" />
+              <MenuItem Header="Zwei Seiten, Titelseite einzeln" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPageCover}"
+                        IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPageCover}}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
       </StackPanel>
     </Border>
   </Grid>

@@ -40,6 +40,7 @@ public interface IViewport
     void GoToPage(int index);
     void SetZoom(double zoom);
     void SetFit(VelluraPdf.App.ViewModels.FitMode fit);
+    void SetLayout(VelluraPdf.App.ViewModels.PageLayout layout);
     void SetHits(IReadOnlyDictionary<int, IReadOnlyList<VelluraPdf.Engine.PdfRect>> hits);
     void ShowHit(int page, int index);
     double RenderScaling { get; }

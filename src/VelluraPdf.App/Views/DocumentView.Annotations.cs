@@ -101,9 +101,7 @@ public partial class DocumentView
 
     private int? PageUnder(Point p)
     {
-        if (Canvas.Pages.Count == 0) return null;
-        int page = Canvas.PageAtY(p.Y);
-        return Canvas.PageRect(page).Contains(p) ? page : null;
+        return Canvas.PageAt(p);
     }
 
     private Annotation? HitTest(int page, PdfPoint p)

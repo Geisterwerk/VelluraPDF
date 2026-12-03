@@ -137,6 +137,16 @@ public partial class DocumentView : UserControl, IViewport
         GoToPage(page);
     }
 
+    public void SetLayout(PageLayout layout)
+    {
+        if (_vm is null || Canvas.Layout == layout) return;
+        int page = _vm.CurrentPage;
+        Canvas.SetLayout(layout);
+        if (_vm.FitMode != FitMode.None) ApplyZoom(FitZoom(_vm.FitMode), null);
+        UpdateLayout();
+        GoToPage(page);
+    }
+
     public void SetHits(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> hits)
     {
         Canvas.Hits = hits;
@@ -168,13 +178,15 @@ public partial class DocumentView : UserControl, IViewport
     {
         var pages = Canvas.Pages;
         if (pages.Count == 0 || Scroller.Viewport.Width <= 0) return _vm?.Zoom ?? 1;
-        double vw = Math.Max(Scroller.Viewport.Width - 2 * PageCanvas.Gap, 50);
+        bool two = Spreads.IsTwoPage(Canvas.Layout);
+        // In der Buchansicht liegt zwischen den beiden Seiten eine Fuge.
+        double vw = Math.Max(Scroller.Viewport.Width - 2 * PageCanvas.Gap - (two ? PageCanvas.Gap : 0), 50);
         double vh = Math.Max(Scroller.Viewport.Height - 2 * PageCanvas.Gap, 50);
-        var current = pages[Math.Clamp(_vm?.CurrentPage ?? 0, 0, pages.Count - 1)];
+        var (rowW, rowH) = Canvas.RowSize(_vm?.CurrentPage ?? 0);
         return fit switch
         {
-            FitMode.Width => vw / (pages.Max(p => p.Width) * PageCanvas.PtToDip),
-            FitMode.Page => Math.Min(vw / (current.Width * PageCanvas.PtToDip), vh / (current.Height * PageCanvas.PtToDip)),
+            FitMode.Width => vw / ((two ? 2 : 1) * pages.Max(p => p.Width) * PageCanvas.PtToDip),
+            FitMode.Page => Math.Min(vw / (rowW * PageCanvas.PtToDip), vh / (rowH * PageCanvas.PtToDip)),
             _ => _vm?.Zoom ?? 1,
         };
     }

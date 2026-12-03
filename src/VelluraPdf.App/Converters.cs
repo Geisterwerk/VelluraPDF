@@ -7,6 +7,7 @@ public static class Converters
 {
     /// <summary>true, wenn der gebundene Wert dem Parameter entspricht (für „aktives Werkzeug“).</summary>
     public static readonly IValueConverter EqualsParameter = new FuncValueConverter<object?, object?, bool>((v, p) => Equals(v, p));
+    public static readonly IValueConverter NotEqualsParameter = new FuncValueConverter<object?, object?, bool>((v, p) => !Equals(v, p));
 
     /// <summary>true, wenn alle Werte gleich sind (Text ohne Groß-/Kleinschreibung; z. B. „aktuelle Farbe“).</summary>
     public static readonly IMultiValueConverter AllEqual = new FuncMultiValueConverter<object?, bool>(values =>

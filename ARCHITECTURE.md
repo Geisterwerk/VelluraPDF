@@ -52,6 +52,12 @@ Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – 
 ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
 damit andere Programme die Anmerkungen identisch anzeigen.
 
+**Buchansicht:** `PageCanvas` ordnet die Seiten in Zeilen an – eine Seite je Zeile oder eine Doppelseite
+(`PageLayout`). Welche Seiten eine Zeile bilden, bestimmt `Spreads` (bei „Titelseite einzeln“ steht Seite 1 allein
+rechts). Seiten einer Zeile teilen die Oberkante; die linke Seite liegt rechtsbündig an der Fuge, die rechte
+linksbündig. Trefferprüfung (`PageAt`), sichtbarer Bereich und Blättern arbeiten zeilenweise, Zeichnen und Auswählen
+bleiben unverändert seitenbezogen.
+
 **Unterschriften** zeichnet der Dialog in einem eigenen Steuerelement (`SignaturePad`); `SavedSignature` (Core)
 verschiebt die Striche in den Ursprung und merkt Maße, Farbe und Strichstärke. `SignatureStore` legt bis zu fünf
 Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal). Beim Setzen werden die Striche unverzerrt in

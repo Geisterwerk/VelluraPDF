@@ -46,6 +46,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _pageInput = "";
     [ObservableProperty] private double _zoom = 1;
     [ObservableProperty] private FitMode _fitMode = FitMode.Width;
+    /// <summary>Einzelseiten oder Buchansicht (zwei Seiten nebeneinander).</summary>
+    [ObservableProperty] private PageLayout _pageLayout = PageLayout.Single;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusText = "Bereit";
     [ObservableProperty] private string? _warningText;
@@ -385,8 +387,19 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand] private void FitWidth() => Viewport?.SetFit(FitMode.Width);
     [RelayCommand] private void FitPage() => Viewport?.SetFit(FitMode.Page);
     [RelayCommand] private void SetZoomPercent(string percent) => Viewport?.SetZoom(double.Parse(percent) / 100);
-    [RelayCommand] private void NextPage() => Viewport?.GoToPage(Math.Min(CurrentPage + 1, PageCount - 1));
-    [RelayCommand] private void PreviousPage() => Viewport?.GoToPage(Math.Max(CurrentPage - 1, 0));
+    [RelayCommand] private void NextPage() => Viewport?.GoToPage(Spreads.Step(CurrentPage, 1, PageCount, PageLayout));
+    [RelayCommand] private void PreviousPage() => Viewport?.GoToPage(Spreads.Step(CurrentPage, -1, PageCount, PageLayout));
+    [RelayCommand] private void SetPageLayout(PageLayout layout) => PageLayout = layout;
+    partial void OnPageLayoutChanged(PageLayout value)
+    {
+        Viewport?.SetLayout(value);
+        StatusText = value switch
+        {
+            PageLayout.TwoPage => "Buchansicht: zwei Seiten nebeneinander",
+            PageLayout.TwoPageCover => "Buchansicht: Titelseite einzeln, danach Doppelseiten",
+            _ => "Einzelseiten",
+        };
+    }
     [RelayCommand] private void FirstPage() => Viewport?.GoToPage(0);
     [RelayCommand] private void LastPage() => Viewport?.GoToPage(PageCount - 1);
     [RelayCommand] private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;

@@ -6,6 +6,44 @@ namespace VelluraPdf.App.ViewModels;
 
 public enum FitMode { None, Width, Page }
 
+/// <summary>Seitenanordnung: Einzelseiten untereinander oder Doppelseiten (Buchansicht).</summary>
+public enum PageLayout { Single, TwoPage, TwoPageCover }
+
+/// <summary>Welche Seiten nebeneinander stehen. Bei <see cref="PageLayout.TwoPageCover"/> steht die Titelseite allein rechts.</summary>
+public static class Spreads
+{
+    public static bool IsTwoPage(PageLayout layout) => layout != PageLayout.Single;
+
+    /// <summary>Erste Seite der Zeile, in der <paramref name="page"/> steht.</summary>
+    public static int RowStart(int page, PageLayout layout) => layout switch
+    {
+        PageLayout.TwoPage => page - page % 2,
+        PageLayout.TwoPageCover => page <= 0 ? 0 : page - (page + 1) % 2,
+        _ => page,
+    };
+
+    /// <summary>Anzahl Seiten in der Zeile, die bei <paramref name="start"/> beginnt.</summary>
+    public static int RowCount(int start, int pageCount, PageLayout layout) =>
+        layout == PageLayout.Single || (layout == PageLayout.TwoPageCover && start == 0) ? 1 : Math.Clamp(pageCount - start, 1, 2);
+
+    /// <summary>Steht die Seite auf der rechten Hälfte der Doppelseite?</summary>
+    public static bool IsRight(int page, PageLayout layout) => layout switch
+    {
+        PageLayout.TwoPage => page % 2 == 1,
+        PageLayout.TwoPageCover => page % 2 == 0,
+        _ => false,
+    };
+
+    /// <summary>Erste Seite der nächsten (<paramref name="delta"/> = 1) bzw. vorigen (−1) Zeile, auf das Dokument begrenzt.</summary>
+    public static int Step(int page, int delta, int pageCount, PageLayout layout)
+    {
+        if (pageCount <= 0) return 0;
+        int start = RowStart(Math.Clamp(page, 0, pageCount - 1), layout);
+        int target = delta > 0 ? start + RowCount(start, pageCount, layout) : RowStart(start - 1, layout);
+        return target >= pageCount ? start : Math.Max(0, target);
+    }
+}
+
 public sealed partial class ThumbnailItem(int index, double width, double height) : ObservableObject
 {
     public int Index { get; } = index;

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using VelluraPdf.App.ViewModels;
 using VelluraPdf.Core;
 using VelluraPdf.Engine;
 
@@ -23,6 +24,9 @@ public sealed class PageCanvas : Control
 
     private IReadOnlyList<PageInfo> _pages = [];
     private double[] _tops = [];
+    private double[] _rowTops = [];
+    private int[] _rowStarts = [];
+    private PageLayout _layout = PageLayout.Single;
     private double _zoom = 1;
     private double _maxPageWidth;
     private double _contentHeight;
@@ -51,6 +55,8 @@ public sealed class PageCanvas : Control
 
     public void SetPages(IReadOnlyList<PageInfo> pages) { _pages = pages; Relayout(); }
     public void SetZoom(double zoom) { _zoom = zoom; Relayout(); }
+    public PageLayout Layout => _layout;
+    public void SetLayout(PageLayout layout) { _layout = layout; Relayout(); }
 
     public double ViewportWidth
     {
@@ -58,18 +64,34 @@ public sealed class PageCanvas : Control
         set { if (Math.Abs(_viewportWidth - value) > 0.5) { _viewportWidth = value; InvalidateMeasure(); } }
     }
 
+    /// <summary>Zeilen anlegen: je Zeile eine Seite bzw. eine Doppelseite; Seiten einer Zeile teilen die Oberkante.</summary>
     private void Relayout()
     {
         double s = Scale, y = Gap, maxW = 0;
-        _tops = new double[_pages.Count];
-        for (int i = 0; i < _pages.Count; i++)
+        int n = _pages.Count;
+        _tops = new double[n];
+        var rowTops = new List<double>();
+        var rowStarts = new List<int>();
+        for (int i = 0; i < n;)
         {
-            _tops[i] = y;
-            y += _pages[i].Height * s + Gap;
-            maxW = Math.Max(maxW, _pages[i].Width * s);
+            int count = Spreads.RowCount(i, n, _layout);
+            double h = 0;
+            for (int k = i; k < i + count; k++)
+            {
+                _tops[k] = y;
+                h = Math.Max(h, _pages[k].Height * s);
+                maxW = Math.Max(maxW, _pages[k].Width * s);
+            }
+            rowTops.Add(y);
+            rowStarts.Add(i);
+            y += h + Gap;
+            i += count;
         }
-        _maxPageWidth = maxW;
-        _contentHeight = _pages.Count == 0 ? 0 : y;
+        _rowTops = [.. rowTops];
+        _rowStarts = [.. rowStarts];
+        // Doppelseiten: zwei Seitenbreiten plus Fuge, auch wenn eine Zeile nur eine Seite hat (Titelseite, letzte Seite)
+        _maxPageWidth = Spreads.IsTwoPage(_layout) && n > 0 ? 2 * maxW + Gap : maxW;
+        _contentHeight = n == 0 ? 0 : y;
         InvalidateMeasure();
         InvalidateVisual();
     }
@@ -80,21 +102,49 @@ public sealed class PageCanvas : Control
     {
         if (i < 0 || i >= _pages.Count) return default;
         double w = _pages[i].Width * Scale, h = _pages[i].Height * Scale;
-        return new Rect(Math.Round((ContentWidth - w) / 2), _tops[i], w, h);
+        if (!Spreads.IsTwoPage(_layout)) return new Rect(Math.Round((ContentWidth - w) / 2), _tops[i], w, h);
+        // Buchansicht: links an die Fuge rechtsbündig, rechts linksbündig
+        double center = Math.Round(ContentWidth / 2);
+        double x = Spreads.IsRight(i, _layout) ? center + Gap / 2 : center - Gap / 2 - w;
+        return new Rect(Math.Round(x), _tops[i], w, h);
     }
 
-    public int PageAtY(double y)
+    private int RowAtY(double y)
     {
-        if (_tops.Length == 0) return 0;
-        int idx = Array.BinarySearch(_tops, y);
+        if (_rowTops.Length == 0) return 0;
+        int idx = Array.BinarySearch(_rowTops, y);
         if (idx < 0) idx = ~idx - 1;
-        return Math.Clamp(idx, 0, _tops.Length - 1);
+        return Math.Clamp(idx, 0, _rowTops.Length - 1);
+    }
+
+    /// <summary>Erste Seite der Zeile an der Höhe <paramref name="y"/>.</summary>
+    public int PageAtY(double y) => _rowStarts.Length == 0 ? 0 : _rowStarts[RowAtY(y)];
+
+    /// <summary>Seite unter dem Punkt (Canvas-Koordinaten); null neben den Seiten.</summary>
+    public int? PageAt(Point p)
+    {
+        if (_pages.Count == 0) return null;
+        int start = PageAtY(p.Y), count = Spreads.RowCount(start, _pages.Count, _layout);
+        for (int i = start; i < start + count; i++)
+            if (PageRect(i).Contains(p)) return i;
+        return null;
+    }
+
+    /// <summary>Breite und Höhe (Punkte) der Zeile, in der die Seite steht – für „ganze Seite“ in der Buchansicht.</summary>
+    public (double Width, double Height) RowSize(int page)
+    {
+        int start = Spreads.RowStart(Math.Clamp(page, 0, _pages.Count - 1), _layout), count = Spreads.RowCount(start, _pages.Count, _layout);
+        double w = 0, h = 0;
+        for (int i = start; i < start + count; i++) { w = Math.Max(w, _pages[i].Width); h = Math.Max(h, _pages[i].Height); }
+        return (Spreads.IsTwoPage(_layout) ? 2 * w : w, h);
     }
 
     public (int First, int Last) VisibleRange(int margin = 0)
     {
         if (_pages.Count == 0) return (0, -1);
-        int first = PageAtY(VisibleRect.Top), last = PageAtY(VisibleRect.Bottom);
+        int first = PageAtY(VisibleRect.Top);
+        int lastStart = PageAtY(VisibleRect.Bottom);
+        int last = lastStart + Spreads.RowCount(lastStart, _pages.Count, _layout) - 1;
         return (Math.Max(0, first - margin), Math.Min(_pages.Count - 1, last + margin));
     }
 
