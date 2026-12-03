@@ -13,6 +13,7 @@ namespace VelluraPdf.App.Services;
 public sealed class DialogService(Window owner) : IDialogService
 {
     private static readonly FilePickerFileType PdfType = new("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    private static readonly FilePickerFileType PdfOrImageType = new("PDF-Dokumente und Bilder") { Patterns = ["*.pdf", .. ImageLoader.Extensions] };
 
     public async Task<int> PresentAsync(DocumentSession<Avalonia.Media.Imaging.Bitmap> session, int startPage)
     {
@@ -39,7 +40,7 @@ public sealed class DialogService(Window owner) : IDialogService
         {
             Title = title,
             AllowMultiple = allowMultiple,
-            FileTypeFilter = [PdfType, FilePickerFileTypes.All],
+            FileTypeFilter = title.Contains("Bild") ? [PdfOrImageType, PdfType, FilePickerFileTypes.All] : [PdfType, FilePickerFileTypes.All],
         });
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }

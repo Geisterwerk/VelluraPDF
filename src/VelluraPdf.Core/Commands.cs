@@ -45,10 +45,10 @@ public sealed class MovePageCommand(int source, int target) : IEditCommand
 }
 
 /// <summary>Alle Seiten eines anderen PDFs einfügen (Zusammenführen).</summary>
-public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string sourceName) : IEditCommand
+public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string sourceName, string? label = null) : IEditCommand
 {
     private int _at = at;
-    public string Label => $"„{sourceName}“ einfügen";
+    public string Label => label ?? $"„{sourceName}“ einfügen";
     public int PageCount => snapshot.PageCount;
 
     public void Do(IPdfDocument doc)

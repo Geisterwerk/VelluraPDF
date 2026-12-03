@@ -64,9 +64,11 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     // ------------------------------------------------------------------ Öffnen / Schließen
-    public async Task<OpenResult> OpenAsync(string path, string? password = null)
+    public async Task<OpenResult> OpenAsync(string path, string? password = null) => await OpenAsync(path, password, null);
+
+    private async Task<OpenResult> OpenAsync(string path, string? password, string? busyName)
     {
-        SetBusy(true, $"Öffne {System.IO.Path.GetFileName(path)} …");
+        SetBusy(true, $"Öffne {busyName ?? System.IO.Path.GetFileName(path)} …");
         PdfOpenResult res;
         bool encrypted;
         try
@@ -168,6 +170,57 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Das Dokument wurde inzwischen geschlossen.");
         await Execute(new InsertPagesCommand(snapshot, at, name));
         return new OpenResult(OpenOutcome.Opened);
+    }
+
+    /// <summary>
+    /// Fügt je Bild eine neue Seite ab Position <paramref name="at"/> ein – ein Schritt im Verlauf.
+    /// <paramref name="decode"/> wandelt Nicht-JPEG-Bilder in Pixel um (läuft im Worker-Thread).
+    /// </summary>
+    public async Task<OpenResult> InsertImagesAsync(IReadOnlyList<string> paths, int at, Func<string, RasterImage> decode)
+    {
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Kein bearbeitbares Dokument geöffnet.");
+        if (paths.Count == 0) return new OpenResult(OpenOutcome.Opened);
+        var (snapshot, error) = await CreateImagePagesAsync(paths, decode);
+        if (snapshot is null) return new OpenResult(OpenOutcome.Failed, error);
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Das Dokument wurde inzwischen geschlossen.");
+        await Execute(new InsertPagesCommand(snapshot, at, System.IO.Path.GetFileName(paths[0]), ImagePages.Label(paths)));
+        return new OpenResult(OpenOutcome.Opened);
+    }
+
+    /// <summary>Neues, unbenanntes Dokument aus Bildern (je Bild eine Seite). „Speichern“ fragt danach nach einem Ziel.</summary>
+    public async Task<OpenResult> OpenImagesAsync(IReadOnlyList<string> paths, Func<string, RasterImage> decode, string untitledName)
+    {
+        if (paths.Count == 0) return new OpenResult(OpenOutcome.Failed, "Keine Bilder angegeben.");
+        var (snapshot, error) = await CreateImagePagesAsync(paths, decode);
+        if (snapshot is null) return new OpenResult(OpenOutcome.Failed, error);
+        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"VelluraPDF-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            await Worker.Run(WorkPriority.Edit, () => _engine.WriteSnapshot(snapshot, temp));
+        }
+        catch (Exception e)
+        {
+            return new OpenResult(OpenOutcome.Failed, $"Das neue Dokument konnte nicht angelegt werden:\n{e.Message}");
+        }
+        var result = await OpenAsync(temp, null, untitledName);
+        // Die Engine liest weiter aus der offenen Datei; löschen geht trotzdem (FileShare.Delete).
+        try { File.Delete(temp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (result.Outcome == OpenOutcome.Opened) MarkUntitled(untitledName);
+        return result;
+    }
+
+    private async Task<(IPageSnapshot? Snapshot, string? Error)> CreateImagePagesAsync(IReadOnlyList<string> paths, Func<string, RasterImage> decode)
+    {
+        SetBusy(true, paths.Count == 1 ? $"Lese {System.IO.Path.GetFileName(paths[0])} …" : $"Lese {paths.Count} Bilder …");
+        try
+        {
+            var snapshot = await Worker.Run(WorkPriority.Edit,
+                () => _engine.CreateImagePages(paths.Select(p => ImagePages.Load(p, decode)).ToList()));
+            return (snapshot, null);
+        }
+        catch (PdfException e) { return (null, e.Message); }
+        catch (Exception e) { return (null, $"Die Bilder konnten nicht übernommen werden:\n{e.Message}"); }
+        finally { SetBusy(false); }
     }
 
     /// <summary>

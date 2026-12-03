@@ -27,6 +27,39 @@ public interface IPdfEngine
 {
     string Name { get; }
     PdfOpenResult Open(string path, string? password = null);
+    /// <summary>Je Bild eine neue Seite (Bild füllt die Seite) als Seiten-Kopie zum Einfügen oder Öffnen.</summary>
+    IPageSnapshot CreateImagePages(IReadOnlyList<ImagePage> pages);
+    /// <summary>Seiten-Kopie als eigenständige PDF-Datei schreiben (z. B. um sie als neues Dokument zu öffnen).</summary>
+    void WriteSnapshot(IPageSnapshot snapshot, string path);
+}
+
+/// <summary>
+/// Bild für eine neue Seite. Entweder <see cref="Jpeg"/> (wird unverändert eingebettet) oder <see cref="Bitmap"/>
+/// (BGRA, nicht vormultipliziert); ist beides gesetzt, dient das Bitmap als Ersatz, falls das JPEG nicht passt.
+/// <see cref="PixelWidth"/>/<see cref="PixelHeight"/>: gespeicherte Größe; <see cref="Orientation"/>: EXIF-Ausrichtung (1–8),
+/// die Seite (<see cref="PageWidth"/> × <see cref="PageHeight"/> Punkte) zeigt das Bild aufrecht.
+/// </summary>
+public sealed record ImagePage(string Name, byte[]? Jpeg, RasterImage? Bitmap, int PixelWidth, int PixelHeight, int Orientation,
+                               double PageWidth, double PageHeight)
+{
+    /// <summary>Vertauscht die EXIF-Ausrichtung Breite und Höhe (Drehung um 90° bzw. 270°)?</summary>
+    public static bool SwapsSides(int orientation) => orientation is >= 5 and <= 8;
+
+    /// <summary>
+    /// PDF-Bildmatrix: bildet das Einheitsquadrat des gespeicherten Bildes (u nach rechts, v nach oben) so auf die Seite ab,
+    /// dass das Bild aufrecht und seitenfüllend erscheint.
+    /// </summary>
+    public static (double A, double B, double C, double D, double E, double F) Matrix(int orientation, double w, double h) => orientation switch
+    {
+        2 => (-w, 0, 0, h, w, 0),     // gespiegelt
+        3 => (-w, 0, 0, -h, w, h),    // 180°
+        4 => (w, 0, 0, -h, 0, h),     // vertikal gespiegelt
+        5 => (0, -h, -w, 0, w, h),    // transponiert
+        6 => (0, -h, w, 0, 0, h),     // 90° im Uhrzeigersinn
+        7 => (0, h, w, 0, 0, 0),      // quer transponiert
+        8 => (0, h, -w, 0, w, 0),     // 90° gegen den Uhrzeigersinn
+        _ => (w, 0, 0, h, 0, 0),
+    };
 }
 
 /// <summary>Ein geöffnetes Dokument. Implementierungen müssen threadsicher sein (intern serialisiert).</summary>

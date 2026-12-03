@@ -145,7 +145,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task Open()
     {
         if (Dialogs is null) return;
-        var files = await Dialogs.PickOpenFilesAsync("PDF öffnen – mehrere Dateien werden zusammengeführt", allowMultiple: true);
+        var files = await Dialogs.PickOpenFilesAsync("PDF oder Bilder öffnen – mehrere Dateien werden zusammengeführt", allowMultiple: true);
         if (Host is not null) await Host.OpenAsync(files);
         else await OpenFilesAsync(files);
     }
@@ -154,6 +154,21 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task OpenFilesAsync(IReadOnlyList<string> files)
     {
         if (files.Count == 0) return;
+        if (ImagePages.IsImage(files[0]))
+        {
+            // Mit Bildern beginnen: daraus ein neues Dokument, weitere Dateien werden angehängt.
+            var images = files.TakeWhile(ImagePages.IsImage).ToList();
+            var name = files.Count == 1 ? Path.ChangeExtension(Path.GetFileName(files[0]), ".pdf") : MergedName;
+            if (!await OpenImagesAsync(images, name)) return;
+            int more = files.Count > images.Count ? await InsertFilesAsync(files.Skip(images.Count), Session.Pages.Count, quiet: true) : 0;
+            Session.MarkUntitled(name); // das neue Dokument ist der Ausgangsstand (leert den Verlauf)
+            Viewport?.GoToPage(0);
+            int total = images.Count + more;
+            StatusText = total == 1
+                ? $"Neues Dokument aus {Path.GetFileName(files[0])} – zum Behalten „Speichern unter“ wählen"
+                : $"{total} Dateien zusammengeführt ({PageCount} Seiten) – zum Behalten „Speichern unter“ wählen";
+            return;
+        }
         if (files.Count == 1) { await OpenFileAsync(files[0]); return; }
         if (!await OpenFileAsync(files[0])) return;
         int inserted = await InsertFilesAsync(files.Skip(1), Session.Pages.Count, quiet: true);
@@ -163,9 +178,23 @@ public sealed partial class MainViewModel : ObservableObject
         StatusText = $"{inserted + 1} Dateien zusammengeführt ({PageCount} Seiten) – zum Behalten „Speichern unter“ wählen";
     }
 
+    /// <summary>Wandelt Bilddateien (außer JPEG) in Pixel um; in Tests austauschbar.</summary>
+    public static Func<string, VelluraPdf.Engine.RasterImage> DecodeImage { get; set; } = ImageLoader.Load;
+
+    private async Task<bool> OpenImagesAsync(IReadOnlyList<string> images, string name)
+    {
+        if (!await ConfirmDiscardAsync()) return false;
+        RememberPosition();
+        var result = await Session.OpenImagesAsync(images, DecodeImage, name);
+        if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
+            await Dialogs.ShowErrorAsync("Bild kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+        return result.Outcome == OpenOutcome.Opened;
+    }
+
     /// <summary>true = Dokument geöffnet.</summary>
     public async Task<bool> OpenFileAsync(string path)
     {
+        if (ImagePages.IsImage(path)) { await OpenFilesAsync([path]); return HasDocument && Session.IsUntitled; }
         if (!await ConfirmDiscardAsync()) return false;
         RememberPosition();
         var result = await WithPasswordAsync(path, pw => Session.OpenAsync(path, pw));
@@ -230,7 +259,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task PickAndInsertAsync(int at)
     {
         if (!CanEdit || Dialogs is null) return;
-        var files = await Dialogs.PickOpenFilesAsync("PDF einfügen", allowMultiple: true);
+        var files = await Dialogs.PickOpenFilesAsync("PDF oder Bilder einfügen – je Bild eine neue Seite", allowMultiple: true);
         await InsertFilesAsync(files, at);
     }
 
@@ -239,21 +268,29 @@ public sealed partial class MainViewModel : ObservableObject
     {
         int count = 0, pagesBefore = PageCount, first = at;
         var errors = new List<string>();
-        foreach (var path in files)
+        var list = files.ToList();
+        for (int i = 0; i < list.Count;)
         {
             if (!CanEdit) break;
             int before = Session.Pages.Count;
             _keepPageAfterEdit = first;
-            var result = await WithPasswordAsync(path, pw => Session.InsertFileAsync(path, pw, at));
+            // Aufeinanderfolgende Bilder werden zusammen eingefügt (ein Schritt im Verlauf).
+            var images = list.Skip(i).TakeWhile(ImagePages.IsImage).ToList();
+            var batch = images.Count > 0 ? images : [list[i]];
+            var result = images.Count > 0
+                ? await Session.InsertImagesAsync(images, at, DecodeImage)
+                : await WithPasswordAsync(list[i], pw => Session.InsertFileAsync(list[i], pw, at));
+            i += batch.Count;
             if (result.Outcome == OpenOutcome.Opened)
             {
-                count++;
+                count += batch.Count;
                 at += Session.Pages.Count - before;
             }
             else
             {
                 _keepPageAfterEdit = null;
-                if (result.Outcome == OpenOutcome.Failed) errors.Add($"„{Path.GetFileName(path)}“: {result.Error}");
+                if (result.Outcome == OpenOutcome.Failed)
+                    errors.Add(images.Count > 0 && images.Count > 1 ? result.Error ?? "" : $"„{Path.GetFileName(batch[0])}“: {result.Error}");
             }
         }
         if (errors.Count > 0 && Dialogs is not null)

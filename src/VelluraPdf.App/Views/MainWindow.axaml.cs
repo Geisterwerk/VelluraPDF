@@ -396,7 +396,7 @@ public partial class MainWindow : Window
     // ================================================================== Dateien ablegen
     private static IEnumerable<string> PdfFiles(DragEventArgs e) =>
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>()
-            .Where(p => p.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase));
+            .Where(p => p.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || ImagePages.IsImage(p)); // Bilder werden zu Seiten
 
     private void OnWindowDragOver(object? sender, DragEventArgs e)
     {

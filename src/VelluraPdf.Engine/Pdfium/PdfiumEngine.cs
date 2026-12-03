@@ -3,7 +3,7 @@ using System.Text;
 
 namespace VelluraPdf.Engine.Pdfium;
 
-public sealed class PdfiumEngine : IPdfEngine
+public sealed partial class PdfiumEngine : IPdfEngine
 {
     public string Name => "PDFium";
 

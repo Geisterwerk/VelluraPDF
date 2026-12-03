@@ -143,6 +143,8 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial nint FPDFPage_GetObject(nint page, int index);
     [LibraryImport(Lib)] public static partial int FPDFPage_GenerateContent(nint page);
     [LibraryImport(Lib)] public static partial nint FPDFPageObj_NewImageObj(nint doc);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_LoadJpegFileInline(nint* pages, int count, nint imageObj, FPDF_FILEACCESS* fileAccess);
+    [LibraryImport(Lib)] public static partial nint FPDFPage_New(nint doc, int pageIndex, double width, double height);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetBitmap(nint* pages, int count, nint imageObj, nint bitmap);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetMatrix(nint imageObj, double a, double b, double c, double d, double e, double f);
 

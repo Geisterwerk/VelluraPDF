@@ -43,6 +43,8 @@ Bearbeiten ─► Session.Execute(cmd) ─► History.Push ─► Worker: cmd.Do
            └► Revision+1 ─► Cache ungültig ─► Ansicht/Miniaturen aktualisieren
 Speichern ─► Worker: FPDF_SaveAsCopy in Temp-Datei ─► atomar ersetzen (bei Quelle: schließen, ersetzen, neu öffnen)
 Einfügen ─► Worker: Quelle öffnen, Seiten-Snapshot, schließen ─► InsertPagesCommand (rückgängig = Seiten wieder löschen)
+Bilder ──► ImagePages (Core: JPEG-Kopf/EXIF lesen, sonst dekodieren, Seitengröße) ─► Engine.CreateImagePages ─► Snapshot
+           └► wie „Einfügen“; zum Öffnen: Snapshot in Temp-Datei, öffnen, sofort löschen, als unbenannt markieren
 Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
 ```
 
@@ -149,6 +151,12 @@ erzwingt ein eigenes Fenster.
 
 Mehrere Dateien zu öffnen erzeugt ein **unbenanntes Dokument** (`DocumentSession.MarkUntitled`): Es basiert
 technisch auf der ersten Datei, gilt aber als neu – „Speichern“ fragt nach einem Ziel, die Quellen bleiben unverändert.
+
+**Seiten aus Bildern:** `ImagePages` (Core) liest bei JPEG nur den Kopf (Größe, Farbkanäle, EXIF-Ausrichtung) und
+reicht die Datei unverändert an `PdfiumEngine.CreateImagePages` weiter, das sie per `FPDFImageObj_LoadJpegFileInline` als
+DCT-Bild einbettet. Andere Formate (und CMYK- oder verlustfreie JPEGs) dekodiert die App (`ImageLoader`, höchstens
+4000 px). Die EXIF-Ausrichtung steckt nur in der Bildmatrix (`ImagePage.Matrix`), die Pixel werden nicht gedreht. Die
+Seite ist so groß wie möglich innerhalb von A4 in der Ausrichtung des Bildes.
 
 **Kachel-Rendering:** Würde eine Seite bei der aktuellen Skalierung mehr als 6 Megapixel ergeben, rendert der
 `RenderService` nur die sichtbaren 512×512-Kacheln (`IPdfDocument.RenderRegion`). Darunter liegt ein Hintergrundbild
