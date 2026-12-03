@@ -178,4 +178,19 @@ public sealed class RedactionTests : IDisposable
         cmd.Do(doc); // Wiederholen
         Assert.True(doc.GetPageText(1).IsEmpty);
     }
+
+    [Fact]
+    public void Redaction_on_a_single_page_document_can_be_undone()
+    {
+        using var doc = _engine.Open(TestPdf.Create(_tmp.File("eine.pdf"), 1)).Document;
+        var cmd = new RedactCommand(new Dictionary<int, IReadOnlyList<PdfRect>> { [0] = [TextLine] });
+        cmd.Do(doc);
+        Assert.True(doc.GetPageText(0).IsEmpty);
+        cmd.Undo(doc);
+        Assert.Equal(1, doc.PageCount);
+        Assert.Contains("Seite 1 Inhalt", doc.GetPageText(0).Text);
+        cmd.Do(doc);
+        Assert.Equal(1, doc.PageCount);
+        Assert.True(doc.GetPageText(0).IsEmpty);
+    }
 }

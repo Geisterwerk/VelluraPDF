@@ -81,8 +81,10 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
         if (_snapshot is null) return;
         for (int k = 0; k < _pages.Length; k++)
         {
-            doc.DeletePages([_pages[k]]);
+            // Erst das Original davor einfügen, dann die geschwärzte Seite löschen – sonst scheitert ein
+            // einseitiges PDF daran, dass immer mindestens eine Seite bleiben muss.
             doc.InsertFromSnapshot(_snapshot, k, _pages[k]);
+            doc.DeletePages([_pages[k] + 1]);
         }
     }
 }
