@@ -50,6 +50,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Menüeintrag „Beim Start letzte Tabs wieder öffnen“: ein Klick schaltet um.</summary>
+    [RelayCommand] private void ToggleRestoreSessionOnStart() => RestoreSessionOnStart = !RestoreSessionOnStart;
+
     public ObservableCollection<ThumbnailItem> Thumbnails { get; } = [];
     public ObservableCollection<OutlineNode> Outline { get; } = [];
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];

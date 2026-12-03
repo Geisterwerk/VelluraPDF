@@ -179,6 +179,39 @@ public sealed class TabOrderSessionTests : IDisposable
         Assert.Equal(0, opened);
         Assert.False(tabs.Current!.HasDocument);
     }
+
+    [AvaloniaFact]
+    public void Menu_item_switches_restoring_off_and_on()
+    {
+        var storePath = _tmp.File("store/session.json");
+        var (tabs, window) = NewWindow(new SessionStore(storePath));
+        var more = window.FindControl<Button>("MoreButton")!;
+        var item = window.FindControl<MenuItem>("RestoreSessionMenuItem")!;
+        void ClickItem()
+        {
+            more.Flyout!.ShowAt(more);
+            Pump(50);
+            item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            Pump(50);
+        }
+
+        more.Flyout!.ShowAt(more);                           // Menüeinträge bekommen ihren DataContext erst beim Öffnen
+        Pump(50);
+        Assert.True(item.IsVisible);
+        Assert.True(item.IsChecked);
+        ClickItem();
+        Assert.False(item.IsChecked);
+        Assert.False(new SessionStore(storePath).Enabled);   // auch nach einem Neustart aus
+        ClickItem();
+        Assert.True(item.IsChecked);
+        Assert.True(new SessionStore(storePath).Enabled);
+
+        // Der Schalter gilt für alle Tabs
+        ClickItem();
+        tabs.NewTab();
+        Pump(50);
+        Assert.False(item.IsChecked);
+    }
 }
 
 /// <summary>Sitzungsablage ohne Fenster.</summary>
