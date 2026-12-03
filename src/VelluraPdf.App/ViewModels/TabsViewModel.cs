@@ -90,7 +90,7 @@ public sealed partial class TabsViewModel : ObservableObject
         var last = store.Last;
         var tabs = store.ToRestore();
         if (tabs.Count == 0) return 0;
-        var active = last.Current < last.Tabs.Count ? last.Tabs[last.Current].Path : null;
+        var active = last.Current >= 0 && last.Current < last.Tabs.Count ? last.Tabs[last.Current].Path : null;
         await OpenEachAsync(tabs.Select(t => t.Path));
         int opened = Items.Count(t => t.HasDocument);
         if (active is not null && FindOpen(active) is { } tab) Current = tab;

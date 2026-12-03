@@ -70,7 +70,8 @@ public sealed class RecentFiles
         {
             if (!File.Exists(path)) return [];
             var list = JsonSerializer.Deserialize<List<RecentFile>>(File.ReadAllText(path), Json) ?? [];
-            return list.Where(i => !string.IsNullOrWhiteSpace(i.Path)).ToList();
+            // Von Hand bearbeitete Dateien: leere Einträge (null) und negative Seiten nicht übernehmen
+            return list.Where(i => !string.IsNullOrWhiteSpace(i?.Path)).Select(i => i with { LastPage = Math.Max(0, i.LastPage) }).ToList();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {

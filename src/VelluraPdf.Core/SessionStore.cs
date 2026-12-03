@@ -60,7 +60,9 @@ public sealed class SessionStore
         {
             if (!File.Exists(path)) return new SavedSession([]);
             var s = JsonSerializer.Deserialize<SavedSession>(File.ReadAllText(path), Json);
-            return s is null ? new SavedSession([]) : s with { Tabs = s.Tabs?.Where(t => !string.IsNullOrWhiteSpace(t?.Path)).ToList() ?? [] };
+            if (s is null) return new SavedSession([]);
+            var tabs = s.Tabs?.Where(t => !string.IsNullOrWhiteSpace(t?.Path)).ToList() ?? [];
+            return s with { Tabs = tabs, Current = Math.Clamp(s.Current, 0, Math.Max(0, tabs.Count - 1)) };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {

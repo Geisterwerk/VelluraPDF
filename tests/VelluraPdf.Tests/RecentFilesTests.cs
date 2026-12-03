@@ -39,4 +39,25 @@ public sealed class RecentFilesTests : IDisposable
         r.Add(_tmp.File("x.pdf"));
         Assert.Single(new RecentFiles(store).Items);
     }
+
+    [Fact]
+    public void Hand_edited_store_with_null_entries_and_negative_pages_still_loads()
+    {
+        var store = _tmp.File("recent.json");
+        File.WriteAllText(store, """[ null, { "Path": "C:/a.pdf", "LastOpened": "2026-01-01T00:00:00", "LastPage": -5 }, { "Path": null } ]""");
+        var item = Assert.Single(new RecentFiles(store).Items);
+        Assert.Equal(0, item.LastPage);
+    }
+
+    [Fact]
+    public void Hand_edited_session_with_null_tabs_and_bad_index_still_loads()
+    {
+        var store = _tmp.File("session.json");
+        File.WriteAllText(store, """{ "Tabs": [ null, { "Path": "C:/a.pdf" } ], "Current": -3, "Enabled": true }""");
+        var last = new SessionStore(store).Last;
+        Assert.Single(last.Tabs);
+        Assert.Equal(0, last.Current);
+        File.WriteAllText(store, """{ "Tabs": [ { "Path": "C:/a.pdf" } ], "Current": 7 }""");
+        Assert.Equal(0, new SessionStore(store).Last.Current);
+    }
 }
