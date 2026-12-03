@@ -526,8 +526,12 @@
     <!-- ============================ Statusleiste ============================ -->
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" Margin="14,0">
       <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-      <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
-                   IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <ProgressBar IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
+                     IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+        <Button x:Name="CancelRecognitionButton" Content="Abbrechen" FontSize="12" Padding="8,1" MinHeight="20"
+                Command="{Binding CancelRecognitionCommand}" IsVisible="{Binding IsRecognizing}" />
+      </StackPanel>
       <TextBlock Grid.Column="2" Classes="subtle" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDocument}"
                  Text="{Binding PageCount, StringFormat='{}{0} Seiten'}" />
       <!-- Hinweis auf eine neuere Version -->

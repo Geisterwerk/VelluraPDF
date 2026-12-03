@@ -160,11 +160,12 @@ WinRT-ABI an (`RoGetActivationFactory`, Methoden über die vtable, Reihenfolgen 
 CsWinRT-Projektion, damit die App weiter `net9.0` bleibt und kein Paket dazukommt. Die Pixel gehen als IBuffer
 (`CryptographicBuffer.CreateFromByteArray`) in ein `SoftwareBitmap`, `RecognizeAsync` wird durch Abfragen von
 `IAsyncInfo.Status` abgewartet; alles läuft in einem MTA-Thread. Erkennungssprache: die des Benutzerprofils.
-`OcrPlanner` wählt die Seiten: ohne Text, oder Bilder (`IPdfDocument.GetImageAreas`, auch in Formular-XObjects)
-bedecken mindestens 30 % der Seite und Wörter liegen auf weniger als 5 % der Bildfläche – so werden Scans mit
-digitaler Kopfzeile oder Stempel erkannt, schon erkannte Scans und normale Seiten nicht. `DocumentSession.RecognizeTextAsync`
-rendert die Seiten (300 dpi, höchstens `MaxImageDimension`), lässt sie erkennen, rechnet die Wortrechtecke in
-Anzeige-Koordinaten um und verwirft Wörter, die schon als Text an derselben Stelle stehen (keine doppelten Treffer). `IPdfDocument.InsertInvisibleText` legt je
+`DocumentSession.RecognizeTextAsync` liest alle Seiten – ob ein PDF „Text“ enthält, sagt wenig: Scans mit digitaler
+Kopfzeile, Text in Bildern und in Pfade umgewandelte Schrift (InDesign-Export) sehen für PDFium unterschiedlich aus.
+Jede Seite wird gerendert (300 dpi, höchstens `MaxImageDimension`) und erkannt, die Wortrechtecke werden in
+Anzeige-Koordinaten umgerechnet, und `OcrPlanner.WithoutExisting` verwirft Wörter, die schon als Text an derselben
+Stelle stehen (Überlappung über 40 %; auch anders getrennte Wörter). Ein zweiter Durchgang ergänzt daher nichts.
+Abbrechen (Knopf in der Statusleiste) wirkt vor der nächsten Seite und ändert nichts. `IPdfDocument.InsertInvisibleText` legt je
 Wort ein Textobjekt (Helvetica, Darstellungsmodus 3 = unsichtbar) auf die Seite, auf die Wortbreite gestreckt, mit
 Leerzeichen dahinter, damit Suche und Kopieren Wörter trennen; Zeichen außerhalb der Standardschrift werden ersetzt.
 `RecognizeTextCommand` fasst alle Seiten zu einem Rückgängig-Schritt zusammen. Die Engine kennt nur
@@ -287,9 +288,9 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
   Programmen verschieben oder entfernen und belegen nicht, wer unterschrieben hat.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten haben erst nach der Texterkennung (nur Windows) auswählbaren Text.
-* Texterkennung: Seiten, deren Bilder schon zu einem guten Teil mit Text belegt sind, gelten als erkannt; schräg eingescannte Seiten, Handschrift und kleine
-  Schrift werden schlechter erkannt. Zeichen außerhalb von Latin-1 (z. B. kyrillisch) werden durch „?“ ersetzt.
-  Ein laufender Durchgang lässt sich nicht abbrechen.
+* Texterkennung: schräg eingescannte Seiten, Handschrift und kleine Schrift werden schlechter erkannt; Zeichen
+  außerhalb von Latin-1 (z. B. kyrillisch) werden durch „?“ ersetzt. Es werden immer alle Seiten gelesen (etwa eine
+  Sekunde je Seite), auch solche mit vollständigem Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
   größer bleiben als nötig. Nur nach dem Schwärzen, nach geänderten Lesezeichen und beim Komprimieren werden
   sie entfernt (`PdfObjectFile`).

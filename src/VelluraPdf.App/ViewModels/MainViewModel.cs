@@ -400,42 +400,63 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
         await FormKillFocusAsync();
-        var pages = await Session.GetPagesToRecognizeAsync();
-        if (pages.Count == 0)
-        {
-            await Dialogs.ShowErrorAsync("Kein Scan gefunden",
-                "Keine Seite sieht gescannt aus: Der Text lässt sich schon durchsuchen und markieren. Die Texterkennung ist für gescannte Seiten gedacht.");
-            return;
-        }
-        var which = pages.Count == PageCount
-            ? (PageCount == 1 ? "Die Seite ist" : $"Alle {PageCount} Seiten sind")
-            : pages.Count == 1 ? $"1 von {PageCount} Seiten ist" : $"{pages.Count} von {PageCount} Seiten sind";
+        var pages = Enumerable.Range(0, PageCount).ToList();
+        var which = PageCount == 1 ? "Die Seite wird" : $"Alle {PageCount} Seiten werden";
+        var duration = PageCount >= 20 ? $" Das dauert etwa {Math.Max(1, PageCount / 60)} Minute(n) und lässt sich unten in der Statusleiste abbrechen." : "";
         if (!await Dialogs.ConfirmAsync("Text erkennen (OCR)",
-                $"{which} gescannt und noch nicht durchsuchbar. Der erkannte Text (Sprache: {ocr.LanguageName}) wird unsichtbar über die "
-                + "Seiten gelegt – danach lassen sie sich durchsuchen, und Text kann markiert und kopiert werden. Das Aussehen "
-                + "ändert sich nicht.\n\nDie Erkennung kann Fehler enthalten; Strg+Z macht sie rückgängig.",
+                $"{which} gelesen (Sprache: {ocr.LanguageName}). Text, der noch nicht durchsuchbar ist – aus Scans, Bildern oder "
+                + "in Pfade umgewandelter Schrift –, wird unsichtbar über die Seiten gelegt: Danach lassen sie sich durchsuchen, "
+                + "und Text kann markiert und kopiert werden. Vorhandener Text wird nicht verdoppelt, das Aussehen ändert sich nicht."
+                + duration + "\n\nDie Erkennung kann Fehler enthalten; Strg+Z macht sie rückgängig.",
                 "Text erkennen"))
             return;
         await RecognizeTextAsync(pages, ocr);
     }
 
+    /// <summary>Läuft gerade eine Texterkennung (Knopf „Abbrechen“ in der Statusleiste)?</summary>
+    [ObservableProperty] private bool _isRecognizing;
+    private CancellationTokenSource? _recognizeCancel;
+
+    [RelayCommand]
+    private void CancelRecognition() => _recognizeCancel?.Cancel();
+
     /// <summary>Text auf den Seiten erkennen (öffentlich für Tests).</summary>
     public async Task<int> RecognizeTextAsync(IReadOnlyList<int> pages, ITextRecognizer ocr)
     {
-        int words;
+        using var cancel = new CancellationTokenSource();
+        _recognizeCancel = cancel;
+        IsRecognizing = true;
+        (int Words, int Pages) result;
         try
         {
-            words = await Session.RecognizeTextAsync(pages, ocr);
+            result = await Session.RecognizeTextAsync(pages, ocr, cancel: cancel.Token);
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            StatusText = "Texterkennung abgebrochen – nichts geändert";
+            return 0;
+        }
+        catch (Exception e)
         {
             if (Dialogs is not null) await Dialogs.ShowErrorAsync("Texterkennung fehlgeschlagen", e.Message);
             return 0;
         }
-        StatusText = words == 0
-            ? "Texterkennung: kein Text erkannt"
-            : $"Texterkennung: {words:N0} {(words == 1 ? "Wort" : "Wörter")} auf {pages.Count} {(pages.Count == 1 ? "Seite" : "Seiten")} – Strg+Z macht das rückgängig";
-        return words;
+        finally
+        {
+            IsRecognizing = false;
+            _recognizeCancel = null;
+        }
+        if (result.Words == 0)
+        {
+            StatusText = "Texterkennung: kein neuer Text";
+            if (Dialogs is not null)
+                await Dialogs.ShowErrorAsync("Kein neuer Text erkannt",
+                    "Auf den Seiten wurde kein Text gefunden, der nicht schon durchsuchbar ist.");
+            return 0;
+        }
+        StatusText = $"Texterkennung: {result.Words:N0} {(result.Words == 1 ? "Wort" : "Wörter")} auf {result.Pages} "
+                     + $"{(result.Pages == 1 ? "Seite" : "Seiten")} ergänzt – Strg+Z macht das rückgängig";
+        return result.Words;
     }
 
     // ================================================================== Komprimieren

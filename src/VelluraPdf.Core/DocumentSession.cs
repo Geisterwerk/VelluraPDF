@@ -306,27 +306,16 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     // ------------------------------------------------------------------ Texterkennung
-    /// <summary>Gescannte Seiten ohne erkannten Text (<see cref="OcrPlanner.NeedsRecognition"/>).</summary>
-    public async Task<IReadOnlyList<int>> GetPagesToRecognizeAsync()
-    {
-        if (Document is not { } doc) return [];
-        var infos = Pages;
-        SetBusy(true, "Suche gescannte Seiten …");
-        try
-        {
-            return await Worker.Run(WorkPriority.Edit, () => Enumerable.Range(0, Math.Min(doc.PageCount, infos.Count))
-                .Where(i => OcrPlanner.NeedsRecognition(infos[i], doc.GetImageAreas(i), doc.GetWords(i))).ToList());
-        }
-        finally { SetBusy(false); }
-    }
-
     /// <summary>
-    /// Seiten rendern, Text erkennen und unsichtbar darüberlegen (ein Schritt für Rückgängig). Liefert die Anzahl
-    /// erkannter Wörter. <paramref name="cancel"/> bricht vor der nächsten Seite ab; dann wird nichts geändert.
+    /// Seiten rendern, Text erkennen und unsichtbar darüberlegen (ein Schritt für Rückgängig). Nur Wörter, die noch
+    /// nicht als Text an derselben Stelle stehen, kommen dazu – so lassen sich Scans, Text in Bildern und in Pfade
+    /// umgewandelte Schrift erfassen, ohne vorhandenen Text zu verdoppeln. Liefert die Anzahl neuer Wörter und Seiten.
+    /// <paramref name="cancel"/> bricht vor der nächsten Seite ab (<see cref="OperationCanceledException"/>); dann
+    /// wird nichts geändert.
     /// </summary>
-    public async Task<int> RecognizeTextAsync(IReadOnlyList<int> pages, ITextRecognizer ocr, double dpi = 300, CancellationToken cancel = default)
+    public async Task<(int Words, int Pages)> RecognizeTextAsync(IReadOnlyList<int> pages, ITextRecognizer ocr, double dpi = 300, CancellationToken cancel = default)
     {
-        if (Document is not { } doc || !CanEdit) return 0;
+        if (Document is not { } doc || !CanEdit) return (0, 0);
         var words = new Dictionary<int, IReadOnlyList<RecognizedWord>>();
         int total = 0;
         for (int k = 0; k < pages.Count; k++)
@@ -339,7 +328,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
                 var info = Pages[page];
                 double scale = Math.Min(dpi / 72, ocr.MaxImageDimension / Math.Max(info.Width, info.Height));
                 var (image, existing) = await Worker.Run(WorkPriority.Edit, () => (doc.Render(page, scale), doc.GetWords(page)));
-                if (doc != Document) return 0;
+                if (doc != Document) return (0, 0);
                 double sx = info.Width / image.Width, sy = info.Height / image.Height;   // Pixel → Punkte (Anzeige)
                 var found = await Task.Run(() => ocr.Recognize(image), cancel);
                 var placed = OcrPlanner.WithoutExisting(
@@ -351,8 +340,9 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             }
             finally { SetBusy(false); }
         }
+        cancel.ThrowIfCancellationRequested();
         if (words.Count > 0 && doc == Document) await Execute(new RecognizeTextCommand(words));
-        return total;
+        return (total, words.Count);
     }
 
     // ------------------------------------------------------------------ Anmerkungen (lesend)

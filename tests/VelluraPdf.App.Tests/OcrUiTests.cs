@@ -91,7 +91,7 @@ public sealed class OcrUiTests : IDisposable
 
         Run(vm.RecognizeTextCommand.ExecuteAsync(null));
         Assert.Empty(_dialogs.Errors);
-        Assert.StartsWith("Die Seite ist gescannt", Assert.Single(_dialogs.Confirms));
+        Assert.StartsWith("Die Seite wird gelesen", Assert.Single(_dialogs.Confirms));
         var doc = vm.Session.Document!;
         var text = doc.GetPageText(0).Text;
         Assert.Contains("Rechnung", text);
@@ -102,7 +102,7 @@ public sealed class OcrUiTests : IDisposable
         var page = vm.Session.Pages[0];
         Assert.InRange((hit.Y0 + hit.Y1) / 2 / page.Height, 0.10, 0.15);
         Assert.Equal(before, doc.Render(0, 0.5).Pixels);              // Aussehen unverändert
-        Assert.Contains("Wörter auf 1 Seite", vm.StatusText);
+        Assert.Contains("Wörter auf 1 Seite ergänzt", vm.StatusText);
 
         Run(vm.Session.Undo());
         Assert.True(string.IsNullOrWhiteSpace(vm.Session.Document!.GetPageText(0).Text));
@@ -121,45 +121,134 @@ public sealed class OcrUiTests : IDisposable
 
         Run(vm.RecognizeTextCommand.ExecuteAsync(null));
         Assert.Empty(_dialogs.Errors);
-        Assert.StartsWith("Die Seite ist gescannt", Assert.Single(_dialogs.Confirms));
+        Assert.StartsWith("Die Seite wird gelesen", Assert.Single(_dialogs.Confirms));
         var text = vm.Session.Document!.GetPageText(0).Text;
         Assert.Contains("4711", text);
         Assert.Contains("Freitag", text);
         Assert.Single(vm.Session.Document!.Search(0, "Vermerk"));      // nicht doppelt
     }
 
-    /// <summary>Erkennung ohne Windows: liefert feste Wörter (Pixel).</summary>
-    private sealed class FakeOcr(params RecognizedWord[] words) : ITextRecognizer
+    /// <summary>Erkennung ohne Windows: liefert Wörter in Pixeln; erhält den Maßstab Pixel je Punkt (A4-Breite).</summary>
+    private sealed class FakeOcr(Func<double, RecognizedWord[]> words) : ITextRecognizer
     {
         public int Calls { get; private set; }
         public string LanguageName => "Testisch";
         public int MaxImageDimension => 10_000;
-        public IReadOnlyList<RecognizedWord> Recognize(RasterImage image) { Calls++; return words; }
+        public IReadOnlyList<RecognizedWord> Recognize(RasterImage image) { Calls++; return words(image.Width / 595.0); }
+    }
+
+    /// <summary>
+    /// Schrift als Pfade (wie aus InDesign mit „In Pfade umwandeln“): sieht aus wie Text, ist aber keiner.
+    /// Dazu eine Zeile echter Text. Liefert den Seiteninhalt für <see cref="TestPdf.CreateWithContent"/>.
+    /// </summary>
+    private static string OutlinedText(string realText, params string[] outlinedLines)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"BT /F1 16 Tf 72 790 Td ({realText}) Tj ET\n");
+        using var font = new SKFont(SKTypeface.FromFamilyName("Arial"), 24);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string P(SKPoint pt) => string.Format(inv, "{0:0.##} {1:0.##}", pt.X, 842 - pt.Y);
+        for (int i = 0; i < outlinedLines.Length; i++)
+        {
+            using var path = font.GetTextPath(outlinedLines[i], new SKPoint(72, 200 + i * 40));
+            using var it = path.CreateRawIterator();
+            var pts = new SKPoint[4];
+            SKPathVerb verb;
+            while ((verb = it.Next(pts)) != SKPathVerb.Done)
+            {
+                switch (verb)
+                {
+                    case SKPathVerb.Move: sb.Append($"{P(pts[0])} m\n"); break;
+                    case SKPathVerb.Line: sb.Append($"{P(pts[1])} l\n"); break;
+                    case SKPathVerb.Quad:
+                    {
+                        // quadratisch → kubisch
+                        var c1 = new SKPoint(pts[0].X + 2f / 3 * (pts[1].X - pts[0].X), pts[0].Y + 2f / 3 * (pts[1].Y - pts[0].Y));
+                        var c2 = new SKPoint(pts[2].X + 2f / 3 * (pts[1].X - pts[2].X), pts[2].Y + 2f / 3 * (pts[1].Y - pts[2].Y));
+                        sb.Append($"{P(c1)} {P(c2)} {P(pts[2])} c\n");
+                        break;
+                    }
+                    case SKPathVerb.Cubic: sb.Append($"{P(pts[1])} {P(pts[2])} {P(pts[3])} c\n"); break;
+                    case SKPathVerb.Close: sb.Append("h\n"); break;
+                }
+            }
+            sb.Append("f\n");
+        }
+        return sb.ToString();
     }
 
     [AvaloniaFact]
-    public void Only_pages_without_text_are_recognized()
+    public void Text_converted_to_paths_is_recognized_next_to_real_text()
     {
-        var ocr = new FakeOcr(new RecognizedWord("Scan", new PdfRect(100, 100, 400, 160), true));
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240) || WindowsOcr.TryCreate() is null)
+            Assert.Skip("Keine Windows-Texterkennung auf diesem Rechner.");
+        MainViewModel.TextRecognizerFactory = WindowsOcr.TryCreate;
+        var path = TestPdf.CreateWithContent(_tmp.File("flyer.pdf"),
+            OutlinedText("Echter Text oben", "Rechnung Nummer 4711", "Betrag zahlbar bis Freitag"), OutlinedText("Seite zwei", "Antrag auf Freistellung"));
+        Run(_tabs.OpenAsync([path]));
+        var vm = _tabs.Current!;
+        var doc = vm.Session.Document!;
+        Assert.DoesNotContain("4711", doc.GetPageText(0).Text);
+
+        Run(vm.RecognizeTextCommand.ExecuteAsync(null));
+        Assert.Empty(_dialogs.Errors);
+        Assert.StartsWith("Alle 2 Seiten werden gelesen", Assert.Single(_dialogs.Confirms));
+        Assert.Contains("4711", doc.GetPageText(0).Text);
+        Assert.Contains("Freitag", doc.GetPageText(0).Text);
+        Assert.Contains("Freistellung", doc.GetPageText(1).Text);
+        Assert.Single(doc.Search(0, "Echter"));                        // vorhandener Text nicht doppelt
+        Assert.Single(doc.Search(1, "zwei"));
+        Assert.Contains("auf 2 Seiten ergänzt", vm.StatusText);
+    }
+
+    [AvaloniaFact]
+    public void All_pages_are_read_and_existing_text_is_not_duplicated()
+    {
+        // Feste Wörter je Seite (in Pixeln, Maßstab aus der Bildbreite): eins neu, eins auf dem vorhandenen Text
+        var ocr = new FakeOcr(scale =>
+        [
+            new RecognizedWord("Scan", new PdfRect(100 * scale, 300 * scale, 160 * scale, 314 * scale), true),
+            new RecognizedWord("Digital", new PdfRect(72 * scale, 131 * scale, 112 * scale, 145 * scale), true),
+        ]);
         MainViewModel.TextRecognizerFactory = () => ocr;
         var mixed = TestPdf.CreateWithContent(_tmp.File("gemischt.pdf"), "BT /F1 12 Tf 72 700 Td (Digital) Tj ET", "", "");
         Run(_tabs.OpenAsync([mixed]));
         var vm = _tabs.Current!;
 
         Run(vm.RecognizeTextCommand.ExecuteAsync(null));
-        Assert.Contains("2 von 3 Seiten", Assert.Single(_dialogs.Confirms));
+        Assert.StartsWith("Alle 3 Seiten werden gelesen", Assert.Single(_dialogs.Confirms));
         Assert.Contains("Testisch", _dialogs.Confirms[0]);
-        Assert.Equal(2, ocr.Calls);
+        Assert.Equal(3, ocr.Calls);
         var doc = vm.Session.Document!;
-        Assert.DoesNotContain("Scan", doc.GetPageText(0).Text);
-        Assert.Contains("Scan", doc.GetPageText(1).Text);
-        Assert.Contains("Scan", doc.GetPageText(2).Text);
+        Assert.Single(doc.Search(0, "Digital"));                       // nicht doppelt
+        Assert.Single(doc.Search(0, "Scan"));
+        Assert.Single(doc.Search(1, "Digital"));                       // dort gab es ihn noch nicht
         Assert.Contains("Texterkennung", vm.UndoTip);
 
-        // Danach hat jede Seite Text: nichts mehr zu tun
+        // Zweiter Durchgang: alles schon da
         Run(vm.RecognizeTextCommand.ExecuteAsync(null));
-        Assert.Contains(_dialogs.Errors, e => e.StartsWith("Kein Scan gefunden"));
-        Assert.Equal(2, ocr.Calls);
+        Assert.Contains(_dialogs.Errors, e => e.StartsWith("Kein neuer Text erkannt"));
+        Assert.Equal(6, ocr.Calls);
+    }
+
+    [AvaloniaFact]
+    public void Recognition_can_be_cancelled_and_changes_nothing()
+    {
+        MainViewModel? vm = null;
+        var ocr = new FakeOcr(scale =>
+        {
+            Dispatcher.UIThread.Invoke(() => vm!.CancelRecognitionCommand.Execute(null));   // während Seite 1 läuft
+            return [new RecognizedWord("Scan", new PdfRect(100 * scale, 300 * scale, 160 * scale, 314 * scale), true)];
+        });
+        MainViewModel.TextRecognizerFactory = () => ocr;
+        Run(_tabs.OpenAsync([TestPdf.CreateWithContent(_tmp.File("leer.pdf"), "", "", "")]));
+        vm = _tabs.Current!;
+        Run(vm.RecognizeTextCommand.ExecuteAsync(null));
+        Assert.Equal(1, ocr.Calls);
+        Assert.Contains("abgebrochen", vm.StatusText);
+        Assert.False(vm.IsRecognizing);
+        Assert.False(vm.CanUndo);
+        Assert.True(string.IsNullOrWhiteSpace(vm.Session.Document!.GetPageText(0).Text));
     }
 
     [AvaloniaFact]
