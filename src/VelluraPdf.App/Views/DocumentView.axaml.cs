@@ -87,6 +87,7 @@ public partial class DocumentView : UserControl, IViewport
     {
         Canvas.Hits = new Dictionary<int, IReadOnlyList<PdfRect>>();
         Canvas.ActiveHit = null;
+        _pendingHit = null;
         Canvas.Pending = null;
         Canvas.RenderScaling = RenderScaling;
         Canvas.SetPages(_vm?.Session.Pages ?? []);
@@ -183,9 +184,17 @@ public partial class DocumentView : UserControl, IViewport
         Canvas.InvalidateVisual();
     }
 
+    private (int Page, int Index)? _pendingHit; // Treffer, der vor dem ersten Layout gezeigt werden sollte
+
     public void ShowHit(int page, int index)
     {
         Canvas.ActiveHit = (page, index);
+        // Eine eben erst sichtbar gewordene Ansicht (Tabwechsel) ist oft noch nicht gelayoutet: Scrollbereich leer,
+        // der Offset würde auf 0 geklemmt und das spätere Einpassen bliebe auf Seite 1. Darum erst layouten –
+        // geht das noch nicht (Ansicht verborgen), den Treffer nach dem ersten Layout zeigen.
+        _pendingHit = null;
+        UpdateLayout();
+        if (Scroller.Viewport.Height <= 0) { _pendingHit = (page, index); return; }
         if (Canvas.Hits.TryGetValue(page, out var rects) && index < rects.Count)
         {
             var pr = Canvas.PageRect(page);
@@ -261,6 +270,7 @@ public partial class DocumentView : UserControl, IViewport
         {
             _inViewportChange = false;
         }
+        if (_pendingHit is var (hitPage, hitIndex) && Scroller.Viewport.Height > 0) ShowHit(hitPage, hitIndex);
     }
 
     private void OnScrolled()
