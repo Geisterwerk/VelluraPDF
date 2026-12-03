@@ -24,7 +24,7 @@ public sealed class RecentFiles
 
     /// <summary>Standardablage: %APPDATA%/VelluraPDF/recent.json bzw. ~/.config/VelluraPDF/recent.json.</summary>
     public static string DefaultPath =>
-        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "recent.json");
+        AppPaths.File("recent.json");
 
     /// <summary>Neueste zuerst.</summary>
     public IReadOnlyList<RecentFile> Items => _items;

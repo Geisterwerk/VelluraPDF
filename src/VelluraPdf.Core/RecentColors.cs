@@ -22,7 +22,7 @@ public sealed class RecentColors
 
     /// <summary>Standardablage neben der Liste „Zuletzt geöffnet“.</summary>
     public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "colors.json");
+        AppPaths.File("colors.json");
 
     public IReadOnlyList<string> Items => _items;
 

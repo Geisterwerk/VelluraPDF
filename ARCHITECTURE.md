@@ -71,7 +71,7 @@ und liefert die zuletzt gezeigte Seite zurück, zu der die Ansicht dann springt.
 
 **Unterschriften** zeichnet der Dialog in einem eigenen Steuerelement (`SignaturePad`); `SavedSignature` (Core)
 verschiebt die Striche in den Ursprung und merkt Maße, Farbe und Strichstärke. `SignatureStore` legt bis zu fünf
-Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal). Beim Setzen werden die Striche unverzerrt in
+Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal; unter Windows mit DPAPI für den Benutzer verschlüsselt, `LocalProtection`, sonst Dateirechte nur für den Eigentümer; ältere Klartext-Dateien werden beim Laden verschlüsselt neu geschrieben). Beim Setzen werden die Striche unverzerrt in
 den Zielrahmen eingepasst und als Freihand-Anmerkung (`/Ink`, Inhalt „Unterschrift“) eingefügt; die Strichstärke wird
 mitskaliert. Eine kryptografische Signatur (Zertifikat, `/Sig`-Feld) entsteht dabei bewusst nicht.
 
@@ -250,13 +250,13 @@ mit `DocumentSession.SearchAllAsync` – jeweils auf deren eigenem Worker. Die T
 und dort dieselbe Suche mit Sprung zur Seite startet. Eine neue Suche macht laufende über einen Zähler ungültig.
 
 **Sitzung:** Beim Schließen des Fensters merkt `SessionStore` (Core) die Pfade der offenen Tabs in Reihenfolge und den
-aktiven Tab in `%APPDATA%/VelluraPDF/session.json` – nie Passwörter oder Inhalte. Startet VelluraPDF ohne Dateien,
+aktiven Tab in `session.json` – nie Passwörter oder Inhalte. Startet VelluraPDF ohne Dateien,
 öffnet `TabsViewModel.RestoreSessionAsync` sie wieder; die Leseposition kommt aus `RecentFiles`. Nicht mehr vorhandene
 und verschlüsselte Dateien werden übersprungen (sonst käme beim Start eine Passwortabfrage). Der Schalter in den
 Einstellungen wird in derselben Datei gespeichert.
 
 **Unerwartete Fehler:** `ErrorReporter` (App) fängt Ausnahmen im UI-Thread (`Dispatcher.UIThread.UnhandledException`,
-auch aus `async void`), protokolliert sie in `%APPDATA%/VelluraPDF/error.log` (nur lokal, ab 512 KB nach `error.log.old`)
+auch aus `async void`), protokolliert sie in `error.log` (nur lokal, ab 512 KB nach `error.log.old`)
 und zeigt eine Meldung – höchstens eine gleichzeitig; die App läuft weiter, ungespeicherte Tabs bleiben offen.
 Ausnahmen anderer Threads und nicht beobachtete Tasks werden nur protokolliert.
 
@@ -275,8 +275,14 @@ Netzwerkfehler bleiben still. Der Hinweis in der Statusleiste öffnet die Releas
 `SkippedUpdate` (erst eine neuere wird wieder gemeldet, „Jetzt suchen“ zeigt sie trotzdem). Ohne gesetzte Abfrage
 (Tests) wird nie gesucht.
 
+**Ablageort:** Alle Programmdaten (`settings.json`, `recent.json`, `colors.json`, `session.json`, `signatures.json`,
+`error.log`) liegen im Ordner `AppPaths.Directory`: unter Windows `%LOCALAPPDATA%\VelluraPDF` – bewusst nicht im
+Roaming-Ordner, der in Firmennetzen mit dem Profil auf einen Server wandern kann; Dateien vom früheren Ort
+`%APPDATA%\VelluraPDF` zieht `AppPaths.File` beim ersten Zugriff um. Linux: `~/.config/VelluraPDF`, macOS:
+`~/Library/Application Support/VelluraPDF`.
+
 **Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
-`%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird
+`recent.json`. Die Datei bleibt lokal, wird
 atomar geschrieben und bei Beschädigung stillschweigend neu angelegt. Die Position wird beim Schließen, beim
 Öffnen einer anderen Datei und beim Beenden gespeichert; beim erneuten Öffnen springt die Ansicht dorthin.
 Nicht mehr vorhandene Dateien werden beim Anklicken mit Hinweis aus der Liste entfernt. Tests übergeben

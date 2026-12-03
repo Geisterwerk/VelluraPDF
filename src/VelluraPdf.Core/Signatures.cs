@@ -38,12 +38,15 @@ public sealed record SavedSignature(string Id, double Width, double Height, stri
 }
 
 /// <summary>
-/// Gespeicherte Unterschriften, neueste zuerst. Liegen nur lokal (signatures.json neben recent.json);
-/// Lese- und Schreibfehler werden ignoriert.
+/// Gespeicherte Unterschriften, neueste zuerst. Liegen nur lokal (signatures.json neben recent.json), unter Windows
+/// mit DPAPI für den angemeldeten Benutzer verschlüsselt, sonst nur für den Eigentümer lesbar. Ältere unverschlüsselte
+/// Dateien werden beim Laden gelesen und sofort verschlüsselt neu geschrieben. Lese- und Schreibfehler werden ignoriert.
 /// </summary>
 public sealed class SignatureStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
+    /// <summary>Kennung verschlüsselter Dateien; danach folgen die DPAPI-Daten in Base64.</summary>
+    private const string ProtectedPrefix = "VELLURA-DPAPI1:";
     private readonly string _storePath;
     private readonly int _max;
     private readonly List<SavedSignature> _items;
@@ -52,11 +55,12 @@ public sealed class SignatureStore
     {
         _storePath = storePath;
         _max = max;
-        _items = Load(storePath).Take(max).ToList();
+        var (items, plain) = Load(storePath);
+        _items = items.Take(max).ToList();
+        if (plain && LocalProtection.IsAvailable) Save(); // alte Klartext-Datei sofort verschlüsseln
     }
 
-    public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "signatures.json");
+    public static string DefaultPath => AppPaths.File("signatures.json");
 
     public IReadOnlyList<SavedSignature> Items => _items;
 
@@ -80,17 +84,22 @@ public sealed class SignatureStore
         Save();
     }
 
-    private static List<SavedSignature> Load(string path)
+    /// <summary>Unterschriften lesen; Plain = Datei lag unverschlüsselt vor.</summary>
+    private static (List<SavedSignature> Items, bool Plain) Load(string path)
     {
         try
         {
-            if (!File.Exists(path)) return [];
-            var list = JsonSerializer.Deserialize<List<SavedSignature>>(File.ReadAllText(path), Json) ?? [];
-            return list.Where(IsValid).ToList();
+            if (!File.Exists(path)) return ([], false);
+            var text = File.ReadAllText(path);
+            bool plain = !text.StartsWith(ProtectedPrefix, StringComparison.Ordinal);
+            if (!plain)
+                text = System.Text.Encoding.UTF8.GetString(LocalProtection.Unprotect(Convert.FromBase64String(text[ProtectedPrefix.Length..].Trim())));
+            var list = JsonSerializer.Deserialize<List<SavedSignature>>(text, Json) ?? [];
+            return (list.Where(IsValid).ToList(), plain);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or FormatException)
         {
-            return [];
+            return ([], false); // beschädigt oder von einem anderen Benutzer/Rechner: neu beginnen
         }
     }
 
@@ -104,7 +113,13 @@ public sealed class SignatureStore
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_storePath)!);
             var temp = _storePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_items, Json));
+            var json = JsonSerializer.Serialize(_items, Json);
+            var content = LocalProtection.IsAvailable
+                ? ProtectedPrefix + Convert.ToBase64String(LocalProtection.Protect(System.Text.Encoding.UTF8.GetBytes(json)))
+                : json;
+            File.WriteAllText(temp, "");
+            LocalProtection.RestrictToOwner(temp); // vor dem Schreiben der Daten
+            File.WriteAllText(temp, content);
             File.Move(temp, _storePath, overwrite: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

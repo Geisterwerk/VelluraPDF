@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using VelluraPdf.Core;
 
 namespace VelluraPdf.App.Services;
 
@@ -14,8 +15,7 @@ public static class ErrorReporter
     private static bool _showing;
 
     /// <summary>Protokolldatei (nur lokal, wird nirgends hin gesendet).</summary>
-    public static string LogPath { get; set; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "error.log");
+    public static string LogPath { get; set; } = AppPaths.File("error.log");
 
     /// <summary>Zeigt die Meldung an (Titel, Text); null = nur protokollieren.</summary>
     public static Func<string, string, Task>? Show { get; set; }

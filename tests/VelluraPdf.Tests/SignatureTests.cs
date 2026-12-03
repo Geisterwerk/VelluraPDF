@@ -59,5 +59,56 @@ public sealed class SignatureTests : IDisposable
         Assert.Empty(new SignatureStore(path).Items);
         File.WriteAllText(path, """[{"Id":"x","Width":0,"Height":5,"Color":"#000000","LineWidth":2,"Strokes":[[{"X":0,"Y":0}]]}]""");
         Assert.Empty(new SignatureStore(path).Items);
+        File.WriteAllText(path, "VELLURA-DPAPI1:kein-base64!");            // beschädigte verschlüsselte Datei
+        Assert.Empty(new SignatureStore(path).Items);
+    }
+
+    [Fact]
+    public void Signatures_are_not_stored_as_plain_text_and_old_plain_files_are_converted()
+    {
+        var path = _tmp.File("signatures.json");
+        var store = new SignatureStore(path);
+        var s = Sample();
+        store.Add(s);
+        var raw = File.ReadAllText(path);
+        if (LocalProtection.IsAvailable)
+        {
+            Assert.StartsWith("VELLURA-DPAPI1:", raw);
+            Assert.DoesNotContain(s.Id, raw);                                 // keine Strichdaten im Klartext
+            Assert.DoesNotContain("Strokes", raw);
+        }
+        else if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
+        Assert.Equal(s.Id, Assert.Single(new SignatureStore(path).Items).Id);
+
+        // Datei aus einer älteren Version (Klartext): wird gelesen und gleich verschlüsselt neu geschrieben
+        var legacy = _tmp.File("alt.json");
+        File.WriteAllText(legacy, System.Text.Json.JsonSerializer.Serialize(new[] { s }));
+        Assert.Equal(s.Id, Assert.Single(new SignatureStore(legacy).Items).Id);
+        if (LocalProtection.IsAvailable) Assert.DoesNotContain(s.Id, File.ReadAllText(legacy));
+        Assert.Equal(s.Id, Assert.Single(new SignatureStore(legacy).Items).Id);
+    }
+
+    [Fact]
+    public void Store_files_move_from_the_old_place_once()
+    {
+        var oldDir = _tmp.File("Roaming");
+        var newDir = _tmp.File("Local");
+        Directory.CreateDirectory(oldDir);
+        File.WriteAllText(Path.Combine(oldDir, "recent.json"), "alt");
+        File.WriteAllText(Path.Combine(oldDir, "session.json"), "alt");
+
+        var recent = AppPaths.Migrate("recent.json", newDir, oldDir);
+        Assert.Equal(Path.Combine(newDir, "recent.json"), recent);
+        Assert.Equal("alt", File.ReadAllText(recent));
+        Assert.False(File.Exists(Path.Combine(oldDir, "recent.json")));
+        Assert.True(Directory.Exists(oldDir));                                  // session.json liegt noch dort
+
+        File.WriteAllText(Path.Combine(newDir, "session.json"), "neu");          // neuer Ort gewinnt, alte Kopie geht
+        AppPaths.Migrate("session.json", newDir, oldDir);
+        Assert.Equal("neu", File.ReadAllText(Path.Combine(newDir, "session.json")));
+        Assert.False(Directory.Exists(oldDir));                                 // leerer alter Ordner entfernt
+
+        Assert.Equal(Path.Combine(newDir, "x.json"), AppPaths.Migrate("x.json", newDir, oldDir)); // nichts zu tun
+        Assert.Equal(Path.Combine(newDir, "x.json"), AppPaths.Migrate("x.json", newDir, null));
     }
 }

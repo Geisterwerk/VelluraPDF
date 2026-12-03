@@ -32,7 +32,7 @@ public sealed class SettingsStore
 
     /// <summary>Standardablage: %APPDATA%/VelluraPDF/settings.json bzw. ~/.config/VelluraPDF/settings.json.</summary>
     public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "settings.json");
+        AppPaths.File("settings.json");
 
     public AppSettings Current { get; private set; }
 

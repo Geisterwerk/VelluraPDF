@@ -23,9 +23,9 @@ public sealed class SessionStore
         Last = Load(storePath);
     }
 
-    /// <summary>Standardablage: %APPDATA%/VelluraPDF/session.json bzw. ~/.config/VelluraPDF/session.json.</summary>
+    /// <summary>Standardablage: session.json in <see cref="AppPaths.Directory"/>.</summary>
     public static string DefaultPath =>
-        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VelluraPDF", "session.json");
+        AppPaths.File("session.json");
 
     /// <summary>Zuletzt gespeicherte Sitzung (beim Start: die des letzten Programmlaufs).</summary>
     public SavedSession Last { get; private set; }
