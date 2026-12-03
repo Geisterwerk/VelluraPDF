@@ -11,11 +11,50 @@ public sealed partial class MainViewModel
 {
     public const int AnnotationsTab = 3;
 
+    /// <summary>Feste Farben in drei Reihen zu sechs: kräftig, gedeckt/neutral, hell (Textmarker).</summary>
     public static IReadOnlyList<ColorChoice> Palette { get; } =
     [
-        new("Gelb", "#FFD600"), new("Grün", "#43A047"), new("Blau", "#1E88E5"),
-        new("Rot", "#E53935"), new("Violett", "#8E24AA"), new("Schwarz", "#212121"),
+        new("Rot", "#E53935"), new("Orange", "#FB8C00"), new("Gelb", "#FFD600"),
+        new("Grün", "#43A047"), new("Türkis", "#00ACC1"), new("Blau", "#1E88E5"),
+        new("Violett", "#8E24AA"), new("Pink", "#D81B60"), new("Braun", "#6D4C41"),
+        new("Grau", "#757575"), new("Schwarz", "#212121"), new("Weiß", "#FFFFFF"),
+        new("Hellgelb", "#FFF176"), new("Hellgrün", "#AED581"), new("Hellblau", "#81D4FA"),
+        new("Rosa", "#F48FB1"), new("Lavendel", "#B39DDB"), new("Apricot", "#FFCC80"),
     ];
+
+    private RecentColors? _colors;
+
+    /// <summary>Zuletzt frei gewählte Farben; wird von der App gesetzt und von allen Tabs geteilt.</summary>
+    public RecentColors? Colors
+    {
+        get => _colors;
+        set { _colors = value; RefreshCustomColorItems(); }
+    }
+
+    /// <summary>Reihe „Eigene Farben“ im Farbmenü.</summary>
+    public ObservableCollection<ColorChoice> CustomColors { get; } = [];
+
+    private void RefreshCustomColorItems()
+    {
+        CustomColors.Clear();
+        foreach (var hex in _colors?.Items ?? []) CustomColors.Add(new ColorChoice(hex, hex));
+    }
+
+    /// <summary>Farbwähler öffnen; die gewählte Farbe wird gesetzt und unter „Eigene Farben“ gemerkt.</summary>
+    [RelayCommand]
+    private async Task PickCustomColor()
+    {
+        if (Dialogs is null) return;
+        if (RecentColors.Normalize(await Dialogs.PickColorAsync(CurrentColor)) is not { } hex) return;
+        if (Palette.All(c => c.Hex != hex))
+        {
+            _colors?.Add(hex);
+            RefreshCustomColorItems();
+            foreach (var tab in Host?.Items ?? [])
+                if (tab != this && tab._colors == _colors) tab.RefreshCustomColorItems();
+        }
+        await SetColor(hex);
+    }
 
     [ObservableProperty] private AnnotationTool _tool = AnnotationTool.Select;
     [ObservableProperty] private string _markupColor = "#FFD600";

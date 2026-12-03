@@ -72,18 +72,51 @@
             <Flyout Placement="RightEdgeAlignedTop">
               <StackPanel Spacing="10" Margin="2">
                 <TextBlock Text="Farbe" FontSize="12" FontWeight="SemiBold" />
-                <ItemsControl ItemsSource="{x:Static vm:MainViewModel.Palette}">
+                <ItemsControl x:Name="PaletteList" ItemsSource="{x:Static vm:MainViewModel.Palette}">
                   <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel Width="180" /></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><WrapPanel Width="192" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ColorChoice">
                       <Button Classes="swatch" Margin="2" Background="{Binding Brush}" ToolTip.Tip="{Binding Name}"
                               Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SetColorCommand}"
-                              CommandParameter="{Binding Hex}" />
+                              CommandParameter="{Binding Hex}">
+                        <Classes.current>
+                          <MultiBinding Converter="{x:Static app:Converters.AllEqual}">
+                            <Binding Path="Hex" />
+                            <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).CurrentColor" />
+                          </MultiBinding>
+                        </Classes.current>
+                      </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <TextBlock Text="Eigene Farben" FontSize="12" FontWeight="SemiBold" />
+                <WrapPanel Width="192">
+                  <ItemsControl x:Name="CustomColorList" ItemsSource="{Binding CustomColors}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ColorChoice">
+                        <Button Classes="swatch" Margin="2" Background="{Binding Brush}" ToolTip.Tip="{Binding Name}"
+                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SetColorCommand}"
+                                CommandParameter="{Binding Hex}">
+                          <Classes.current>
+                            <MultiBinding Converter="{x:Static app:Converters.AllEqual}">
+                              <Binding Path="Hex" />
+                              <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).CurrentColor" />
+                            </MultiBinding>
+                          </Classes.current>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button x:Name="MoreColorsButton" Classes="swatch more" Margin="2" Command="{Binding PickCustomColorCommand}"
+                          ToolTip.Tip="Weitere Farben …">
+                    <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+                  </Button>
+                </WrapPanel>
                 <TextBlock Text="Strichstärke" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Content="Fein" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />

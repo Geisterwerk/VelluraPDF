@@ -40,6 +40,9 @@ internal sealed class FakeDialogs : IDialogService
         Task.FromResult(Texts.TryDequeue(out var t) ? t : null);
     public Queue<string?> ImagePaths { get; } = new();
     public Task<string?> PickImageFileAsync() => Task.FromResult(ImagePaths.TryDequeue(out var p) ? p : null);
+    public Queue<string?> PickedColors { get; } = new();
+    public List<string> ColorRequests { get; } = [];
+    public Task<string?> PickColorAsync(string initialHex) { ColorRequests.Add(initialHex); return Task.FromResult(PickedColors.TryDequeue(out var c) ? c : null); }
 }
 
 public sealed class MergeSplitUiTests : IDisposable

@@ -120,7 +120,7 @@ public partial class MainWindow : Window
     public DocumentView? CurrentView => _vm is not null && _views.TryGetValue(_vm, out var v) ? v : null;
 
     private MainViewModel CreateTab() =>
-        new(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)) { Recent = _tabs?.Items.FirstOrDefault()?.Recent };
+        new(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)) { Recent = _tabs?.Items.FirstOrDefault()?.Recent, Colors = _tabs?.Items.FirstOrDefault()?.Colors };
 
     private TabsViewModel AttachTabs(TabsViewModel tabs)
     {

@@ -8,7 +8,7 @@ VelluraPDF under MIT. Binary releases must include this file.
 |---|---|---|
 | [PDFium](https://pdfium.googlesource.com/pdfium/) | PDF rendering, text search, page editing, saving | BSD-3-Clause (parts Apache-2.0) |
 | [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries) (NuGet `bblanchon.PDFium.*`) | Prebuilt PDFium libraries | MIT (build scripts), PDFium licenses apply to the binaries |
-| [Avalonia UI](https://github.com/AvaloniaUI/Avalonia) | Cross-platform desktop UI | MIT |
+| [Avalonia UI](https://github.com/AvaloniaUI/Avalonia) (incl. `Avalonia.Controls.ColorPicker`) | Cross-platform desktop UI, color picker | MIT |
 | [Inter](https://github.com/rsms/inter) (via `Avalonia.Fonts.Inter`) | UI font | SIL Open Font License 1.1 |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
 | [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons.Avalonia) | Icon control | MIT |

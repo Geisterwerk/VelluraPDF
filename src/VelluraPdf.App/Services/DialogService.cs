@@ -74,6 +74,14 @@ public sealed class DialogService(Window owner) : IDialogService
         return (r ?? result) is "ok" ? box.Text ?? "" : null;
     }
 
+    public async Task<string?> PickColorAsync(string initialHex)
+    {
+        var panel = new ColorPickerPanel(Color.TryParse(initialHex, out var c) ? c : Colors.Red);
+        var r = await Show("Weitere Farben", "Farbe im Feld wählen, Helligkeit links einstellen oder als Hex-Wert eingeben, z. B. #FF8800.",
+            [("Übernehmen", true, (object?)"ok"), ("Abbrechen", false, null)], panel);
+        return r is "ok" ? ColorPickerPanel.ToHex(panel.Color) : null;
+    }
+
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
         await Show(title, message, [(confirmText, true, (object?)"ok"), ("Abbrechen", false, null)]) is "ok";
 

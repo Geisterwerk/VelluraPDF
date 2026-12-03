@@ -24,6 +24,8 @@ public interface IDialogService
     /// <summary>Mehrzeiliger Text; null = abgebrochen.</summary>
     Task<string?> AskTextAsync(string title, string message, string initial, string acceptText);
     Task<string?> PickImageFileAsync();
+    /// <summary>Freie Farbwahl, vorbelegt mit <paramref name="initialHex"/>; Ergebnis „#RRGGBB“ oder null = abgebrochen.</summary>
+    Task<string?> PickColorAsync(string initialHex);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

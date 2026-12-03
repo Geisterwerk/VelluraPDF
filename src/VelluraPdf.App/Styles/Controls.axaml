@@ -35,12 +35,31 @@
     <Setter Property="Background" Value="{DynamicResource DividerBrush}" />
   </Style>
   <Style Selector="Button.swatch">
-    <Setter Property="Width" Value="26" />
-    <Setter Property="Height" Value="26" />
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="CornerRadius" Value="13" />
-    <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Fluent färbt Knöpfe beim Überfahren um; Farbfelder behalten ihre Farbe und bekommen nur einen Ring. -->
+  <Style Selector="Button.swatch:pointerover /template/ ContentPresenter, Button.swatch:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="Button.swatch.current /template/ ContentPresenter, Button.swatch.current:pointerover /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource IconBrush}" />
+    <Setter Property="BorderThickness" Value="2.5" />
+  </Style>
+  <Style Selector="Button.swatch.more">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="Button.swatch.more:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
   </Style>
   <!-- Einträge der Liste „Zuletzt geöffnet“ -->
   <Style Selector="Button.recent">
