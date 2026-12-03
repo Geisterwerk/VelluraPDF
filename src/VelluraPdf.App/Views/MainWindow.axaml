@@ -52,9 +52,9 @@
     <!-- ============================ Titelleiste mit Werkzeugen ============================ -->
     <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,146">
       <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,10,0" Spacing="10" IsHitTestVisible="False">
-        <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource BrandBrush}" VerticalAlignment="Center">
-          <mi:MaterialIcon Kind="FilePdfBox" Width="17" Height="17" Foreground="White" />
-        </Border>
+        <!-- Dasselbe Bild wie das App-Symbol (Taskleiste, Startmenü) – erzeugt von build/make-icon.py -->
+        <Image Source="/Assets/vellura.png" Width="27" Height="27" VerticalAlignment="Center"
+               RenderOptions.BitmapInterpolationMode="HighQuality" />
         <TextBlock Text="VelluraPDF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
       </StackPanel>
 

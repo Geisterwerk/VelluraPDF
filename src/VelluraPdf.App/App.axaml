@@ -37,9 +37,6 @@
           <SolidColorBrush x:Key="WarningForeBrush" Color="#F5C66B" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <!-- Markenfarbe (Logo); die Akzentfarbe der Bedienelemente steht oben je Design -->
-      <Color x:Key="VelluraAccent">#007D7D</Color>
-      <SolidColorBrush x:Key="BrandBrush" Color="{StaticResource VelluraAccent}" />
     </ResourceDictionary>
   </Application.Resources>
 
