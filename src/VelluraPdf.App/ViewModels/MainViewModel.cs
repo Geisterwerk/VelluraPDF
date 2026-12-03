@@ -383,7 +383,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task RecognizeText()
     {
-        if (!HasDocument || Dialogs is null || TextRecognizerFactory is null) return;
+        if (!HasDocument || Dialogs is null || TextRecognizerFactory is null || IsRecognizing) return;
         if (!CanEdit)
         {
             await Dialogs.ShowErrorAsync("Texterkennung nicht möglich", "Dieses Dokument kann nicht bearbeitet werden (z. B. verschlüsselt).");

@@ -168,7 +168,7 @@ Kopfzeile, Text in Bildern und in Pfade umgewandelte Schrift (InDesign-Export) s
 Jede Seite wird gerendert (300 dpi, höchstens `MaxImageDimension`) und erkannt, die Wortrechtecke werden in
 Anzeige-Koordinaten umgerechnet, und `OcrPlanner.WithoutExisting` verwirft Wörter, die schon als Text an derselben
 Stelle stehen (Überlappung über 40 %; auch anders getrennte Wörter). Ein zweiter Durchgang ergänzt daher nichts.
-Abbrechen (Knopf in der Statusleiste) wirkt vor der nächsten Seite und ändert nichts. `IPdfDocument.InsertInvisibleText` legt je
+Abbrechen (Knopf in der Statusleiste) wirkt vor der nächsten Seite und ändert nichts. Während der Erkennung ist Bearbeiten gesperrt (`DocumentSession.IsRecognizing` → `CanEdit` false), weil die Wörter zu Seitenindex und Seitenmaßen vom Start gehören; ein laufendes Speichern wartet sie ab. `IPdfDocument.InsertInvisibleText` legt je
 Wort ein Textobjekt (Helvetica, Darstellungsmodus 3 = unsichtbar) auf die Seite, auf die Wortbreite gestreckt, mit
 Leerzeichen dahinter, damit Suche und Kopieren Wörter trennen; Zeichen außerhalb der Standardschrift werden ersetzt.
 `RecognizeTextCommand` fasst alle Seiten zu einem Rückgängig-Schritt zusammen. Die Engine kennt nur

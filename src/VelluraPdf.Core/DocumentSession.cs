@@ -40,7 +40,12 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// <summary>Hat ein Formularfeld gerade den Eingabefokus?</summary>
     public bool FormFocused { get; private set; }
     private int? _formFocusPage;
-    public bool CanEdit => Document is not null && !IsSaving;
+    /// <summary>
+    /// Läuft eine Texterkennung? Solange ist Bearbeiten gesperrt – die erkannten Wörter gehören zu Seitenindex und
+    /// Seitenmaßen vom Start; eine gelöschte, verschobene oder gedrehte Seite bekäme sonst falschen Text.
+    /// </summary>
+    public bool IsRecognizing { get; private set; }
+    public bool CanEdit => Document is not null && !IsSaving && !IsRecognizing;
 
     public event Action? Opened;
     public event Action? Closed;
@@ -318,30 +323,44 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         if (Document is not { } doc || !CanEdit) return (0, 0);
         var words = new Dictionary<int, IReadOnlyList<RecognizedWord>>();
         int total = 0;
-        for (int k = 0; k < pages.Count; k++)
+        IsRecognizing = true;
+        StateChanged?.Invoke();
+        try
         {
-            cancel.ThrowIfCancellationRequested();
-            int page = pages[k];
-            SetBusy(true, pages.Count == 1 ? "Texterkennung …" : $"Texterkennung: Seite {k + 1} von {pages.Count} …");
-            try
+            for (int k = 0; k < pages.Count; k++)
             {
-                var info = Pages[page];
-                double scale = Math.Min(dpi / 72, ocr.MaxImageDimension / Math.Max(info.Width, info.Height));
-                var (image, existing) = await Worker.Run(WorkPriority.Edit, () => (doc.Render(page, scale), doc.GetWords(page)));
-                if (doc != Document) return (0, 0);
-                double sx = info.Width / image.Width, sy = info.Height / image.Height;   // Pixel → Punkte (Anzeige)
-                var found = await Task.Run(() => ocr.Recognize(image), cancel);
-                var placed = OcrPlanner.WithoutExisting(
-                    found.Select(w => w with { Box = new PdfRect(w.Box.X0 * sx, w.Box.Y0 * sy, w.Box.X1 * sx, w.Box.Y1 * sy) }).ToList(),
-                    existing);   // schon vorhandenen Text (z. B. digitale Kopfzeile) nicht doppelt anlegen
-                if (placed.Count == 0) continue;
-                words[page] = placed;
-                total += placed.Count;
+                cancel.ThrowIfCancellationRequested();
+                int page = pages[k];
+                SetBusy(true, pages.Count == 1 ? "Texterkennung …" : $"Texterkennung: Seite {k + 1} von {pages.Count} …");
+                try
+                {
+                    var info = Pages[page];
+                    double scale = Math.Min(dpi / 72, ocr.MaxImageDimension / Math.Max(info.Width, info.Height));
+                    var (image, existing) = await Worker.Run(WorkPriority.Edit, () => (doc.Render(page, scale), doc.GetWords(page)));
+                    if (doc != Document) return (0, 0);
+                    double sx = info.Width / image.Width, sy = info.Height / image.Height;   // Pixel → Punkte (Anzeige)
+                    var found = await Task.Run(() => ocr.Recognize(image), cancel);
+                    var placed = OcrPlanner.WithoutExisting(
+                        found.Select(w => w with { Box = new PdfRect(w.Box.X0 * sx, w.Box.Y0 * sy, w.Box.X1 * sx, w.Box.Y1 * sy) }).ToList(),
+                        existing);   // schon vorhandenen Text (z. B. digitale Kopfzeile) nicht doppelt anlegen
+                    if (placed.Count == 0) continue;
+                    words[page] = placed;
+                    total += placed.Count;
+                }
+                finally { SetBusy(false); }
             }
-            finally { SetBusy(false); }
+            cancel.ThrowIfCancellationRequested();
         }
-        cancel.ThrowIfCancellationRequested();
-        if (words.Count > 0 && doc == Document) await Execute(new RecognizeTextCommand(words));
+        finally
+        {
+            IsRecognizing = false;
+            StateChanged?.Invoke();
+        }
+        if (words.Count == 0) return (0, 0);
+        // Speichern bleibt während der Erkennung möglich – erst danach den Text einfügen.
+        while (IsSaving && doc == Document) await Task.Delay(50, CancellationToken.None);
+        if (doc != Document || !CanEdit) return (0, 0);
+        await Execute(new RecognizeTextCommand(words));
         return (total, words.Count);
     }
 

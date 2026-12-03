@@ -128,6 +128,40 @@ public sealed class OcrUiTests : IDisposable
         Assert.Single(vm.Session.Document!.Search(0, "Vermerk"));      // nicht doppelt
     }
 
+    [AvaloniaFact]
+    public void Editing_is_locked_while_recognition_runs()
+    {
+        using var gate = new ManualResetEventSlim();
+        int calls = 0;
+        var ocr = new FakeOcr(scale =>
+        {
+            Interlocked.Increment(ref calls);
+            gate.Wait(TimeSpan.FromSeconds(30)); // Erkennung „dauert“, bis der Test sie freigibt
+            return [new RecognizedWord("Scan", new PdfRect(100 * scale, 300 * scale, 160 * scale, 314 * scale), true)];
+        });
+        Run(_tabs.OpenAsync([TestPdf.CreateWithContent(_tmp.File("zwei.pdf"), "", "")]));
+        var vm = _tabs.Current!;
+
+        var running = vm.RecognizeTextAsync([0, 1], ocr);
+        var end = DateTime.UtcNow.AddSeconds(30);
+        while (Volatile.Read(ref calls) == 0 && DateTime.UtcNow < end) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(5); }
+        Assert.True(vm.IsRecognizing);
+        Assert.False(vm.CanEdit);
+        // Seite löschen/drehen während der Erkennung: gesperrt (sonst landete Text auf der falschen Seite)
+        Run(vm.Session.Execute(new DeletePagesCommand([0])));
+        Run(vm.RotateRightCommand.ExecuteAsync(null));
+        Assert.Equal(2, vm.Session.Pages.Count);
+        Assert.False(vm.Session.History.CanUndo);
+
+        gate.Set();
+        Run(running);
+        Assert.True(vm.CanEdit);
+        Assert.False(vm.IsRecognizing);
+        Assert.Single(vm.Session.Document!.Search(0, "Scan"));
+        Assert.Single(vm.Session.Document!.Search(1, "Scan"));
+        Assert.Contains("Wörter auf 2 Seiten ergänzt", vm.StatusText);
+    }
+
     /// <summary>Erkennung ohne Windows: liefert Wörter in Pixeln; erhält den Maßstab Pixel je Punkt (A4-Breite).</summary>
     private sealed class FakeOcr(Func<double, RecognizedWord[]> words) : ITextRecognizer
     {
