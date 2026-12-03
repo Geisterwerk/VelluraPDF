@@ -390,6 +390,16 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand] private void NextPage() => Viewport?.GoToPage(Spreads.Step(CurrentPage, 1, PageCount, PageLayout));
     [RelayCommand] private void PreviousPage() => Viewport?.GoToPage(Spreads.Step(CurrentPage, -1, PageCount, PageLayout));
     [RelayCommand] private void SetPageLayout(PageLayout layout) => PageLayout = layout;
+
+    /// <summary>Präsentation im Vollbild ab der aktuellen Seite; danach steht die Ansicht auf der zuletzt gezeigten Seite.</summary>
+    [RelayCommand]
+    private async Task Present()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        await FormKillFocusAsync();
+        int last = await Dialogs.PresentAsync(Session, CurrentPage);
+        if (HasDocument) Viewport?.GoToPage(Math.Clamp(last, 0, PageCount - 1));
+    }
     partial void OnPageLayoutChanged(PageLayout value)
     {
         Viewport?.SetLayout(value);

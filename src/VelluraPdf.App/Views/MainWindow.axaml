@@ -43,6 +43,8 @@
     <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding ToggleSidebarCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding PresentCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding PresentCommand}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding ExtractPagesCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding AppendPdfCommand}" />
   </Window.KeyBindings>
@@ -148,6 +150,10 @@
       <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
         <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Suchen (Strg+F)">
           <mi:MaterialIcon Kind="Magnify" />
+        </Button>
+        <Button x:Name="PresentButton" Classes="icon" Command="{Binding PresentCommand}" IsEnabled="{Binding HasDocument}"
+                ToolTip.Tip="Präsentation im Vollbild (F5) – Pfeiltasten blättern, Esc beendet">
+          <mi:MaterialIcon Kind="PresentationPlay" />
         </Button>
         <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="Seitenleiste (F9)">
           <mi:MaterialIcon Kind="DockLeft" />

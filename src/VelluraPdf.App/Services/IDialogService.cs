@@ -28,6 +28,8 @@ public interface IDialogService
     Task<string?> PickColorAsync(string initialHex);
     /// <summary>Unterschrift zeichnen; null = abgebrochen oder nichts gezeichnet.</summary>
     Task<SavedSignature?> DrawSignatureAsync();
+    /// <summary>Präsentation im Vollbild ab <paramref name="startPage"/>; liefert die zuletzt gezeigte Seite.</summary>
+    Task<int> PresentAsync(VelluraPdf.Core.DocumentSession<Avalonia.Media.Imaging.Bitmap> session, int startPage);
     /// <summary>Text in die Zwischenablage legen.</summary>
     Task SetClipboardTextAsync(string text);
 }

@@ -58,6 +58,11 @@ rechts). Seiten einer Zeile teilen die Oberkante; die linke Seite liegt rechtsb�
 linksbündig. Trefferprüfung (`PageAt`), sichtbarer Bereich und Blättern arbeiten zeilenweise, Zeichnen und Auswählen
 bleiben unverändert seitenbezogen.
 
+**Präsentation:** `PresentationWindow` ist ein randloses Vollbildfenster, das dem Hauptfenster gehört. Es zeichnet
+die aktuelle Seite eingepasst auf Schwarz und holt die Bilder aus dem `RenderService` des Dokuments (in
+Bildschirmauflösung, Nachbarseiten werden vorab angefordert). `IDialogService.PresentAsync` wartet auf das Schließen
+und liefert die zuletzt gezeigte Seite zurück, zu der die Ansicht dann springt.
+
 **Unterschriften** zeichnet der Dialog in einem eigenen Steuerelement (`SignaturePad`); `SavedSignature` (Core)
 verschiebt die Striche in den Ursprung und merkt Maße, Farbe und Strichstärke. `SignatureStore` legt bis zu fünf
 Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal). Beim Setzen werden die Striche unverzerrt in
