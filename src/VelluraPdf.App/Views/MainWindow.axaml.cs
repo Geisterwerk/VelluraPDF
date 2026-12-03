@@ -444,7 +444,9 @@ public partial class MainWindow : Window
         foreach (var tab in _tabs.Dirty.ToList())
         {
             _tabs.Current = tab; // zeigen, worum es geht
-            if (!await tab.ConfirmDiscardAsync()) return;
+            // „Nicht speichern“ erst wirksam, wenn das Fenster wirklich schließt: Bricht der Benutzer bei einem
+            // späteren Tab ab, behalten die schon beantworteten Tabs ihre Änderungen samt Rückgängig.
+            if (!await tab.ConfirmDiscardAsync(keepHistory: true)) return;
         }
         _closingConfirmed = true;
         Close();

@@ -552,8 +552,12 @@ public sealed partial class MainViewModel : ObservableObject
         };
     }
 
-    /// <summary>true = fortfahren (gespeichert oder verworfen), false = abgebrochen.</summary>
-    public async Task<bool> ConfirmDiscardAsync()
+    /// <summary>
+    /// true = fortfahren (gespeichert oder verworfen), false = abgebrochen. Mit <paramref name="keepHistory"/> bleibt
+    /// der Verlauf bei „Nicht speichern“ erhalten – für das Schließen des Fensters, bei dem ein späteres „Abbrechen“
+    /// in einem anderen Tab das Verwerfen wieder aufheben muss.
+    /// </summary>
+    public async Task<bool> ConfirmDiscardAsync(bool keepHistory = false)
     {
         if (!Session.IsDirty || Dialogs is null) return true;
         switch (await Dialogs.AskSaveChangesAsync(Session.DisplayName))
@@ -561,7 +565,7 @@ public sealed partial class MainViewModel : ObservableObject
             case SaveChoice.Save:
                 return await SaveToAsync(null);
             case SaveChoice.Discard:
-                Session.History.Clear();
+                if (!keepHistory) Session.History.Clear();
                 return true;
             default:
                 return false;

@@ -35,7 +35,13 @@ internal sealed class FakeDialogs : IDialogService
     public Task<CompressionPreset?> AskCompressionAsync(string fileName) { CompressionAsked++; return Task.FromResult(CompressionChoice); }
     public SaveChoice SaveAnswer { get; set; } = SaveChoice.Discard;
     public List<string> SaveQuestions { get; } = [];
-    public Task<SaveChoice> AskSaveChangesAsync(string fileName) { SaveQuestions.Add(fileName); return Task.FromResult(SaveAnswer); }
+    /// <summary>Antworten der Reihe nach; ist die Schlange leer, gilt <see cref="SaveAnswer"/>.</summary>
+    public Queue<SaveChoice> SaveAnswers { get; } = new();
+    public Task<SaveChoice> AskSaveChangesAsync(string fileName)
+    {
+        SaveQuestions.Add(fileName);
+        return Task.FromResult(SaveAnswers.TryDequeue(out var a) ? a : SaveAnswer);
+    }
     public Task<string?> AskPasswordAsync(string fileName, bool wasWrong) => Task.FromResult(Passwords.TryDequeue(out var p) ? p : null);
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) { LastSplitOptions = options; return Task.FromResult(SplitResult); }
     public Queue<string?> Texts { get; } = new();

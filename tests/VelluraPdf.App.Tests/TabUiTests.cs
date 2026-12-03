@@ -253,4 +253,26 @@ public sealed class TabUiTests : IDisposable
         Assert.Equal(["a.pdf", "a.pdf", "b.pdf"], _dialogs.SaveQuestions);
         Assert.False(_window.IsVisible);
     }
+
+    [AvaloniaFact]
+    public void Cancelling_a_later_tab_keeps_the_changes_of_an_earlier_discarded_one()
+    {
+        var a = TestPdf.Create(_tmp.File("a.pdf"), pages: 2);
+        var b = TestPdf.Create(_tmp.File("b.pdf"), pages: 2);
+        Open(a);
+        Run(Current.RotateRightCommand.ExecuteAsync(null));
+        var first = Current;
+        Open(b);
+        Run(Current.RotateRightCommand.ExecuteAsync(null));
+        WaitUntil(() => _tabs.Items.All(t => t.IsDirty));
+
+        _dialogs.SaveAnswers.Enqueue(SaveChoice.Discard); // a.pdf: nicht speichern
+        _dialogs.SaveAnswers.Enqueue(SaveChoice.Cancel);  // b.pdf: abbrechen
+        _window.Close();
+        Pump();
+        Assert.True(_window.IsVisible);
+        Assert.Equal(["a.pdf", "b.pdf"], _dialogs.SaveQuestions);
+        Assert.True(first.IsDirty, "a.pdf behält seine Änderungen");
+        Assert.True(first.Session.History.CanUndo);
+    }
 }
