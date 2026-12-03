@@ -71,8 +71,28 @@
           <Button.Flyout>
             <Flyout Placement="RightEdgeAlignedTop">
               <StackPanel Spacing="10" Margin="2">
-                <TextBlock Text="Farbe" FontSize="12" FontWeight="SemiBold" />
-                <ItemsControl x:Name="PaletteList" ItemsSource="{x:Static vm:MainViewModel.Palette}">
+                <DockPanel>
+                  <TextBlock Text="Farbe" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <!-- Umschalter: Palette wählt Rand-/Linienfarbe oder Füllfarbe (Rechteck, Ellipse) -->
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
+                    <Button x:Name="StrokeTargetButton" Classes="seg" Content="Rand" Command="{Binding SetEditFillCommand}"
+                            Classes.active="{Binding !EditFill}" ToolTip.Tip="Farbe für Rand, Linie, Markierung und Text">
+                      <Button.CommandParameter><x:Boolean>False</x:Boolean></Button.CommandParameter>
+                    </Button>
+                    <Button x:Name="FillTargetButton" Classes="seg" Content="Füllung" Command="{Binding SetEditFillCommand}"
+                            Classes.active="{Binding EditFill}" ToolTip.Tip="Füllfarbe für Rechtecke und Ellipsen">
+                      <Button.CommandParameter><x:Boolean>True</x:Boolean></Button.CommandParameter>
+                    </Button>
+                  </StackPanel>
+                </DockPanel>
+                <Button x:Name="NoFillButton" Classes="seg" HorizontalAlignment="Left" Command="{Binding NoFillCommand}"
+                        IsVisible="{Binding EditFill}" Classes.active="{Binding HasNoFill}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="InvertColorsOff" Width="14" Height="14" />
+                    <TextBlock Text="Ohne Füllung" />
+                  </StackPanel>
+                </Button>
+                <ItemsControl x:Name="PaletteList" ItemsSource="{x:Static vm:MainViewModel.Palette}" HorizontalAlignment="Left">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel Width="192" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
@@ -84,7 +104,7 @@
                         <Classes.current>
                           <MultiBinding Converter="{x:Static app:Converters.AllEqual}">
                             <Binding Path="Hex" />
-                            <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).CurrentColor" />
+                            <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).PaletteMark" />
                           </MultiBinding>
                         </Classes.current>
                       </Button>
@@ -92,7 +112,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Text="Eigene Farben" FontSize="12" FontWeight="SemiBold" />
-                <WrapPanel Width="192">
+                <WrapPanel Width="192" HorizontalAlignment="Left">
                   <ItemsControl x:Name="CustomColorList" ItemsSource="{Binding CustomColors}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -105,7 +125,7 @@
                           <Classes.current>
                             <MultiBinding Converter="{x:Static app:Converters.AllEqual}">
                               <Binding Path="Hex" />
-                              <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).CurrentColor" />
+                              <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).PaletteMark" />
                             </MultiBinding>
                           </Classes.current>
                         </Button>
@@ -117,6 +137,20 @@
                     <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
                   </Button>
                 </WrapPanel>
+                <DockPanel>
+                  <TextBlock Text="Deckkraft" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding OpacityText}" FontSize="12" Classes="subtle" HorizontalAlignment="Right" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="seg" Content="100 %" Command="{Binding SetOpacityCommand}" CommandParameter="100"
+                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='100 %'}" />
+                  <Button Classes="seg" Content="75 %" Command="{Binding SetOpacityCommand}" CommandParameter="75"
+                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='75 %'}" />
+                  <Button Classes="seg" Content="50 %" Command="{Binding SetOpacityCommand}" CommandParameter="50"
+                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='50 %'}" />
+                  <Button Classes="seg" Content="25 %" Command="{Binding SetOpacityCommand}" CommandParameter="25"
+                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='25 %'}" />
+                </StackPanel>
                 <TextBlock Text="Strichstärke" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Content="Fein" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />

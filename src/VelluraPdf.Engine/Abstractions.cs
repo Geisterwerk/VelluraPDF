@@ -176,9 +176,15 @@ public sealed record Annotation(
     double LineWidth = 2,
     double FontSize = 14,
     IReadOnlyList<PdfRect>? Quads = null,
-    IReadOnlyList<IReadOnlyList<PdfPoint>>? Strokes = null)
+    IReadOnlyList<IReadOnlyList<PdfPoint>>? Strokes = null,
+    double Opacity = 1,
+    PdfColor? Fill = null)
 {
     public bool IsEditable => Kind != AnnotationKind.Other;
+    /// <summary>Rechteck und Ellipse können gefüllt werden (/IC).</summary>
+    public bool CanFill => Kind is AnnotationKind.Rectangle or AnnotationKind.Ellipse;
+    /// <summary>Deckkraft (/CA) gilt für alle Arten außer Freitext (dessen Farbe steht im Text-Erscheinungsbild).</summary>
+    public bool HasOpacity => Kind is not (AnnotationKind.FreeText or AnnotationKind.Other);
     public bool IsTextMarkup => Kind is AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut;
 
     public static string NewId() => "vellura-" + Guid.NewGuid().ToString("N");

@@ -10,6 +10,7 @@ internal sealed unsafe partial class PdfiumDocument
 {
     private static readonly PdfColor DefaultColor = new(229, 57, 53);
     private const string ColorKey = "VelluraColor";
+    private const string FillKey = "VelluraFill";
 
     /// <summary>Umrechnung Seitenraum (PDF, y nach oben, ungedreht) ⇄ Anzeige (Punkte, gedreht, y nach unten).</summary>
     private readonly struct Geometry(nint page)
@@ -112,11 +113,22 @@ internal sealed unsafe partial class PdfiumDocument
         var bounds = geo.ToDisplay(r.Left, r.Top, r.Right, r.Bottom);
 
         // PDFium liefert die Farbe nicht, sobald ein Erscheinungsbild existiert -> eigene Kopie in /VelluraColor.
-        uint cr, cg, cb, ca;
+        uint cr, cg, cb, ca2;
         var color = GetString(annot, ColorKey) is { Length: 7 } hex ? PdfColor.FromHex(hex)
-            : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Color, &cr, &cg, &cb, &ca) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
+            : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Color, &cr, &cg, &cb, &ca2) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
             : kind == AnnotationKind.Highlight ? new PdfColor(255, 214, 0)
             : DefaultColor;
+
+        // Deckkraft (/CA) und Füllfarbe (/IC; eigene Kopie aus demselben Grund wie bei der Farbe)
+        float ca;
+        double opacity;
+        fixed (byte* key = "CA\0"u8)
+            opacity = Native.FPDFAnnot_GetNumberValue(annot, key, &ca) != 0 && ca is > 0 and <= 1 ? Math.Round(ca, 2) : 1;
+        PdfColor? fill = null;
+        if (kind is AnnotationKind.Rectangle or AnnotationKind.Ellipse)
+            fill = GetString(annot, FillKey) is { Length: 7 } fh ? PdfColor.FromHex(fh)
+                : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Interior, &cr, &cg, &cb, &ca2) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
+                : null;
 
         float hr, vr, width;
         double lineWidth = Native.FPDFAnnot_GetBorder(annot, &hr, &vr, &width) != 0 && width > 0 ? width : 1;
@@ -158,7 +170,8 @@ internal sealed unsafe partial class PdfiumDocument
                 break;
         }
 
-        return new Annotation(id, kind, bounds, color, contents, lineWidth, fontSize, quads, strokes);
+        return new Annotation(id, kind, bounds, color, contents, lineWidth, fontSize, quads, strokes,
+            kind == AnnotationKind.FreeText ? 1 : opacity, fill);
     }
 
     private static readonly Regex DaSize = new(@"([\d.]+)\s+Tf", RegexOptions.CultureInvariant);
@@ -210,8 +223,15 @@ internal sealed unsafe partial class PdfiumDocument
                     SetString(annot, ColorKey, a.Color.ToHex());
                     Native.FPDFAnnot_SetFlags(annot, Native.FPDF_ANNOT_FLAG_PRINT);
                     if (a.Contents.Length > 0) SetString(annot, "Contents", a.Contents);
+                    // Der Alphawert von FPDFAnnot_SetColor landet als Deckkraft in /CA.
+                    uint alpha = a.HasOpacity ? (uint)Math.Clamp(Math.Round(a.Opacity * 255), 1, 255) : 255;
                     if (a.Kind != AnnotationKind.FreeText)
-                        Native.FPDFAnnot_SetColor(annot, Native.COLORTYPE_Color, a.Color.R, a.Color.G, a.Color.B, 255);
+                        Native.FPDFAnnot_SetColor(annot, Native.COLORTYPE_Color, a.Color.R, a.Color.G, a.Color.B, alpha);
+                    if (a.CanFill && a.Fill is { } f)
+                    {
+                        Native.FPDFAnnot_SetColor(annot, Native.COLORTYPE_Interior, f.R, f.G, f.B, alpha);
+                        SetString(annot, FillKey, f.ToHex());
+                    }
 
                     var bounds = a.Bounds;
                     switch (a.Kind)

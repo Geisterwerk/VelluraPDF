@@ -197,14 +197,14 @@ public partial class DocumentView
                     case AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut:
                         var rects = await _vm.TextRectsAsync(page, start, end);
                         if (rects.Count > 0)
-                            await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, rects[0], color, Quads: rects));
+                            await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, rects[0], color, Quads: rects)));
                         else _vm.StatusText = "Hier wurde kein Text gefunden – zum Markieren über Text ziehen (bei gescannten Seiten ein Rechteck verwenden).";
                         break;
                     case AnnotationTool.Rectangle or AnnotationTool.Ellipse when bounds.Width > 3 && bounds.Height > 3:
-                        await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, bounds, color, LineWidth: _vm.LineWidth));
+                        await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, bounds, color, LineWidth: _vm.LineWidth)));
                         break;
                     case AnnotationTool.Ink when ink.Count > 1:
-                        await _vm.AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [ink]));
+                        await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [ink])));
                         break;
                     case AnnotationTool.Image:
                         bool fit = bounds.Width > 10 && bounds.Height > 10;
@@ -251,10 +251,10 @@ public partial class DocumentView
             Gesture.Draw => _vm.Tool switch
             {
                 AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut =>
-                    (_gPage, new Annotation("", MainViewModel.KindOf(_vm.Tool)!.Value, bounds, color, Quads: _textRects)),
-                AnnotationTool.Ink => (_gPage, new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()])),
-                AnnotationTool.Rectangle => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth)),
-                AnnotationTool.Ellipse => (_gPage, new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth)),
+                    (_gPage, _vm.Styled(new Annotation("", MainViewModel.KindOf(_vm.Tool)!.Value, bounds, color, Quads: _textRects))),
+                AnnotationTool.Ink => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()]))),
+                AnnotationTool.Rectangle => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth))),
+                AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
                 _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
             },
             _ => null,

@@ -116,6 +116,50 @@ public sealed class AnnotationTests : IDisposable
         Assert.Contains("/AP", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path))); // Erscheinungsbild gespeichert
     }
 
+    private static (byte R, byte G, byte B) Pixel(IPdfDocument doc, int page, int x, int y)
+    {
+        var img = doc.Render(page, 1);
+        int i = y * img.Stride + x * 4;
+        return (img.Pixels[i + 2], img.Pixels[i + 1], img.Pixels[i]); // BGRA
+    }
+
+    [Fact]
+    public void Fill_and_opacity_round_trip_and_render()
+    {
+        var path = TestPdf.Create(_tmp.File("a.pdf"), pages: 1);
+        var blue = PdfColor.FromHex("#1E88E5");
+        var area = new PdfRect(100, 300, 250, 400);
+        using (var doc = _engine.Open(path).Document)
+        {
+            // Rechteck: roter Rand, blaue Füllung, halb durchsichtig; Ellipse: gefüllt, deckend; Freihand: 25 %.
+            doc.AddAnnotation(0, new Annotation("r", AnnotationKind.Rectangle, area, Red, LineWidth: 2, Opacity: 0.5, Fill: blue));
+            doc.AddAnnotation(0, new Annotation("e", AnnotationKind.Ellipse, new PdfRect(300, 300, 400, 400), Red, Fill: blue));
+            doc.AddAnnotation(0, new Annotation("i", AnnotationKind.Ink, new PdfRect(100, 500, 300, 520), Red, LineWidth: 6, Opacity: 0.25,
+                Strokes: [[new PdfPoint(100, 510), new PdfPoint(300, 510)]]));
+
+            // Mitte des Rechtecks: Blau zu 50 % über Weiß
+            var (r, g, b) = Pixel(doc, 0, 175, 380);
+            Assert.InRange(r, 127, 160);
+            Assert.InRange(g, 180, 210);
+            Assert.InRange(b, 230, 250);
+            // Mitte der Ellipse: volles Blau
+            (r, g, b) = Pixel(doc, 0, 350, 350);
+            Assert.InRange(r, 20, 40);
+            Assert.InRange(b, 220, 240);
+            doc.Save(path);
+        }
+
+        using var reopened = _engine.Open(path).Document;
+        var all = reopened.GetAnnotations(0).ToDictionary(a => a.Id);
+        Assert.Equal((0.5, (PdfColor?)blue), (all["r"].Opacity, all["r"].Fill));
+        Assert.Equal((1.0, (PdfColor?)blue), (all["e"].Opacity, all["e"].Fill));
+        Assert.Equal((0.25, (PdfColor?)null), (all["i"].Opacity, all["i"].Fill));
+        Assert.Equal(Red, all["r"].Color);
+        var raw = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path));
+        Assert.Contains("/IC", raw); // Standard-Füllfarbe, die andere Programme lesen
+        Assert.Contains("/CA", raw);
+    }
+
     [Fact]
     public void Commands_add_remove_replace_with_undo()
     {

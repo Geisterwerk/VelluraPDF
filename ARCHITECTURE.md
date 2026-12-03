@@ -51,6 +51,12 @@ Die Engine liefert sie als `Annotation`-Datensätze in Anzeige-Koordinaten; jede
 Bearbeiten heißt immer: Befehl (`Add`/`Remove`/`ReplaceAnnotationCommand`) – Verschieben, Umfärben und Textänderungen
 ersetzen die Anmerkung durch eine neue Fassung mit derselben Kennung. Erscheinungsbilder (`/AP`) erzeugt PDFium sofort,
 damit andere Programme die Anmerkungen identisch anzeigen.
+Deckkraft steht als Standardeintrag `/CA` (Alphawert von `FPDFAnnot_SetColor`), die Füllfarbe von Rechteck und
+Ellipse als `/IC`; PDFiums Erscheinungsbilder berücksichtigen beides. Weil PDFium Farben nicht mehr ausliest, sobald
+ein Erscheinungsbild existiert, legt die Engine zusätzlich Kopien in `/VelluraColor` und `/VelluraFill` ab.
+Die freie Farbwahl („Weitere Farben …“) ist aus Avalonias Farb-Bausteinen (`ColorSpectrum`, `ColorSlider`)
+zusammengesetzt und gleicht über HSV ab; zuletzt frei gewählte Farben merkt sich `RecentColors` (Core) in
+`colors.json` neben `recent.json`.
 
 **Formulare** (AcroForm) bedient PDFium selbst (`fpdf_formfill.h`): Beim Laden entsteht eine Formularumgebung,
 Seiten werden mit `FPDF_FFLDraw` zusätzlich um die Felder ergänzt gezeichnet. Die Ansicht reicht Maus- und

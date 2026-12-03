@@ -184,15 +184,17 @@ public sealed class PageCanvas : Control
         Point P(double x, double y) => new(page.X + x * s, page.Y + y * s);
         Rect R(PdfRect q) => new(P(q.X0, q.Y0), P(q.X1, q.Y1));
         var color = Color.FromRgb(a.Color.R, a.Color.G, a.Color.B);
-        var pen = new Pen(new SolidColorBrush(color), Math.Max(1, a.LineWidth * s), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        double alpha = a.HasOpacity ? Math.Clamp(a.Opacity, 0.05, 1) : 1;
+        var pen = new Pen(new SolidColorBrush(color, alpha), Math.Max(1, a.LineWidth * s), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        IBrush? inner = a.CanFill && a.Fill is { } f ? new SolidColorBrush(Color.FromRgb(f.R, f.G, f.B), alpha) : null;
         switch (a.Kind)
         {
             case AnnotationKind.Highlight:
-                var fill = new SolidColorBrush(color, 0.4);
+                var fill = new SolidColorBrush(color, 0.4 * alpha);
                 foreach (var q in a.Quads ?? []) ctx.DrawRectangle(fill, null, R(q));
                 break;
             case AnnotationKind.Underline or AnnotationKind.StrikeOut:
-                var thin = new Pen(new SolidColorBrush(color), Math.Max(1, s));
+                var thin = new Pen(new SolidColorBrush(color, alpha), Math.Max(1, s));
                 foreach (var q in a.Quads ?? [])
                 {
                     double y = a.Kind == AnnotationKind.Underline ? q.Y1 : (q.Y0 + q.Y1) / 2;
@@ -200,11 +202,11 @@ public sealed class PageCanvas : Control
                 }
                 break;
             case AnnotationKind.Rectangle:
-                ctx.DrawRectangle(null, pen, R(a.Bounds));
+                ctx.DrawRectangle(inner, pen, R(a.Bounds));
                 break;
             case AnnotationKind.Ellipse:
                 var e = R(a.Bounds);
-                ctx.DrawEllipse(null, pen, e.Center, e.Width / 2, e.Height / 2);
+                ctx.DrawEllipse(inner, pen, e.Center, e.Width / 2, e.Height / 2);
                 break;
             case AnnotationKind.Ink:
                 foreach (var stroke in a.Strokes ?? [])

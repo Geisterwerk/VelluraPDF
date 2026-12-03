@@ -76,12 +76,14 @@ public sealed class ColorUiTests : IDisposable
         Pump(200);
     }
 
-    private Annotation Single()
+    private List<Annotation> All()
     {
         var task = _session.GetAnnotationsAsync(0, 0);
         WaitUntil(() => task.IsCompleted);
-        return Assert.Single(task.Result!).Annotation;
+        return task.Result!.Select(r => r.Annotation).ToList();
     }
+
+    private Annotation Single() => Assert.Single(All());
 
     [AvaloniaFact]
     public void Palette_has_three_rows_of_distinct_colors()
@@ -159,6 +161,90 @@ public sealed class ColorUiTests : IDisposable
         if (TopLevel.GetTopLevel(content) is { } popupRoot && popupRoot != _window)
             popupRoot.CaptureRenderedFrame()?.Save(path, new PngBitmapEncoderOptions());
         else _window.CaptureRenderedFrame()?.Save(path, new PngBitmapEncoderOptions());
+    }
+
+    private PageCanvas Canvas => _window.GetVisualDescendants().OfType<PageCanvas>().Single();
+
+    private Point At(double x, double y)
+    {
+        var r = Canvas.PageRect(0);
+        return Canvas.TranslatePoint(new Point(r.X + x * Canvas.Scale, r.Y + y * Canvas.Scale), _window)!.Value;
+    }
+
+    private void Drag(Point from, Point to)
+    {
+        _window.MouseMove(from);
+        _window.MouseDown(from, MouseButton.Left);
+        for (int i = 1; i <= 5; i++)
+        {
+            _window.MouseMove(from + (to - from) * (i / 5.0));
+            Pump(20);
+        }
+        _window.MouseUp(to, MouseButton.Left);
+        Pump(200);
+    }
+
+    [AvaloniaFact]
+    public void Shapes_get_fill_and_opacity_which_can_be_changed_later()
+    {
+        Open();
+        _vm.FirstPageCommand.Execute(null);
+        Pump(200);
+
+        // Füllung wählen: die Palette markiert jetzt die Füllfarbe, die Randfarbe bleibt.
+        Assert.True(_vm.HasNoFill);
+        _vm.SetEditFillCommand.Execute(true);
+        Run(_vm.SetColorCommand.ExecuteAsync("#81D4FA"));
+        Assert.Equal(("#81D4FA", "#E53935", "#81D4FA"), (_vm.FillColor, _vm.PenColor, _vm.PaletteMark));
+        Run(_vm.SetOpacityCommand.ExecuteAsync("50"));
+        Assert.Equal("50 %", _vm.OpacityText);
+
+        _vm.SetToolCommand.Execute(AnnotationTool.Rectangle);
+        Drag(At(100, 100), At(250, 200));
+        WaitUntil(() => _vm.CanUndo);
+        var rect = Single();
+        Assert.Equal((AnnotationKind.Rectangle, "#E53935", "#81D4FA", 0.5), (rect.Kind, rect.Color.ToHex(), rect.Fill?.ToHex(), rect.Opacity));
+
+        // Ausgewählt: ohne Füllung, dann wieder deckend – beides rückgängig machbar.
+        _vm.SetToolCommand.Execute(AnnotationTool.Select);
+        _vm.AnnotationsOf(0);
+        WaitUntil(() => _vm.FindAnnotation(0, rect.Id) is not null);
+        _vm.SelectAnnotation((0, rect.Id));
+        Run(_vm.NoFillCommand.ExecuteAsync(null));
+        WaitUntil(() => Single().Fill is null);
+        Assert.True(_vm.HasNoFill);
+        WaitUntil(() => _vm.FindAnnotation(0, rect.Id) is { Fill: null });
+        Run(_vm.SetOpacityCommand.ExecuteAsync("100"));
+        WaitUntil(() => Single().Opacity == 1);
+        Run(_vm.UndoCommand.ExecuteAsync(null));
+        WaitUntil(() => Single().Opacity == 0.5);
+        Run(_vm.UndoCommand.ExecuteAsync(null));
+        WaitUntil(() => Single().Fill?.ToHex() == "#81D4FA");
+
+        // Freihand übernimmt die Deckkraft, aber keine Füllung.
+        Run(_vm.SetOpacityCommand.ExecuteAsync("25"));
+        _vm.SetToolCommand.Execute(AnnotationTool.Ink);
+        Drag(At(300, 300), At(400, 340));
+        WaitUntil(() => All().Count == 2);
+        var ink = All().Single(a => a.Kind == AnnotationKind.Ink);
+        Assert.Equal((0.25, (PdfColor?)null), (ink.Opacity, ink.Fill));
+
+        if (Environment.GetEnvironmentVariable("VELLURA_SNAPSHOT_DIR") is { Length: > 0 } dir)
+        {
+            _vm.SetToolCommand.Execute(AnnotationTool.Ellipse);
+            Run(_vm.SetOpacityCommand.ExecuteAsync("75"));
+            Run(_vm.SetColorCommand.ExecuteAsync("#FFCC80"));
+            _vm.SetEditFillCommand.Execute(false);
+            Run(_vm.SetColorCommand.ExecuteAsync("#FB8C00"));
+            Drag(At(300, 120), At(450, 220));
+            _vm.SetEditFillCommand.Execute(true);
+            var view = _window.GetVisualDescendants().OfType<DocumentView>().Single();
+            var flyoutButton = view.GetVisualDescendants().OfType<Button>().Single(b => ToolTip.GetTip(b) as string == "Farbe und Strichstärke");
+            flyoutButton.Flyout!.ShowAt(flyoutButton);
+            Pump(800);
+            Snapshot(flyoutButton, Path.Combine(dir, "13-fuellung.png"));
+            flyoutButton.Flyout.Hide();
+        }
     }
 
     [AvaloniaFact]

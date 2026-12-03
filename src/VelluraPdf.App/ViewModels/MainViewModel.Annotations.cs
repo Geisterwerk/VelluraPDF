@@ -45,7 +45,8 @@ public sealed partial class MainViewModel
     private async Task PickCustomColor()
     {
         if (Dialogs is null) return;
-        if (RecentColors.Normalize(await Dialogs.PickColorAsync(CurrentColor)) is not { } hex) return;
+        var initial = EditFill ? FillColor ?? PenColor : CurrentColor;
+        if (RecentColors.Normalize(await Dialogs.PickColorAsync(initial)) is not { } hex) return;
         if (Palette.All(c => c.Hex != hex))
         {
             _colors?.Add(hex);
@@ -60,6 +61,12 @@ public sealed partial class MainViewModel
     [ObservableProperty] private string _markupColor = "#FFD600";
     [ObservableProperty] private string _penColor = "#E53935";
     [ObservableProperty] private double _lineWidth = 2;
+    /// <summary>Füllfarbe für neue Rechtecke und Ellipsen; null = ohne Füllung.</summary>
+    [ObservableProperty] private string? _fillColor;
+    /// <summary>Deckkraft neuer Anmerkungen (außer Freitext), 0–1.</summary>
+    [ObservableProperty] private double _opacity = 1;
+    /// <summary>Palette wählt die Füllfarbe statt der Rand-/Linienfarbe.</summary>
+    [ObservableProperty] private bool _editFill;
     [ObservableProperty] private double _fontSize = 14;
     [ObservableProperty] private string _annotationStatus = "";
 
@@ -79,6 +86,7 @@ public sealed partial class MainViewModel
     partial void OnToolChanged(AnnotationTool value)
     {
         OnPropertyChanged(nameof(CurrentColor));
+        OnPropertyChanged(nameof(PaletteMark));
         if (value != AnnotationTool.Select) SelectAnnotation(null);
         AnnotationStatus = value switch
         {
@@ -92,14 +100,58 @@ public sealed partial class MainViewModel
             _ => "",
         };
     }
-    partial void OnMarkupColorChanged(string value) => OnPropertyChanged(nameof(CurrentColor));
-    partial void OnPenColorChanged(string value) => OnPropertyChanged(nameof(CurrentColor));
+    partial void OnMarkupColorChanged(string value) { OnPropertyChanged(nameof(CurrentColor)); OnPropertyChanged(nameof(PaletteMark)); }
+    partial void OnPenColorChanged(string value) { OnPropertyChanged(nameof(CurrentColor)); OnPropertyChanged(nameof(PaletteMark)); }
+
+    /// <summary>In der Palette markierte Farbe: Füllfarbe oder Rand-/Linienfarbe, je nach Umschalter.</summary>
+    public string PaletteMark => EditFill ? FillColor ?? "" : CurrentColor;
+    public bool HasNoFill => FillColor is null;
+    public string OpacityText => $"{Opacity * 100:0} %";
+    partial void OnEditFillChanged(bool value) => OnPropertyChanged(nameof(PaletteMark));
+    partial void OnFillColorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(PaletteMark));
+        OnPropertyChanged(nameof(HasNoFill));
+    }
+    partial void OnOpacityChanged(double value) => OnPropertyChanged(nameof(OpacityText));
+
+    /// <summary>Wendet Deckkraft und Füllung der aktuellen Einstellungen auf eine neue Anmerkung an.</summary>
+    public Annotation Styled(Annotation a) => a with
+    {
+        Opacity = a.HasOpacity ? Opacity : 1,
+        Fill = a.CanFill && FillColor is { } f ? PdfColor.FromHex(f) : null,
+    };
+
+    [RelayCommand] private void SetEditFill(bool fill) => EditFill = fill;
+
+    [RelayCommand]
+    private async Task NoFill()
+    {
+        FillColor = null;
+        if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.CanFill && sel.A.Fill is not null)
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Fill = null }, "Füllung entfernen"));
+    }
+
+    [RelayCommand]
+    private async Task SetOpacity(string percent)
+    {
+        Opacity = Math.Clamp(double.Parse(percent, System.Globalization.CultureInfo.InvariantCulture) / 100, 0.05, 1);
+        if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.HasOpacity && Math.Abs(sel.A.Opacity - Opacity) > 0.005)
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Opacity = Opacity }, "Deckkraft ändern"));
+    }
 
     [RelayCommand] private void SetTool(AnnotationTool tool) => Tool = HasDocument ? tool : AnnotationTool.Select;
 
     [RelayCommand]
     private async Task SetColor(string hex)
     {
+        if (EditFill)
+        {
+            FillColor = hex;
+            if (SelectedAnnotationData() is { } s && s.A.IsEditable && s.A.CanFill && s.A.Fill?.ToHex() != hex)
+                await Session.Execute(new ReplaceAnnotationCommand(s.Page, s.A, s.A with { Fill = PdfColor.FromHex(hex) }, "Füllung ändern"));
+            return;
+        }
         if (Tool == AnnotationTool.Highlight) MarkupColor = hex; else PenColor = hex;
         // Ausgewählte Anmerkung direkt umfärben
         if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.Color.ToHex() != hex)

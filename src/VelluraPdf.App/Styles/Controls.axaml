@@ -61,6 +61,17 @@
   <Style Selector="Button.swatch.more:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
   </Style>
+  <!-- Kleine Umschaltknöpfe im Farbmenü (Rand/Füllung, ohne Füllung) -->
+  <Style Selector="Button.seg">
+    <Setter Property="Padding" Value="9,3" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.seg.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+  </Style>
+
   <!-- Einträge der Liste „Zuletzt geöffnet“ -->
   <Style Selector="Button.recent">
     <Setter Property="Background" Value="Transparent" />
