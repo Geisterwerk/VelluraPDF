@@ -53,8 +53,12 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
                 return new WindowsOcr(TakeString(name), (int)max);
             }).GetAwaiter().GetResult();
         }
-        catch (Exception e) when (e is COMException or DllNotFoundException or EntryPointNotFoundException or TypeLoadException)
+        catch (Exception e)
         {
+            // Marshal.ThrowExceptionForHR liefert je nach HRESULT ganz verschiedene Typen (z. B. UnauthorizedAccess,
+            // InvalidCast, Argument) – jede Ausnahme heißt hier: keine Texterkennung verfügbar.
+            if (e is not (COMException or DllNotFoundException or EntryPointNotFoundException or TypeLoadException))
+                ErrorReporter.Log(e, "Texterkennung");
             return null;
         }
     }

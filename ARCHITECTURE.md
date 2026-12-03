@@ -251,6 +251,11 @@ aktiven Tab in `%APPDATA%/VelluraPDF/session.json` – nie Passwörter oder Inha
 und verschlüsselte Dateien werden übersprungen (sonst käme beim Start eine Passwortabfrage). Der Schalter in den
 Einstellungen wird in derselben Datei gespeichert.
 
+**Unerwartete Fehler:** `ErrorReporter` (App) fängt Ausnahmen im UI-Thread (`Dispatcher.UIThread.UnhandledException`,
+auch aus `async void`), protokolliert sie in `%APPDATA%/VelluraPDF/error.log` (nur lokal, ab 512 KB nach `error.log.old`)
+und zeigt eine Meldung – höchstens eine gleichzeitig; die App läuft weiter, ungespeicherte Tabs bleiben offen.
+Ausnahmen anderer Threads und nicht beobachtete Tasks werden nur protokolliert.
+
 **Einstellungen:** `SettingsStore` (Core) hält `AppSettings` (Erscheinungsbild, Zoom beim Öffnen, Stempel mit Datum)
 in `settings.json` neben `recent.json`; Enums als Text, unbekannte Werte und beschädigte Dateien fallen auf die
 Standardwerte zurück. `MainViewModel.Settings` ist für alle Tabs gemeinsam (in Tests ein Speicher ohne Datei). Der

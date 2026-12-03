@@ -587,8 +587,10 @@ public sealed partial class MainViewModel : ObservableObject
             var outcome = await Printing.PrintAsync(request);
             StatusText = outcome == Services.Printing.PrintOutcome.Printed ? "Druckauftrag gesendet" : "Drucken abgebrochen";
         }
-        catch (Services.Printing.PrintException e)
+        catch (Exception e) when (e is not OperationCanceledException)
         {
+            // Neben PrintException auch unerwartete Fehler des Druckdialogs oder Treibers
+            if (e is not Services.Printing.PrintException) Services.ErrorReporter.Log(e, "Drucken");
             StatusText = "Drucken fehlgeschlagen";
             if (Dialogs is not null) await Dialogs.ShowErrorAsync("Drucken fehlgeschlagen", e.Message);
         }

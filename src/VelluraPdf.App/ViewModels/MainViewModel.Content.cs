@@ -21,9 +21,11 @@ public sealed partial class MainViewModel
         {
             image = await Task.Run(() => ImageLoader.Load(path));
         }
-        catch (InvalidDataException e)
+        catch (Exception e)
         {
-            await Dialogs.ShowErrorAsync("Bild kann nicht eingefügt werden", e.Message);
+            // InvalidDataException bringt eine verständliche Meldung mit; sonst z. B. Speichermangel beim Skalieren
+            await Dialogs.ShowErrorAsync("Bild kann nicht eingefügt werden",
+                e is InvalidDataException ? e.Message : $"„{Path.GetFileName(path)}“ konnte nicht gelesen werden: {e.Message}");
             return;
         }
 

@@ -25,6 +25,10 @@ public partial class App : Application
             if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe) vm.DefaultApp = new Services.WindowsDefaultApp(exe);
             var window = new MainWindow { DataContext = vm };
             desktop.MainWindow = window;
+            // Unerwartete Fehler melden statt die App samt ungespeicherter Tabs zu beenden
+            var errors = new Services.DialogService(window);
+            Services.ErrorReporter.Show = errors.ShowErrorAsync;
+            Services.ErrorReporter.Install();
             // Weitere Starts mit Dateien (Doppelklick im Explorer) landen als Tabs in diesem Fenster.
             var instance = SingleInstance.Listen(SingleInstance.DefaultName, paths => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
             {
