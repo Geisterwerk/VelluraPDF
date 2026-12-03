@@ -29,7 +29,7 @@ public partial class DocumentView
         Canvas.PointerCaptureLost += (_, _) => CancelGesture();
         Canvas.PointerExited += (_, _) =>
         {
-            if (_vm is { Tool: AnnotationTool.Signature } && _gesture == Gesture.None) { Canvas.Preview = null; Canvas.InvalidateVisual(); }
+            if (_vm is { Tool: AnnotationTool.Signature or AnnotationTool.Stamp } && _gesture == Gesture.None) { Canvas.Preview = null; Canvas.InvalidateVisual(); }
         };
         Canvas.DoubleTapped += OnCanvasDoubleTapped;
         InitFormInput();
@@ -226,7 +226,7 @@ public partial class DocumentView
         var ink = _ink.ToList();
         // Form bleibt sichtbar, bis das neue Seitenbild mit der fertigen Anmerkung gerendert ist (kein Aufblitzen).
         var pending = gesture == Gesture.Move || tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut
-            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink or AnnotationTool.Signature ? Canvas.Preview : null;
+            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink or AnnotationTool.Signature or AnnotationTool.Stamp ? Canvas.Preview : null;
         int revision = _vm.Session.Revision;
         CancelGesture();
         if (pending is { } pv) Canvas.Pending = (pv.Page, pv.Shape, revision);
@@ -286,6 +286,9 @@ public partial class DocumentView
                     case AnnotationTool.Signature:
                         await _vm.PlaceSignatureAsync(page, SignatureFrame(bounds), end);
                         break;
+                    case AnnotationTool.Stamp:
+                        await _vm.PlaceStampAsync(page, SignatureFrame(bounds), end);
+                        break;
                     case AnnotationTool.Redact:
                         if (bounds.Width > 2 && bounds.Height > 2) _vm.AddRedaction(page, bounds);
                         else if (!_vm.RemoveRedactionAt(page, end)) _vm.StatusText = "Zum Vormerken einen Bereich aufziehen";
@@ -302,7 +305,7 @@ public partial class DocumentView
     private void OnCanvasDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (_vm is not { Tool: AnnotationTool.Select, FormFocused: false } || PageUnder(e.GetPosition(Canvas)) is not { } page) return;
-        if (HitTest(page, ToPagePoint(page, e.GetPosition(Canvas))) is { Kind: AnnotationKind.Note or AnnotationKind.FreeText } a)
+        if (HitTest(page, ToPagePoint(page, e.GetPosition(Canvas))) is { Kind: AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp } a)
         {
             e.Handled = true;
             _ = _vm.EditAnnotationTextAsync(page, a);
@@ -334,6 +337,7 @@ public partial class DocumentView
                     (_gPage, _vm.Styled(new Annotation("", MainViewModel.KindOf(_vm.Tool)!.Value, bounds, color, Quads: _textRects))),
                 AnnotationTool.Ink => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()]))),
                 AnnotationTool.Signature when _vm.SignatureAnnotation(_gPage, SignatureFrame(bounds), _gLast) is { } sig => (_gPage, sig),
+                AnnotationTool.Stamp when _vm.StampAnnotation(_gPage, SignatureFrame(bounds), _gLast) is { } st => (_gPage, st),
                 AnnotationTool.Rectangle => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth))),
                 AnnotationTool.Redact => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(229, 57, 53), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(0, 0, 0))),
                 AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
@@ -347,11 +351,13 @@ public partial class DocumentView
     /// <summary>Aufgezogener Rahmen für die Unterschrift – nur, wenn er groß genug ist; sonst Standardgröße am Klickpunkt.</summary>
     private static PdfRect? SignatureFrame(PdfRect bounds) => bounds.Width > 20 && bounds.Height > 8 ? bounds : null;
 
-    /// <summary>Unterschrift folgt als Vorschau dem Mauszeiger, solange sie noch nicht gesetzt ist.</summary>
+    /// <summary>Unterschrift bzw. Stempel folgt als Vorschau dem Mauszeiger, solange er noch nicht gesetzt ist.</summary>
     private void UpdateSignatureHover(Point pos)
     {
-        if (_vm is not { Tool: AnnotationTool.Signature } || _gesture != Gesture.None) return;
-        Canvas.Preview = PageUnder(pos) is { } page && _vm.SignatureAnnotation(page, null, ToPagePoint(page, pos)) is { } sig ? (page, sig) : null;
+        if (_vm is not { Tool: AnnotationTool.Signature or AnnotationTool.Stamp } || _gesture != Gesture.None) return;
+        Canvas.Preview = PageUnder(pos) is not { } page ? null
+            : (_vm.Tool == AnnotationTool.Stamp ? _vm.StampAnnotation(page, null, ToPagePoint(page, pos)) : _vm.SignatureAnnotation(page, null, ToPagePoint(page, pos))) is { } shape
+                ? (page, shape) : null;
         Canvas.InvalidateVisual();
     }
 

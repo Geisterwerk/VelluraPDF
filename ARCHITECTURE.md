@@ -71,6 +71,14 @@ Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal). Beim Set
 den Zielrahmen eingepasst und als Freihand-Anmerkung (`/Ink`, Inhalt „Unterschrift“) eingefügt; die Strichstärke wird
 mitskaliert. Eine kryptografische Signatur (Zertifikat, `/Sig`-Feld) entsteht dabei bewusst nicht.
 
+**Stempel** sind echte `/Stamp`-Anmerkungen mit dem Eigenschlüssel `VelluraStamp` (nur solche liest die Engine als
+`AnnotationKind.Stamp`, fremde Stempel bleiben „Sonstige“). Der Inhalt ist der Text, eine optionale zweite Zeile
+(z. B. das Datum) wird kleiner gesetzt. `StampLayout` (Engine) teilt Rahmen und Zeilen mit den Laufweiten von
+Helvetica-Bold auf; danach baut `PdfiumAnnotations` das Erscheinungsbild per `FPDFAnnot_AppendObject` aus einem
+Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometry.ToPage`, damit der Stempel auch auf
+gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
+Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
+
 **Text auswählen und kopieren** nutzt dieselbe Zeichensuche wie das Markieren (`FPDFText_GetCharIndexAtPos`, daneben
 das nächstgelegene Zeichen auf etwa gleicher Höhe): Die Engine liefert für zwei Punkte einen `TextSpan` aus
 Zeilenrechtecken (`FPDFText_GetRect`) und Text (`FPDFText_GetText`, Steuerzeichen wie weiche Trennstriche entfernt).

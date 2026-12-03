@@ -107,7 +107,7 @@ public sealed partial class SearchResultItem : ObservableObject
     public string CountText => Count == 1 ? "1 Treffer" : $"{Count} Treffer";
 }
 
-public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Redact }
+public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Stamp, Redact }
 
 /// <summary>Farbe der Palette (für Bindungen als Pinsel).</summary>
 public sealed class ColorChoice(string name, string hex)

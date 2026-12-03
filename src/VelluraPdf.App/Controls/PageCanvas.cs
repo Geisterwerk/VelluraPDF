@@ -293,9 +293,30 @@ public sealed class PageCanvas : Control
                     ctx.DrawGeometry(null, pen, geo);
                 }
                 break;
+            case AnnotationKind.Stamp:
+                DrawStamp(ctx, R(a.Bounds), a, new SolidColorBrush(color, alpha));
+                break;
             default:
                 ctx.DrawRectangle(new SolidColorBrush(color, 0.08), new Pen(new SolidColorBrush(color), 1, new DashStyle([4, 3], 0)), R(a.Bounds));
                 break;
+        }
+    }
+
+    private static readonly Typeface StampFace = new(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
+
+    /// <summary>Stempel wie in der Engine (<see cref="StampLayout"/>): Rahmen und zentrierte Zeilen.</summary>
+    private void DrawStamp(DrawingContext ctx, Rect box, Annotation a, IBrush brush)
+    {
+        double s = Scale;
+        var layout = StampLayout.Layout(a.Contents, a.Bounds.Width, a.Bounds.Height);
+        double half = layout.Border * s / 2;
+        ctx.DrawRectangle(null, new Pen(brush, layout.Border * s), new RoundedRect(box.Deflate(half), Math.Max(0, layout.Radius * s - half)));
+        foreach (var line in layout.Lines)
+        {
+            var ft = new FormattedText(line.Text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, StampFace, line.Size * s, brush);
+            // Breite wie Helvetica-Bold (Layout), Grundlinie an derselben Stelle
+            double x = box.X + (box.Width - ft.Width) / 2;
+            ctx.DrawText(ft, new Point(x, box.Y + line.Baseline * s - ft.Baseline));
         }
     }
 }

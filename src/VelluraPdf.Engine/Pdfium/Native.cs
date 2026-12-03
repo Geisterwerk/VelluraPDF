@@ -126,6 +126,13 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFAnnot_GetFlags(nint annot);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_SetAP(nint annot, int mode, char* value);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_AppendObject(nint annot, nint obj);
+    [LibraryImport(Lib)] public static partial nint FPDFPageObj_CreateNewPath(float x, float y);
+    [LibraryImport(Lib)] public static partial int FPDFPath_LineTo(nint path, float x, float y);
+    [LibraryImport(Lib)] public static partial int FPDFPath_BezierTo(nint path, float x1, float y1, float x2, float y2, float x3, float y3);
+    [LibraryImport(Lib)] public static partial int FPDFPath_Close(nint path);
+    [LibraryImport(Lib)] public static partial int FPDFPath_SetDrawMode(nint path, int fillMode, int stroke);
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_SetStrokeColor(nint obj, uint r, uint g, uint b, uint a);
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_SetStrokeWidth(nint obj, float width);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_GetNumberValue(nint annot, byte* key, float* value);
     [LibraryImport(Lib)] public static partial nint FPDFAnnot_GetLinkedAnnot(nint annot, byte* key);
     [LibraryImport(Lib)] public static partial int FPDFPage_GetAnnotIndex(nint page, nint annot);

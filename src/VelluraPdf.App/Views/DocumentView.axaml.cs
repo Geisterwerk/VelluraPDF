@@ -41,6 +41,12 @@ public partial class DocumentView : UserControl, IViewport
             if (e.Source is Button b && !b.Classes.Contains("delete"))
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => SignatureButton.Flyout?.Hide());
         });
+        // Stempelmenü ebenso – nur der Datums-Schalter lässt es offen.
+        StampPanel.AddHandler(Button.ClickEvent, (_, e) =>
+        {
+            if (e.Source is Button b && b is not CheckBox)
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => StampButton.Flyout?.Hide());
+        });
     }
 
     protected override void OnDataContextChanged(EventArgs e)

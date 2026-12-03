@@ -15,6 +15,7 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 - **Tabs:** mehrere Dokumente gleichzeitig offen, jedes in einem eigenen Tab mit eigener Ansicht und eigenem Rückgängig-Verlauf; ist eine Datei schon offen, wird nur zu ihrem Tab gewechselt. Schließen per Kreuz, mittlerer Maustaste oder Strg+W, beim Beenden wird für jedes geänderte Dokument nachgefragt. Tabs lassen sich mit der Maus umsortieren (oder Strg+Umschalt+Bild↑/↓). Beim nächsten Start sind die zuletzt offenen Tabs in derselben Reihenfolge wieder da, jeweils an der zuletzt gelesenen Stelle – abschaltbar im Menü ⋮; passwortgeschützte Dateien werden dabei nicht automatisch geöffnet
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom bis 1600 % (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite; bei hohem Zoom gestochen scharf durch Kachel-Rendering), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung – auf Wunsch („In allen offenen Tabs suchen“) über alle offenen Dokumente, die Treffer nach Dokument gruppiert; ein Klick auf einen Treffer in einem anderen Dokument wechselt in dessen Tab und springt zur Fundstelle
 - **Unterschreiben:** Unterschrift einmal mit Maus, Stift oder Finger zeichnen (schwarz oder blau); sie wird nur lokal gespeichert und lässt sich danach per Klick setzen – in Standardgröße oder in einen aufgezogenen Rahmen eingepasst. Eingefügt als Freihand-Anmerkung: verschiebbar, löschbar, rückgängig zu machen. Das ist eine sichtbare Unterschrift, keine digitale (zertifikatsbasierte) Signatur
+- **Stempel:** fertige Stempel wie „ENTWURF“, „GEPRÜFT“, „GENEHMIGT“ oder „VERTRAULICH“ (Stempel-Knopf in der Werkzeugleiste), auf Wunsch mit dem heutigen Datum als zweiter Zeile, oder ein eigener Text. Setzen per Klick oder aufgezogenem Rahmen; als echte PDF-Stempel-Anmerkung eingefügt, die auch andere PDF-Programme anzeigen – verschiebbar, umfärbbar, Text per Doppelklick änderbar
 - **Buchansicht:** zwei Seiten nebeneinander – wahlweise mit einzelner Titelseite wie in einem gedruckten Buch (Knopf mit dem Buch in der Zoomleiste); Blättern springt dann eine Doppelseite weiter, „Ganze Seite“ zeigt die ganze Doppelseite
 - **Präsentation:** F5 / Strg+L oder der Knopf neben der Suche zeigt das Dokument ab der aktuellen Seite im Vollbild auf Schwarz; Pfeiltasten, Leertaste, Bild auf/ab, Mausrad oder Klick blättern, Pos1/Ende springen an Anfang/Ende, Esc beendet – danach steht die Ansicht auf der zuletzt gezeigten Seite
 - **Text kopieren:** im Auswahl-Werkzeug über den Text ziehen (Textcursor zeigt, wo Text ist), dann Strg+C oder Rechtsklick → „Kopieren“; Strg+A wählt den Text der aktuellen Seite. Gescannte Seiten enthalten nur ein Bild und keinen auswählbaren Text
@@ -119,6 +120,7 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Formulare (AcroForm) ausfüllen
 - [x] Drucken
 - [x] Mehrere Dokumente in Tabs
+- [x] Stempel (Entwurf, Geprüft + Datum …)
 
 ## Lizenz
 

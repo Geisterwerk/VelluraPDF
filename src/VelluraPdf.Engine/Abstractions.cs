@@ -215,7 +215,7 @@ public readonly record struct PdfColor(byte R, byte G, byte B)
     public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";
 }
 
-public enum AnnotationKind { Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Other }
+public enum AnnotationKind { Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Stamp, Other }
 
 /// <summary>
 /// Anmerkung in Anzeige-Koordinaten der Seite (Punkte, gedreht, y nach unten). <see cref="Id"/> entspricht dem PDF-Schlüssel /NM.

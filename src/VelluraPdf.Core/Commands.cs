@@ -175,6 +175,7 @@ public static class AnnotationLabels
         AnnotationKind.Ink => "Freihandlinie",
         AnnotationKind.Note => "Notiz",
         AnnotationKind.FreeText => "Text",
+        AnnotationKind.Stamp => "Stempel",
         _ => "Anmerkung",
     };
 }

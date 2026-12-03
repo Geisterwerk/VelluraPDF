@@ -89,6 +89,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(PaletteMark));
         if (value != AnnotationTool.Select) SelectAnnotation(null);
         if (value != AnnotationTool.Signature) PendingSignature = null;
+        if (value != AnnotationTool.Stamp) PendingStamp = null;
         OnPropertyChanged(nameof(ShowRedactionBar));
         AnnotationStatus = value switch
         {
@@ -100,6 +101,7 @@ public sealed partial class MainViewModel
             AnnotationTool.Image => "Klicken (Originalgröße) oder Bereich aufziehen, um ein Bild einzufügen",
             AnnotationTool.Text => "Klicken, um festen Text einzufügen",
             AnnotationTool.Signature => "Klicken, um die Unterschrift zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
+            AnnotationTool.Stamp => "Klicken, um den Stempel zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
             AnnotationTool.Redact => "Bereich zum Schwärzen aufziehen – Klick auf eine Vormerkung entfernt sie",
             _ => "",
         };
@@ -200,7 +202,7 @@ public sealed partial class MainViewModel
         SelectedAnnotation = selection;
         if (selection is { } s && FindAnnotation(s.Page, s.Id) is { } a)
             StatusText = a.IsEditable
-                ? $"{AnnotationLabels.Name(a.Kind)} ausgewählt – ziehen verschiebt, Entf löscht{(a.Kind is AnnotationKind.Note or AnnotationKind.FreeText ? ", Doppelklick bearbeitet" : "")}"
+                ? $"{AnnotationLabels.Name(a.Kind)} ausgewählt – ziehen verschiebt, Entf löscht{(a.Kind is AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp ? ", Doppelklick bearbeitet" : "")}"
                 : "Diese Anmerkung wurde mit einem anderen Programm erstellt und kann hier nicht bearbeitet werden.";
         AnnotationsChanged?.Invoke();
     }
@@ -314,9 +316,10 @@ public sealed partial class MainViewModel
 
     public async Task EditAnnotationTextAsync(int page, Annotation a)
     {
-        if (Dialogs is null || !CanEdit || a.Kind is not (AnnotationKind.Note or AnnotationKind.FreeText)) return;
-        var title = a.Kind == AnnotationKind.Note ? "Notiz bearbeiten" : "Text bearbeiten";
-        var text = await Dialogs.AskTextAsync(title, a.Kind == AnnotationKind.Note ? "Kommentar:" : "Text:", a.Contents, "Übernehmen");
+        if (Dialogs is null || !CanEdit || a.Kind is not (AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp)) return;
+        var title = a.Kind switch { AnnotationKind.Note => "Notiz bearbeiten", AnnotationKind.Stamp => "Stempel bearbeiten", _ => "Text bearbeiten" };
+        var prompt = a.Kind switch { AnnotationKind.Note => "Kommentar:", AnnotationKind.Stamp => "Text des Stempels (zweite Zeile z. B. für das Datum):", _ => "Text:" };
+        var text = await Dialogs.AskTextAsync(title, prompt, a.Contents, "Übernehmen");
         if (text is null || text == a.Contents) return;
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -324,8 +327,8 @@ public sealed partial class MainViewModel
             await DeleteAnnotation();
             return;
         }
-        if (a.Kind == AnnotationKind.FreeText && !await CheckStandardFontAsync(text)) return;
-        var updated = a with { Contents = text.TrimEnd() };
+        if (a.Kind is AnnotationKind.FreeText or AnnotationKind.Stamp && !await CheckStandardFontAsync(text)) return;
+        var updated = a with { Contents = a.Kind == AnnotationKind.Stamp ? string.Join("\n", StampLayout.Lines(text)) : text.TrimEnd() };
         if (a.Kind == AnnotationKind.FreeText) updated = updated with { Bounds = FreeTextBounds(text, a.Bounds, sized: false, pageWidth: double.MaxValue) };
         _keepPageAfterEdit = CurrentPage;
         await Session.Execute(new ReplaceAnnotationCommand(page, a, updated, title.Replace("bearbeiten", "ändern")));

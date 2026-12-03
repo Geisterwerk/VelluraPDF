@@ -119,6 +119,41 @@
             </Flyout>
           </Button.Flyout>
         </Button>
+        <Button x:Name="StampButton" Classes="icon" ToolTip.Tip="Stempel" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Stamp}}">
+          <mi:MaterialIcon Kind="Stamper" />
+          <Button.Flyout>
+            <Flyout Placement="RightEdgeAlignedTop">
+              <StackPanel x:Name="StampPanel" Spacing="8" Width="252" Margin="2">
+                <TextBlock Text="Stempel" FontSize="12" FontWeight="SemiBold" />
+                <ItemsControl x:Name="StampList" ItemsSource="{x:Static vm:MainViewModel.StampPresets}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StampPreset">
+                      <Button Classes="stamp" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" ToolTip.Tip="Diesen Stempel setzen"
+                              Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).UseStampCommand}" CommandParameter="{Binding}">
+                        <Border BorderBrush="{Binding Brush}" BorderThickness="1.5" CornerRadius="4" Padding="4,2" HorizontalAlignment="Center">
+                          <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="Bold" FontSize="11" />
+                        </Border>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox x:Name="StampDateBox" Classes="keep" Content="Mit heutigem Datum" FontSize="12" IsChecked="{Binding StampWithDate}" />
+                <Button x:Name="CustomStampButton" Command="{Binding CustomStampCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="Pencil" Width="14" Height="14" />
+                    <TextBlock Text="Eigener Stempel …" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Classes="subtle" FontSize="11" TextWrapping="Wrap"
+                           Text="Klicken setzt den Stempel, ein aufgezogener Rahmen bestimmt die Größe. Doppelklick ändert den Text." />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Button x:Name="RedactButton" Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Redact}"
                 ToolTip.Tip="Schwärzen (X) – Bereiche vormerken und dauerhaft entfernen" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Redact}}">

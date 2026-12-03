@@ -11,6 +11,8 @@ internal sealed unsafe partial class PdfiumDocument
     private static readonly PdfColor DefaultColor = new(229, 57, 53);
     private const string ColorKey = "VelluraColor";
     private const string FillKey = "VelluraFill";
+    /// <summary>Markiert Stempel, deren Erscheinungsbild VelluraPDF aus Text und Farbe erzeugt (fremde Stempel bleiben unangetastet).</summary>
+    private const string StampKey = "VelluraStamp";
 
     /// <summary>Umrechnung Seitenraum (PDF, y nach oben, ungedreht) ⇄ Anzeige (Punkte, gedreht, y nach unten).</summary>
     private readonly struct Geometry(nint page)
@@ -97,6 +99,7 @@ internal sealed unsafe partial class PdfiumDocument
             Native.FPDF_ANNOT_INK => AnnotationKind.Ink,
             Native.FPDF_ANNOT_TEXT => AnnotationKind.Note,
             Native.FPDF_ANNOT_FREETEXT => AnnotationKind.FreeText,
+            Native.FPDF_ANNOT_STAMP when GetString(annot, StampKey) == "1" => AnnotationKind.Stamp,
             _ => AnnotationKind.Other,
         };
 
@@ -205,8 +208,11 @@ internal sealed unsafe partial class PdfiumDocument
             AnnotationKind.Ellipse => Native.FPDF_ANNOT_CIRCLE,
             AnnotationKind.Ink => Native.FPDF_ANNOT_INK,
             AnnotationKind.Note => Native.FPDF_ANNOT_TEXT,
+            AnnotationKind.Stamp => Native.FPDF_ANNOT_STAMP,
             _ => Native.FPDF_ANNOT_FREETEXT,
         };
+        if (a.Kind == AnnotationKind.Stamp && StampLayout.Lines(a.Contents).Length == 0)
+            throw new PdfEditException("Der Stempel hat keinen Text.");
 
         lock (Pdfium.Sync)
         {
@@ -281,6 +287,11 @@ internal sealed unsafe partial class PdfiumDocument
 
                     var pageRect = geo.ToPage(bounds);
                     Native.FPDFAnnot_SetRect(annot, &pageRect);
+                    if (a.Kind == AnnotationKind.Stamp)
+                    {
+                        SetString(annot, StampKey, "1");
+                        BuildStampAppearance(annot, geo, a);
+                    }
                 }
                 finally
                 {
@@ -291,6 +302,76 @@ internal sealed unsafe partial class PdfiumDocument
             finally
             {
                 Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Erscheinungsbild des Stempels: abgerundeter Rahmen und Text (Helvetica-Bold) in der Stempelfarbe, als Objekte
+    /// im Stempel selbst (nicht im Seiteninhalt). Koordinaten über <see cref="Geometry"/> – aufrecht auch auf gedrehten Seiten.
+    /// </summary>
+    private void BuildStampAppearance(nint annot, Geometry geo, Annotation a)
+    {
+        var b = a.Bounds;
+        var layout = StampLayout.Layout(a.Contents, b.Width, b.Height);
+        (float X, float Y) P(double x, double y) => geo.ToPage(new PdfPoint(b.X0 + x, b.Y0 + y));
+
+        // Rahmen: Rechteck mit abgerundeten Ecken, halbe Strichstärke nach innen versetzt.
+        double h = layout.Border / 2, w = b.Width - h, ht = b.Height - h, r = Math.Min(layout.Radius, Math.Min(b.Width, b.Height) / 2 - h);
+        const double k = 0.5523; // Kreisnäherung durch Bézierkurven
+        var start = P(h + r, h);
+        var path = Native.FPDFPageObj_CreateNewPath(start.X, start.Y);
+        if (path == 0) throw new PdfEditException("Der Stempel konnte nicht gezeichnet werden.");
+        void Line(double x, double y) { var p = P(x, y); Native.FPDFPath_LineTo(path, p.X, p.Y); }
+        void Corner(double x1, double y1, double x2, double y2, double x3, double y3)
+        {
+            var (p1, p2, p3) = (P(x1, y1), P(x2, y2), P(x3, y3));
+            Native.FPDFPath_BezierTo(path, p1.X, p1.Y, p2.X, p2.Y, p3.X, p3.Y);
+        }
+        Line(w - r, h);
+        Corner(w - r + r * k, h, w, h + r - r * k, w, h + r);
+        Line(w, ht - r);
+        Corner(w, ht - r + r * k, w - r + r * k, ht, w - r, ht);
+        Line(h + r, ht);
+        Corner(h + r - r * k, ht, h, ht - r + r * k, h, ht - r);
+        Line(h, h + r);
+        Corner(h, h + r - r * k, h + r - r * k, h, h + r, h);
+        Native.FPDFPath_Close(path);
+        Native.FPDFPath_SetDrawMode(path, 0, 1);
+        Native.FPDFPageObj_SetStrokeColor(path, a.Color.R, a.Color.G, a.Color.B, 255);
+        Native.FPDFPageObj_SetStrokeWidth(path, (float)layout.Border);
+        if (Native.FPDFAnnot_AppendObject(annot, path) == 0)
+        {
+            Native.FPDFPageObj_Destroy(path);
+            throw new PdfEditException("Der Stempel konnte nicht gezeichnet werden.");
+        }
+
+        // Richtungsvektoren „rechts“ und „oben“ der Anzeige im Seitenraum
+        var o = P(0, 0);
+        var right = P(100, 0);
+        var up = P(0, -100);
+        double ax = (right.X - o.X) / 100.0, ay = (right.Y - o.Y) / 100.0, cx = (up.X - o.X) / 100.0, cy = (up.Y - o.Y) / 100.0;
+        var fontName = "Helvetica-Bold\0"u8.ToArray();
+        foreach (var line in layout.Lines)
+        {
+            nint text;
+            fixed (byte* f = fontName) text = Native.FPDFPageObj_NewTextObj(Doc, f, (float)line.Size);
+            if (text == 0) throw new PdfEditException("Der Stempeltext konnte nicht angelegt werden.");
+            fixed (char* t = line.Text + "\0")
+            {
+                if (Native.FPDFText_SetText(text, t) == 0)
+                {
+                    Native.FPDFPageObj_Destroy(text);
+                    throw new PdfEditException("Der Stempeltext enthält Zeichen, die die Schrift nicht darstellen kann.");
+                }
+            }
+            Native.FPDFPageObj_SetFillColor(text, a.Color.R, a.Color.G, a.Color.B, 255);
+            var at = P(line.X, line.Baseline);
+            Native.FPDFPageObj_Transform(text, ax, ay, cx, cy, at.X, at.Y);
+            if (Native.FPDFAnnot_AppendObject(annot, text) == 0)
+            {
+                Native.FPDFPageObj_Destroy(text);
+                throw new PdfEditException("Der Stempeltext konnte nicht angelegt werden.");
             }
         }
     }
