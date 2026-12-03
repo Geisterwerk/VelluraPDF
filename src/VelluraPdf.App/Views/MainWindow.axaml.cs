@@ -134,6 +134,8 @@ public partial class MainWindow : Window
         foreach (var tab in tabs.Items) Wire(tab);
         tabs.Items.CollectionChanged += (_, e) =>
         {
+            // Verschieben meldet den Tab in NewItems und OldItems – die Ansicht muss bleiben.
+            if (e.Action == NotifyCollectionChangedAction.Move) return;
             foreach (var tab in e.NewItems?.OfType<MainViewModel>() ?? []) Wire(tab);
             foreach (var tab in e.OldItems?.OfType<MainViewModel>() ?? []) Unwire(tab);
             if (e.Action == NotifyCollectionChangedAction.Reset)

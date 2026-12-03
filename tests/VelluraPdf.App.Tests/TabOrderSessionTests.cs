@@ -99,6 +99,7 @@ public sealed class TabOrderSessionTests : IDisposable
         Pump(100);
         Assert.Equal(["b.pdf", "c.pdf", "a.pdf"], Names(tabs));
         Assert.Equal("a.pdf", tabs.Current!.TabTitle);
+        AssertContentShown(tabs, window);
 
         // Ein einfacher Klick verschiebt nichts, sondern wählt nur
         var click = Center(0);
@@ -117,6 +118,19 @@ public sealed class TabOrderSessionTests : IDisposable
         Pump(50);
         Assert.Equal(["b.pdf", "c.pdf", "a.pdf"], Names(tabs));
         Assert.Equal("b.pdf", tabs.Current!.TabTitle);
+        AssertContentShown(tabs, window);
+        foreach (var t in tabs.Items) { tabs.Current = t; Pump(30); AssertContentShown(tabs, window); }
+    }
+
+    /// <summary>Jeder Tab hat noch seine Dokumentansicht, und die des aktuellen ist sichtbar.</summary>
+    private static void AssertContentShown(TabsViewModel tabs, MainWindow window)
+    {
+        var host = window.FindControl<Panel>("DocHost")!;
+        var views = host.Children.OfType<DocumentView>().ToList();
+        Assert.Equal(tabs.Items.Count, views.Count);
+        var visible = Assert.Single(views, v => v.IsVisible);
+        Assert.Same(tabs.Current, visible.DataContext);
+        Assert.Same(visible, window.CurrentView);
     }
 
     [AvaloniaFact]
