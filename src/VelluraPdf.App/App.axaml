@@ -16,7 +16,8 @@
           <SolidColorBrush x:Key="HoverBrush" Color="#0F000000" />
           <SolidColorBrush x:Key="PressedBrush" Color="#1A000000" />
           <SolidColorBrush x:Key="SubtleTextBrush" Color="#6B6B78" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#266D5DF6" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#26007D7D" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#007D7D" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#FFF6E5" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#8A5300" />
         </ResourceDictionary>
@@ -29,21 +30,24 @@
           <SolidColorBrush x:Key="HoverBrush" Color="#17FFFFFF" />
           <SolidColorBrush x:Key="PressedBrush" Color="#24FFFFFF" />
           <SolidColorBrush x:Key="SubtleTextBrush" Color="#9C9CA8" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#406D5DF6" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#4026A9A9" />
+          <!-- Im dunklen Design etwas heller, damit Text und Symbole in Akzentfarbe lesbar bleiben -->
+          <SolidColorBrush x:Key="AccentBrush" Color="#26A9A9" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#3A2E14" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#F5C66B" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <Color x:Key="VelluraAccent">#6D5DF6</Color>
-      <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource VelluraAccent}" />
+      <!-- Markenfarbe (Logo); die Akzentfarbe der Bedienelemente steht oben je Design -->
+      <Color x:Key="VelluraAccent">#007D7D</Color>
+      <SolidColorBrush x:Key="BrandBrush" Color="{StaticResource VelluraAccent}" />
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#6D5DF6" />
-        <ColorPaletteResources x:Key="Dark" Accent="#8A7DFF" />
+        <ColorPaletteResources x:Key="Light" Accent="#007D7D" />
+        <ColorPaletteResources x:Key="Dark" Accent="#26A9A9" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />

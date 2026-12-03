@@ -8,8 +8,9 @@ import struct
 import zlib
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "VelluraPdf.App", "Assets")
-TOP, BOTTOM = (0x85, 0x76, 0xFA), (0x55, 0x45, 0xE4)
-INK = (0x6D, 0x5D, 0xF6)
+# Verlauf um die Markenfarbe #007D7D
+TOP, BOTTOM = (0x14, 0x96, 0x96), (0x00, 0x68, 0x68)
+INK = (0x00, 0x7D, 0x7D)
 SS = 4  # Überabtastung je Achse
 
 
@@ -32,7 +33,7 @@ def sample(u, v):
     if rounded(u, v, px0, py0, px1, py1, 0.035) and not (u > px1 - fold and v < py0 + fold and (u - (px1 - fold)) > (v - py0)):
         # Eselsohr (dunklere Innenseite)
         if u > px1 - fold and v < py0 + fold:
-            return (0xD9, 0xD4, 0xFD)
+            return (0xC8, 0xE8, 0xE8)
         # Textzeilen
         for i, (ly, lw) in enumerate([(0.47, 0.30), (0.56, 0.30), (0.65, 0.20)]):
             if abs(v - ly) < 0.022 and px0 + 0.08 <= u <= px0 + 0.08 + lw:

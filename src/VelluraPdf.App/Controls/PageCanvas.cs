@@ -39,7 +39,7 @@ public sealed class PageCanvas : Control
     public (int Page, Annotation Shape, int Revision)? Pending { get; set; }
     /// <summary>Rahmen der ausgewählten Anmerkung.</summary>
     public (int Page, PdfRect Bounds)? Selection { get; set; }
-    public IBrush SelectionBrush { get; set; } = Brushes.MediumSlateBlue;
+    public IBrush SelectionBrush { get; set; } = Brushes.Teal;
 
     public IReadOnlyList<PageInfo> Pages => _pages;
     public double Zoom => _zoom;

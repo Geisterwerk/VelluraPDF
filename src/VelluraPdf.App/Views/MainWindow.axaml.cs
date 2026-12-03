@@ -353,7 +353,7 @@ public partial class MainWindow : Window
     }
 
     private void SetDropHighlight(bool on) =>
-        DropOutline.Stroke = on ? (IBrush?)this.FindResource("AccentBrush") : (IBrush?)this.FindResource(ActualThemeVariant, "DividerBrush");
+        DropOutline.Stroke = on ? (IBrush?)this.FindResource(ActualThemeVariant, "AccentBrush") : (IBrush?)this.FindResource(ActualThemeVariant, "DividerBrush");
 
     // ================================================================== Schließen
     protected override async void OnClosing(WindowClosingEventArgs e)

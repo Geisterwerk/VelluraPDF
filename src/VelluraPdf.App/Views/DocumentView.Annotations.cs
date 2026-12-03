@@ -35,7 +35,7 @@ public partial class DocumentView
         if (_vm?.SelectedAnnotation is { } s && _vm.FindAnnotation(s.Page, s.Id) is { } a)
             Canvas.Selection = (s.Page, _moving is { } m && m.Id == a.Id ? Offset(a.Bounds, _gLast.X - _gStart.X, _gLast.Y - _gStart.Y) : a.Bounds);
         else Canvas.Selection = null;
-        Canvas.SelectionBrush = (IBrush?)this.FindResource("AccentBrush") ?? Brushes.MediumSlateBlue;
+        Canvas.SelectionBrush = this.FindResource(ActualThemeVariant, "AccentBrush") as IBrush ?? Brushes.Teal;
         Canvas.InvalidateVisual();
     }
 
