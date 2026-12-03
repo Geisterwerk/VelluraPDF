@@ -82,7 +82,9 @@ public sealed partial class MainViewModel
         RefreshRecent();
     }
 
-    [RelayCommand]
+    // Alle Einträge teilen sich diesen Befehl: ohne parallele Ausführung wären während des Öffnens alle Knöpfe
+    // deaktiviert (Fluent hinterlegt sie dann grau – die ganze Liste sah markiert aus).
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task OpenRecent(string path)
     {
         if (!File.Exists(path))

@@ -97,6 +97,38 @@ public sealed class RecentUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Recent_list_stays_enabled_while_a_file_opens()
+    {
+        var b = TestPdf.Create(_tmp.File("notizen.pdf"), pages: 2);
+        Assert.True(Run2(_vm.OpenFileAsync(b)));
+        var a = TestPdf.Create(_tmp.File("bericht.pdf"), pages: 6);
+        Assert.True(Run2(_vm.OpenFileAsync(a)));
+        Pump();
+        _vm.GoToPage(3);
+        Pump();
+        Run(_vm.CloseDocumentCommand.ExecuteAsync(null));
+        Pump();
+
+        // Alle Einträge teilen sich einen Befehl. Läuft er, dürfen die übrigen Knöpfe nicht deaktiviert werden –
+        // Fluent hinterlegt deaktivierte Knöpfe grau, die ganze Liste sah dann markiert aus.
+        List<Button> Buttons() => _window.FindControl<Border>("RecentPanel")!.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("recent")).ToList();
+        Assert.Equal(2, Buttons().Count);
+        var running = _vm.OpenRecentCommand.ExecuteAsync(a);
+        Assert.True(_vm.OpenRecentCommand.IsRunning);
+        Assert.All(Buttons(), x => Assert.True(x.IsEffectivelyEnabled));
+        Run(running);
+        Pump(1000);
+        Assert.True(_vm.HasDocument);
+        Assert.Equal(3, _vm.CurrentPage);
+
+        _vm.SidebarTab = 0;
+        Pump(500);
+        var thumbs = _window.FindControl<ListBox>("ThumbList")!;
+        Assert.Equal([3], thumbs.Selection.SelectedIndexes.ToList());
+        Assert.Single(_window.Tabs.Items);
+    }
+
+    [AvaloniaFact]
     public void Missing_file_is_removed_with_message()
     {
         var a = TestPdf.Create(_tmp.File("weg.pdf"), pages: 1);
