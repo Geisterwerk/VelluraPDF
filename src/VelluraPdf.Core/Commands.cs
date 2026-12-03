@@ -199,6 +199,28 @@ public sealed class InsertImageCommand(int page, RasterImage image, PdfRect targ
     public void Undo(IPdfDocument doc) => doc.RemovePageObjects(page, _range);
 }
 
+/// <summary>Texterkennung: unsichtbaren Text auf mehrere Seiten legen (ein Schritt für Rückgängig).</summary>
+public sealed class RecognizeTextCommand(IReadOnlyDictionary<int, IReadOnlyList<RecognizedWord>> words) : IEditCommand
+{
+    private readonly List<(int Page, PageObjectRange Range)> _done = [];
+    public string Label => "Texterkennung";
+    public int Pages => words.Count;
+    public void Do(IPdfDocument doc)
+    {
+        _done.Clear();
+        foreach (var (page, list) in words.OrderBy(w => w.Key))
+        {
+            var range = doc.InsertInvisibleText(page, list);
+            if (range.Count > 0) _done.Add((page, range));
+        }
+    }
+    public void Undo(IPdfDocument doc)
+    {
+        foreach (var (page, range) in Enumerable.Reverse(_done)) doc.RemovePageObjects(page, range);
+        _done.Clear();
+    }
+}
+
 public sealed class InsertTextCommand(int page, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font) : IEditCommand
 {
     private PageObjectRange _range;

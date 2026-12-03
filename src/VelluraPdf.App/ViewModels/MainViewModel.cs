@@ -373,6 +373,71 @@ public sealed partial class MainViewModel : ObservableObject
         return true;
     }
 
+    // ================================================================== Texterkennung (OCR)
+    /// <summary>Liefert die Texterkennung (App unter Windows: Windows-OCR); null = Funktion nicht vorhanden.</summary>
+    public static Func<ITextRecognizer?>? TextRecognizerFactory { get; set; }
+    private static (Func<ITextRecognizer?> Factory, ITextRecognizer Ocr)? _recognizer;   // einmal ermittelt je Quelle
+
+    public bool CanRecognizeText => TextRecognizerFactory is not null;
+
+    [RelayCommand]
+    private async Task RecognizeText()
+    {
+        if (!HasDocument || Dialogs is null || TextRecognizerFactory is null) return;
+        if (!CanEdit)
+        {
+            await Dialogs.ShowErrorAsync("Texterkennung nicht möglich", "Dieses Dokument kann nicht bearbeitet werden (z. B. verschlüsselt).");
+            return;
+        }
+        if (_recognizer?.Factory != TextRecognizerFactory)
+            _recognizer = TextRecognizerFactory() is { } created ? (TextRecognizerFactory, created) : null;
+        if (_recognizer?.Ocr is not { } ocr)
+        {
+            await Dialogs.ShowErrorAsync("Texterkennung nicht verfügbar",
+                "Windows hat für die Sprachen deines Benutzerkontos keine Texterkennung installiert.\n\n"
+                + "Unter Einstellungen → Zeit und Sprache → Sprache & Region bei der Sprache „Sprachoptionen“ öffnen und "
+                + "„Optische Zeichenerkennung“ hinzufügen, danach VelluraPDF neu starten.");
+            return;
+        }
+        await FormKillFocusAsync();
+        var pages = await Session.GetPagesWithoutTextAsync();
+        if (pages.Count == 0)
+        {
+            await Dialogs.ShowErrorAsync("Kein Scan gefunden",
+                "Alle Seiten enthalten bereits Text – er lässt sich schon durchsuchen und markieren. Die Texterkennung ist für gescannte Seiten gedacht.");
+            return;
+        }
+        var which = pages.Count == PageCount
+            ? (PageCount == 1 ? "Die Seite enthält" : $"Alle {PageCount} Seiten enthalten")
+            : pages.Count == 1 ? $"1 von {PageCount} Seiten enthält" : $"{pages.Count} von {PageCount} Seiten enthalten";
+        if (!await Dialogs.ConfirmAsync("Text erkennen (OCR)",
+                $"{which} noch keinen Text. Der erkannte Text (Sprache: {ocr.LanguageName}) wird unsichtbar über die "
+                + "Seiten gelegt – danach lassen sie sich durchsuchen, und Text kann markiert und kopiert werden. Das Aussehen "
+                + "ändert sich nicht.\n\nDie Erkennung kann Fehler enthalten; Strg+Z macht sie rückgängig.",
+                "Text erkennen"))
+            return;
+        await RecognizeTextAsync(pages, ocr);
+    }
+
+    /// <summary>Text auf den Seiten erkennen (öffentlich für Tests).</summary>
+    public async Task<int> RecognizeTextAsync(IReadOnlyList<int> pages, ITextRecognizer ocr)
+    {
+        int words;
+        try
+        {
+            words = await Session.RecognizeTextAsync(pages, ocr);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Texterkennung fehlgeschlagen", e.Message);
+            return 0;
+        }
+        StatusText = words == 0
+            ? "Texterkennung: kein Text erkannt"
+            : $"Texterkennung: {words:N0} {(words == 1 ? "Wort" : "Wörter")} auf {pages.Count} {(pages.Count == 1 ? "Seite" : "Seiten")} – Strg+Z macht das rückgängig";
+        return words;
+    }
+
     // ================================================================== Komprimieren
     /// <summary>Bild-Codec für das Komprimieren (Tests können einen eigenen setzen).</summary>
     public static IImageCodec ImageCodec { get; set; } = SkiaImageCodec.Instance;

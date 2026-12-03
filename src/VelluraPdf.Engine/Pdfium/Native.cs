@@ -141,6 +141,8 @@ internal static unsafe partial class Native
     // ------------------------------------------------------------------ fpdf_edit.h
     [LibraryImport(Lib)] public static partial nint FPDFPageObj_NewTextObj(nint doc, byte* font, float size);
     [LibraryImport(Lib)] public static partial int FPDFText_SetText(nint textObj, char* text);
+    public const int FPDF_TEXTRENDERMODE_INVISIBLE = 3;
+    [LibraryImport(Lib)] public static partial int FPDFTextObj_SetTextRenderMode(nint textObj, int mode);
     [LibraryImport(Lib)] public static partial void FPDFPageObj_Transform(nint obj, double a, double b, double c, double d, double e, double f);
     [LibraryImport(Lib)] public static partial int FPDFPageObj_SetFillColor(nint obj, uint r, uint g, uint b, uint a);
     [LibraryImport(Lib)] public static partial int FPDFPageObj_GetBounds(nint obj, float* left, float* bottom, float* right, float* top);

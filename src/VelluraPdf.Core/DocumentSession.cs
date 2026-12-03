@@ -305,6 +305,52 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         finally { SetBusy(false); }
     }
 
+    // ------------------------------------------------------------------ Texterkennung
+    /// <summary>Seiten ohne Text (z. B. Scans) – nur die lohnen die Texterkennung.</summary>
+    public async Task<IReadOnlyList<int>> GetPagesWithoutTextAsync()
+    {
+        if (Document is not { } doc) return [];
+        SetBusy(true, "Suche Seiten ohne Text …");
+        try
+        {
+            return await Worker.Run(WorkPriority.Edit, () => Enumerable.Range(0, doc.PageCount)
+                .Where(i => string.IsNullOrWhiteSpace(doc.GetPageText(i).Text)).ToList());
+        }
+        finally { SetBusy(false); }
+    }
+
+    /// <summary>
+    /// Seiten rendern, Text erkennen und unsichtbar darüberlegen (ein Schritt für Rückgängig). Liefert die Anzahl
+    /// erkannter Wörter. <paramref name="cancel"/> bricht vor der nächsten Seite ab; dann wird nichts geändert.
+    /// </summary>
+    public async Task<int> RecognizeTextAsync(IReadOnlyList<int> pages, ITextRecognizer ocr, double dpi = 300, CancellationToken cancel = default)
+    {
+        if (Document is not { } doc || !CanEdit) return 0;
+        var words = new Dictionary<int, IReadOnlyList<RecognizedWord>>();
+        int total = 0;
+        for (int k = 0; k < pages.Count; k++)
+        {
+            cancel.ThrowIfCancellationRequested();
+            int page = pages[k];
+            SetBusy(true, pages.Count == 1 ? "Texterkennung …" : $"Texterkennung: Seite {k + 1} von {pages.Count} …");
+            try
+            {
+                var info = Pages[page];
+                double scale = Math.Min(dpi / 72, ocr.MaxImageDimension / Math.Max(info.Width, info.Height));
+                var image = await Worker.Run(WorkPriority.Edit, () => doc.Render(page, scale));
+                if (doc != Document) return 0;
+                double sx = info.Width / image.Width, sy = info.Height / image.Height;   // Pixel → Punkte (Anzeige)
+                var found = await Task.Run(() => ocr.Recognize(image), cancel);
+                if (found.Count == 0) continue;
+                words[page] = found.Select(w => w with { Box = new PdfRect(w.Box.X0 * sx, w.Box.Y0 * sy, w.Box.X1 * sx, w.Box.Y1 * sy) }).ToList();
+                total += found.Count;
+            }
+            finally { SetBusy(false); }
+        }
+        if (words.Count > 0 && doc == Document) await Execute(new RecognizeTextCommand(words));
+        return total;
+    }
+
     // ------------------------------------------------------------------ Anmerkungen (lesend)
     /// <summary>Anmerkungen der Seiten <paramref name="first"/>..<paramref name="last"/>; null, wenn sich das Dokument inzwischen geändert hat.</summary>
     public async Task<IReadOnlyList<(int Page, Annotation Annotation)>?> GetAnnotationsAsync(int first, int last, WorkPriority priority = WorkPriority.View)

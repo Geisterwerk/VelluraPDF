@@ -45,6 +45,7 @@ public partial class App : Application
             else window.Opened += async (_, _) => await window.Tabs.RestoreSessionAsync(); // sonst die letzten Tabs
             // Nach neuer Version suchen (abschaltbar), etwas verzögert, damit der Start nicht wartet
             MainViewModel.Updates.Fetch = UpdateNotifier.GitHub;
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) MainViewModel.TextRecognizerFactory = Services.WindowsOcr.TryCreate;
             window.Opened += async (_, _) =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(3));

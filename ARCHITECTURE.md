@@ -155,6 +155,18 @@ nach dem Speichern erhalten), `DocumentSession` liest die Gliederung nach jeder 
 `MainViewModel` (`MainViewModel.Bookmarks.cs`) wird der Baum direkt bearbeitet und als Ganzes übergeben, damit
 Aufklappzustand und Auswahl bleiben. Verschlüsselte Dokumente: nur lesen (Titel müssten verschlüsselt werden).
 
+**Texterkennung (OCR, nur Windows):** `WindowsOcr` (App) spricht `Windows.Media.Ocr` direkt über die
+WinRT-ABI an (`RoGetActivationFactory`, Methoden über die vtable, Reihenfolgen und IIDs aus den SDK-Headern) – ohne
+CsWinRT-Projektion, damit die App weiter `net9.0` bleibt und kein Paket dazukommt. Die Pixel gehen als IBuffer
+(`CryptographicBuffer.CreateFromByteArray`) in ein `SoftwareBitmap`, `RecognizeAsync` wird durch Abfragen von
+`IAsyncInfo.Status` abgewartet; alles läuft in einem MTA-Thread. Erkennungssprache: die des Benutzerprofils.
+`DocumentSession.RecognizeTextAsync` rendert jede Seite ohne Text (300 dpi, höchstens `MaxImageDimension`), lässt
+sie erkennen und rechnet die Wortrechtecke in Anzeige-Koordinaten um. `IPdfDocument.InsertInvisibleText` legt je
+Wort ein Textobjekt (Helvetica, Darstellungsmodus 3 = unsichtbar) auf die Seite, auf die Wortbreite gestreckt, mit
+Leerzeichen dahinter, damit Suche und Kopieren Wörter trennen; Zeichen außerhalb der Standardschrift werden ersetzt.
+`RecognizeTextCommand` fasst alle Seiten zu einem Rückgängig-Schritt zusammen. Die Engine kennt nur
+`ITextRecognizer`; ohne gesetzte Quelle (Linux, macOS, Tests) gibt es den Menüpunkt nicht.
+
 **Komprimieren** (`PdfCompressor.cs`): `CreateCompressedCopy` ermittelt zuerst mit PDFium, wie groß jedes Bild auf
 den Seiten dargestellt wird (Seitenobjekte samt Formular-XObjects, Matrizen verkettet; Schlüssel ist ein SHA-256 der
 kodierten Bilddaten, die größte Darstellung zählt). Dann wird der aktuelle Stand in den Speicher geschrieben (geänderte
@@ -271,7 +283,10 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Unterschriften sind sichtbare Freihand-Anmerkungen, keine digitalen Signaturen: Sie lassen sich in anderen
   Programmen verschieben oder entfernen und belegen nicht, wer unterschrieben hat.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
-  daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
+  daher über Spalten springen. Gescannte Seiten haben erst nach der Texterkennung (nur Windows) auswählbaren Text.
+* Texterkennung: nur Seiten ganz ohne Text werden erkannt; schräg eingescannte Seiten, Handschrift und kleine
+  Schrift werden schlechter erkannt. Zeichen außerhalb von Latin-1 (z. B. kyrillisch) werden durch „?“ ersetzt.
+  Ein laufender Durchgang lässt sich nicht abbrechen.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
   größer bleiben als nötig. Nur nach dem Schwärzen, nach geänderten Lesezeichen und beim Komprimieren werden
   sie entfernt (`PdfObjectFile`).

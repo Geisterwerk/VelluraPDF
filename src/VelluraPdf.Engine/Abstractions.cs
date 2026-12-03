@@ -26,6 +26,19 @@ public sealed record OutlineItem(string Title, int PageIndex, IReadOnlyList<Outl
 /// Komprimieren: Bilder mit mehr als <paramref name="Dpi"/> (in ihrer Größe auf der Seite) werden verkleinert, Fotos als
 /// JPEG mit <paramref name="JpegQuality"/> (1–100) gespeichert.
 /// </summary>
+/// <summary>Erkanntes Wort (OCR): Text und Rechteck; <see cref="LineEnd"/> = letztes Wort einer Zeile.</summary>
+public sealed record RecognizedWord(string Text, PdfRect Box, bool LineEnd);
+
+/// <summary>Texterkennung (OCR) eines Bildes; liefert Wörter in Pixeln des Bildes. Wird von der App gestellt.</summary>
+public interface ITextRecognizer
+{
+    /// <summary>Erkennungssprache zum Anzeigen, z. B. „Deutsch“.</summary>
+    string LanguageName { get; }
+    /// <summary>Größte Bildkante, die die Erkennung verarbeitet (Pixel).</summary>
+    int MaxImageDimension { get; }
+    IReadOnlyList<RecognizedWord> Recognize(RasterImage image);
+}
+
 public sealed record CompressionOptions(int Dpi, int JpegQuality);
 
 /// <summary>Ergebnis: neue Datei, Größe der normal gespeicherten Fassung zum Vergleich, Anzahl verkleinerter Bilder/Streams.</summary>
@@ -140,6 +153,11 @@ public interface IPdfDocument : IDisposable
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
     /// <summary>Text (mehrzeilig) in einer PDF-Standardschrift als festen Seiteninhalt einfügen; <paramref name="topLeft"/> in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
+    /// <summary>
+    /// Erkannten Text (OCR) unsichtbar über die Seite legen: je Wort ein Textobjekt, auf die Breite seines Rechtecks
+    /// (Anzeige-Koordinaten) gestreckt – so lässt er sich suchen, markieren und kopieren, ohne das Bild zu verändern.
+    /// </summary>
+    PageObjectRange InsertInvisibleText(int pageIndex, IReadOnlyList<RecognizedWord> words);
     /// <summary>
     /// Bereiche (Anzeige-Koordinaten) unwiderruflich schwärzen: Die Seite wird dabei samt Anmerkungen zu einem Bild,
     /// der darunterliegende Inhalt verschwindet vollständig. Text auf der Seite ist danach nicht mehr markierbar.

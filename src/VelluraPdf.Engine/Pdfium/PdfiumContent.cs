@@ -117,6 +117,74 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
+    public PageObjectRange InsertInvisibleText(int pageIndex, IReadOnlyList<RecognizedWord> words)
+    {
+        var fontName = "Helvetica\0"u8.ToArray();
+        lock (Pdfium.Sync)
+        {
+            ReleaseFormPage();
+            var page = LoadPage(pageIndex);
+            try
+            {
+                var geo = new Geometry(page);
+                int first = Native.FPDFPage_CountObjects(page), count = 0;
+                foreach (var word in words)
+                {
+                    var box = word.Box;
+                    if (box.Width <= 0.5 || box.Height <= 0.5 || string.IsNullOrWhiteSpace(word.Text)) continue;
+                    double size = box.Height;
+                    nint obj;
+                    fixed (byte* f = fontName) obj = Native.FPDFPageObj_NewTextObj(Doc, f, (float)size);
+                    if (obj == 0) continue;
+                    var text = word.Text.Trim();
+                    if (!SetText(obj, text) && !SetText(obj, text = Simplify(text)))
+                    {
+                        Native.FPDFPageObj_Destroy(obj);
+                        continue;
+                    }
+                    // Breite in Schriftgröße messen, dann auf das Wortrechteck strecken
+                    float l, b, r, t;
+                    double natural = Native.FPDFPageObj_GetBounds(obj, &l, &b, &r, &t) != 0 ? r - l : 0;
+                    double stretch = natural > 0.01 ? box.Width / natural : 1;
+                    // Leerzeichen danach, damit Suche und Kopieren Wörter trennen (über das Rechteck hinaus, unsichtbar)
+                    if (!word.LineEnd) SetText(obj, text + " ");
+                    Native.FPDFTextObj_SetTextRenderMode(obj, Native.FPDF_TEXTRENDERMODE_INVISIBLE);
+
+                    var (ox, oy) = geo.ToPage(new PdfPoint(box.X0, box.Y0));
+                    var (rx, ry) = geo.ToPage(new PdfPoint(box.X0 + 100, box.Y0));
+                    var (ux, uy) = geo.ToPage(new PdfPoint(box.X0, box.Y0 - 100));
+                    double ax = (rx - ox) / 100.0, ay = (ry - oy) / 100.0, cx = (ux - ox) / 100.0, cy = (uy - oy) / 100.0;
+                    double down = size * 0.8;   // Grundlinie ≈ Oberkante + Oberlänge
+                    Native.FPDFPageObj_Transform(obj, ax * stretch, ay * stretch, cx, cy, ox - cx * down, oy - cy * down);
+                    Native.FPDFPage_InsertObject(page, obj);
+                    count++;
+                }
+                if (count > 0) Commit(page);
+                return new PageObjectRange(first, count);
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+
+        static bool SetText(nint obj, string text)
+        {
+            fixed (char* p = text + "\0") return Native.FPDFText_SetText(obj, p) != 0;
+        }
+
+        // Zeichen außerhalb der Standardschrift (z. B. kyrillisch) ersetzen; Suche nach lateinischem Text klappt weiter.
+        static string Simplify(string text)
+        {
+            var d = text.Normalize(System.Text.NormalizationForm.FormD);
+            var sb = new StringBuilder(d.Length);
+            foreach (var ch in d)
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                    sb.Append(ch <= 0xFF ? ch : '?');
+            return sb.ToString().Normalize(System.Text.NormalizationForm.FormC);
+        }
+    }
+
     public void RemovePageObjects(int pageIndex, PageObjectRange range)
     {
         lock (Pdfium.Sync)
