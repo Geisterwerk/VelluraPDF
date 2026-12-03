@@ -174,7 +174,15 @@ angezeigt; bricht das Öffnen ab, verschwindet der neue Tab wieder. Das Fenster 
 den aktuellen Tab, sodass Werkzeugleiste, Seitenleiste und Statuszeile unverändert binden. Die Dokumentfläche gibt
 es dagegen einmal je Tab (`DocHost` enthält pro Tab eine `DocumentView`, nur die aktuelle ist sichtbar) – so
 behält jeder Tab Zoom und Scrollposition ohne Umrechnen. Der letzte Tab wird beim Schließen nicht entfernt, sondern
-zur Startseite. Beim Beenden fragt das Fenster für jeden geänderten Tab einzeln nach.
+zur Startseite. Beim Beenden fragt das Fenster für jeden geänderten Tab einzeln nach. Ziehen eines Tabs
+(`MainWindow.InitTabDrag`) verschiebt ihn per `TabsViewModel.Move`, sobald der Zeiger die Mitte des Nachbarn
+überquert – so springt ein Tab neben einem breiteren Nachbarn nicht hin und her.
+
+**Sitzung:** Beim Schließen des Fensters merkt `SessionStore` (Core) die Pfade der offenen Tabs in Reihenfolge und den
+aktiven Tab in `%APPDATA%/VelluraPDF/session.json` – nie Passwörter oder Inhalte. Startet VelluraPDF ohne Dateien,
+öffnet `TabsViewModel.RestoreSessionAsync` sie wieder; die Leseposition kommt aus `RecentFiles`. Nicht mehr vorhandene
+und verschlüsselte Dateien werden übersprungen (sonst käme beim Start eine Passwortabfrage). Der Schalter im Menü ⋮
+wird in derselben Datei gespeichert.
 
 **Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
 `%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird

@@ -168,6 +168,9 @@
               <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="RestoreSessionMenuItem" Header="Beim Start letzte Tabs wieder öffnen" ToggleType="CheckBox"
+                        IsChecked="{Binding RestoreSessionOnStart}" IsVisible="{Binding CanRestoreSession}" />
+              <Separator IsVisible="{Binding CanRestoreSession}" />
               <MenuItem x:Name="DefaultAppMenuItem" Header="Als Standard-PDF-Programm festlegen …" Command="{Binding MakeDefaultPdfAppCommand}"
                         IsVisible="{Binding ShowDefaultAppOffer}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CheckDecagram" /></MenuItem.Icon>

@@ -49,6 +49,7 @@ public partial class MainWindow : Window
         });
         // Tab-Kürzel vor allem anderen (Strg+Tab würde sonst den Fokus weiterreichen).
         AddHandler(KeyDownEvent, OnTabKeyDown, RoutingStrategies.Tunnel);
+        InitTabDrag();
         TabList.AddHandler(PointerReleasedEvent, (_, e) =>
         {
             // Mittlere Maustaste schließt den Tab – wie im Browser.
@@ -204,10 +205,72 @@ public partial class MainWindow : Window
             case Key.W or Key.F4 when !shift:
                 _ = Tabs.CloseAsync(Tabs.Current);
                 break;
+            case Key.PageUp when shift:
+                Tabs.MoveTabLeftCommand.Execute(null);
+                break;
+            case Key.PageDown when shift:
+                Tabs.MoveTabRightCommand.Execute(null);
+                break;
             default:
                 return;
         }
         e.Handled = true;
+    }
+
+    // ================================================================== Tabs ziehen
+    private MainViewModel? _tabDrag;
+    private Point _tabDragStart;
+    private bool _tabDragging;
+
+    /// <summary>Tabs mit der Maus verschieben: Der gezogene Tab tauscht den Platz, sobald der Zeiger die Mitte des Nachbarn überquert.</summary>
+    private void InitTabDrag()
+    {
+        TabList.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            _tabDrag = null;
+            if (!e.GetCurrentPoint(TabList).Properties.IsLeftButtonPressed) return;
+            if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not null) return; // Schließen-Knopf
+            if (ItemFromSource(e.Source)?.DataContext is not MainViewModel tab) return;
+            _tabDrag = tab;
+            _tabDragStart = e.GetPosition(TabList);
+            _tabDragging = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        TabList.AddHandler(PointerMovedEvent, (_, e) =>
+        {
+            if (_tabDrag is null || !e.GetCurrentPoint(TabList).Properties.IsLeftButtonPressed) return;
+            var pos = e.GetPosition(TabList);
+            if (!_tabDragging)
+            {
+                if (Math.Abs(pos.X - _tabDragStart.X) < 6) return;
+                _tabDragging = true;
+                e.Pointer.Capture(TabList);
+                TabList.Cursor = new Cursor(StandardCursorType.SizeWestEast);
+            }
+            int index = Tabs.Items.IndexOf(_tabDrag);
+            if (Neighbour(index + 1) is { } right && pos.X > right.Center.X) Tabs.Move(_tabDrag, index + 1);
+            else if (Neighbour(index - 1) is { } left && pos.X < left.Center.X) Tabs.Move(_tabDrag, index - 1);
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        TabList.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            if (_tabDragging)
+            {
+                e.Pointer.Capture(null);
+                TabList.Cursor = Cursor.Default;
+                e.Handled = true;
+            }
+            _tabDrag = null;
+            _tabDragging = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>Rechteck des Tabs an Position <paramref name="index"/> in Koordinaten der Tab-Liste.</summary>
+    private Rect? Neighbour(int index)
+    {
+        if (index < 0 || index >= Tabs.Items.Count || TabList.ContainerFromIndex(index) is not { } item) return null;
+        return item.TranslatePoint(new Point(0, 0), TabList) is { } p ? new Rect(p, item.Bounds.Size) : null;
     }
 
     // ================================================================== Miniaturen
@@ -363,7 +426,11 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (_tabs is null) return;
         foreach (var tab in _tabs.Items) tab.RememberPosition();
-        if (_closingConfirmed || !_tabs.Dirty.Any()) return;
+        if (_closingConfirmed || !_tabs.Dirty.Any())
+        {
+            _tabs.SaveSession(); // offene Tabs für den nächsten Start merken
+            return;
+        }
         e.Cancel = true;
         if (_tabs.Items.Any(t => t.Session.IsSaving)) return;
         foreach (var tab in _tabs.Dirty.ToList())

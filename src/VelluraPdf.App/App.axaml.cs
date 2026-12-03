@@ -37,7 +37,10 @@ public partial class App : Application
             if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
             if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
             var files = args.Where(a => !a.StartsWith("--")).ToList();
+            window.Tabs.SessionStore = new SessionStore(SessionStore.DefaultPath);
+            foreach (var tab in window.Tabs.Items) tab.Host = window.Tabs; // Schalter im Menü neu lesen
             if (files.Count > 0) window.Opened += async (_, _) => await window.Tabs.OpenEachAsync(files); // je Datei ein Tab
+            else window.Opened += async (_, _) => await window.Tabs.RestoreSessionAsync(); // sonst die letzten Tabs
         }
         base.OnFrameworkInitializationCompleted();
     }

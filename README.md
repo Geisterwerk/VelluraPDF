@@ -12,7 +12,7 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 
 ## Funktionen
 
-- **Tabs:** mehrere Dokumente gleichzeitig offen, jedes in einem eigenen Tab mit eigener Ansicht und eigenem Rückgängig-Verlauf; ist eine Datei schon offen, wird nur zu ihrem Tab gewechselt. Schließen per Kreuz, mittlerer Maustaste oder Strg+W, beim Beenden wird für jedes geänderte Dokument nachgefragt
+- **Tabs:** mehrere Dokumente gleichzeitig offen, jedes in einem eigenen Tab mit eigener Ansicht und eigenem Rückgängig-Verlauf; ist eine Datei schon offen, wird nur zu ihrem Tab gewechselt. Schließen per Kreuz, mittlerer Maustaste oder Strg+W, beim Beenden wird für jedes geänderte Dokument nachgefragt. Tabs lassen sich mit der Maus umsortieren (oder Strg+Umschalt+Bild↑/↓). Beim nächsten Start sind die zuletzt offenen Tabs in derselben Reihenfolge wieder da, jeweils an der zuletzt gelesenen Stelle – abschaltbar im Menü ⋮; passwortgeschützte Dateien werden dabei nicht automatisch geöffnet
 - **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom bis 1600 % (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite; bei hohem Zoom gestochen scharf durch Kachel-Rendering), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung
 - **Unterschreiben:** Unterschrift einmal mit Maus, Stift oder Finger zeichnen (schwarz oder blau); sie wird nur lokal gespeichert und lässt sich danach per Klick setzen – in Standardgröße oder in einen aufgezogenen Rahmen eingepasst. Eingefügt als Freihand-Anmerkung: verschiebbar, löschbar, rückgängig zu machen. Das ist eine sichtbare Unterschrift, keine digitale (zertifikatsbasierte) Signatur
 - **Buchansicht:** zwei Seiten nebeneinander – wahlweise mit einzelner Titelseite wie in einem gedruckten Buch (Knopf mit dem Buch in der Zoomleiste); Blättern springt dann eine Doppelseite weiter, „Ganze Seite“ zeigt die ganze Doppelseite
@@ -77,6 +77,7 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 | Öffnen / Speichern / Speichern unter | Strg+O / Strg+S / Strg+Umschalt+S |
 | Neuer Tab / Tab schließen | Strg+T / Strg+W (Strg+F4) |
 | Nächster / vorheriger Tab | Strg+Tab / Strg+Umschalt+Tab |
+| Tab nach links / rechts verschieben | Strg+Umschalt+Bild↑ / Strg+Umschalt+Bild↓ |
 | Drucken | Strg+P |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
 | Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |

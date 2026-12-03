@@ -23,7 +23,32 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Von der Ansicht gesetzt: aktuell markierte Miniaturen.</summary>
     public Func<IReadOnlyList<int>>? SelectedPages { get; set; }
     /// <summary>Tableiste des Fensters; ohne (z. B. in Tests) ersetzt Öffnen das aktuelle Dokument.</summary>
-    public TabsViewModel? Host { get; set; }
+    public TabsViewModel? Host
+    {
+        get => _host;
+        set
+        {
+            _host = value;
+            OnPropertyChanged(nameof(CanRestoreSession));
+            OnPropertyChanged(nameof(RestoreSessionOnStart));
+        }
+    }
+    private TabsViewModel? _host;
+
+    /// <summary>Gibt es eine Sitzungsablage (in der App ja, in Tests meist nicht)?</summary>
+    public bool CanRestoreSession => _host?.SessionStore is not null;
+
+    /// <summary>Beim Start die zuletzt offenen Tabs wieder öffnen (Schalter im Menü ⋮).</summary>
+    public bool RestoreSessionOnStart
+    {
+        get => _host?.SessionStore?.Enabled ?? false;
+        set
+        {
+            if (_host?.SessionStore is not { } store || store.Enabled == value) return;
+            store.Enabled = value;
+            OnPropertyChanged();
+        }
+    }
 
     public ObservableCollection<ThumbnailItem> Thumbnails { get; } = [];
     public ObservableCollection<OutlineNode> Outline { get; } = [];

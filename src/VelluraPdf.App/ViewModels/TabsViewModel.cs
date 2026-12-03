@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using VelluraPdf.Core;
 
 namespace VelluraPdf.App.ViewModels;
 
@@ -39,6 +40,51 @@ public sealed partial class TabsViewModel : ObservableObject
     }
 
     [RelayCommand] private void SelectTab(MainViewModel tab) => Current = tab;
+
+    /// <summary>Tab an die Position <paramref name="index"/> verschieben (Drag &amp; Drop, Strg+Umschalt+Bild↑/↓).</summary>
+    public void Move(MainViewModel tab, int index)
+    {
+        int from = Items.IndexOf(tab);
+        index = Math.Clamp(index, 0, Items.Count - 1);
+        if (from < 0 || from == index) return;
+        var current = Current;
+        Items.Move(from, index);
+        Current = current; // Auswahl bleibt beim selben Tab
+    }
+
+    [RelayCommand] private void MoveTabLeft() { if (Current is { } c) Move(c, Items.IndexOf(c) - 1); }
+    [RelayCommand] private void MoveTabRight() { if (Current is { } c) Move(c, Items.IndexOf(c) + 1); }
+
+    // ------------------------------------------------------------------ Sitzung
+    /// <summary>Ablage der Sitzung; wird von der App gesetzt (Tests: eigener Pfad oder keine).</summary>
+    public SessionStore? SessionStore { get; set; }
+
+    /// <summary>Offene Dateien (in Tab-Reihenfolge) und den aktiven Tab merken.</summary>
+    public void SaveSession()
+    {
+        if (SessionStore is null) return;
+        var open = Items.Where(t => t.HasDocument && t.Session.FilePath is not null).ToList();
+        int current = Current is { } c ? open.IndexOf(c) : 0;
+        SessionStore.Save(open.Select(t => new SessionTab(t.Session.FilePath!, t.Session.IsEncrypted)), Math.Max(current, 0));
+    }
+
+    /// <summary>Tabs der letzten Sitzung wieder öffnen. Liefert die Zahl geöffneter Dateien.</summary>
+    public async Task<int> RestoreSessionAsync()
+    {
+        if (SessionStore is not { } store) return 0;
+        var last = store.Last;
+        var tabs = store.ToRestore();
+        if (tabs.Count == 0) return 0;
+        var active = last.Current < last.Tabs.Count ? last.Tabs[last.Current].Path : null;
+        await OpenEachAsync(tabs.Select(t => t.Path));
+        int opened = Items.Count(t => t.HasDocument);
+        if (active is not null && FindOpen(active) is { } tab) Current = tab;
+        int skipped = last.Tabs.Count - tabs.Count;
+        if (Current is { } cur)
+            cur.StatusText = $"Letzte Sitzung wiederhergestellt: {opened} {(opened == 1 ? "Datei" : "Dateien")}" +
+                (skipped > 0 ? $" ({skipped} nicht geöffnet – nicht mehr vorhanden oder passwortgeschützt)" : "");
+        return opened;
+    }
 
     [RelayCommand] private Task CloseTab(MainViewModel? tab) => CloseAsync(tab ?? Current);
 
