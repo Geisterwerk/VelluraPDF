@@ -56,6 +56,30 @@ public sealed partial class SettingsViewModel(MainViewModel owner) : ObservableO
         }
     }
 
+    /// <summary>Beim Start bei GitHub nach neuen Versionen fragen.</summary>
+    public bool CheckForUpdates
+    {
+        get => MainViewModel.Settings.Current.CheckForUpdates;
+        set
+        {
+            if (CheckForUpdates == value) return;
+            MainViewModel.Settings.Update(s => s with { CheckForUpdates = value });
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CanCheckForUpdates => MainViewModel.Updates.CanCheck;
+
+    /// <summary>Ergebnis von „Jetzt suchen“ (leer, solange nicht gesucht wurde).</summary>
+    [ObservableProperty] private string _updateStatus = $"Installiert: VelluraPDF {UpdateCheck.Format(UpdateCheck.Current)}";
+
+    [RelayCommand]
+    private async Task CheckNow()
+    {
+        UpdateStatus = "Suche …";
+        UpdateStatus = await MainViewModel.Updates.CheckNowAsync();
+    }
+
     /// <summary>Standard-PDF-Programm (nur Windows).</summary>
     public bool CanSetDefaultApp => owner.CanSetDefaultApp;
     public bool IsDefaultPdfApp => owner.IsDefaultPdfApp;

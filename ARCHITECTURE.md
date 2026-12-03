@@ -239,6 +239,14 @@ Dialog (`SettingsDialog`, im Code gebaut wie die übrigen Dialoge) arbeitet auf 
 Änderung sofort übernimmt; Werte, die schon eine Ablage haben (Sitzung, zuletzt geöffnet, Unterschriften), bleiben
 dort. „Standard-PDF-Programm festlegen“ schließt den Dialog und läuft danach wie auf der Startseite.
 
+**Update-Hinweis:** `UpdateCheck` (Core) fragt `api.github.com/repos/Geisterwerk/VelluraPDF/releases/latest` (nur
+User-Agent mit Versionsnummer, keine Kennung) und vergleicht den Tag (`v1.2.3`) mit der Assembly-Version; Entwürfe,
+Vorabversionen und Tags mit Zusatz zählen nicht, verlinkt wird nur auf Release-Seiten des Projekts. `UpdateNotifier`
+(für alle Tabs gemeinsam, `MainViewModel.Updates`) sucht drei Sekunden nach dem Start, wenn `CheckForUpdates` an ist;
+Netzwerkfehler bleiben still. Der Hinweis in der Statusleiste öffnet die Release-Seite, ✕ merkt die Version in
+`SkippedUpdate` (erst eine neuere wird wieder gemeldet, „Jetzt suchen“ zeigt sie trotzdem). Ohne gesetzte Abfrage
+(Tests) wird nie gesucht.
+
 **Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
 `%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird
 atomar geschrieben und bei Beschädigung stillschweigend neu angelegt. Die Position wird beim Schließen, beim

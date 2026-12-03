@@ -43,6 +43,13 @@ public partial class App : Application
             foreach (var tab in window.Tabs.Items) tab.Host = window.Tabs; // Schalter im Menü neu lesen
             if (files.Count > 0) window.Opened += async (_, _) => await window.Tabs.OpenEachAsync(files); // je Datei ein Tab
             else window.Opened += async (_, _) => await window.Tabs.RestoreSessionAsync(); // sonst die letzten Tabs
+            // Nach neuer Version suchen (abschaltbar), etwas verzögert, damit der Start nicht wartet
+            MainViewModel.Updates.Fetch = UpdateNotifier.GitHub;
+            window.Opened += async (_, _) =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await MainViewModel.Updates.CheckOnStartAsync();
+            };
         }
         base.OnFrameworkInitializationCompleted();
     }

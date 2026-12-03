@@ -25,6 +25,9 @@ public sealed class SettingsUiTests : IDisposable
     private readonly MainWindow _window;
     private readonly FakeDialogs _dialogs = new();
     private readonly string _settingsPath;
+    private readonly Action<string> _openUrl = MainViewModel.Updates.OpenUrl;
+    private readonly List<string> _opened = [];
+    private int _fetches;
 
     public SettingsUiTests()
     {
@@ -43,6 +46,9 @@ public sealed class SettingsUiTests : IDisposable
     public void Dispose()
     {
         MainViewModel.Settings = new SettingsStore();
+        MainViewModel.Updates.Fetch = null;
+        MainViewModel.Updates.Available = null;
+        MainViewModel.Updates.OpenUrl = _openUrl;
         Application.Current!.RequestedThemeVariant = ThemeVariant.Light;   // wie in den übrigen Tests
         _session.History.Clear();
         _window.Close();
@@ -240,6 +246,100 @@ public sealed class SettingsUiTests : IDisposable
         public void Register() => Registered++;
         public void OpenSettings() => SettingsOpened++;
     }
+
+    // ------------------------------------------------------------------ Updates
+    private static readonly UpdateInfo Newer = new(new Version(9, 1, 0), "https://github.com/Geisterwerk/VelluraPDF/releases/tag/v9.1.0");
+
+    private void FakeGitHub(UpdateInfo? answer, bool offline = false)
+    {
+        MainViewModel.Updates.OpenUrl = _opened.Add;
+        MainViewModel.Updates.Fetch = _ =>
+        {
+            _fetches++;
+            return offline ? Task.FromException<UpdateInfo?>(new HttpRequestException("offline")) : Task.FromResult(answer);
+        };
+    }
+
+    [AvaloniaFact]
+    public void Newer_version_shows_a_hint_that_opens_the_release_page_and_can_be_dismissed_for_that_version()
+    {
+        FakeGitHub(Newer);
+        var hint = _window.FindControl<Control>("UpdateHint")!;
+        Pump();
+        Assert.False(hint.IsVisible);
+
+        Run(MainViewModel.Updates.CheckOnStartAsync());
+        Pump();
+        Assert.True(hint.IsVisible);
+        Assert.Equal("VelluraPDF 9.1.0 ist verfügbar", _vm.UpdateState.HintText);
+
+        Click(_window.FindControl<Button>("UpdateLink")!);
+        Assert.Equal([Newer.Url], _opened);
+
+        Click(_window.FindControl<Button>("UpdateDismiss")!);
+        Assert.False(hint.IsVisible);
+        Assert.Equal("9.1.0", new SettingsStore(_settingsPath).Current.SkippedUpdate);
+
+        // Nächster Start: dieselbe Version wird nicht mehr gemeldet, eine neuere schon
+        Run(MainViewModel.Updates.CheckOnStartAsync());
+        Pump();
+        Assert.False(hint.IsVisible);
+        FakeGitHub(Newer with { Version = new Version(9, 2, 0) });
+        Run(MainViewModel.Updates.CheckOnStartAsync());
+        Pump();
+        Assert.True(hint.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Startup_check_can_be_switched_off_and_stays_quiet_when_offline()
+    {
+        FakeGitHub(null, offline: true);
+        Run(MainViewModel.Updates.CheckOnStartAsync());
+        Assert.Equal(1, _fetches);
+        Assert.False(MainViewModel.Updates.HasHint);
+        Assert.Empty(_dialogs.Errors);
+
+        var d = OpenDialog();
+        var box = Find<CheckBox>(d, "UpdateCheckBox");
+        Assert.True(box.IsChecked);
+        Click(box);
+        Assert.False(new SettingsStore(_settingsPath).Current.CheckForUpdates);
+        d.Window.Close();
+        Pump();
+
+        FakeGitHub(Newer);
+        Run(MainViewModel.Updates.CheckOnStartAsync());
+        Assert.Equal(1, _fetches);                                    // ausgeschaltet: GitHub wird nicht gefragt
+        Assert.False(MainViewModel.Updates.HasHint);
+    }
+
+    [AvaloniaFact]
+    public void Check_now_in_settings_reports_the_result()
+    {
+        FakeGitHub(null);
+        var d = OpenDialog();
+        Assert.Contains("Installiert: VelluraPDF", Texts(d));
+        Click(Find<Button>(d, "CheckUpdateButton"));
+        WaitUntil(() => Texts(d).Contains("ist aktuell"));
+
+        FakeGitHub(Newer);
+        Click(Find<Button>(d, "CheckUpdateButton"));
+        WaitUntil(() => Texts(d).Contains("9.1.0 ist verfügbar"));
+        Assert.True(MainViewModel.Updates.HasHint);
+
+        FakeGitHub(null, offline: true);
+        Click(Find<Button>(d, "CheckUpdateButton"));
+        WaitUntil(() => Texts(d).Contains("nicht erreichbar"));
+    }
+
+    [AvaloniaFact]
+    public void Without_update_source_the_settings_show_no_update_section()
+    {
+        var d = OpenDialog();
+        Assert.Null(d.Window.Named<CheckBox>("UpdateCheckBox"));
+    }
+
+    private static string Texts(SettingsDialog d) => string.Join("\n", d.Window.GetLogicalDescendantsText());
 }
 
 internal static class LogicalText

@@ -10,7 +10,10 @@ public enum ThemeChoice { System, Light, Dark }
 public enum OpenZoom { PageWidth, WholePage, ActualSize }
 
 /// <summary>Einstellungen der App (Dialog „Einstellungen“).</summary>
-public sealed record AppSettings(ThemeChoice Theme = ThemeChoice.System, OpenZoom OpenZoom = OpenZoom.PageWidth, bool StampWithDate = true);
+/// <param name="CheckForUpdates">Beim Start bei GitHub nach einer neueren Version fragen.</param>
+/// <param name="SkippedUpdate">Version, deren Hinweis weggeklickt wurde (erst eine noch neuere wird wieder gemeldet).</param>
+public sealed record AppSettings(ThemeChoice Theme = ThemeChoice.System, OpenZoom OpenZoom = OpenZoom.PageWidth, bool StampWithDate = true,
+    bool CheckForUpdates = true, string? SkippedUpdate = null);
 
 /// <summary>
 /// Ablage der Einstellungen als settings.json neben recent.json (nur lokal). Ohne Pfad (Tests) nur im Speicher.

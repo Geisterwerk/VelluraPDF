@@ -55,6 +55,24 @@ public sealed class SettingsDialog
         body.Children.Add(Check("StampDateBox", "Stempel mit dem heutigen Datum versehen",
             () => _vm.StampWithDate, v => _vm.StampWithDate = v));
 
+        // ---------------------------------------------------------------- Updates
+        if (vm.CanCheckForUpdates)
+        {
+            body.Children.Add(Section("Updates"));
+            body.Children.Add(Check("UpdateCheckBox", "Beim Start nach neuen Versionen suchen (fragt GitHub)",
+                () => _vm.CheckForUpdates, v => _vm.CheckForUpdates = v));
+            var checkNow = DataButton("CheckUpdateButton", "Jetzt suchen");
+            checkNow.Click += async (_, _) =>
+            {
+                checkNow.IsEnabled = false;
+                Refresh();
+                await _vm.CheckNowCommand.ExecuteAsync(null);
+                checkNow.IsEnabled = true;
+                Refresh();
+            };
+            body.Children.Add(DataRow(() => _vm.UpdateStatus, checkNow, () => { }));
+        }
+
         // ---------------------------------------------------------------- Daten
         body.Children.Add(Section("Gespeicherte Daten"));
         body.Children.Add(Subtle("Liegen nur auf diesem Rechner."));

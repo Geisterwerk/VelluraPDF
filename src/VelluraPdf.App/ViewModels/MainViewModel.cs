@@ -54,6 +54,11 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Einstellungen der App (gilt für alle Tabs); die App setzt beim Start die gespeicherte Ablage.</summary>
     public static SettingsStore Settings { get; set; } = new();
 
+    /// <summary>Hinweis auf eine neuere Version (gilt für alle Tabs; die App setzt die Abfrage bei GitHub).</summary>
+    public static UpdateNotifier Updates { get; } = new();
+    /// <summary>Für die Bindung in der Statusleiste.</summary>
+    public UpdateNotifier UpdateState => Updates;
+
     public ObservableCollection<ThumbnailItem> Thumbnails { get; } = [];
     public ObservableCollection<OutlineNode> Outline { get; } = [];
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];

@@ -520,12 +520,28 @@
     </Grid>
 
     <!-- ============================ Statusleiste ============================ -->
-    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="14,0">
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" Margin="14,0">
       <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
                    IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
       <TextBlock Grid.Column="2" Classes="subtle" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDocument}"
                  Text="{Binding PageCount, StringFormat='{}{0} Seiten'}" />
+      <!-- Hinweis auf eine neuere Version -->
+      <StackPanel Grid.Column="3" x:Name="UpdateHint" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="14,0,0,0"
+                  IsVisible="{Binding UpdateState.HasHint}">
+        <Button x:Name="UpdateLink" Padding="8,2" MinHeight="22" FontSize="12" Command="{Binding UpdateState.OpenReleaseCommand}"
+                Background="{DynamicResource AccentBrush}" Foreground="White" CornerRadius="11"
+                ToolTip.Tip="Release-Seite auf GitHub öffnen (Download und Änderungen)">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <mi:MaterialIcon Kind="ArrowUpBoldCircleOutline" Width="14" Height="14" />
+            <TextBlock Text="{Binding UpdateState.HintText}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="UpdateDismiss" Classes="icon" Width="22" Height="22" Command="{Binding UpdateState.DismissCommand}"
+                ToolTip.Tip="Hinweis für diese Version ausblenden">
+          <mi:MaterialIcon Kind="Close" Width="12" Height="12" />
+        </Button>
+      </StackPanel>
     </Grid>
   </Grid>
 </Window>
