@@ -60,6 +60,33 @@ public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string so
     public void Undo(IPdfDocument doc) => doc.DeletePages(Enumerable.Range(_at, snapshot.PageCount).ToArray());
 }
 
+/// <summary>Bereiche schwärzen (je Seite). Rückgängig stellt die Originalseiten aus einer Kopie im Speicher wieder her.</summary>
+public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> areas) : IEditCommand
+{
+    private readonly int[] _pages = areas.Where(kv => kv.Value.Count > 0).Select(kv => kv.Key).Order().ToArray();
+    private IPageSnapshot? _snapshot;
+    public IReadOnlyList<int> Pages => _pages;
+    public int AreaCount => areas.Values.Sum(a => a.Count);
+    public string Label => AreaCount == 1 ? "Bereich schwärzen" : $"{AreaCount} Bereiche schwärzen";
+
+    public void Do(IPdfDocument doc)
+    {
+        if (_pages.Length == 0) return;
+        _snapshot = doc.SnapshotPages(_pages);
+        foreach (int p in _pages) doc.Redact(p, areas[p]);
+    }
+
+    public void Undo(IPdfDocument doc)
+    {
+        if (_snapshot is null) return;
+        for (int k = 0; k < _pages.Length; k++)
+        {
+            doc.DeletePages([_pages[k]]);
+            doc.InsertFromSnapshot(_snapshot, k, _pages[k]);
+        }
+    }
+}
+
 /// <summary>Undo/Redo-Verlauf mit Marke für den gespeicherten Zustand. Nur aus dem UI-Thread verwenden.</summary>
 public sealed class EditHistory(int limit = 200)
 {

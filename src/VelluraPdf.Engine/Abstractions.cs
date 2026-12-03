@@ -64,11 +64,18 @@ public interface IPdfDocument : IDisposable
     TextSpan GetText(int pageIndex, PdfPoint from, PdfPoint to);
     /// <summary>Gesamter Text der Seite samt Zeilenrechtecken.</summary>
     TextSpan GetPageText(int pageIndex);
+    /// <summary>Wörter der Seite in Lesereihenfolge mit ihren Rechtecken (für den Vergleich zweier PDFs).</summary>
+    IReadOnlyList<TextWord> GetWords(int pageIndex);
 
     /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
     /// <summary>Text (mehrzeilig) in einer PDF-Standardschrift als festen Seiteninhalt einfügen; <paramref name="topLeft"/> in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
+    /// <summary>
+    /// Bereiche (Anzeige-Koordinaten) unwiderruflich schwärzen: Die Seite wird dabei samt Anmerkungen zu einem Bild,
+    /// der darunterliegende Inhalt verschwindet vollständig. Text auf der Seite ist danach nicht mehr markierbar.
+    /// </summary>
+    void Redact(int pageIndex, IReadOnlyList<PdfRect> areas);
     /// <summary>Entfernt zuvor eingefügte Seitenobjekte (Rückgängig).</summary>
     void RemovePageObjects(int pageIndex, PageObjectRange range);
 
@@ -159,6 +166,9 @@ public sealed record TextSpan(IReadOnlyList<PdfRect> Rects, string Text)
     public static readonly TextSpan Empty = new([], "");
     public bool IsEmpty => Rects.Count == 0;
 }
+
+/// <summary>Ein Wort einer Seite (Anzeige-Koordinaten).</summary>
+public readonly record struct TextWord(string Text, PdfRect Bounds);
 
 /// <summary>RGB-Farbe (0–255).</summary>
 public readonly record struct PdfColor(byte R, byte G, byte B)

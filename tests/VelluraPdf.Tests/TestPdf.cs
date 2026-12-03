@@ -74,6 +74,44 @@ internal static class TestPdf
         return path;
     }
 
+    /// <summary>PDF mit frei vorgegebenem Seiteninhalt (je Seite ein Content-Stream, Schrift /F1 = Helvetica, A4).</summary>
+    public static string CreateWithContent(string path, params string[] pageContents)
+    {
+        int pages = pageContents.Length;
+        var objects = new List<string>
+        {
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            $"<< /Type /Pages /Kids [{string.Join(" ", Enumerable.Range(0, pages).Select(i => $"{4 + i * 2} 0 R"))}] /Count {pages} >>",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        };
+        foreach (var content in pageContents)
+        {
+            int contentId = objects.Count + 2;
+            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents {contentId} 0 R >>");
+            var data = Encoding.Latin1.GetBytes(content);
+            objects.Add($"<< /Length {data.Length} >>\nstream\n{content}\nendstream");
+        }
+        var ms = new MemoryStream();
+        void W(string text) => ms.Write(Encoding.Latin1.GetBytes(text));
+        W("%PDF-1.4\n");
+        var offsets = new List<long>();
+        for (int i = 0; i < objects.Count; i++)
+        {
+            offsets.Add(ms.Position);
+            W($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        long xref = ms.Position;
+        W($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) W($"{o:D10} 00000 n \n");
+        W($"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        File.WriteAllBytes(path, ms.ToArray());
+        return path;
+    }
+
+    /// <summary>Textzeile für <see cref="CreateWithContent"/>: Grundlinie <paramref name="y"/> von oben (Anzeige-Koordinaten).</summary>
+    public static string Line(string text, double y, double x = 72) =>
+        FormattableString.Invariant($"BT /F1 14 Tf {x} {842 - y} Td ({text}) Tj ET\n");
+
     /// <summary>
     /// Einseitiges AcroForm-Formular: Textfeld „Name“ (ohne Erscheinungsbild, NeedAppearances),
     /// Kontrollkästchen „Zustimmung“ (mit Erscheinungsbild) und Auswahlliste „Land“.

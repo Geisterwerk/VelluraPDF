@@ -25,6 +25,9 @@ public sealed class DialogService(Window owner) : IDialogService
         return window.Page;
     }
 
+    public Task ShowComparisonAsync(ComparisonSession comparison) =>
+        new VelluraPdf.App.Views.CompareWindow(comparison).ShowDialog(owner);
+
     public async Task SetClipboardTextAsync(string text)
     {
         if (owner.Clipboard is { } clipboard) await clipboard.SetTextAsync(text);

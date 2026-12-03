@@ -22,9 +22,17 @@ public partial class App : Application
         {
             var session = new DocumentSession<Bitmap>(new PdfiumEngine(), ToBitmap);
             var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath), Colors = new RecentColors(RecentColors.DefaultPath), Signatures = new SignatureStore(SignatureStore.DefaultPath) };
+            if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe) vm.DefaultApp = new Services.WindowsDefaultApp(exe);
             var window = new MainWindow { DataContext = vm };
             desktop.MainWindow = window;
-            desktop.Exit += (_, _) => window.Tabs.DisposeAll();
+            // Weitere Starts mit Dateien (Doppelklick im Explorer) landen als Tabs in diesem Fenster.
+            var instance = SingleInstance.Listen(SingleInstance.DefaultName, paths => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+            {
+                if (window.WindowState == Avalonia.Controls.WindowState.Minimized) window.WindowState = Avalonia.Controls.WindowState.Normal;
+                window.Activate();
+                await window.Tabs.OpenEachAsync(paths);
+            }));
+            desktop.Exit += (_, _) => { instance.Dispose(); window.Tabs.DisposeAll(); };
             var args = desktop.Args ?? [];
             if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
             if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;

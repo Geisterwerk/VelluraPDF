@@ -57,6 +57,8 @@ public partial class DocumentView : UserControl, IViewport
         _vm.AnnotationsChanged += OnAnnotationsChanged;
         _vm.FormRepainted += Canvas.InvalidateVisual;
         _vm.TextSelectionChanged += OnTextSelectionChanged;
+        _vm.RedactionsChanged += () => { Canvas.Redactions = _vm.RedactionMarks; Canvas.InvalidateVisual(); };
+        Canvas.Redactions = _vm.RedactionMarks;
         _vm.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MainViewModel.Tool)) { CancelGesture(); UpdateCursor(); }

@@ -47,6 +47,10 @@ public sealed class PageCanvas : Control
     /// <summary>Ausgewählter Text (Zeilenrechtecke, Anzeige-Koordinaten).</summary>
     public (int Page, IReadOnlyList<PdfRect> Rects)? TextSelection { get; set; }
     public IBrush TextSelectionBrush { get; set; } = new SolidColorBrush(Color.FromArgb(90, 0, 125, 125));
+    /// <summary>Zum Schwärzen vorgemerkte Bereiche je Seite.</summary>
+    public IReadOnlyDictionary<int, List<PdfRect>>? Redactions { get; set; }
+    private static readonly IBrush RedactionFill = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
+    private static readonly IPen RedactionPen = new Pen(new SolidColorBrush(Color.FromRgb(229, 57, 53)), 1.5);
 
     public IReadOnlyList<PageInfo> Pages => _pages;
     public double Zoom => _zoom;
@@ -212,6 +216,13 @@ public sealed class PageCanvas : Control
                     var hr = new Rect(r.X + h.X0 * s - 1, r.Y + h.Y0 * s - 1, h.Width * s + 2, h.Height * s + 2);
                     ctx.DrawRectangle(ActiveHit == (i, k) ? ActiveHitBrush : HitBrush, null, new RoundedRect(hr, 2));
                 }
+            }
+
+            if (Redactions is { } red && red.TryGetValue(i, out var marks))
+            {
+                double s = Scale;
+                foreach (var m in marks)
+                    ctx.DrawRectangle(RedactionFill, RedactionPen, new Rect(r.X + m.X0 * s, r.Y + m.Y0 * s, Math.Max(m.Width * s, 1), Math.Max(m.Height * s, 1)));
             }
 
             if (TextSelection is { } ts && ts.Page == i)

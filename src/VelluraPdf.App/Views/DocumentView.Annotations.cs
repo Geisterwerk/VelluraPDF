@@ -286,6 +286,10 @@ public partial class DocumentView
                     case AnnotationTool.Signature:
                         await _vm.PlaceSignatureAsync(page, SignatureFrame(bounds), end);
                         break;
+                    case AnnotationTool.Redact:
+                        if (bounds.Width > 2 && bounds.Height > 2) _vm.AddRedaction(page, bounds);
+                        else if (!_vm.RemoveRedactionAt(page, end)) _vm.StatusText = "Zum Vormerken einen Bereich aufziehen";
+                        break;
                     case AnnotationTool.FreeText:
                         bool sized = bounds.Width > 20 && bounds.Height > 10;
                         await _vm.CreateFreeTextAsync(page, sized ? bounds : new PdfRect(end.X, end.Y, end.X, end.Y), sized, Canvas.Pages[page].Width);
@@ -331,6 +335,7 @@ public partial class DocumentView
                 AnnotationTool.Ink => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [_ink.ToArray()]))),
                 AnnotationTool.Signature when _vm.SignatureAnnotation(_gPage, SignatureFrame(bounds), _gLast) is { } sig => (_gPage, sig),
                 AnnotationTool.Rectangle => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth))),
+                AnnotationTool.Redact => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(229, 57, 53), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(0, 0, 0))),
                 AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
                 _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
             },
@@ -370,6 +375,7 @@ public partial class DocumentView
             Key.T => AnnotationTool.FreeText,
             Key.B => AnnotationTool.Image,
             Key.F => AnnotationTool.Text,
+            Key.X => AnnotationTool.Redact,
             _ => null,
         };
         if (tool is { } t) { _vm.Tool = t; return true; }

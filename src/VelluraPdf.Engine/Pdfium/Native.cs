@@ -35,7 +35,7 @@ internal static unsafe partial class Native
 
     public const int FPDF_ERR_SUCCESS = 0, FPDF_ERR_UNKNOWN = 1, FPDF_ERR_FILE = 2, FPDF_ERR_FORMAT = 3,
         FPDF_ERR_PASSWORD = 4, FPDF_ERR_SECURITY = 5, FPDF_ERR_PAGE = 6;
-    public const int FPDFBitmap_BGRA = 4;
+    public const int FPDFBitmap_BGRx = 3, FPDFBitmap_BGRA = 4;
     public const int FPDF_ANNOT = 0x01, FPDF_GRAYSCALE = 0x08, FPDF_PRINTING = 0x800;
     public const uint FPDF_NO_INCREMENTAL = 2, FPDF_REMOVE_SECURITY = 3;
     public const int FLAT_PRINT = 1, FLATTEN_FAIL = 0;

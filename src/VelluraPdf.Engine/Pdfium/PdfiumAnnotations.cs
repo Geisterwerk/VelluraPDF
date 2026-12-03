@@ -374,6 +374,38 @@ internal sealed unsafe partial class PdfiumDocument
             ? new TextSpan(Rects(text, geo, 0, n), ReadText(text, 0, n))
             : TextSpan.Empty);
 
+    public IReadOnlyList<TextWord> GetWords(int pageIndex) =>
+        WithTextPage<IReadOnlyList<TextWord>>(pageIndex, [], (text, geo) =>
+        {
+            int n = Native.FPDFText_CountChars(text);
+            if (n <= 0) return [];
+            var buf = new char[n + 1];
+            fixed (char* b = buf) Native.FPDFText_GetText(text, 0, n, b);
+            var words = new List<TextWord>();
+            var sb = new StringBuilder();
+            double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+            void Flush()
+            {
+                if (sb.Length > 0) words.Add(new TextWord(sb.ToString(), new PdfRect(x0, y0, x1, y1)));
+                sb.Clear();
+            }
+            for (int i = 0; i < n; i++)
+            {
+                char c = buf[i];
+                if (char.IsWhiteSpace(c) || char.IsControl(c) || c is '\uFFFE' or '\uFFFF') { Flush(); continue; }
+                double l, r, bo, t;
+                if (Native.FPDFText_GetCharBox(text, i, &l, &r, &bo, &t) == 0) { Flush(); continue; }
+                var box = geo.ToDisplay((float)l, (float)t, (float)r, (float)bo);
+                // Großer Sprung in der Zeile (z. B. Tabellenspalten ohne Leerzeichen) beendet das Wort ebenfalls.
+                if (sb.Length > 0 && (box.X0 - x1 > Math.Max(2, (y1 - y0) * 0.6) || box.Y0 > y1 || box.Y1 < y0)) Flush();
+                if (sb.Length == 0) { x0 = box.X0; y0 = box.Y0; x1 = box.X1; y1 = box.Y1; }
+                else { x0 = Math.Min(x0, box.X0); y0 = Math.Min(y0, box.Y0); x1 = Math.Max(x1, box.X1); y1 = Math.Max(y1, box.Y1); }
+                sb.Append(c);
+            }
+            Flush();
+            return words;
+        });
+
     private T WithTextPage<T>(int pageIndex, T empty, Func<nint, Geometry, T> body)
     {
         lock (Pdfium.Sync)

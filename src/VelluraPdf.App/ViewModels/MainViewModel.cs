@@ -29,7 +29,9 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<OutlineNode> Outline { get; } = [];
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
-    [ObservableProperty] private bool _hasDocument;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRedactionBar))]
+    private bool _hasDocument;
     [ObservableProperty] private string _windowTitle = AppName;
     [ObservableProperty] private string _fileName = "";
     [ObservableProperty] private string _tabTitle = NewTabTitle;
@@ -148,6 +150,40 @@ public sealed partial class MainViewModel : ObservableObject
             result = await attempt(pw);
         }
         return result;
+    }
+
+    // ================================================================== Vergleichen
+    [RelayCommand]
+    private async Task Compare()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        var files = await Dialogs.PickOpenFilesAsync($"PDF zum Vergleich mit „{Session.DisplayName}“ wählen", allowMultiple: false);
+        if (files.Count > 0) await CompareWithAsync(files[0]);
+    }
+
+    /// <summary>Aktuelles Dokument mit einer Datei vergleichen und das Ergebnis zeigen.</summary>
+    public async Task CompareWithAsync(string path)
+    {
+        if (!HasDocument || Dialogs is null) return;
+        await FormKillFocusAsync();
+        ComparisonSession? comparison = null;
+        var result = await WithPasswordAsync(path, async pw =>
+        {
+            var (r, c) = await Session.CompareWithAsync(path, pw);
+            comparison = c;
+            return r;
+        });
+        if (result.Outcome == OpenOutcome.Failed)
+        {
+            await Dialogs.ShowErrorAsync("Vergleich nicht möglich", result.Error ?? "Unbekannter Fehler.");
+            return;
+        }
+        if (comparison is null) return;
+        using (comparison)
+        {
+            StatusText = $"Vergleich mit {comparison.RightName}: {comparison.Result.Summary}";
+            await Dialogs.ShowComparisonAsync(comparison);
+        }
     }
 
     // ================================================================== Zusammenführen
@@ -518,6 +554,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnOpened()
     {
         ResetSearch();
+        ClearRedactions();
         Tool = AnnotationTool.Select;
         ResetAnnotations();
         WarningText = null;
@@ -544,6 +581,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnClosed()
     {
         ResetSearch();
+        ClearRedactions();
         Tool = AnnotationTool.Select;
         ResetAnnotations();
         Thumbnails.Clear();
@@ -557,6 +595,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnPagesChanged()
     {
         ResetSearch();
+        if (!Session.LayoutUnchanged) ClearRedactions(); // Seiten verschoben/gelöscht/gedreht: Vormerkungen passen nicht mehr
         ResetAnnotationCacheKeepSelection();
         if (Session.LayoutUnchanged && Thumbnails.Count == Session.Pages.Count)
         {

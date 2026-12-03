@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // Zurück aus den Windows-Einstellungen: Stand „Standard-PDF-Programm“ neu lesen
+        Activated += (_, _) => { foreach (var tab in _tabs?.Items ?? []) tab.RefreshDefaultApp(); };
 
         AddHandler(DragDrop.DragOverEvent, OnWindowDragOver);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => { SetDropHighlight(false); ClearDropHighlight(); });
@@ -120,7 +122,7 @@ public partial class MainWindow : Window
     public DocumentView? CurrentView => _vm is not null && _views.TryGetValue(_vm, out var v) ? v : null;
 
     private MainViewModel CreateTab() =>
-        new(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)) { Recent = _tabs?.Items.FirstOrDefault()?.Recent, Colors = _tabs?.Items.FirstOrDefault()?.Colors, Signatures = _tabs?.Items.FirstOrDefault()?.Signatures };
+        new(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)) { Recent = _tabs?.Items.FirstOrDefault()?.Recent, Colors = _tabs?.Items.FirstOrDefault()?.Colors, Signatures = _tabs?.Items.FirstOrDefault()?.Signatures, DefaultApp = _tabs?.Items.FirstOrDefault()?.DefaultApp };
 
     private TabsViewModel AttachTabs(TabsViewModel tabs)
     {

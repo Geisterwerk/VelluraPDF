@@ -5,7 +5,10 @@ namespace VelluraPdf.Engine.Pdfium;
 /// <summary>Fester Seiteninhalt (fpdf_edit.h): Bilder und Text einfügen bzw. wieder entfernen.</summary>
 internal sealed unsafe partial class PdfiumDocument
 {
-    public PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target)
+    public PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target) =>
+        InsertImage(pageIndex, image, target, Native.FPDFBitmap_BGRA);
+
+    private PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target, int format)
     {
         if (image.Width <= 0 || image.Height <= 0 || target.Width <= 0 || target.Height <= 0)
             throw new PdfEditException("Das Bild ist leer.");
@@ -24,7 +27,7 @@ internal sealed unsafe partial class PdfiumDocument
                 {
                     fixed (byte* px = image.Pixels)
                     {
-                        var bmp = Native.FPDFBitmap_CreateEx(image.Width, image.Height, Native.FPDFBitmap_BGRA, px, image.Stride);
+                        var bmp = Native.FPDFBitmap_CreateEx(image.Width, image.Height, format, px, image.Stride);
                         if (bmp == 0) throw new PdfEditException("Nicht genug Speicher für das Bild.");
                         try
                         {

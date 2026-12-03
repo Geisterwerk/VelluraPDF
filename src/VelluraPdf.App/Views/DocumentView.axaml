@@ -18,6 +18,10 @@
             <MenuItem Header="Text der Seite auswählen" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
               <MenuItem.Icon><mi:MaterialIcon Kind="SelectAll" /></MenuItem.Icon>
             </MenuItem>
+            <Separator />
+            <MenuItem Header="Zum Schwärzen vormerken" Command="{Binding MarkSelectionForRedactionCommand}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="CheckboxBlank" /></MenuItem.Icon>
+            </MenuItem>
           </ContextMenu>
         </c:PageCanvas.ContextMenu>
       </c:PageCanvas>
@@ -114,6 +118,11 @@
               </StackPanel>
             </Flyout>
           </Button.Flyout>
+        </Button>
+        <Button x:Name="RedactButton" Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Redact}"
+                ToolTip.Tip="Schwärzen (X) – Bereiche vormerken und dauerhaft entfernen" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Redact}}">
+          <mi:MaterialIcon Kind="CheckboxBlank" />
         </Button>
         <Separator Classes="horizontal" />
         <Button Classes="icon" ToolTip.Tip="Farbe und Strichstärke" IsEnabled="{Binding CanEdit}">
@@ -219,6 +228,26 @@
             </Flyout>
           </Button.Flyout>
         </Button>
+      </StackPanel>
+    </Border>
+
+    <!-- Leiste „Schwärzen“: Suchbegriff vormerken, anwenden, verwerfen -->
+    <Border x:Name="RedactionBar" Classes="floating" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" Padding="10,6"
+            IsVisible="{Binding ShowRedactionBar}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <mi:MaterialIcon Kind="CheckboxBlank" VerticalAlignment="Center" />
+        <TextBlock Text="Schwärzen" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBox x:Name="RedactionTermBox" Text="{Binding RedactionTerm}" Width="180" PlaceholderText="Begriff im ganzen Dokument …"
+                 ToolTip.Tip="Alle Fundstellen dieses Begriffs vormerken (z. B. ein Name)">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding MarkRedactionTermCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Content="Vormerken" Command="{Binding MarkRedactionTermCommand}" />
+        <Separator Classes="vertical" />
+        <TextBlock Classes="subtle" Text="{Binding RedactionSummary}" VerticalAlignment="Center" MinWidth="130" />
+        <Button x:Name="ApplyRedactionsButton" Classes="accent" Content="Schwärzen anwenden" Command="{Binding ApplyRedactionsCommand}" />
+        <Button Content="Verwerfen" Command="{Binding DiscardRedactionsCommand}" />
       </StackPanel>
     </Border>
 

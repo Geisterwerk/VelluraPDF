@@ -18,6 +18,9 @@ Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal,
 - **Buchansicht:** zwei Seiten nebeneinander – wahlweise mit einzelner Titelseite wie in einem gedruckten Buch (Knopf mit dem Buch in der Zoomleiste); Blättern springt dann eine Doppelseite weiter, „Ganze Seite“ zeigt die ganze Doppelseite
 - **Präsentation:** F5 / Strg+L oder der Knopf neben der Suche zeigt das Dokument ab der aktuellen Seite im Vollbild auf Schwarz; Pfeiltasten, Leertaste, Bild auf/ab, Mausrad oder Klick blättern, Pos1/Ende springen an Anfang/Ende, Esc beendet – danach steht die Ansicht auf der zuletzt gezeigten Seite
 - **Text kopieren:** im Auswahl-Werkzeug über den Text ziehen (Textcursor zeigt, wo Text ist), dann Strg+C oder Rechtsklick → „Kopieren“; Strg+A wählt den Text der aktuellen Seite. Gescannte Seiten enthalten nur ein Bild und keinen auswählbaren Text
+- **Schwärzen:** Werkzeug „Schwärzen“ (X): Bereiche aufziehen, ausgewählten Text per Rechtsklick vormerken oder einen Begriff (z. B. einen Namen) im ganzen Dokument vormerken; „Schwärzen anwenden“ entfernt den Inhalt darunter vollständig. Die betroffenen Seiten werden dabei zu Bildern (300 dpi, Text darauf ist danach nicht mehr auswählbar), Anmerkungen und Formularwerte dieser Seiten werden mit entfernt, und beim Speichern bleiben keine alten Reste in der Datei. Rückgängig bis zum Speichern. Das Ergebnis vor der Weitergabe bitte selbst prüfen – Dateiname, Lesezeichen und Dokumenteigenschaften werden nicht geschwärzt
+- **Zwei PDFs vergleichen:** „Mit anderem PDF vergleichen …“ im Menü oben rechts (⋮) vergleicht das offene Dokument mit einer zweiten Datei: Seiten werden über ihren Text einander zugeordnet (eingefügte oder gelöschte Seiten verschieben den Rest nicht), dann Wort für Wort verglichen – links rot, was entfernt wurde, rechts grün, was neu ist. Seiten ohne Text (Scans) werden als Bild verglichen. Liste aller Seitenpaare, F3 / Umschalt+F3 springen zur nächsten bzw. vorigen Änderung
+- **Standard-PDF-Programm (Windows):** „VelluraPDF als Standard-PDF-Programm festlegen“ auf der Startseite oder im Menü (⋮) trägt VelluraPDF für das eigene Benutzerkonto ein und öffnet die Windows-Einstellungen, in denen man es auswählt (Windows erlaubt Programmen nicht, das selbst zu tun). Ein Doppelklick auf ein PDF öffnet es dann als neuen Tab im bereits laufenden Fenster
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
 - **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. 18 Palettenfarben (kräftig, gedeckt, Textmarker-Töne) und „Weitere Farben …“ mit freier Farbwahl und Hex-Eingabe; frei gewählte Farben bleiben unter „Eigene Farben“ erhalten. Rechtecke und Ellipsen lassen sich füllen, Deckkraft 25–100 % – auch nachträglich für eine ausgewählte Anmerkung. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
 - **Formulare ausfüllen:** Textfelder, Kontrollkästchen, Optionsfelder, Auswahl- und Listenfelder direkt im Dokument bedienen (Tab springt zum nächsten Feld, Strg+A/C/X/V und Rückgängig im Feld); ausfüllbare Felder sind dezent hervorgehoben, die Werte werden normal gespeichert
@@ -36,7 +39,7 @@ Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPD
 
 | System | Paket | Hinweis |
 |---|---|---|
-| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; optional „Öffnen mit“ für PDFs. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
+| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; registriert VelluraPDF optional als PDF-Programm und öffnet am Ende auf Wunsch die Windows-Einstellungen, um es als Standard festzulegen. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
 | Linux (x64) | `…-linux-x64.tar.gz` | Entpacken, `./install.sh` (installiert nach `~/.local`, mit Menüeintrag) oder direkt `app/VelluraPDF` starten. |
 | macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert: beim ersten Start Rechtsklick → „Öffnen“ oder `xattr -cr /Applications/VelluraPDF.app`. |
 
@@ -91,6 +94,8 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 | Werkzeuge: Auswählen / Markieren / Unterstreichen / Durchstreichen | V / H / U / S |
 | Werkzeuge: Rechteck / Ellipse / Freihand / Notiz / Freitext | R / E / P / N / T |
 | Werkzeuge: Bild / Text einfügen (fester Seiteninhalt) | B / F |
+| Werkzeug: Schwärzen | X |
+| PDF-Vergleich: nächste / vorherige Änderung | F3 / Umschalt+F3 |
 | Anmerkung löschen / Werkzeug verlassen bzw. Textauswahl aufheben | Entf / Esc |
 | Formularfeld: nächstes Feld / Eingabe beenden | Tab / Esc |
 

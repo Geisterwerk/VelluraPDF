@@ -89,6 +89,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(PaletteMark));
         if (value != AnnotationTool.Select) SelectAnnotation(null);
         if (value != AnnotationTool.Signature) PendingSignature = null;
+        OnPropertyChanged(nameof(ShowRedactionBar));
         AnnotationStatus = value switch
         {
             AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => "Text mit gedrückter Maustaste überstreichen",
@@ -99,6 +100,7 @@ public sealed partial class MainViewModel
             AnnotationTool.Image => "Klicken (Originalgröße) oder Bereich aufziehen, um ein Bild einzufügen",
             AnnotationTool.Text => "Klicken, um festen Text einzufügen",
             AnnotationTool.Signature => "Klicken, um die Unterschrift zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
+            AnnotationTool.Redact => "Bereich zum Schwärzen aufziehen – Klick auf eine Vormerkung entfernt sie",
             _ => "",
         };
     }

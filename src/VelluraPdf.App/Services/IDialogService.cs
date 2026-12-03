@@ -30,6 +30,8 @@ public interface IDialogService
     Task<SavedSignature?> DrawSignatureAsync();
     /// <summary>Präsentation im Vollbild ab <paramref name="startPage"/>; liefert die zuletzt gezeigte Seite.</summary>
     Task<int> PresentAsync(VelluraPdf.Core.DocumentSession<Avalonia.Media.Imaging.Bitmap> session, int startPage);
+    /// <summary>Ergebnis eines PDF-Vergleichs in einem eigenen Fenster zeigen (kehrt nach dem Schließen zurück).</summary>
+    Task ShowComparisonAsync(VelluraPdf.Core.ComparisonSession comparison);
     /// <summary>Text in die Zwischenablage legen.</summary>
     Task SetClipboardTextAsync(string text);
 }

@@ -161,6 +161,23 @@
         <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Hell/Dunkel umschalten">
           <mi:MaterialIcon Kind="ThemeLightDark" />
         </Button>
+        <Button x:Name="MoreButton" Classes="icon" ToolTip.Tip="Weitere Funktionen">
+          <mi:MaterialIcon Kind="DotsVertical" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="DefaultAppMenuItem" Header="Als Standard-PDF-Programm festlegen …" Command="{Binding MakeDefaultPdfAppCommand}"
+                        IsVisible="{Binding ShowDefaultAppOffer}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="CheckDecagram" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="VelluraPDF ist das Standard-PDF-Programm" IsEnabled="False" IsVisible="{Binding IsDefaultPdfApp}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="CheckDecagram" Foreground="{DynamicResource AccentBrush}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
       </StackPanel>
     </Grid>
 
@@ -391,6 +408,13 @@
                 </ScrollViewer>
               </StackPanel>
             </Border>
+            <Button x:Name="DefaultAppLink" Classes="link" HorizontalAlignment="Center" Command="{Binding MakeDefaultPdfAppCommand}"
+                    IsVisible="{Binding ShowDefaultAppOffer}" ToolTip.Tip="PDF-Dateien per Doppelklick in VelluraPDF öffnen">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="CheckDecagram" Width="14" Height="14" />
+                <TextBlock Text="VelluraPDF als Standard-PDF-Programm festlegen" />
+              </StackPanel>
+            </Button>
            </StackPanel>
           </Grid>
         </Grid>

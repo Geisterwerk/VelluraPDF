@@ -17,6 +17,7 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTextSelection))]
     [NotifyCanExecuteChangedFor(nameof(CopyTextCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MarkSelectionForRedactionCommand))]
     private TextSelection? _selectedText;
 
     public bool HasTextSelection => SelectedText is { Span.IsEmpty: false };

@@ -121,6 +121,32 @@ PDF“ in eine Datei (`WindowsPrinterBackend.PrintToFile`), sofern der Drucker v
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die
 App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate.
 
+**Schwärzen** (`IPdfDocument.Redact`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern mit
+300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
+Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder werden geleert, weil das
+AcroForm die Felder weiter kennt. PDFium schreibt beim Speichern auch **verwaiste Objekte** mit (z. B. gelöschte
+Anmerkungen, das Seitenbild einer früheren Schwärzung derselben Seite). Nach einer Schwärzung läuft das Speichern
+deshalb über `PdfGarbage.Collect`: Die von PDFium geschriebene Datei wird anhand der Querverweistabelle zerlegt, vom
+Trailer aus werden alle erreichbaren Objekte gesucht (Verweise `n g R`, Stream-Daten ausgenommen), und nur diese werden
+mit neuer Tabelle geschrieben. Klappt das Zerlegen nicht, wird nicht gespeichert. Die Tests prüfen den gespeicherten
+Dateiinhalt (inklusive entpackter Streams) auf Reste. Vorgemerkte Bereiche hält das `MainViewModel`; sie gelten nur bis
+zur nächsten Änderung der Seitenanordnung.
+
+**Vergleichen** (`PdfComparer`, Core): `IPdfDocument.GetWords` liefert die Wörter einer Seite mit Rechteck. Seiten
+werden zuerst über ihren Text einander zugeordnet (Myers-Diff über die Seitentexte; Seiten ohne Text über einen groben
+Bild-Hash), sodass eingefügte oder gelöschte Seiten den Rest nicht verschieben. Zwischen zwei gleichen Seiten werden
+entfernte und neue Seiten paarweise Wort für Wort verglichen (wieder Myers, `SequenceDiff`, höchstens 4000 Unterschiede
+je Seite, sonst gilt die ganze Seite als geändert). Seiten ohne Text werden pixelweise in 8-Pixel-Zellen verglichen. Das
+zweite Dokument öffnet die `DocumentSession` nur lesend (`ComparisonSession`), das `CompareWindow` rendert beide Seiten
+selbst und schließt das zweite Dokument wieder.
+
+**Standard-PDF-Programm und eine Instanz:** `WindowsDefaultApp` trägt unter HKCU die ProgID `VelluraPDF.Document`,
+„Öffnen mit“, `Capabilities` und `RegisteredApplications` ein und öffnet `ms-settings:defaultapps?registeredAppUser=…`;
+die Wahl trifft der Benutzer dort (Windows schützt die Zuordnung, Programme dürfen sie nicht selbst setzen). Der Installer
+schreibt dieselben Einträge (HKCU oder HKLM). `SingleInstance` (Core) reicht beim Start mit Dateien die Pfade über eine
+benannte Pipe (nur für den eigenen Benutzer) an eine laufende Instanz weiter, die sie als Tabs öffnet; `--new-window`
+erzwingt ein eigenes Fenster.
+
 Mehrere Dateien zu öffnen erzeugt ein **unbenanntes Dokument** (`DocumentSession.MarkUntitled`): Es basiert
 technisch auf der ersten Datei, gilt aber als neu – „Speichern“ fragt nach einem Ziel, die Quellen bleiben unverändert.
 
@@ -176,7 +202,11 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
-  größer bleiben als nötig (geplant: Kompaktierung beim „Speichern unter“).
+  größer bleiben als nötig. Nur nach dem Schwärzen werden sie entfernt (`PdfGarbage`).
+* Schwärzen wandelt die betroffenen Seiten in Bilder um; Dateiname, Lesezeichen, Dokumenteigenschaften
+  (Titel, Autor) und eingebettete Dateien werden nicht geschwärzt.
+* Der PDF-Vergleich vergleicht Text (Wörter) und bei Seiten ohne Text das Bild – Formatierung, Farben oder
+  geänderte Bilder auf Seiten mit Text erkennt er nicht; Anmerkungen werden nicht verglichen.
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
 * Freitext nutzt die PDF-Standardschrift Helvetica (Zeichensatz WinAnsi, also u. a. alle deutschen und
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.

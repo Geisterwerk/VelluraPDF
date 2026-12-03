@@ -74,6 +74,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     private StreamSource? _source;
     private readonly byte[]? _password; // nur im Speicher, für das Wiederöffnen nach dem Speichern
     private string? _backingTemp; // falls Ersetzen beim Speichern scheiterte
+    private bool _redacted;       // geschwärzt -> beim Speichern verwaiste Objekte entfernen
 
     public string Path { get; private set; }
 
@@ -456,14 +457,24 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
-    private static string WriteTemp(nint doc, string target)
+    private static string WriteTemp(nint doc, string target, bool collectGarbage = false)
     {
         var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
         var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
         try
         {
             using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            lock (Pdfium.Sync) PdfStreamWriter.Save(doc, fs);
+            if (collectGarbage)
+            {
+                // Nach dem Schwärzen: verwaiste Objekte (alte Inhalte) dürfen nicht mit in die Datei.
+                using var ms = new MemoryStream();
+                lock (Pdfium.Sync) PdfStreamWriter.Save(doc, ms);
+                fs.Write(PdfGarbage.Collect(ms.ToArray()));
+            }
+            else
+            {
+                lock (Pdfium.Sync) PdfStreamWriter.Save(doc, fs);
+            }
             fs.Flush(flushToDisk: true);
             return temp;
         }
@@ -520,7 +531,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         lock (Pdfium.Sync)
         {
             ReleaseFormPage(); // laufende Feldeingabe übernehmen
-            var temp = WriteTemp(Doc, target);
+            var temp = WriteTemp(Doc, target, _redacted);
             if (!IsSameFile(target, Path))
             {
                 MoveIntoPlace(temp, target);

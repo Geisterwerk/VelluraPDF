@@ -171,6 +171,39 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     /// <summary>
+    /// Vergleicht das geöffnete Dokument (in seinem aktuellen Stand) mit einer weiteren Datei. Bei Erfolg gehört
+    /// die zurückgegebene <see cref="ComparisonSession"/> dem Aufrufer (Dispose schließt die zweite Datei).
+    /// </summary>
+    public async Task<(OpenResult Result, ComparisonSession? Comparison)> CompareWithAsync(string path, string? password)
+    {
+        if (Document is not { } doc) return (new OpenResult(OpenOutcome.Failed, "Kein Dokument geöffnet."), null);
+        var name = System.IO.Path.GetFileName(path);
+        SetBusy(true, $"Vergleiche mit {name} …");
+        try
+        {
+            var (other, result) = await Worker.Run(WorkPriority.Edit, () =>
+            {
+                var src = _engine.Open(path, password);
+                try
+                {
+                    return (src.Document, PdfComparer.Compare(doc, src.Document));
+                }
+                catch
+                {
+                    src.Document.Dispose();
+                    throw;
+                }
+            });
+            return (new OpenResult(OpenOutcome.Opened), new ComparisonSession(doc, DisplayName, other, name, result));
+        }
+        catch (PdfWrongPasswordException) { return (new OpenResult(OpenOutcome.WrongPassword), null); }
+        catch (PdfPasswordRequiredException) { return (new OpenResult(OpenOutcome.PasswordRequired), null); }
+        catch (PdfException e) { return (new OpenResult(OpenOutcome.Failed, e.Message), null); }
+        catch (Exception e) { return (new OpenResult(OpenOutcome.Failed, $"„{name}“ konnte nicht verglichen werden:\n{e.Message}"), null); }
+        finally { SetBusy(false); }
+    }
+
+    /// <summary>
     /// Schreibt die geplanten Teile als neue PDFs. Liefert null bei Erfolg, sonst eine Fehlermeldung
     /// (bereits geschriebene Teile bleiben erhalten und werden in der Meldung genannt).
     /// </summary>
@@ -298,6 +331,19 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         if (Document is not { } doc) return TextSpan.Empty;
         try { return await Worker.Run(WorkPriority.View, () => page < doc.PageCount ? doc.GetText(page, from, to) : TextSpan.Empty); }
         catch (Exception) { return TextSpan.Empty; }
+    }
+
+    /// <summary>Alle Fundstellen eines Begriffs im ganzen Dokument (z. B. zum Schwärzen).</summary>
+    public async Task<IReadOnlyList<(int Page, IReadOnlyList<PdfRect> Rects)>> SearchAllAsync(string query)
+    {
+        if (Document is not { } doc || string.IsNullOrWhiteSpace(query)) return [];
+        return await Worker.Run(WorkPriority.Search, () =>
+        {
+            var hits = new List<(int, IReadOnlyList<PdfRect>)>();
+            for (int p = 0; p < doc.PageCount; p++)
+                if (doc.Search(p, query) is { Count: > 0 } r) hits.Add((p, r));
+            return (IReadOnlyList<(int, IReadOnlyList<PdfRect>)>)hits;
+        });
     }
 
     /// <summary>Gesamter Text einer Seite samt Zeilenrechtecken.</summary>
