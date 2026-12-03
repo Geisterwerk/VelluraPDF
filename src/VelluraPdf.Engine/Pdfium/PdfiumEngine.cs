@@ -507,10 +507,16 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         lock (Pdfium.Sync)
         {
             ReleaseFormPage(); // laufende Feldeingabe übernehmen
-            // Geänderte Lesezeichen schreibt PdfOutlineWriter (entfernt dabei auch verwaiste Objekte wie nach dem Schwärzen).
-            Func<byte[], byte[]>? transform = _outline is { } outline
-                ? bytes => PdfOutlineWriter.Apply(bytes, outline, Native.FPDF_GetPageCount(Doc))
-                : _redacted ? PdfGarbage.Collect : null;
+            // Geänderte Lesezeichen schreibt PdfOutlineWriter; nach dem Schwärzen bereinigt PdfGarbage die Datei
+            // zuletzt (Tag-Struktur, XFA, Vorschaubilder, verwaiste Objekte).
+            var outline = _outline;
+            int pageCount = Native.FPDF_GetPageCount(Doc);
+            bool redacted = _redacted;
+            Func<byte[], byte[]>? transform = outline is null && !redacted ? null : bytes =>
+            {
+                if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
+                return redacted ? PdfGarbage.Collect(bytes) : bytes;
+            };
             var temp = WriteTemp(Doc, target, transform);
             if (!IsSameFile(target, Path))
             {

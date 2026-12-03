@@ -58,11 +58,14 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     /// <summary>Wert des Felds leeren – im Widget und in übergeordneten Feldern (/Parent), die das Formular weiter kennt.</summary>
+    /// <summary>Wert, Vorgabewert und formatierter Wert (Rich Text) eines Felds.</summary>
+    private static readonly byte[][] ValueKeys = ["V\0"u8.ToArray(), "DV\0"u8.ToArray(), "RV\0"u8.ToArray()];
+
     private static void ClearFieldValue(nint annot)
     {
         fixed (char* empty = "\0")
         {
-            foreach (var key in new[] { "V\0"u8.ToArray(), "Contents\0"u8.ToArray() })
+            foreach (var key in ValueKeys.Append("Contents\0"u8.ToArray()))
                 fixed (byte* k = key) Native.FPDFAnnot_SetStringValue(annot, k, empty);
             for (int mode = 0; mode < 3; mode++) Native.FPDFAnnot_SetAP(annot, mode, null);
             var parentKey = "Parent\0"u8.ToArray();
@@ -74,7 +77,8 @@ internal sealed unsafe partial class PdfiumDocument
                 if (current != 0) Native.FPDFPage_CloseAnnot(current);
                 current = parent;
                 if (current == 0) break;
-                fixed (byte* k = "V\0"u8) Native.FPDFAnnot_SetStringValue(current, k, empty);
+                foreach (var key in ValueKeys)
+                    fixed (byte* k = key) Native.FPDFAnnot_SetStringValue(current, k, empty);
             }
             if (current != 0) Native.FPDFPage_CloseAnnot(current);
         }

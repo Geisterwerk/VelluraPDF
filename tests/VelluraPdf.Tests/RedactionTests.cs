@@ -162,6 +162,62 @@ public sealed class RedactionTests : IDisposable
     }
 
     [Fact]
+    public void Tags_xfa_thumbnails_and_default_values_do_not_keep_redacted_text()
+    {
+        // Getaggtes PDF: Text der Seite steht zusätzlich als /ActualText und /Alt in der Struktur, als XFA-Daten,
+        // im Vorschaubild, in /PieceInfo und als Vorgabe- bzw. Rich-Text-Wert (/DV, /RV) des Felds.
+        string Stream(string dict, string data) => $"<< {dict} /Length {data.Length} >>\nstream\n{data}\nendstream";
+        var src = Build(_tmp.File("getaggt.pdf"),
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm 5 0 R /StructTreeRoot 8 0 R /MarkInfo << /Marked true >> >>",        // 1
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",                                                                          // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 6 0 R"
+                + " /Annots [7 0 R] /StructParents 0 /Thumb 10 0 R /PieceInfo << /Vellura << /Private (PieceGeheim) >> >> >>", // 3
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                                 // 4
+            "<< /Fields [7 0 R] /XFA [(datasets) 9 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 4 0 R >> >> >>",           // 5
+            Stream("", TestPdf.Line("Seite 1 Inhalt", 100)),                                                                      // 6
+            "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Name) /Rect [140 600 440 624] /F 4 /P 3 0 R /DA (/Helv 12 Tf 0 g)"
+                + " /V (WertGeheim) /DV (VorgabeGeheim) /RV (RichGeheim) >>",                                                    // 7
+            "<< /Type /StructTreeRoot /K 11 0 R >>",                                                                              // 8
+            Stream("", "<xfa:datasets><Name>XfaGeheim</Name></xfa:datasets>"),                                                     // 9
+            Stream("/Type /XObject /Subtype /Image /Width 11 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8", "ThumbGeheim"), // 10
+            "<< /Type /StructElem /S /P /P 8 0 R /Pg 3 0 R /K 0 /ActualText (StrukturGeheim) /Alt (AltGeheim) >>");           // 11
+        var output = _tmp.File("getaggt-geschwaerzt.pdf");
+        using (var doc = _engine.Open(src).Document)
+        {
+            doc.Redact(0, [TextLine]);
+            doc.Save(output);
+        }
+
+        var text = Everything(output);
+        foreach (var secret in new[] { "Seite 1 Inhalt", "PieceGeheim", "XfaGeheim", "ThumbGeheim", "StrukturGeheim", "AltGeheim", "WertGeheim", "VorgabeGeheim", "RichGeheim" })
+            Assert.DoesNotContain(secret, text);
+        PdfAssert.ValidXref(output);
+        using var reopened = _engine.Open(output).Document;
+        Assert.Equal(1, reopened.PageCount);
+        Assert.True(Dark(reopened.Render(0, 1), TextLine) > TextLine.Width * TextLine.Height * 0.95);
+    }
+
+    /// <summary>Einfaches PDF aus den angegebenen Objekten (Nummer = Position + 1).</summary>
+    private static string Build(string path, params string[] objects)
+    {
+        var ms = new MemoryStream();
+        void W(string s) => ms.Write(Encoding.Latin1.GetBytes(s));
+        W("%PDF-1.7\n");
+        var offsets = new List<long>();
+        for (int i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(ms.Position);
+            W($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        long xref = ms.Position;
+        W($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) W($"{o:D10} 00000 n \n");
+        W($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        File.WriteAllBytes(path, ms.ToArray());
+        return path;
+    }
+
+    [Fact]
     public void Redact_command_undo_restores_the_original_page()
     {
         using var doc = _engine.Open(TestPdf.Create(_tmp.File("rueck.pdf"), 3)).Document;

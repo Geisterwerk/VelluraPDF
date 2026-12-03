@@ -133,12 +133,15 @@ App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate
 
 **Schwärzen** (`IPdfDocument.Redact`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern mit
 300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
-Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder werden geleert, weil das
-AcroForm die Felder weiter kennt. PDFium schreibt beim Speichern auch **verwaiste Objekte** mit (z. B. gelöschte
+Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder (`/V`, `/DV`, `/RV`, auch in
+übergeordneten Feldern) werden geleert, weil das AcroForm die Felder weiter kennt. PDFium schreibt beim Speichern auch **verwaiste Objekte** mit (z. B. gelöschte
 Anmerkungen, das Seitenbild einer früheren Schwärzung derselben Seite). Nach einer Schwärzung läuft das Speichern
 deshalb über `PdfGarbage.Collect`: Die von PDFium geschriebene Datei wird anhand der Querverweistabelle zerlegt, vom
 Trailer aus werden alle erreichbaren Objekte gesucht (Verweise `n g R`, Stream-Daten ausgenommen), und nur diese werden
-mit neuer Tabelle geschrieben. Klappt das Zerlegen nicht, wird nicht gespeichert. Die Tests prüfen den gespeicherten
+mit neuer Tabelle geschrieben. Vorher entfernt `PdfGarbage` aus dem Katalog `/StructTreeRoot` und `/MarkInfo`
+(`/ActualText`, `/Alt`), aus dem AcroForm `/XFA` und aus allen Seiten `/Thumb`, `/PieceInfo` und `/StructParents` –
+dort kann Text der Seiten ein zweites Mal stehen. Mit geänderten Lesezeichen läuft erst `PdfOutlineWriter`, dann
+`PdfGarbage`. Klappt das Zerlegen nicht, wird nicht gespeichert. Die Tests prüfen den gespeicherten
 Dateiinhalt (inklusive entpackter Streams) auf Reste. Vorgemerkte Bereiche hält das `MainViewModel`; sie gelten nur bis
 zur nächsten Änderung der Seitenanordnung.
 
@@ -297,7 +300,8 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Komprimieren lässt CMYK-, indizierte und 16-Bit-Bilder, Bilder mit Masken oder Decode-Arrays sowie Schriften
   unverändert; Dateien mit solchen Inhalten werden entsprechend weniger kleiner.
 * Schwärzen wandelt die betroffenen Seiten in Bilder um; Dateiname, Lesezeichen, Dokumenteigenschaften
-  (Titel, Autor) und eingebettete Dateien werden nicht geschwärzt.
+  (Titel, Autor, XMP-Metadaten), eingebettete Dateien sowie Feldnamen (`/T`, `/TU`) und Auswahllisten (`/Opt`)
+  werden nicht geschwärzt. Die Tag-Struktur geht beim Speichern für das ganze Dokument verloren.
 * Der PDF-Vergleich vergleicht Text (Wörter) und bei Seiten ohne Text das Bild – Formatierung, Farben oder
   geänderte Bilder auf Seiten mit Text erkennt er nicht; Anmerkungen werden nicht verglichen.
 * Gliederungseinträge, die auf gelöschte Seiten zeigen, verlieren ihr Ziel; Rückgängig beim Löschen der Seite
