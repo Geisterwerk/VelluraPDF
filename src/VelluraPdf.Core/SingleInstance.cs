@@ -13,6 +13,10 @@ public sealed class SingleInstance : IDisposable
     private readonly string _name;
     private readonly Action<IReadOnlyList<string>> _onFiles;
     private readonly CancellationTokenSource _stop = new();
+    private readonly TimeSpan _readTimeout;
+
+    /// <summary>Größte angenommene Nachricht (Pfadliste); längere werden verworfen.</summary>
+    public const int MaxMessageBytes = 1024 * 1024;
 
     /// <summary>Pipe-Name je Benutzer und Anmeldesitzung (Benutzername nur als Hash).</summary>
     public static string DefaultName
@@ -24,10 +28,11 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
-    private SingleInstance(string name, Action<IReadOnlyList<string>> onFiles)
+    private SingleInstance(string name, Action<IReadOnlyList<string>> onFiles, TimeSpan readTimeout)
     {
         _name = name;
         _onFiles = onFiles;
+        _readTimeout = readTimeout;
     }
 
     /// <summary>
@@ -51,10 +56,14 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
-    /// <summary>Auf weitergereichte Dateien warten; <paramref name="onFiles"/> läuft in einem Hintergrund-Thread.</summary>
-    public static SingleInstance Listen(string name, Action<IReadOnlyList<string>> onFiles)
+    /// <summary>
+    /// Auf weitergereichte Dateien warten; <paramref name="onFiles"/> läuft in einem Hintergrund-Thread. Eine
+    /// Verbindung, die nach <paramref name="readTimeout"/> (Standard 5 s) nicht fertig ist, wird verworfen – sonst
+    /// könnte ein hängender Prozess alle weiteren Weitergaben blockieren.
+    /// </summary>
+    public static SingleInstance Listen(string name, Action<IReadOnlyList<string>> onFiles, TimeSpan? readTimeout = null)
     {
-        var instance = new SingleInstance(name, onFiles);
+        var instance = new SingleInstance(name, onFiles, readTimeout ?? TimeSpan.FromSeconds(5));
         _ = Task.Run(instance.Loop);
         return instance;
     }
@@ -68,10 +77,15 @@ public sealed class SingleInstance : IDisposable
                 await using var pipe = new NamedPipeServerStream(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                 await pipe.WaitForConnectionAsync(_stop.Token);
-                using var reader = new StreamReader(pipe, Encoding.UTF8);
-                var text = await reader.ReadToEndAsync(_stop.Token);
+                using var read = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+                read.CancelAfter(_readTimeout);
+                if (await ReadMessageAsync(pipe, read.Token) is not { } text) continue; // zu lang
                 var files = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 if (files.Length > 0) _onFiles(files);
+            }
+            catch (OperationCanceledException) when (!_stop.IsCancellationRequested)
+            {
+                // Verbindung zu langsam: verwerfen und weiter lauschen
             }
             catch (OperationCanceledException)
             {
@@ -83,6 +97,20 @@ public sealed class SingleInstance : IDisposable
                 try { await Task.Delay(500, _stop.Token); } catch (OperationCanceledException) { return; }
             }
         }
+    }
+
+    /// <summary>Nachricht bis zum Verbindungsende lesen; null, wenn sie länger als <see cref="MaxMessageBytes"/> ist.</summary>
+    private static async Task<string?> ReadMessageAsync(Stream pipe, CancellationToken cancel)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[4096];
+        int n;
+        while ((n = await pipe.ReadAsync(chunk, cancel)) > 0)
+        {
+            if (buffer.Length + n > MaxMessageBytes) return null;
+            buffer.Write(chunk, 0, n);
+        }
+        return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
     }
 
     public void Dispose()
