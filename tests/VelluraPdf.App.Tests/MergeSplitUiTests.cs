@@ -30,6 +30,9 @@ internal sealed class FakeDialogs : IDialogService
         Task.FromResult(SavePaths.TryDequeue(out var p) ? p : null);
     public Task ShowErrorAsync(string title, string message) { Errors.Add($"{title}: {message}"); return Task.CompletedTask; }
     public Task<bool> ConfirmAsync(string title, string message, string confirmText) { Confirms.Add(message); return Task.FromResult(ConfirmResult); }
+    public CompressionPreset? CompressionChoice { get; set; } = CompressionPreset.All[CompressionPreset.Default];
+    public int CompressionAsked { get; private set; }
+    public Task<CompressionPreset?> AskCompressionAsync(string fileName) { CompressionAsked++; return Task.FromResult(CompressionChoice); }
     public SaveChoice SaveAnswer { get; set; } = SaveChoice.Discard;
     public List<string> SaveQuestions { get; } = [];
     public Task<SaveChoice> AskSaveChangesAsync(string fileName) { SaveQuestions.Add(fileName); return Task.FromResult(SaveAnswer); }

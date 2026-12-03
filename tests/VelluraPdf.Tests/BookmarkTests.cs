@@ -21,35 +21,6 @@ public sealed class BookmarkTests : IDisposable
     private static string Shape(IReadOnlyList<OutlineItem> items) =>
         string.Join(", ", items.Select(i => $"{i.Title}@{i.PageIndex}" + (i.Children.Count > 0 ? $"({Shape(i.Children)})" : "")));
 
-    /// <summary>
-    /// Prüft die Querverweistabelle streng: Jeder Eintrag zeigt genau auf „n g obj“. PDFium repariert defekte Tabellen
-    /// stillschweigend – andere Programme nicht unbedingt.
-    /// </summary>
-    private static void AssertValidXref(string path)
-    {
-        var bytes = File.ReadAllBytes(path);
-        var text = Encoding.Latin1.GetString(bytes);
-        int sx = text.LastIndexOf("startxref", StringComparison.Ordinal);
-        int xref = int.Parse(Regex.Match(text[(sx + 9)..], @"\d+").Value, CultureInfo.InvariantCulture);
-        Assert.StartsWith("xref", text[xref..]);
-        var lines = text[(xref + 4)..text.IndexOf("trailer", xref, StringComparison.Ordinal)].Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-        int num = 0, checkedObjects = 0;
-        foreach (var line in lines)
-        {
-            var parts = line.Trim().Split(' ');
-            if (parts.Length == 2) { num = int.Parse(parts[0], CultureInfo.InvariantCulture); continue; }
-            if (parts[2] == "n")
-            {
-                int offset = int.Parse(parts[0], CultureInfo.InvariantCulture), gen = int.Parse(parts[1], CultureInfo.InvariantCulture);
-                Assert.Matches($"^{num} {gen} obj", text.Substring(offset, 20));
-                checkedObjects++;
-            }
-            num++;
-        }
-        Assert.True(checkedObjects > 5);
-        Assert.Contains("/Root", text[text.LastIndexOf("trailer", StringComparison.Ordinal)..]);
-    }
-
     [Fact]
     public void Changed_bookmarks_are_saved_as_a_standard_outline_and_old_titles_are_gone()
     {
@@ -65,7 +36,7 @@ public sealed class BookmarkTests : IDisposable
             Assert.Equal("Einleitung@0, Größe & Maße – 📐@3(Unterpunkt@4, Ohne Ziel@-1), Kapitel 1@1", Shape(doc.GetOutline()));
             doc.Save(path);
         }
-        AssertValidXref(path);
+        PdfAssert.ValidXref(path);
         var raw = Encoding.Latin1.GetString(File.ReadAllBytes(path));
         Assert.Contains("/Outlines", raw);
         Assert.DoesNotContain("Kapitel 2", raw);                                  // gelöschtes Lesezeichen ist nicht mehr in der Datei
@@ -90,7 +61,7 @@ public sealed class BookmarkTests : IDisposable
             doc.SetOutline([]);
             doc.Save(path);
         }
-        AssertValidXref(path);
+        PdfAssert.ValidXref(path);
         Assert.DoesNotContain("/Outlines", Encoding.Latin1.GetString(File.ReadAllBytes(path)));
         using var reopened = _engine.Open(path).Document;
         Assert.Empty(reopened.GetOutline());
@@ -127,7 +98,7 @@ public sealed class BookmarkTests : IDisposable
         delete.Undo(doc);
         Assert.Equal("A@1, B@-1, C@0", Shape(doc.GetOutline()));               // eingefügte Seite schiebt nichts weg
         doc.Save(path);
-        AssertValidXref(path);
+        PdfAssert.ValidXref(path);
         using var reopened = _engine.Open(path).Document;
         Assert.Equal("A@1, B@-1, C@0", Shape(reopened.GetOutline()));
     }
@@ -145,7 +116,7 @@ public sealed class BookmarkTests : IDisposable
         cmd.Undo(doc);
         Assert.Equal(original, Shape(doc.GetOutline()));
         doc.Save(path);
-        AssertValidXref(path);
+        PdfAssert.ValidXref(path);
         using (var reopened = _engine.Open(path).Document) Assert.Equal(original, Shape(reopened.GetOutline()));
         cmd.Do(doc);                                                          // Wiederholen
         Assert.Equal("Neu@3", Shape(doc.GetOutline()));
@@ -184,7 +155,7 @@ public sealed class BookmarkTests : IDisposable
             doc.SetOutline([B("Zwei", 1, 20)]);
             doc.Save(path);
         }
-        AssertValidXref(path);
+        PdfAssert.ValidXref(path);
         using var reopened = _engine.Open(path).Document;
         Assert.Equal("Zwei@1", Shape(reopened.GetOutline()));
         Assert.Empty(reopened.Search(0, "Vertraulich"));

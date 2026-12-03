@@ -170,6 +170,9 @@
               <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="CompressMenuItem" Header="PDF komprimieren …" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
+              </MenuItem>
               <Separator />
               <MenuItem x:Name="SettingsMenuItem" Header="Einstellungen …" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>

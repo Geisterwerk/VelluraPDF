@@ -155,6 +155,12 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial nint FPDFPage_New(nint doc, int pageIndex, double width, double height);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetBitmap(nint* pages, int count, nint imageObj, nint bitmap);
     [LibraryImport(Lib)] public static partial int FPDFImageObj_SetMatrix(nint imageObj, double a, double b, double c, double d, double e, double f);
+    public const int FPDF_PAGEOBJ_IMAGE = 3, FPDF_PAGEOBJ_FORM = 5;
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_GetType(nint obj);
+    [LibraryImport(Lib)] public static partial int FPDFPageObj_GetMatrix(nint obj, FS_MATRIX* matrix);
+    [LibraryImport(Lib)] public static partial int FPDFFormObj_CountObjects(nint form);
+    [LibraryImport(Lib)] public static partial nint FPDFFormObj_GetObject(nint form, CULong index);
+    [LibraryImport(Lib)] public static partial CULong FPDFImageObj_GetImageDataRaw(nint imageObj, void* buffer, CULong length);
 
     // ------------------------------------------------------------------ fpdf_formfill.h
     public const int FORMTYPE_NONE = 0;
@@ -225,6 +231,9 @@ internal struct FormFillInfoWithContext
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct FS_RECTF { public float Left, Top, Right, Bottom; }
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct FS_MATRIX { public float A, B, C, D, E, F; }
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct FS_POINTF { public float X, Y; }

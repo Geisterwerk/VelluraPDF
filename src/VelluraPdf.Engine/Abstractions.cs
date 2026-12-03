@@ -22,6 +22,25 @@ public sealed record OutlineItem(string Title, int PageIndex, IReadOnlyList<Outl
             && Nullable.Equals(p.First.Top, p.Second.Top) && SameTree(p.First.Children, p.Second.Children));
 }
 
+/// <summary>
+/// Komprimieren: Bilder mit mehr als <paramref name="Dpi"/> (in ihrer Größe auf der Seite) werden verkleinert, Fotos als
+/// JPEG mit <paramref name="JpegQuality"/> (1–100) gespeichert.
+/// </summary>
+public sealed record CompressionOptions(int Dpi, int JpegQuality);
+
+/// <summary>Ergebnis: neue Datei, Größe der normal gespeicherten Fassung zum Vergleich, Anzahl verkleinerter Bilder/Streams.</summary>
+public sealed record CompressionResult(byte[] Data, long UncompressedSize, int ImagesReduced, int StreamsCompressed);
+
+/// <summary>Bildkodierung für das Komprimieren (in der App über SkiaSharp). Pixel: BGRA, nicht vormultipliziert, deckend.</summary>
+public interface IImageCodec
+{
+    /// <summary>JPEG dekodieren; null, wenn das nicht geht.</summary>
+    RasterImage? DecodeJpeg(byte[] jpeg);
+    RasterImage Resize(RasterImage image, int width, int height);
+    /// <summary>Als JPEG kodieren – in Graustufen (eine Komponente) oder Farbe.</summary>
+    byte[] EncodeJpeg(RasterImage image, int quality, bool grayscale);
+}
+
 /// <summary>BGRA-Rasterbild (vormultipliziert, deckend).</summary>
 public sealed record RasterImage(int Width, int Height, int Stride, byte[] Pixels, double Scale);
 
@@ -137,6 +156,12 @@ public interface IPdfDocument : IDisposable
 
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
+
+    /// <summary>
+    /// Verkleinerte Fassung des aktuellen Stands (inkl. ungespeicherter Änderungen) als Dateiinhalt; das Dokument selbst
+    /// bleibt unverändert. Nicht bei verschlüsselten Dokumenten.
+    /// </summary>
+    CompressionResult CreateCompressedCopy(CompressionOptions options, IImageCodec codec);
 
     // ------------------------------------------------------------------ Formulare (AcroForm)
     /// <summary>Enthält das Dokument ein ausfüllbares Formular?</summary>

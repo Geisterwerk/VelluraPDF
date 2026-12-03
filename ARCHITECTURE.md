@@ -155,6 +155,19 @@ nach dem Speichern erhalten), `DocumentSession` liest die Gliederung nach jeder 
 `MainViewModel` (`MainViewModel.Bookmarks.cs`) wird der Baum direkt bearbeitet und als Ganzes übergeben, damit
 Aufklappzustand und Auswahl bleiben. Verschlüsselte Dokumente: nur lesen (Titel müssten verschlüsselt werden).
 
+**Komprimieren** (`PdfCompressor.cs`): `CreateCompressedCopy` ermittelt zuerst mit PDFium, wie groß jedes Bild auf
+den Seiten dargestellt wird (Seitenobjekte samt Formular-XObjects, Matrizen verkettet; Schlüssel ist ein SHA-256 der
+kodierten Bilddaten, die größte Darstellung zählt). Dann wird der aktuelle Stand in den Speicher geschrieben (geänderte
+Lesezeichen wie beim Speichern) und mit `PdfObjectFile` zerlegt. Bilder werden nur angefasst, wenn ihr Aufbau sicher
+verstanden ist: 8 Bit, RGB oder Graustufen (auch ICC mit N = 1/3), kein `/Decode`, keine Farbschlüssel-Maske, keine
+Soft-Maske, JPEG mit passender Komponentenzahl bzw. Flate (auch mit PNG-Prädiktor) oder unkomprimiert. Liegt die
+Auflösung deutlich über dem Ziel, wird verkleinert; Bilder mit vielen Farben (Fotos) werden JPEG, wenige Farben
+(Grafiken, Bildschirmfotos) bleiben Flate. Ersetzt wird nur, wenn das Ergebnis mindestens 10 % kleiner ist.
+Unkomprimierte übrige Streams (außer Metadaten) werden mit Flate gepackt, beim Schreiben fällt Unerreichbares weg.
+Dekodieren/Kodieren von JPEG und das Verkleinern liefert die App (`IImageCodec`, `SkiaImageCodec` mit SkiaSharp), die
+Engine bleibt ohne Bildbibliothek. Das ViewModel zeigt die Größen, schreibt die neue Datei atomar (nie die geöffnete)
+und öffnet sie in einem neuen Tab.
+
 **Vergleichen** (`PdfComparer`, Core): `IPdfDocument.GetWords` liefert die Wörter einer Seite mit Rechteck. Seiten
 werden zuerst über ihren Text einander zugeordnet (Myers-Diff über die Seitentexte; Seiten ohne Text über einen groben
 Bild-Hash), sodass eingefügte oder gelöschte Seiten den Rest nicht verschieben. Zwischen zwei gleichen Seiten werden
@@ -252,8 +265,10 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
-  größer bleiben als nötig. Nur nach dem Schwärzen und nach geänderten Lesezeichen werden sie entfernt
-  (`PdfObjectFile`).
+  größer bleiben als nötig. Nur nach dem Schwärzen, nach geänderten Lesezeichen und beim Komprimieren werden
+  sie entfernt (`PdfObjectFile`).
+* Komprimieren lässt CMYK-, indizierte und 16-Bit-Bilder, Bilder mit Masken oder Decode-Arrays sowie Schriften
+  unverändert; Dateien mit solchen Inhalten werden entsprechend weniger kleiner.
 * Schwärzen wandelt die betroffenen Seiten in Bilder um; Dateiname, Lesezeichen, Dokumenteigenschaften
   (Titel, Autor) und eingebettete Dateien werden nicht geschwärzt.
 * Der PDF-Vergleich vergleicht Text (Wörter) und bei Seiten ohne Text das Bild – Formatierung, Farben oder

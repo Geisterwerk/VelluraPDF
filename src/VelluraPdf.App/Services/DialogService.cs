@@ -75,6 +75,35 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings) => new SettingsDialog(settings).Window.ShowDialog(owner);
 
+    public async Task<CompressionPreset?> AskCompressionAsync(string fileName)
+    {
+        var choice = CompressionPreset.All[CompressionPreset.Default];
+        var list = new StackPanel { Spacing = 6 };
+        for (int i = 0; i < CompressionPreset.All.Length; i++)
+        {
+            var preset = CompressionPreset.All[i];
+            var radio = new RadioButton
+            {
+                Name = "Preset" + i, GroupName = "Compression", IsChecked = i == CompressionPreset.Default,
+                Content = new StackPanel
+                {
+                    Children =
+                    {
+                        new TextBlock { Text = preset.Name, FontSize = 13.5, FontWeight = FontWeight.SemiBold },
+                        new TextBlock { Text = preset.Description, FontSize = 12.5, Opacity = 0.7, TextWrapping = TextWrapping.Wrap },
+                    },
+                },
+            };
+            radio.IsCheckedChanged += (_, _) => { if (radio.IsChecked == true) choice = preset; };
+            list.Children.Add(radio);
+        }
+        var r = await Show("PDF komprimieren",
+            $"Bilder in „{fileName}“ werden auf die gewählte Auflösung verkleinert, Fotos als JPEG neu gespeichert und "
+            + "Unbenutztes entfernt. Das Ergebnis wird eine neue Datei – das Original bleibt unverändert.",
+            [("Weiter", true, (object?)"ok"), ("Abbrechen", false, null)], list, width: 480);
+        return r is "ok" ? choice : null;
+    }
+
     public async Task<string?> AskTextAsync(string title, string message, string initial, string acceptText)
     {
         var box = new TextBox

@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace VelluraPdf.Tests;
 
@@ -224,5 +226,38 @@ public sealed class TempDir : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(Path, true); } catch { /* egal */ }
+    }
+}
+
+/// <summary>Gemeinsame Prüfungen für geschriebene PDF-Dateien.</summary>
+internal static class PdfAssert
+{
+    /// <summary>
+    /// Prüft die Querverweistabelle streng: Jeder Eintrag zeigt genau auf „n g obj“. PDFium repariert defekte Tabellen
+    /// stillschweigend – andere Programme nicht unbedingt.
+    /// </summary>
+    public static void ValidXref(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var text = Encoding.Latin1.GetString(bytes);
+        int sx = text.LastIndexOf("startxref", StringComparison.Ordinal);
+        int xref = int.Parse(Regex.Match(text[(sx + 9)..], @"\d+").Value, CultureInfo.InvariantCulture);
+        Assert.StartsWith("xref", text[xref..]);
+        var lines = text[(xref + 4)..text.IndexOf("trailer", xref, StringComparison.Ordinal)].Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        int num = 0, checkedObjects = 0;
+        foreach (var line in lines)
+        {
+            var parts = line.Trim().Split(' ');
+            if (parts.Length == 2) { num = int.Parse(parts[0], CultureInfo.InvariantCulture); continue; }
+            if (parts[2] == "n")
+            {
+                int offset = int.Parse(parts[0], CultureInfo.InvariantCulture), gen = int.Parse(parts[1], CultureInfo.InvariantCulture);
+                Assert.Matches($"^{num} {gen} obj", text.Substring(offset, 20));
+                checkedObjects++;
+            }
+            num++;
+        }
+        Assert.True(checkedObjects > 5);
+        Assert.Contains("/Root", text[text.LastIndexOf("trailer", StringComparison.Ordinal)..]);
     }
 }

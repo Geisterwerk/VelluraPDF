@@ -289,6 +289,22 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Komprimieren
+    /// <summary>
+    /// Komprimierte Fassung des aktuellen Stands (mit allen ungespeicherten Änderungen) im Speicher erzeugen.
+    /// Das Dokument selbst bleibt unverändert. Wirft bei Fehlern (z. B. verschlüsselte Dokumente).
+    /// </summary>
+    public async Task<CompressionResult> CompressAsync(CompressionOptions options, IImageCodec codec)
+    {
+        if (Document is not { } doc) throw new InvalidOperationException("Kein Dokument geöffnet.");
+        SetBusy(true, $"Komprimiere {DisplayName} …");
+        try
+        {
+            return await Worker.Run(WorkPriority.Edit, () => doc.CreateCompressedCopy(options, codec));
+        }
+        finally { SetBusy(false); }
+    }
+
     // ------------------------------------------------------------------ Anmerkungen (lesend)
     /// <summary>Anmerkungen der Seiten <paramref name="first"/>..<paramref name="last"/>; null, wenn sich das Dokument inzwischen geändert hat.</summary>
     public async Task<IReadOnlyList<(int Page, Annotation Annotation)>?> GetAnnotationsAsync(int first, int last, WorkPriority priority = WorkPriority.View)

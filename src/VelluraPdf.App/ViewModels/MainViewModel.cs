@@ -368,6 +368,99 @@ public sealed partial class MainViewModel : ObservableObject
         return true;
     }
 
+    // ================================================================== Komprimieren
+    /// <summary>Bild-Codec für das Komprimieren (Tests können einen eigenen setzen).</summary>
+    public static IImageCodec ImageCodec { get; set; } = SkiaImageCodec.Instance;
+
+    [RelayCommand]
+    private async Task Compress()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        if (IsEncrypted)
+        {
+            await Dialogs.ShowErrorAsync("Komprimieren nicht möglich", "Verschlüsselte PDFs lassen sich nicht komprimieren.");
+            return;
+        }
+        var preset = await Dialogs.AskCompressionAsync(Session.DisplayName);
+        if (preset is null) return;
+        await CompressAsync(preset.Options);
+    }
+
+    /// <summary>Komprimierte Kopie erzeugen, Größen zeigen, unter neuem Namen speichern und öffnen (öffentlich für Tests).</summary>
+    public async Task<bool> CompressAsync(CompressionOptions options)
+    {
+        if (!HasDocument || Dialogs is null) return false;
+        await FormKillFocusAsync();
+        CompressionResult result;
+        try
+        {
+            result = await Session.CompressAsync(options, ImageCodec);
+        }
+        catch (Exception e)
+        {
+            await Dialogs.ShowErrorAsync("Komprimieren fehlgeschlagen", e.Message);
+            return false;
+        }
+
+        // Vergleich mit der Datei auf der Platte (falls vorhanden und unverändert), sonst mit dem ungepackten Stand
+        long before = Session.FilePath is { } fp && File.Exists(fp) && !Session.IsDirty ? new FileInfo(fp).Length : result.UncompressedSize;
+        long after = result.Data.Length;
+        if (after >= before * 0.98)
+        {
+            await Dialogs.ShowErrorAsync("Keine Verkleinerung möglich",
+                $"„{Session.DisplayName}“ ist bereits gut komprimiert ({FormatSize(before)}). Mit dieser Einstellung wird die Datei nicht kleiner.");
+            StatusText = "Komprimieren: keine Verkleinerung möglich";
+            return false;
+        }
+        int percent = (int)Math.Round(100.0 * (before - after) / before);
+        var details = result.ImagesReduced switch { 0 => "", 1 => "\n1 Bild wurde verkleinert bzw. neu kodiert.", var n => $"\n{n} Bilder wurden verkleinert bzw. neu kodiert." };
+        if (!await Dialogs.ConfirmAsync("PDF komprimieren",
+                $"{FormatSize(before)} → {FormatSize(after)} (−{percent} %){details}\n\nDie komprimierte Fassung wird als neue Datei gespeichert.",
+                "Speichern unter …"))
+            return false;
+
+        var baseName = Path.GetFileNameWithoutExtension(Session.DisplayName);
+        var path = await Dialogs.PickSaveFileAsync($"{baseName}-komprimiert.pdf", "Komprimierte Fassung speichern");
+        if (path is null) return false;
+        path = Path.GetFullPath(path);
+        if (Session.FilePath is { } open && string.Equals(Path.GetFullPath(open), path, StringComparison.OrdinalIgnoreCase))
+        {
+            await Dialogs.ShowErrorAsync("Ziel nicht möglich", "Die geöffnete Datei kann nicht überschrieben werden. Bitte einen anderen Namen wählen.");
+            return false;
+        }
+        if (Host?.FindOpen(path) is not null)
+        {
+            await Dialogs.ShowErrorAsync("Ziel nicht möglich", $"„{Path.GetFileName(path)}“ ist in einem anderen Tab geöffnet. Bitte einen anderen Namen wählen.");
+            return false;
+        }
+        try
+        {
+            var temp = Path.Combine(Path.GetDirectoryName(path)!, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
+            await File.WriteAllBytesAsync(temp, result.Data);
+            File.Move(temp, path, overwrite: true);
+        }
+        catch (Exception e)
+        {
+            await Dialogs.ShowErrorAsync("Speichern fehlgeschlagen", $"„{Path.GetFileName(path)}“ konnte nicht gespeichert werden:\n{e.Message}");
+            return false;
+        }
+        StatusText = $"Komprimiert gespeichert: {path} ({FormatSize(before)} → {FormatSize(after)})";
+        if (Host is { } host) await host.OpenAsync([path]);
+        return true;
+    }
+
+    /// <summary>Dateigröße lesbar: „812 KB“, „12,4 MB“.</summary>
+    public static string FormatSize(long bytes)
+    {
+        var de = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        return bytes switch
+        {
+            < 1024 => $"{bytes} Bytes",
+            < 1024 * 1024 => string.Format(de, "{0:0} KB", Math.Max(1, bytes / 1024.0)),
+            _ => string.Format(de, "{0:0.0} MB", bytes / (1024.0 * 1024)),
+        };
+    }
+
     /// <summary>true = fortfahren (gespeichert oder verworfen), false = abgebrochen.</summary>
     public async Task<bool> ConfirmDiscardAsync()
     {

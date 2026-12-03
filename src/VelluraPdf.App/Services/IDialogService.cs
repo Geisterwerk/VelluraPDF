@@ -10,6 +10,18 @@ public sealed record SplitDialogOptions(int PageCount, string Ranges, SplitMode 
 /// <summary>Ergebnis des Dialogs „Extrahieren / Teilen“; die Dateien plant anschließend das ViewModel.</summary>
 public sealed record SplitRequest(SplitMode Mode, string Ranges, int EveryN, string Folder, string BaseName);
 
+/// <summary>Voreinstellung im Dialog „PDF komprimieren“.</summary>
+public sealed record CompressionPreset(string Name, string Description, VelluraPdf.Engine.CompressionOptions Options)
+{
+    public static readonly CompressionPreset[] All =
+    [
+        new("Klein", "Bilder mit 100 dpi – zum Mailen und Ansehen am Bildschirm", new(100, 60)),
+        new("Mittel (empfohlen)", "Bilder mit 150 dpi – gut lesbar, auch ausgedruckt", new(150, 75)),
+        new("Hoch", "Bilder mit 220 dpi – für guten Druck", new(220, 85)),
+    ];
+    public const int Default = 1;
+}
+
 /// <summary>Abstraktion für Dialoge, damit das ViewModel ohne Fenster testbar bleibt.</summary>
 public interface IDialogService
 {
@@ -36,6 +48,8 @@ public interface IDialogService
     Task SetClipboardTextAsync(string text);
     /// <summary>Einstellungen zeigen; Änderungen gelten sofort, der Dialog kehrt nach dem Schließen zurück.</summary>
     Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings);
+    /// <summary>Stärke der Komprimierung wählen; null = abgebrochen.</summary>
+    Task<CompressionPreset?> AskCompressionAsync(string fileName);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>

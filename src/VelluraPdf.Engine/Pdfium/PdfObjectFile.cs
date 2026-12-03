@@ -126,7 +126,7 @@ internal sealed partial class PdfObjectFile
         {
             int n = todo.Pop();
             if (!reachable.Add(n)) continue;
-            string? content = bodies.TryGetValue(n, out var b) ? b
+            string? content = bodies.TryGetValue(n, out var b) ? DictPart(b)
                 : _spans.TryGetValue(n, out var span) ? WithoutStreamData(span.Start, span.End) : null;
             if (content is null) continue;
             foreach (var r in References(content)) todo.Push(r);
@@ -163,6 +163,53 @@ internal sealed partial class PdfObjectFile
         ms.Write(Encoding.Latin1.GetBytes(sb.ToString()));
         return ms.ToArray();
     }
+
+    /// <summary>Neue Objekte mit Stream: nur das Wörterbuch nach Verweisen durchsuchen (Binärdaten nicht).</summary>
+    private static string DictPart(string body)
+    {
+        int i = body.IndexOf("stream\r\n", StringComparison.Ordinal);
+        return i < 0 ? body : body[..i];
+    }
+
+    /// <summary>Nummern aller Objekte der Datei.</summary>
+    public IEnumerable<int> Objects => _ordered.Select(o => o.Num);
+
+    /// <summary>Wörterbuch und (noch kodierte) Daten eines Stream-Objekts; false, wenn es keins ist.</summary>
+    public bool TryGetStream(int num, out string dict, out byte[] data)
+    {
+        dict = "";
+        data = [];
+        try
+        {
+            if (Body(num) is not { } body) return false;
+            int start = 0;
+            while (start < body.Length && char.IsWhiteSpace(body[start])) start++;
+            if (!body.AsSpan(start).StartsWith("<<")) return false;
+            int dictEnd = PdfSyntax.SkipValue(body, start);
+            int k = dictEnd;
+            while (k < body.Length && body[k] is ' ' or '\t' or '\r' or '\n') k++;
+            if (!body.AsSpan(k).StartsWith("stream")) return false;
+            k += 6;
+            if (k < body.Length && body[k] == '\r') k++;
+            if (k < body.Length && body[k] == '\n') k++;
+            dict = body[start..dictEnd];
+            var lengthValue = PdfSyntax.ParseDict(dict).FirstOrDefault(e => e.Key == "Length").Value;
+            if (lengthValue is null) return false;
+            if (PdfSyntax.TryReference(lengthValue, out int lenNum, out _)) lengthValue = Body(lenNum);
+            if (!int.TryParse(lengthValue?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int length) || length < 0 || k + length > body.Length) return false;
+            if (body.IndexOf("endstream", k + length, StringComparison.Ordinal) < 0) return false;
+            data = Encoding.Latin1.GetBytes(body, k, length);
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Inhalt eines Stream-Objekts für <see cref="Write"/>.</summary>
+    public static string StreamBody(IEnumerable<(string Key, string Value)> dict, byte[] data) =>
+        PdfSyntax.BuildDict(dict) + "\r\nstream\r\n" + Encoding.Latin1.GetString(data) + "\r\nendstream";
 
     private static void WriteObject(Stream s, int num, int gen, string body) =>
         s.Write(Encoding.Latin1.GetBytes($"{num} {gen} obj\r\n{body}\r\nendobj\r\n"));
