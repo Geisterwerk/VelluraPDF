@@ -400,18 +400,18 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
         await FormKillFocusAsync();
-        var pages = await Session.GetPagesWithoutTextAsync();
+        var pages = await Session.GetPagesToRecognizeAsync();
         if (pages.Count == 0)
         {
             await Dialogs.ShowErrorAsync("Kein Scan gefunden",
-                "Alle Seiten enthalten bereits Text – er lässt sich schon durchsuchen und markieren. Die Texterkennung ist für gescannte Seiten gedacht.");
+                "Keine Seite sieht gescannt aus: Der Text lässt sich schon durchsuchen und markieren. Die Texterkennung ist für gescannte Seiten gedacht.");
             return;
         }
         var which = pages.Count == PageCount
-            ? (PageCount == 1 ? "Die Seite enthält" : $"Alle {PageCount} Seiten enthalten")
-            : pages.Count == 1 ? $"1 von {PageCount} Seiten enthält" : $"{pages.Count} von {PageCount} Seiten enthalten";
+            ? (PageCount == 1 ? "Die Seite ist" : $"Alle {PageCount} Seiten sind")
+            : pages.Count == 1 ? $"1 von {PageCount} Seiten ist" : $"{pages.Count} von {PageCount} Seiten sind";
         if (!await Dialogs.ConfirmAsync("Text erkennen (OCR)",
-                $"{which} noch keinen Text. Der erkannte Text (Sprache: {ocr.LanguageName}) wird unsichtbar über die "
+                $"{which} gescannt und noch nicht durchsuchbar. Der erkannte Text (Sprache: {ocr.LanguageName}) wird unsichtbar über die "
                 + "Seiten gelegt – danach lassen sie sich durchsuchen, und Text kann markiert und kopiert werden. Das Aussehen "
                 + "ändert sich nicht.\n\nDie Erkennung kann Fehler enthalten; Strg+Z macht sie rückgängig.",
                 "Text erkennen"))

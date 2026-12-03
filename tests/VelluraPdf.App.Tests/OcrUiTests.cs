@@ -91,7 +91,7 @@ public sealed class OcrUiTests : IDisposable
 
         Run(vm.RecognizeTextCommand.ExecuteAsync(null));
         Assert.Empty(_dialogs.Errors);
-        Assert.StartsWith("Die Seite enthält noch keinen Text", Assert.Single(_dialogs.Confirms));
+        Assert.StartsWith("Die Seite ist gescannt", Assert.Single(_dialogs.Confirms));
         var doc = vm.Session.Document!;
         var text = doc.GetPageText(0).Text;
         Assert.Contains("Rechnung", text);
@@ -106,6 +106,26 @@ public sealed class OcrUiTests : IDisposable
 
         Run(vm.Session.Undo());
         Assert.True(string.IsNullOrWhiteSpace(vm.Session.Document!.GetPageText(0).Text));
+    }
+
+    [AvaloniaFact]
+    public void Scan_with_some_digital_text_is_recognized_without_duplicating_that_text()
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240) || WindowsOcr.TryCreate() is null)
+            Assert.Skip("Keine Windows-Texterkennung auf diesem Rechner.");
+        MainViewModel.TextRecognizerFactory = WindowsOcr.TryCreate;
+        var vm = OpenScan();
+        // Digitale Kopfzeile auf den Scan (wie ein nachträglich ergänzter Vermerk), gut lesbar
+        Run(vm.Session.Execute(new InsertTextCommand(0, "Vermerk Eingang", new PdfPoint(60, 30), 20, new PdfColor(0, 0, 0), StandardFont.Helvetica)));
+        Assert.Contains("Vermerk", vm.Session.Document!.GetPageText(0).Text);
+
+        Run(vm.RecognizeTextCommand.ExecuteAsync(null));
+        Assert.Empty(_dialogs.Errors);
+        Assert.StartsWith("Die Seite ist gescannt", Assert.Single(_dialogs.Confirms));
+        var text = vm.Session.Document!.GetPageText(0).Text;
+        Assert.Contains("4711", text);
+        Assert.Contains("Freitag", text);
+        Assert.Single(vm.Session.Document!.Search(0, "Vermerk"));      // nicht doppelt
     }
 
     /// <summary>Erkennung ohne Windows: liefert feste Wörter (Pixel).</summary>

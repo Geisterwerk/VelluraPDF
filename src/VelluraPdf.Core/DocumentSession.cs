@@ -306,15 +306,16 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     // ------------------------------------------------------------------ Texterkennung
-    /// <summary>Seiten ohne Text (z. B. Scans) – nur die lohnen die Texterkennung.</summary>
-    public async Task<IReadOnlyList<int>> GetPagesWithoutTextAsync()
+    /// <summary>Gescannte Seiten ohne erkannten Text (<see cref="OcrPlanner.NeedsRecognition"/>).</summary>
+    public async Task<IReadOnlyList<int>> GetPagesToRecognizeAsync()
     {
         if (Document is not { } doc) return [];
-        SetBusy(true, "Suche Seiten ohne Text …");
+        var infos = Pages;
+        SetBusy(true, "Suche gescannte Seiten …");
         try
         {
-            return await Worker.Run(WorkPriority.Edit, () => Enumerable.Range(0, doc.PageCount)
-                .Where(i => string.IsNullOrWhiteSpace(doc.GetPageText(i).Text)).ToList());
+            return await Worker.Run(WorkPriority.Edit, () => Enumerable.Range(0, Math.Min(doc.PageCount, infos.Count))
+                .Where(i => OcrPlanner.NeedsRecognition(infos[i], doc.GetImageAreas(i), doc.GetWords(i))).ToList());
         }
         finally { SetBusy(false); }
     }
@@ -337,13 +338,16 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             {
                 var info = Pages[page];
                 double scale = Math.Min(dpi / 72, ocr.MaxImageDimension / Math.Max(info.Width, info.Height));
-                var image = await Worker.Run(WorkPriority.Edit, () => doc.Render(page, scale));
+                var (image, existing) = await Worker.Run(WorkPriority.Edit, () => (doc.Render(page, scale), doc.GetWords(page)));
                 if (doc != Document) return 0;
                 double sx = info.Width / image.Width, sy = info.Height / image.Height;   // Pixel → Punkte (Anzeige)
                 var found = await Task.Run(() => ocr.Recognize(image), cancel);
-                if (found.Count == 0) continue;
-                words[page] = found.Select(w => w with { Box = new PdfRect(w.Box.X0 * sx, w.Box.Y0 * sy, w.Box.X1 * sx, w.Box.Y1 * sy) }).ToList();
-                total += found.Count;
+                var placed = OcrPlanner.WithoutExisting(
+                    found.Select(w => w with { Box = new PdfRect(w.Box.X0 * sx, w.Box.Y0 * sy, w.Box.X1 * sx, w.Box.Y1 * sy) }).ToList(),
+                    existing);   // schon vorhandenen Text (z. B. digitale Kopfzeile) nicht doppelt anlegen
+                if (placed.Count == 0) continue;
+                words[page] = placed;
+                total += placed.Count;
             }
             finally { SetBusy(false); }
         }

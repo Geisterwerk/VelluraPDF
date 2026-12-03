@@ -148,6 +148,8 @@ public interface IPdfDocument : IDisposable
     TextSpan GetPageText(int pageIndex);
     /// <summary>Wörter der Seite in Lesereihenfolge mit ihren Rechtecken (für den Vergleich zweier PDFs).</summary>
     IReadOnlyList<TextWord> GetWords(int pageIndex);
+    /// <summary>Rechtecke der Bilder auf der Seite (Anzeige-Koordinaten), auch aus Formular-XObjects.</summary>
+    IReadOnlyList<PdfRect> GetImageAreas(int pageIndex);
 
     /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);

@@ -160,8 +160,11 @@ WinRT-ABI an (`RoGetActivationFactory`, Methoden über die vtable, Reihenfolgen 
 CsWinRT-Projektion, damit die App weiter `net9.0` bleibt und kein Paket dazukommt. Die Pixel gehen als IBuffer
 (`CryptographicBuffer.CreateFromByteArray`) in ein `SoftwareBitmap`, `RecognizeAsync` wird durch Abfragen von
 `IAsyncInfo.Status` abgewartet; alles läuft in einem MTA-Thread. Erkennungssprache: die des Benutzerprofils.
-`DocumentSession.RecognizeTextAsync` rendert jede Seite ohne Text (300 dpi, höchstens `MaxImageDimension`), lässt
-sie erkennen und rechnet die Wortrechtecke in Anzeige-Koordinaten um. `IPdfDocument.InsertInvisibleText` legt je
+`OcrPlanner` wählt die Seiten: ohne Text, oder Bilder (`IPdfDocument.GetImageAreas`, auch in Formular-XObjects)
+bedecken mindestens 30 % der Seite und Wörter liegen auf weniger als 5 % der Bildfläche – so werden Scans mit
+digitaler Kopfzeile oder Stempel erkannt, schon erkannte Scans und normale Seiten nicht. `DocumentSession.RecognizeTextAsync`
+rendert die Seiten (300 dpi, höchstens `MaxImageDimension`), lässt sie erkennen, rechnet die Wortrechtecke in
+Anzeige-Koordinaten um und verwirft Wörter, die schon als Text an derselben Stelle stehen (keine doppelten Treffer). `IPdfDocument.InsertInvisibleText` legt je
 Wort ein Textobjekt (Helvetica, Darstellungsmodus 3 = unsichtbar) auf die Seite, auf die Wortbreite gestreckt, mit
 Leerzeichen dahinter, damit Suche und Kopieren Wörter trennen; Zeichen außerhalb der Standardschrift werden ersetzt.
 `RecognizeTextCommand` fasst alle Seiten zu einem Rückgängig-Schritt zusammen. Die Engine kennt nur
@@ -284,7 +287,7 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
   Programmen verschieben oder entfernen und belegen nicht, wer unterschrieben hat.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten haben erst nach der Texterkennung (nur Windows) auswählbaren Text.
-* Texterkennung: nur Seiten ganz ohne Text werden erkannt; schräg eingescannte Seiten, Handschrift und kleine
+* Texterkennung: Seiten, deren Bilder schon zu einem guten Teil mit Text belegt sind, gelten als erkannt; schräg eingescannte Seiten, Handschrift und kleine
   Schrift werden schlechter erkannt. Zeichen außerhalb von Latin-1 (z. B. kyrillisch) werden durch „?“ ersetzt.
   Ein laufender Durchgang lässt sich nicht abbrechen.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
