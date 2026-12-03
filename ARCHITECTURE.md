@@ -203,8 +203,15 @@ und dort dieselbe Suche mit Sprung zur Seite startet. Eine neue Suche macht lauf
 **Sitzung:** Beim Schließen des Fensters merkt `SessionStore` (Core) die Pfade der offenen Tabs in Reihenfolge und den
 aktiven Tab in `%APPDATA%/VelluraPDF/session.json` – nie Passwörter oder Inhalte. Startet VelluraPDF ohne Dateien,
 öffnet `TabsViewModel.RestoreSessionAsync` sie wieder; die Leseposition kommt aus `RecentFiles`. Nicht mehr vorhandene
-und verschlüsselte Dateien werden übersprungen (sonst käme beim Start eine Passwortabfrage). Der Schalter im Menü ⋮
-wird in derselben Datei gespeichert.
+und verschlüsselte Dateien werden übersprungen (sonst käme beim Start eine Passwortabfrage). Der Schalter in den
+Einstellungen wird in derselben Datei gespeichert.
+
+**Einstellungen:** `SettingsStore` (Core) hält `AppSettings` (Erscheinungsbild, Zoom beim Öffnen, Stempel mit Datum)
+in `settings.json` neben `recent.json`; Enums als Text, unbekannte Werte und beschädigte Dateien fallen auf die
+Standardwerte zurück. `MainViewModel.Settings` ist für alle Tabs gemeinsam (in Tests ein Speicher ohne Datei). Der
+Dialog (`SettingsDialog`, im Code gebaut wie die übrigen Dialoge) arbeitet auf einem `SettingsViewModel`, das jede
+Änderung sofort übernimmt; Werte, die schon eine Ablage haben (Sitzung, zuletzt geöffnet, Unterschriften), bleiben
+dort. „Standard-PDF-Programm festlegen“ schließt den Dialog und läuft danach wie auf der Startseite.
 
 **Zuletzt geöffnet:** `RecentFiles` (Core) merkt sich bis zu 12 Pfade samt zuletzt angezeigter Seite in
 `%APPDATA%/VelluraPDF/recent.json` (Linux: `~/.config/VelluraPDF/recent.json`). Die Datei bleibt lokal, wird

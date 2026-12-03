@@ -73,6 +73,13 @@ public sealed class SignatureStore
         if (_items.RemoveAll(s => s.Id == id) > 0) Save();
     }
 
+    public void Clear()
+    {
+        if (_items.Count == 0) return;
+        _items.Clear();
+        Save();
+    }
+
     private static List<SavedSignature> Load(string path)
     {
         try

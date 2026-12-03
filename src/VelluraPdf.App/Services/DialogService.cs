@@ -73,6 +73,8 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task<SplitRequest?> ShowSplitDialogAsync(SplitDialogOptions options) => new SplitDialog(options).ShowAsync(owner);
 
+    public Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings) => new SettingsDialog(settings).Window.ShowDialog(owner);
+
     public async Task<string?> AskTextAsync(string title, string message, string initial, string acceptText)
     {
         var box = new TextBox

@@ -94,6 +94,14 @@ public sealed partial class MainViewModel
         RefreshSignaturesEverywhere();
     }
 
+    /// <summary>Alle gespeicherten Unterschriften entfernen (Einstellungen).</summary>
+    public void DeleteAllSignatures()
+    {
+        _signatures?.Clear();
+        if (PendingSignature is not null) Tool = AnnotationTool.Select;
+        RefreshSignaturesEverywhere();
+    }
+
     private void BeginPlacingSignature(SavedSignature signature)
     {
         if (!HasDocument || !CanEdit) return;

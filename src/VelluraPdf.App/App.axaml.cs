@@ -34,6 +34,8 @@ public partial class App : Application
             }));
             desktop.Exit += (_, _) => { instance.Dispose(); window.Tabs.DisposeAll(); };
             var args = desktop.Args ?? [];
+            MainViewModel.Settings = new SettingsStore(SettingsStore.DefaultPath);
+            MainViewModel.ApplyTheme(MainViewModel.Settings.Current.Theme);
             if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
             if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
             var files = args.Where(a => !a.StartsWith("--")).ToList();

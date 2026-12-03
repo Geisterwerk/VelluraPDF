@@ -25,6 +25,7 @@
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
+    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
     <KeyBinding Gesture="F3" Command="{Binding NextHitCommand}" />
     <KeyBinding Gesture="Shift+F3" Command="{Binding PreviousHitCommand}" />
     <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
@@ -168,10 +169,9 @@
               <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
               </MenuItem>
-              <!-- Häkchen als Symbol statt ToggleType: so steht es in derselben Spalte wie die anderen Symbole -->
-              <MenuItem x:Name="RestoreSessionMenuItem" Header="Beim Start letzte Tabs wieder öffnen"
-                        Command="{Binding ToggleRestoreSessionOnStartCommand}" IsVisible="{Binding CanRestoreSession}">
-                <MenuItem.Icon><mi:MaterialIcon x:Name="RestoreSessionCheck" Kind="Check" IsVisible="{Binding RestoreSessionOnStart}" /></MenuItem.Icon>
+              <Separator />
+              <MenuItem x:Name="SettingsMenuItem" Header="Einstellungen …" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
+                <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
               </MenuItem>
             </MenuFlyout>
           </Button.Flyout>

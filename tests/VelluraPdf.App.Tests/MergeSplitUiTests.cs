@@ -60,6 +60,14 @@ internal sealed class FakeDialogs : IDialogService
     }
     public List<string> Clipboard { get; } = [];
     public Task SetClipboardTextAsync(string text) { Clipboard.Add(text); return Task.CompletedTask; }
+    public List<SettingsViewModel> SettingsShown { get; } = [];
+    /// <summary>Was „im Dialog“ passiert; die Aufgabe endet, wenn er schließt.</summary>
+    public Func<SettingsViewModel, Task>? OnSettings { get; set; }
+    public Task ShowSettingsAsync(SettingsViewModel settings)
+    {
+        SettingsShown.Add(settings);
+        return OnSettings?.Invoke(settings) ?? Task.CompletedTask;
+    }
 }
 
 public sealed class MergeSplitUiTests : IDisposable

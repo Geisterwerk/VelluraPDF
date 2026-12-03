@@ -181,45 +181,41 @@ public sealed class TabOrderSessionTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Menu_item_switches_restoring_off_and_on()
+    public void Settings_dialog_switches_restoring_off_and_on_for_all_tabs()
     {
         var storePath = _tmp.File("store/session.json");
         var (tabs, window) = NewWindow(new SessionStore(storePath));
         var more = window.FindControl<Button>("MoreButton")!;
-        var item = window.FindControl<MenuItem>("RestoreSessionMenuItem")!;
-        bool Checked() => ((Control)item.Icon!).IsVisible;   // Häkchen steht in der Symbolspalte
-        void ClickItem()
-        {
-            more.Flyout!.ShowAt(more);
-            Pump(50);
-            item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
-            Pump(50);
-        }
-
+        var item = window.FindControl<MenuItem>("SettingsMenuItem")!;
         more.Flyout!.ShowAt(more);                           // Menüeinträge bekommen ihren DataContext erst beim Öffnen
         Pump(50);
-        Assert.True(item.IsVisible);
-        Assert.True(Checked());
-        // Häkchen steht genau unter dem Symbol des Vergleichs-Eintrags
-        var compareIcon = (Control)window.FindControl<MenuItem>("CompareMenuItem")!.Icon!;
-        var checkIcon = (Control)item.Icon!;
-        var root = (Visual)TopLevel.GetTopLevel(checkIcon)!;
-        Assert.Equal(compareIcon.TranslatePoint(default, root)!.Value.X, checkIcon.TranslatePoint(default, root)!.Value.X, 0.5);
-        // Standard-PDF-Programm steht nur auf der Startseite, nicht im Menü ⋮
+        // Standard-PDF-Programm und der Tab-Schalter stehen nicht (mehr) im Menü ⋮, sondern in den Einstellungen
         var menu = (MenuFlyout)more.Flyout;
         Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Standard") == true);
-        ClickItem();
-        Assert.False(Checked());
+        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Tabs") == true);
+        item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Pump(50);
+        var settings = Assert.Single(_dialogs.SettingsShown);
+
+        // Im echten Dialog: Kästchen abwählen
+        var dialog = new VelluraPdf.App.Services.SettingsDialog(settings);
+        dialog.Window.Show(window);
+        Pump(100);
+        var box = dialog.Window.Named<CheckBox>("RestoreSessionBox")!;
+        Assert.True(box.IsChecked);
+        box.IsChecked = false;
+        Pump(50);
         Assert.False(new SessionStore(storePath).Enabled);   // auch nach einem Neustart aus
-        ClickItem();
-        Assert.True(Checked());
-        Assert.True(new SessionStore(storePath).Enabled);
+        dialog.Window.Close();
 
         // Der Schalter gilt für alle Tabs
-        ClickItem();
         tabs.NewTab();
         Pump(50);
-        Assert.False(Checked());
+        Assert.False(tabs.Current!.RestoreSessionOnStart);
+        Assert.True(new VelluraPdf.App.Services.SettingsDialog(new SettingsViewModel(tabs.Current)).Window
+            .Named<CheckBox>("RestoreSessionBox")!.IsChecked is false);
+        tabs.Current.RestoreSessionOnStart = true;
+        Assert.True(new SessionStore(storePath).Enabled);
     }
 }
 

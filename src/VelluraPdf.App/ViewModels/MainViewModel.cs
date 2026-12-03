@@ -51,8 +51,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>Menüeintrag „Beim Start letzte Tabs wieder öffnen“: ein Klick schaltet um.</summary>
-    [RelayCommand] private void ToggleRestoreSessionOnStart() => RestoreSessionOnStart = !RestoreSessionOnStart;
+    /// <summary>Einstellungen der App (gilt für alle Tabs); die App setzt beim Start die gespeicherte Ablage.</summary>
+    public static SettingsStore Settings { get; set; } = new();
 
     public ObservableCollection<ThumbnailItem> Thumbnails { get; } = [];
     public ObservableCollection<OutlineNode> Outline { get; } = [];
@@ -533,11 +533,34 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void GoToPage(int index) => Viewport?.GoToPage(index);
 
+    /// <summary>Knopf Hell/Dunkel: umschalten und als feste Wahl merken.</summary>
     [RelayCommand]
     private void ToggleTheme()
     {
-        var app = Application.Current!;
-        app.RequestedThemeVariant = app.ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+        var theme = Application.Current?.ActualThemeVariant == ThemeVariant.Dark ? ThemeChoice.Light : ThemeChoice.Dark;
+        Settings.Update(s => s with { Theme = theme });
+        ApplyTheme(theme);
+    }
+
+    public static void ApplyTheme(ThemeChoice theme)
+    {
+        if (Application.Current is not { } app) return;
+        app.RequestedThemeVariant = theme switch
+        {
+            ThemeChoice.Light => ThemeVariant.Light,
+            ThemeChoice.Dark => ThemeVariant.Dark,
+            _ => ThemeVariant.Default,
+        };
+    }
+
+    /// <summary>Einstellungen-Dialog (Menü ⋮, Strg+,).</summary>
+    [RelayCommand]
+    private async Task OpenSettings()
+    {
+        if (Dialogs is null) return;
+        var settings = new SettingsViewModel(this);
+        await Dialogs.ShowSettingsAsync(settings);
+        if (settings.MakeDefaultRequested) await MakeDefaultPdfApp();
     }
 
     // ================================================================== Suche
@@ -733,7 +756,12 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentPage = 0;
         PageInput = "1";
         Viewport?.ResetDocument();
-        Viewport?.SetFit(FitMode.Width);
+        switch (Settings.Current.OpenZoom)
+        {
+            case OpenZoom.WholePage: Viewport?.SetFit(FitMode.Page); break;
+            case OpenZoom.ActualSize: Viewport?.SetZoom(1); break;
+            default: Viewport?.SetFit(FitMode.Width); break;
+        }
         StatusText = $"{Session.DisplayName} geöffnet";
     }
 

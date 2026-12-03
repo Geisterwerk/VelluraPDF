@@ -37,17 +37,17 @@ public sealed partial class MainViewModel
         new("KOPIE", StampBlue, date: false),
     ];
 
-    /// <summary>Heutiges Datum an Stempel anhängen (gilt für alle Tabs).</summary>
-    private static bool s_stampWithDate = true;
-
+    /// <summary>Heutiges Datum an Stempel anhängen (gilt für alle Tabs, wird in den Einstellungen gemerkt).</summary>
     public bool StampWithDate
     {
-        get => s_stampWithDate;
+        get => Settings.Current.StampWithDate;
         set
         {
-            if (s_stampWithDate == value) return;
-            s_stampWithDate = value;
+            if (StampWithDate == value) return;
+            Settings.Update(s => s with { StampWithDate = value });
             OnPropertyChanged();
+            foreach (var tab in Host?.Items ?? [])
+                if (tab != this) tab.OnPropertyChanged(nameof(StampWithDate));
         }
     }
 

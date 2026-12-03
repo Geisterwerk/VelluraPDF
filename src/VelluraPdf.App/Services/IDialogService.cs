@@ -34,6 +34,8 @@ public interface IDialogService
     Task ShowComparisonAsync(VelluraPdf.Core.ComparisonSession comparison);
     /// <summary>Text in die Zwischenablage legen.</summary>
     Task SetClipboardTextAsync(string text);
+    /// <summary>Einstellungen zeigen; Änderungen gelten sofort, der Dialog kehrt nach dem Schließen zurück.</summary>
+    Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings);
 }
 
 /// <summary>Anzeigeflächen-Steuerung, implementiert von der DocumentView.</summary>
