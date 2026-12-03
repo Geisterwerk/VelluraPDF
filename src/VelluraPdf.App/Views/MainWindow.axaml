@@ -171,14 +171,6 @@
               <MenuItem x:Name="RestoreSessionMenuItem" Header="Beim Start letzte Tabs wieder öffnen" ToggleType="CheckBox"
                         Command="{Binding ToggleRestoreSessionOnStartCommand}"
                         IsChecked="{Binding RestoreSessionOnStart, Mode=OneWay}" IsVisible="{Binding CanRestoreSession}" />
-              <Separator IsVisible="{Binding CanRestoreSession}" />
-              <MenuItem x:Name="DefaultAppMenuItem" Header="Als Standard-PDF-Programm festlegen …" Command="{Binding MakeDefaultPdfAppCommand}"
-                        IsVisible="{Binding ShowDefaultAppOffer}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="CheckDecagram" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="VelluraPDF ist das Standard-PDF-Programm" IsEnabled="False" IsVisible="{Binding IsDefaultPdfApp}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="CheckDecagram" Foreground="{DynamicResource AccentBrush}" /></MenuItem.Icon>
-              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
         </Button>

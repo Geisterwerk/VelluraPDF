@@ -199,6 +199,9 @@ public sealed class TabOrderSessionTests : IDisposable
         Pump(50);
         Assert.True(item.IsVisible);
         Assert.True(item.IsChecked);
+        // Standard-PDF-Programm steht nur auf der Startseite, nicht im Menü ⋮
+        var menu = (MenuFlyout)more.Flyout;
+        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Standard") == true);
         ClickItem();
         Assert.False(item.IsChecked);
         Assert.False(new SessionStore(storePath).Enabled);   // auch nach einem Neustart aus
