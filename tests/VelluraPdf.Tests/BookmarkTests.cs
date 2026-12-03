@@ -96,11 +96,37 @@ public sealed class BookmarkTests : IDisposable
         delete.Do(doc);                                                        // Seite von B gelöscht: B ohne Ziel
         Assert.Equal("A@1, B@-1, C@0", Shape(doc.GetOutline()));
         delete.Undo(doc);
-        Assert.Equal("A@1, B@-1, C@0", Shape(doc.GetOutline()));               // eingefügte Seite schiebt nichts weg
+        Assert.Equal("A@1, B@3, C@0", Shape(doc.GetOutline()));                // Rückgängig bringt das Ziel zurück
+        delete.Do(doc);
+        Assert.Equal("A@1, B@-1, C@0", Shape(doc.GetOutline()));
         doc.Save(path);
         PdfAssert.ValidXref(path);
         using var reopened = _engine.Open(path).Document;
         Assert.Equal("A@1, B@-1, C@0", Shape(reopened.GetOutline()));
+    }
+
+    [Fact]
+    public void Undoing_delete_or_redaction_restores_bookmarks_from_the_file()
+    {
+        // Lesezeichen der Datei (nicht geändert): Kapitel 1@0(Abschnitt@1), Kapitel 2@2
+        var path = TestPdf.Create(_tmp.File("a.pdf"), pages: 5);
+        using var doc = _engine.Open(path).Document;
+        var original = Shape(doc.GetOutline());
+
+        var delete = new DeletePagesCommand([1]);
+        delete.Do(doc);
+        Assert.Contains("Abschnitt@-1", Shape(doc.GetOutline()));
+        delete.Undo(doc);
+        Assert.Equal(original, Shape(doc.GetOutline()));
+
+        var redact = new RedactCommand(new Dictionary<int, IReadOnlyList<PdfRect>> { [0] = [new PdfRect(60, 82, 330, 106)], [2] = [new PdfRect(10, 10, 20, 20)] });
+        redact.Do(doc);
+        redact.Undo(doc);
+        Assert.Equal(original, Shape(doc.GetOutline()));
+
+        doc.Save(path);
+        using var reopened = _engine.Open(path).Document;
+        Assert.Equal(original, Shape(reopened.GetOutline()));
     }
 
     [Fact]

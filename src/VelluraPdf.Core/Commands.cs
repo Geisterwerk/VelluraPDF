@@ -24,16 +24,32 @@ public sealed class RotatePagesCommand(IReadOnlyList<int> pages, int delta) : IE
     public void Undo(IPdfDocument doc) => doc.RotatePages(_pages, -delta);
 }
 
+/// <summary>
+/// Lesezeichen über ein Löschen und Wiedereinfügen von Seiten retten: Die wiederhergestellten Seiten sind neue Objekte,
+/// Lesezeichen auf die alten zeigen danach ins Leere. Rückgängig setzt deshalb den Stand von vorher wieder.
+/// </summary>
+internal static class OutlineKeeper
+{
+    public static void Restore(IPdfDocument doc, IReadOnlyList<OutlineItem>? before)
+    {
+        if (before is null || OutlineItem.SameTree(doc.GetOutline(), before)) return;
+        try { doc.SetOutline(before); }
+        catch (PdfEditException) { /* z. B. verschlüsselt: Lesezeichen lassen sich nicht ändern */ }
+    }
+}
+
 public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
 {
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
     private IPageSnapshot? _snapshot;
+    private IReadOnlyList<OutlineItem>? _outline;
     public string Label => _pages.Length == 1 ? "Seite löschen" : $"{_pages.Length} Seiten löschen";
     public bool KeepsPageOrder => false;
 
     public void Do(IPdfDocument doc)
     {
         _snapshot = doc.SnapshotPages(_pages);
+        _outline = doc.GetOutline();
         doc.DeletePages(_pages);
     }
 
@@ -41,6 +57,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     {
         // Aufsteigend an den Originalpositionen einfügen stellt die Reihenfolge exakt wieder her.
         for (int k = 0; k < _pages.Length; k++) doc.InsertFromSnapshot(_snapshot!, k, _pages[k]);
+        OutlineKeeper.Restore(doc, _outline);
     }
 }
 
@@ -74,6 +91,7 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
 {
     private readonly int[] _pages = areas.Where(kv => kv.Value.Count > 0).Select(kv => kv.Key).Order().ToArray();
     private IPageSnapshot? _snapshot;
+    private IReadOnlyList<OutlineItem>? _outline;
     public IReadOnlyList<int> Pages => _pages;
     public int AreaCount => areas.Values.Sum(a => a.Count);
     public string Label => AreaCount == 1 ? "Bereich schwärzen" : $"{AreaCount} Bereiche schwärzen";
@@ -82,6 +100,7 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
     {
         if (_pages.Length == 0) return;
         _snapshot = doc.SnapshotPages(_pages);
+        _outline = doc.GetOutline();
         foreach (int p in _pages) doc.Redact(p, areas[p]);
     }
 
@@ -95,6 +114,7 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
             doc.InsertFromSnapshot(_snapshot, k, _pages[k]);
             doc.DeletePages([_pages[k] + 1]);
         }
+        OutlineKeeper.Restore(doc, _outline);
     }
 }
 

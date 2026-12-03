@@ -313,8 +313,8 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
   werden nicht geschwärzt. Die Tag-Struktur geht beim Speichern für das ganze Dokument verloren.
 * Der PDF-Vergleich vergleicht Text (Wörter) und bei Seiten ohne Text das Bild – Formatierung, Farben oder
   geänderte Bilder auf Seiten mit Text erkennt er nicht; Anmerkungen werden nicht verglichen.
-* Gliederungseinträge, die auf gelöschte Seiten zeigen, verlieren ihr Ziel; Rückgängig beim Löschen der Seite
-  bringt es nicht zurück. Beim Bearbeiten der Lesezeichen werden Ziele als Seite + Position gespeichert: Andere
+* Gliederungseinträge, die auf gelöschte Seiten zeigen, verlieren ihr Ziel; Rückgängig (Löschen oder Schwärzen)
+  setzt die Lesezeichen von vorher wieder – dabei werden sie wie beim Bearbeiten neu geschrieben. Beim Bearbeiten der Lesezeichen werden Ziele als Seite + Position gespeichert: Andere
   Zieltypen (z. B. „Breite anpassen“, Web-Links in der Gliederung) und der Aufklappzustand gehen dabei verloren.
 * Freitext nutzt die PDF-Standardschrift Helvetica (Zeichensatz WinAnsi, also u. a. alle deutschen und
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
