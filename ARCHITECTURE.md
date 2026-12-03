@@ -9,7 +9,11 @@
 | UI | Avalonia 12 + Fluent-Theme, MVVM (CommunityToolkit.Mvvm) | Natives, eigenständig gezeichnetes UI ohne Web-Technik; modernes Design inkl. Dark Mode |
 | PDF-Engine | PDFium (Google, BSD-3) über eigene schlanke P/Invoke-Bindings | Sehr schnelles Rendering, Reparatur defekter Dateien, Verschlüsselung, Seitenbearbeitung; MIT-kompatibel |
 
-Alle Abhängigkeiten sind MIT-kompatibel (siehe `THIRD-PARTY-NOTICES.md`).
+Alle Abhängigkeiten stehen unter freizügigen Lizenzen, die eine Weitergabe unter MIT erlauben (siehe
+`THIRD-PARTY-NOTICES.md`); die vollständigen Lizenztexte liegen in `licenses/` und werden zusammen mit `LICENSE` und
+`THIRD-PARTY-NOTICES.md` beim Bauen neben das Programm kopiert. Die Texte zu PDFium stammen aus den Releases von
+pdfium-binaries, die der nativen SkiaSharp-Bibliotheken und der .NET-Laufzeit aus den jeweiligen NuGet-Paketen – bei
+einem Versionswechsel dieser Pakete bitte mit aktualisieren.
 
 ## Projekte und Schichten
 

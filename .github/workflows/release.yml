@@ -71,7 +71,7 @@ jobs:
           cp -R publish/linux-x64 "staging/$name/app"
           cp build/linux/vellurapdf.desktop build/linux/install.sh "staging/$name/"
           cp src/VelluraPdf.App/Assets/vellura.png "staging/$name/vellurapdf.png"
-          cp LICENSE THIRD-PARTY-NOTICES.md "staging/$name/"
+          cp -R LICENSE THIRD-PARTY-NOTICES.md licenses "staging/$name/"
           chmod +x "staging/$name/install.sh" "staging/$name/app/VelluraPDF"
           tar -C staging -czf "artifacts/$name.tar.gz" "$name"
 
@@ -83,6 +83,8 @@ jobs:
           cp -R publish/${{ matrix.rid }}/. "$app/Contents/MacOS/"
           sed "s/__VERSION__/${VERSION%%-*}/g" build/macos/Info.plist > "$app/Contents/Info.plist"
           cp src/VelluraPdf.App/Assets/vellura.icns "$app/Contents/Resources/"
+          # Lizenzhinweise gehören zu den Ressourcen; Contents/MacOS ist für Programmcode gedacht
+          mv "$app/Contents/MacOS/LICENSE" "$app/Contents/MacOS/THIRD-PARTY-NOTICES.md" "$app/Contents/MacOS/licenses" "$app/Contents/Resources/"
           chmod +x "$app/Contents/MacOS/VelluraPDF"
           # Ad-hoc-Signatur des ganzen Bundles (Apple Silicon startet nur signierte Programme); nicht notarisiert.
           # rcodesign (MPL-2.0) signiert auf Linux; Version und Prüfsumme sind fest vorgegeben.

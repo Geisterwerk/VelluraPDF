@@ -134,4 +134,4 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Lizenz
 
-[MIT](LICENSE). Verwendete Drittkomponenten und deren Lizenzen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). Verwendete Drittkomponenten und deren Lizenzen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), die vollständigen Lizenztexte stehen in [licenses](licenses). Alle drei liegen auch jedem Download bei.
