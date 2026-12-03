@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using VelluraPdf.App;
 using VelluraPdf.App.ViewModels;
 using VelluraPdf.App.Views;
@@ -97,6 +98,18 @@ public sealed class UiTests : IDisposable
     {
         Settle();
         Assert.False(_vm.HasDocument);
+        // Alle Texte der Karte liegen innerhalb des gestrichelten Rahmens (12 px Rand) – nichts läuft hinaus
+        var zone = _window.FindControl<Border>("DropZone")!;
+        var inner = new Rect(12, 12, zone.Bounds.Width - 24, zone.Bounds.Height - 24);
+        var texts = zone.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
+        Assert.True(texts.Count >= 5);
+        foreach (var t in texts)
+        {
+            var r = new Rect(t.TranslatePoint(default, zone)!.Value, t.Bounds.Size);
+            Assert.True(inner.Contains(r), $"„{t.Text}“ ragt aus der Karte: {r} statt innerhalb {inner}");
+            t.Measure(Size.Infinity);                       // ungekürzte Breite (ohne Umbruch) passt oder bricht um
+            Assert.True(t.TextWrapping != TextWrapping.NoWrap || t.DesiredSize.Width <= inner.Width, $"„{t.Text}“ ist zu breit");
+        }
         Snapshot("01-start");
     }
 
