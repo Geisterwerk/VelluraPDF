@@ -58,6 +58,14 @@ public sealed class RenderPlaceholderTests : IDisposable
         Assert.NotSame(before, after);
         Assert.Same(after, _session.Render.GetBestAvailable(0));
 
+        // Gleich große Seiten verschoben: Platzhalter zeigten sonst die falsche Seite.
+        await RenderAsync(1, 1);
+        await _session.Execute(new MovePageCommand(1, 0));
+        Assert.False(_session.LayoutUnchanged);
+        Assert.Null(_session.Render.GetBestAvailable(0));
+        Assert.Null(_session.Render.GetBestAvailable(1));
+        await RenderAsync(0, 1);
+
         // Seiten gedreht: alte Bilder passen nicht mehr und werden verworfen.
         await _session.Execute(new RotatePagesCommand([0], 90));
         Assert.False(_session.LayoutUnchanged);

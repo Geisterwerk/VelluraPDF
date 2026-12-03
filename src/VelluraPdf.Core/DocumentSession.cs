@@ -512,7 +512,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             });
             if (doc == Document)
             {
-                UpdatePages(pages);
+                UpdatePages(pages, cmd.KeepsPageOrder);
                 UpdateOutline(outline);
             }
         }
@@ -526,7 +526,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
                 var (pages, outline) = await Worker.Run(WorkPriority.Edit, () => (doc.GetPageInfos(), doc.GetOutline()));
                 if (doc == Document)
                 {
-                    UpdatePages(pages);
+                    UpdatePages(pages, keepsPageOrder: false); // unklar, was der Befehl noch geändert hat
                     UpdateOutline(outline);
                 }
             }
@@ -541,12 +541,12 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         OutlineChanged?.Invoke();
     }
 
-    /// <summary>Hat die letzte Änderung nur Inhalt geändert (Seitenzahl, -größen und Drehung gleich)?</summary>
+    /// <summary>Hat die letzte Änderung nur Inhalt geändert (Seitenzahl, -größen, Drehung und Reihenfolge gleich)?</summary>
     public bool LayoutUnchanged { get; private set; }
 
-    private void UpdatePages(IReadOnlyList<PageInfo> pages)
+    private void UpdatePages(IReadOnlyList<PageInfo> pages, bool keepsPageOrder)
     {
-        LayoutUnchanged = pages.Count == Pages.Count &&
+        LayoutUnchanged = keepsPageOrder && pages.Count == Pages.Count &&
             pages.Zip(Pages).All(p => p.First.Width == p.Second.Width && p.First.Height == p.Second.Height && p.First.Rotation == p.Second.Rotation);
         Pages = pages;
         Revision++;

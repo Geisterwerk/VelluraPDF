@@ -8,6 +8,12 @@ public interface IEditCommand
     string Label { get; }
     void Do(IPdfDocument doc);
     void Undo(IPdfDocument doc);
+
+    /// <summary>
+    /// Bleibt jede Seite an ihrem Index? false bei Befehlen, die Seiten umsortieren, einfügen oder löschen – dann
+    /// passen alte Seitenbilder nicht mehr als Platzhalter, auch wenn Anzahl und Größen gleich bleiben.
+    /// </summary>
+    bool KeepsPageOrder => true;
 }
 
 public sealed class RotatePagesCommand(IReadOnlyList<int> pages, int delta) : IEditCommand
@@ -23,6 +29,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
     private IPageSnapshot? _snapshot;
     public string Label => _pages.Length == 1 ? "Seite löschen" : $"{_pages.Length} Seiten löschen";
+    public bool KeepsPageOrder => false;
 
     public void Do(IPdfDocument doc)
     {
@@ -40,6 +47,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
 public sealed class MovePageCommand(int source, int target) : IEditCommand
 {
     public string Label => "Seite verschieben";
+    public bool KeepsPageOrder => false;
     public void Do(IPdfDocument doc) => doc.MovePage(source, target);
     public void Undo(IPdfDocument doc) => doc.MovePage(target, source);
 }
@@ -50,6 +58,7 @@ public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string so
     private int _at = at;
     public string Label => label ?? $"„{sourceName}“ einfügen";
     public int PageCount => snapshot.PageCount;
+    public bool KeepsPageOrder => false;
 
     public void Do(IPdfDocument doc)
     {
