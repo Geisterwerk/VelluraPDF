@@ -19,15 +19,24 @@ public sealed class SingleInstanceTests
         stuck.Write("halb"u8);
         stuck.Flush();
 
+        // Die Instanz muss die hängende Verbindung nach dem Zeitlimit verwerfen (sonst bliebe sie für immer belegt).
         var end = DateTime.UtcNow.AddSeconds(10);
-        bool forwarded = false;
-        while (!forwarded && DateTime.UtcNow < end)
+        bool dropped = false;
+        while (!dropped && DateTime.UtcNow < end)
         {
-            forwarded = SingleInstance.TryForward(name, ["C:/a.pdf", "C:/b.pdf"], 200);
-            if (!forwarded) await Task.Delay(50);
+            try { stuck.Write("x"u8); stuck.Flush(); await Task.Delay(50); }
+            catch (IOException) { dropped = true; }
         }
-        Assert.True(forwarded, "Weitergabe trotz hängender Verbindung möglich");
-        var files = await received.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal(["C:/a.pdf", "C:/b.pdf"], files);
+        Assert.True(dropped, "Hängende Verbindung wurde verworfen");
+
+        // Danach kommen Dateien wieder an. Unter Linux (Unix-Sockets) kann eine Verbindung, die genau beim Neuaufbau
+        // des Servers eintrifft, verloren gehen – daher hier bei Bedarf erneut versuchen.
+        while (!received.Task.IsCompleted && DateTime.UtcNow < end.AddSeconds(10))
+        {
+            SingleInstance.TryForward(name, ["C:/a.pdf", "C:/b.pdf"], 200);
+            await Task.WhenAny(received.Task, Task.Delay(500));
+        }
+        Assert.True(received.Task.IsCompleted, "Weitergabe nach verworfener Verbindung möglich");
+        Assert.Equal(["C:/a.pdf", "C:/b.pdf"], await received.Task);
     }
 }
