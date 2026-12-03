@@ -1,3 +1,4 @@
+using VelluraPdf.Engine;
 using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -58,11 +59,29 @@ public sealed partial class ThumbnailItem(int index, double width, double height
     public bool Stale { get; set; }
 }
 
-public sealed class OutlineNode(string title, int pageIndex)
+/// <summary>Lesezeichen im Baum der Seitenleiste (bearbeitbar; Änderungen übernimmt das ViewModel als Ganzes).</summary>
+public sealed partial class OutlineNode(string title, int pageIndex, double? top = null) : ObservableObject
 {
-    public string Title { get; } = string.IsNullOrWhiteSpace(title) ? "(ohne Titel)" : title;
-    public int PageIndex { get; } = pageIndex;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
+    private string _title = title;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageLabel))]
+    private int _pageIndex = pageIndex;
+
+    /// <summary>Zielposition (Anzeige-Koordinaten ab Seitenoberkante); null = Seitenanfang.</summary>
+    public double? Top { get; set; } = top;
+
+    [ObservableProperty] private bool _isExpanded;
+
+    public OutlineNode? Parent { get; set; }
     public ObservableCollection<OutlineNode> Children { get; } = [];
+
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "(ohne Titel)" : Title;
+    public string PageLabel => PageIndex >= 0 ? (PageIndex + 1).ToString() : "–";
+
+    public OutlineItem ToItem() => new(Title, PageIndex, Children.Select(c => c.ToItem()).ToList(), Top);
 }
 
 /// <summary>

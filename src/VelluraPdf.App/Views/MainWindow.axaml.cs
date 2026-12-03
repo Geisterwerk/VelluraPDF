@@ -99,7 +99,13 @@ public partial class MainWindow : Window
 
         OutlineTree.SelectionChanged += (_, _) =>
         {
-            if (OutlineTree.SelectedItem is OutlineNode { PageIndex: >= 0 } node) _vm?.GoToPage(node.PageIndex);
+            if (OutlineTree.SelectedItem is OutlineNode node) _vm?.OpenBookmark(node);
+        };
+        // Erneuter Klick auf das schon ausgewählte Lesezeichen springt ebenfalls hin
+        OutlineTree.Tapped += (_, e) =>
+        {
+            if (e.Source is Visual v && v.FindAncestorOfType<TreeViewItem>(includeSelf: true) is { DataContext: OutlineNode node } && node == OutlineTree.SelectedItem)
+                _vm?.OpenBookmark(node);
         };
         SearchList.SelectionChanged += (_, _) =>
         {

@@ -26,6 +26,7 @@
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
     <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding AddBookmarkCommand}" />
     <KeyBinding Gesture="F3" Command="{Binding NextHitCommand}" />
     <KeyBinding Gesture="Shift+F3" Command="{Binding PreviousHitCommand}" />
     <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
@@ -262,18 +263,97 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </TabItem>
-          <TabItem Header="Inhalt" ToolTip.Tip="Gliederung / Lesezeichen des Dokuments">
-            <Grid>
-              <TreeView x:Name="OutlineTree" ItemsSource="{Binding Outline}" Margin="4,0">
-                <TreeView.ItemTemplate>
-                  <TreeDataTemplate x:DataType="vm:OutlineNode" ItemsSource="{Binding Children}">
-                    <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                  </TreeDataTemplate>
-                </TreeView.ItemTemplate>
-              </TreeView>
-              <TextBlock Text="Dieses Dokument hat keine Gliederung." Classes="subtle" FontSize="13" Margin="16"
-                         TextWrapping="Wrap" IsVisible="{Binding !HasOutline}" />
-            </Grid>
+          <TabItem Header="Inhalt" ToolTip.Tip="Lesezeichen (Gliederung) des Dokuments">
+            <DockPanel>
+              <!-- Lesezeichen bearbeiten: Hinzufügen, dann die Aktionen für das ausgewählte Lesezeichen (bricht bei schmaler Leiste um) -->
+              <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,4" IsVisible="{Binding CanEditBookmarks}">
+                <Button x:Name="AddBookmarkButton" Classes="seg" Margin="0,0,6,0" Command="{Binding AddBookmarkCommand}"
+                        ToolTip.Tip="Lesezeichen für die oben sichtbare Stelle anlegen (Strg+B)">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <mi:MaterialIcon Kind="BookmarkPlusOutline" Width="15" Height="15" />
+                    <TextBlock Text="Lesezeichen" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChangeBookmark}">
+                  <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="Umbenennen (F2)">
+                    <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />
+                  </Button>
+                  <Button x:Name="BookmarkUpButton" Classes="seg" Command="{Binding MoveBookmarkUpCommand}" ToolTip.Tip="Nach oben (Alt+↑)">
+                    <mi:MaterialIcon Kind="ArrowUp" Width="15" Height="15" />
+                  </Button>
+                  <Button x:Name="BookmarkDownButton" Classes="seg" Command="{Binding MoveBookmarkDownCommand}" ToolTip.Tip="Nach unten (Alt+↓)">
+                    <mi:MaterialIcon Kind="ArrowDown" Width="15" Height="15" />
+                  </Button>
+                  <Button x:Name="OutdentBookmarkButton" Classes="seg" Command="{Binding OutdentBookmarkCommand}" ToolTip.Tip="Ausrücken – eine Ebene höher (Alt+←)">
+                    <mi:MaterialIcon Kind="FormatIndentDecrease" Width="15" Height="15" />
+                  </Button>
+                  <Button x:Name="IndentBookmarkButton" Classes="seg" Command="{Binding IndentBookmarkCommand}" ToolTip.Tip="Einrücken – unter das vorherige Lesezeichen (Alt+→)">
+                    <mi:MaterialIcon Kind="FormatIndentIncrease" Width="15" Height="15" />
+                  </Button>
+                  <Button x:Name="DeleteBookmarkButton" Classes="seg" Command="{Binding DeleteBookmarkCommand}" ToolTip.Tip="Löschen (Entf)">
+                    <mi:MaterialIcon Kind="TrashCanOutline" Width="15" Height="15" />
+                  </Button>
+                </StackPanel>
+              </WrapPanel>
+              <Grid>
+                <TreeView x:Name="OutlineTree" ItemsSource="{Binding Outline}" SelectedItem="{Binding SelectedOutline}" Margin="4,0">
+                  <TreeView.KeyBindings>
+                    <KeyBinding Gesture="F2" Command="{Binding RenameBookmarkCommand}" />
+                    <KeyBinding Gesture="Delete" Command="{Binding DeleteBookmarkCommand}" />
+                    <KeyBinding Gesture="Alt+Up" Command="{Binding MoveBookmarkUpCommand}" />
+                    <KeyBinding Gesture="Alt+Down" Command="{Binding MoveBookmarkDownCommand}" />
+                    <KeyBinding Gesture="Alt+Left" Command="{Binding OutdentBookmarkCommand}" />
+                    <KeyBinding Gesture="Alt+Right" Command="{Binding IndentBookmarkCommand}" />
+                  </TreeView.KeyBindings>
+                  <TreeView.Styles>
+                    <Style Selector="TreeViewItem" x:DataType="vm:OutlineNode">
+                      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    </Style>
+                  </TreeView.Styles>
+                  <TreeView.ContextMenu>
+                    <ContextMenu x:Name="BookmarkMenu" IsEnabled="{Binding CanEditBookmarks}">
+                      <MenuItem Header="Lesezeichen hinzufügen" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
+                      </MenuItem>
+                      <Separator />
+                      <MenuItem Header="Umbenennen …" Command="{Binding RenameBookmarkCommand}" InputGesture="F2" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="PencilOutline" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem x:Name="SetBookmarkTargetItem" Header="Ziel auf die oben sichtbare Stelle setzen" Command="{Binding SetBookmarkTargetCommand}" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="CrosshairsGps" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="Nach oben" Command="{Binding MoveBookmarkUpCommand}" InputGesture="Alt+Up" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="ArrowUp" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="Nach unten" Command="{Binding MoveBookmarkDownCommand}" InputGesture="Alt+Down" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="ArrowDown" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="Ausrücken" Command="{Binding OutdentBookmarkCommand}" InputGesture="Alt+Left" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="FormatIndentDecrease" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="Einrücken" Command="{Binding IndentBookmarkCommand}" InputGesture="Alt+Right" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="FormatIndentIncrease" /></MenuItem.Icon>
+                      </MenuItem>
+                      <Separator />
+                      <MenuItem Header="Löschen" Command="{Binding DeleteBookmarkCommand}" InputGesture="Delete" IsEnabled="{Binding CanChangeBookmark}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
+                      </MenuItem>
+                    </ContextMenu>
+                  </TreeView.ContextMenu>
+                  <TreeView.ItemTemplate>
+                    <TreeDataTemplate x:DataType="vm:OutlineNode" ItemsSource="{Binding Children}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding PageLabel}" Opacity="0.6" FontSize="11.5" Margin="8,0,4,0"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding DisplayTitle}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </TreeDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+                <TextBlock x:Name="OutlineHintText" Text="{Binding OutlineHint}" Classes="subtle" FontSize="13" Margin="16"
+                           TextWrapping="Wrap" IsVisible="{Binding !HasOutline}" />
+              </Grid>
+            </DockPanel>
           </TabItem>
           <TabItem Header="Suche">
             <DockPanel Margin="10,4,10,10">

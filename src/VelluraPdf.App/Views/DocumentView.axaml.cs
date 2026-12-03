@@ -130,6 +130,28 @@ public partial class DocumentView : UserControl, IViewport
         if (_vm is not null) _vm.CurrentPage = index; // auch bei begrenztem Scrollweg am Dokumentende
     }
 
+    public void GoToPosition(int page, double top)
+    {
+        if (page < 0 || page >= Canvas.Pages.Count) return;
+        UpdateLayout();
+        var r = Canvas.PageRect(page);
+        // etwas Luft über der Zielstelle (wie bei „Seite anspringen“); CurrentPosition rechnet sie wieder heraus
+        Scroller.Offset = new Vector(Scroller.Offset.X, Math.Max(0, r.Y + top * Canvas.Scale - PageCanvas.Gap / 2));
+        OnScrolled();
+        if (_vm is not null) _vm.CurrentPage = page;
+    }
+
+    public (int Page, double Top) CurrentPosition
+    {
+        get
+        {
+            if (Canvas.Pages.Count == 0) return (0, 0);
+            int page = Math.Clamp(_vm?.CurrentPage ?? 0, 0, Canvas.Pages.Count - 1);
+            var r = Canvas.PageRect(page);
+            return (page, Math.Max(0, (Scroller.Offset.Y + PageCanvas.Gap / 2 - r.Y) / Canvas.Scale));
+        }
+    }
+
     public void SetZoom(double zoom)
     {
         if (_vm is not null) _vm.FitMode = FitMode.None;

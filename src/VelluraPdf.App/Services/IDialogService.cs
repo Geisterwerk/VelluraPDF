@@ -44,6 +44,10 @@ public interface IViewport
     void ResetDocument();
     void UpdatePages(int? keepPage);
     void GoToPage(int index);
+    /// <summary>Zu einer Stelle springen: <paramref name="top"/> in Punkten ab Seitenoberkante (Anzeige) steht oben.</summary>
+    void GoToPosition(int page, double top);
+    /// <summary>Oben sichtbare Stelle: Seite und Abstand von deren Oberkante in Punkten.</summary>
+    (int Page, double Top) CurrentPosition { get; }
     void SetZoom(double zoom);
     void SetFit(VelluraPdf.App.ViewModels.FitMode fit);
     void SetLayout(VelluraPdf.App.ViewModels.PageLayout layout);

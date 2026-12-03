@@ -45,6 +45,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public event Action? Opened;
     public event Action? Closed;
     public event Action? PagesChanged;
+    /// <summary>Lesezeichen haben sich geändert (eigene Änderung, Rückgängig oder Seitenoperation).</summary>
+    public event Action? OutlineChanged;
     /// <summary>Pfad, ungespeichert-Status, Undo/Redo-Verfügbarkeit, Speichern-Status.</summary>
     public event Action? StateChanged;
     public event Action<bool, string>? BusyChanged;
@@ -428,12 +430,16 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         StateChanged?.Invoke();
         try
         {
-            var pages = await Worker.Run(WorkPriority.Edit, () =>
+            var (pages, outline) = await Worker.Run(WorkPriority.Edit, () =>
             {
                 if (undo) cmd.Undo(doc); else cmd.Do(doc);
-                return doc.GetPageInfos();
+                return (doc.GetPageInfos(), doc.GetOutline());
             });
-            if (doc == Document) UpdatePages(pages);
+            if (doc == Document)
+            {
+                UpdatePages(pages);
+                UpdateOutline(outline);
+            }
         }
         catch (Exception e)
         {
@@ -442,11 +448,22 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             EditFailed?.Invoke($"„{cmd.Label}“ ist fehlgeschlagen:\n{e.Message}\n\nDer Rückgängig-Verlauf wurde zurückgesetzt.");
             try
             {
-                var pages = await Worker.Run(WorkPriority.Edit, doc.GetPageInfos);
-                if (doc == Document) UpdatePages(pages);
+                var (pages, outline) = await Worker.Run(WorkPriority.Edit, () => (doc.GetPageInfos(), doc.GetOutline()));
+                if (doc == Document)
+                {
+                    UpdatePages(pages);
+                    UpdateOutline(outline);
+                }
             }
             catch { StateChanged?.Invoke(); }
         }
+    }
+
+    private void UpdateOutline(IReadOnlyList<OutlineItem> outline)
+    {
+        if (OutlineItem.SameTree(outline, Outline)) return;
+        Outline = outline;
+        OutlineChanged?.Invoke();
     }
 
     /// <summary>Hat die letzte Änderung nur Inhalt geändert (Seitenzahl, -größen und Drehung gleich)?</summary>

@@ -142,6 +142,19 @@ mit neuer Tabelle geschrieben. Klappt das Zerlegen nicht, wird nicht gespeichert
 Dateiinhalt (inklusive entpackter Streams) auf Reste. Vorgemerkte Bereiche hält das `MainViewModel`; sie gelten nur bis
 zur nächsten Änderung der Seitenanordnung.
 
+**Lesezeichen** (Gliederung): PDFium liest sie nur. `IPdfDocument.SetOutline` legt geänderte Lesezeichen deshalb im
+Dokument ab (`PdfiumOutline.cs`: Seitenindex und Zielpunkt im Seitenraum, sodass gedrehte Seiten stimmen); Seiten
+löschen, verschieben und einfügen führt die Seitenindizes nach. Beim Speichern schreibt `PdfOutlineWriter` sie als
+normale `/Outlines` in die von PDFium geschriebene Datei: `PdfObjectFile` zerlegt sie anhand der Querverweistabelle
+(wie beim Schwärzen, dort nutzt `PdfGarbage` dieselbe Klasse), `PdfSyntax` liest Katalog und Seitenbaum, der Katalog
+bekommt den neuen `/Outlines`-Verweis, Titel stehen als UTF-16 (`<FEFF…>`), Ziele als `[Seite /XYZ x y null]` bzw.
+`/Fit`. Danach wird nur Erreichbares mit neuer Tabelle geschrieben – alte Gliederungsobjekte samt Titeln gelöschter
+Lesezeichen verschwinden so aus der Datei. Passt die Datei nicht zu diesem Aufbau, wird nicht gespeichert. Unveränderte
+Gliederungen schreibt PDFium wie bisher selbst. `SetOutlineCommand` liefert Rückgängig (der vorherige Stand bleibt auch
+nach dem Speichern erhalten), `DocumentSession` liest die Gliederung nach jeder Änderung neu (`OutlineChanged`). Im
+`MainViewModel` (`MainViewModel.Bookmarks.cs`) wird der Baum direkt bearbeitet und als Ganzes übergeben, damit
+Aufklappzustand und Auswahl bleiben. Verschlüsselte Dokumente: nur lesen (Titel müssten verschlüsselt werden).
+
 **Vergleichen** (`PdfComparer`, Core): `IPdfDocument.GetWords` liefert die Wörter einer Seite mit Rechteck. Seiten
 werden zuerst über ihren Text einander zugeordnet (Myers-Diff über die Seitentexte; Seiten ohne Text über einen groben
 Bild-Hash), sodass eingefügte oder gelöschte Seiten den Rest nicht verschieben. Zwischen zwei gleichen Seiten werden
@@ -239,12 +252,15 @@ einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten ohne Texterkennung haben keinen auswählbaren Text.
 * PDFium entfernt beim Speichern keine verwaisten Objekte gelöschter Seiten – die Datei kann dadurch
-  größer bleiben als nötig. Nur nach dem Schwärzen werden sie entfernt (`PdfGarbage`).
+  größer bleiben als nötig. Nur nach dem Schwärzen und nach geänderten Lesezeichen werden sie entfernt
+  (`PdfObjectFile`).
 * Schwärzen wandelt die betroffenen Seiten in Bilder um; Dateiname, Lesezeichen, Dokumenteigenschaften
   (Titel, Autor) und eingebettete Dateien werden nicht geschwärzt.
 * Der PDF-Vergleich vergleicht Text (Wörter) und bei Seiten ohne Text das Bild – Formatierung, Farben oder
   geänderte Bilder auf Seiten mit Text erkennt er nicht; Anmerkungen werden nicht verglichen.
-* Gliederungseinträge, die auf gelöschte Seiten zeigen, gehen beim Rückgängigmachen verloren.
+* Gliederungseinträge, die auf gelöschte Seiten zeigen, verlieren ihr Ziel; Rückgängig beim Löschen der Seite
+  bringt es nicht zurück. Beim Bearbeiten der Lesezeichen werden Ziele als Seite + Position gespeichert: Andere
+  Zieltypen (z. B. „Breite anpassen“, Web-Links in der Gliederung) und der Aufklappzustand gehen dabei verloren.
 * Freitext nutzt die PDF-Standardschrift Helvetica (Zeichensatz WinAnsi, also u. a. alle deutschen und
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
 * Eingefügte Bilder und Texte sind nach dem Einfügen nur über Rückgängig entfernbar, nicht verschiebbar.

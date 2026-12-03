@@ -163,6 +163,16 @@ public sealed class ReplaceAnnotationCommand(int page, Annotation before, Annota
     public void Undo(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, before); }
 }
 
+/// <summary>Lesezeichen (Gliederung) ersetzen; Rückgängig stellt den vorherigen Stand wieder her.</summary>
+public sealed class SetOutlineCommand(IReadOnlyList<OutlineItem> outline, string label) : IEditCommand
+{
+    private object? _previous;
+    public string Label => label;
+    public IReadOnlyList<OutlineItem> Outline => outline;
+    public void Do(IPdfDocument doc) => _previous = doc.SetOutline(outline);
+    public void Undo(IPdfDocument doc) => doc.RestoreOutline(_previous!);
+}
+
 public static class AnnotationLabels
 {
     public static string Name(AnnotationKind kind) => kind switch

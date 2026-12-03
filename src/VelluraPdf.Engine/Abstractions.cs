@@ -10,7 +10,17 @@ public readonly record struct PdfRect(double X0, double Y0, double X1, double Y1
 /// <summary>Seitenmaße in Punkten, Drehung bereits berücksichtigt.</summary>
 public sealed record PageInfo(int Index, double Width, double Height, int Rotation);
 
-public sealed record OutlineItem(string Title, int PageIndex, IReadOnlyList<OutlineItem> Children);
+/// <summary>
+/// Lesezeichen (Gliederungseintrag). <paramref name="PageIndex"/> -1 = ohne Ziel; <paramref name="Top"/>: Zielposition
+/// in Anzeige-Koordinaten (Punkte ab Seitenoberkante), null = Seitenanfang bzw. unbekannt.
+/// </summary>
+public sealed record OutlineItem(string Title, int PageIndex, IReadOnlyList<OutlineItem> Children, double? Top = null)
+{
+    /// <summary>Inhaltlicher Vergleich ganzer Bäume (Listen vergleicht der Record nur als Verweis).</summary>
+    public static bool SameTree(IReadOnlyList<OutlineItem> a, IReadOnlyList<OutlineItem> b) =>
+        a.Count == b.Count && a.Zip(b).All(p => p.First.Title == p.Second.Title && p.First.PageIndex == p.Second.PageIndex
+            && Nullable.Equals(p.First.Top, p.Second.Top) && SameTree(p.First.Children, p.Second.Children));
+}
 
 /// <summary>BGRA-Rasterbild (vormultipliziert, deckend).</summary>
 public sealed record RasterImage(int Width, int Height, int Stride, byte[] Pixels, double Scale);
@@ -71,6 +81,13 @@ public interface IPdfDocument : IDisposable
 
     IReadOnlyList<PageInfo> GetPageInfos();
     IReadOnlyList<OutlineItem> GetOutline();
+    /// <summary>
+    /// Lesezeichen ersetzen (wird beim Speichern als Gliederung in die Datei geschrieben). Liefert den bisherigen Stand
+    /// für <see cref="RestoreOutline"/> (Rückgängig). Nicht bei verschlüsselten Dokumenten.
+    /// </summary>
+    object SetOutline(IReadOnlyList<OutlineItem> outline);
+    /// <summary>Stand aus <see cref="SetOutline"/> wiederherstellen.</summary>
+    void RestoreOutline(object state);
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
     /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
     RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);

@@ -144,41 +144,6 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
-    public IReadOnlyList<OutlineItem> GetOutline()
-    {
-        lock (Pdfium.Sync)
-        {
-            var visited = new HashSet<nint>();
-            int budget = 100_000;
-            return ReadOutline(0, 0, visited, ref budget);
-        }
-    }
-
-    private List<OutlineItem> ReadOutline(nint parent, int depth, HashSet<nint> visited, ref int budget)
-    {
-        var items = new List<OutlineItem>();
-        if (depth > 32) return items; // Schutz vor zyklischen/defekten Gliederungen
-        for (var bm = Native.FPDFBookmark_GetFirstChild(Doc, parent); bm != 0 && budget-- > 0; bm = Native.FPDFBookmark_GetNextSibling(Doc, bm))
-        {
-            if (!visited.Add(bm)) break;
-            var dest = Native.FPDFBookmark_GetDest(Doc, bm);
-            if (dest == 0 && Native.FPDFBookmark_GetAction(bm) is var action and not 0)
-                dest = Native.FPDFAction_GetDest(Doc, action);
-            int page = dest != 0 ? Native.FPDFDest_GetDestPageIndex(Doc, dest) : -1;
-            items.Add(new OutlineItem(ReadTitle(bm), page, ReadOutline(bm, depth + 1, visited, ref budget)));
-        }
-        return items;
-    }
-
-    private static string ReadTitle(nint bookmark)
-    {
-        var len = (int)Native.FPDFBookmark_GetTitle(bookmark, null, new CULong(0)).Value;
-        if (len <= 2) return "";
-        var buf = new byte[len];
-        fixed (byte* p = buf) Native.FPDFBookmark_GetTitle(bookmark, p, new CULong((nuint)len));
-        return Encoding.Unicode.GetString(buf, 0, len - 2);
-    }
-
     public RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000)
     {
         lock (Pdfium.Sync)
@@ -389,6 +354,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     int i = snapshotIndex;
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, &i, new CULong(1), at) == 0)
                         throw new PdfEditException("Seite konnte nicht wiederhergestellt werden.");
+                    RemapOutline(p => p >= at ? p + 1 : p);
                 }
                 finally
                 {
@@ -412,8 +378,11 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 try
                 {
                     // indices = null -> alle Seiten der Quelle
+                    int before = Native.FPDF_GetPageCount(Doc);
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, null, new CULong(0), at) == 0)
                         throw new PdfEditException("Die Seiten konnten nicht eingefügt werden.");
+                    int added = Native.FPDF_GetPageCount(Doc) - before;
+                    RemapOutline(p => p >= at ? p + added : p);
                 }
                 finally
                 {
@@ -457,19 +426,22 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
-    private static string WriteTemp(nint doc, string target, bool collectGarbage = false)
+    private static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null)
     {
         var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
         var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
         try
         {
             using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            if (collectGarbage)
+            if (transform is not null)
             {
-                // Nach dem Schwärzen: verwaiste Objekte (alte Inhalte) dürfen nicht mit in die Datei.
+                // z. B. nach dem Schwärzen: verwaiste Objekte (alte Inhalte) dürfen nicht mit in die Datei.
                 using var ms = new MemoryStream();
-                lock (Pdfium.Sync) PdfStreamWriter.Save(doc, ms);
-                fs.Write(PdfGarbage.Collect(ms.ToArray()));
+                lock (Pdfium.Sync)
+                {
+                    PdfStreamWriter.Save(doc, ms);
+                    fs.Write(transform(ms.ToArray()));
+                }
             }
             else
             {
@@ -508,6 +480,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             if (idx.Length >= Native.FPDF_GetPageCount(Doc))
                 throw new PdfEditException("Ein PDF muss mindestens eine Seite behalten.");
             for (int k = idx.Length - 1; k >= 0; k--) Native.FPDFPage_Delete(Doc, idx[k]);
+            var deleted = idx.ToHashSet();
+            RemapOutline(i => deleted.Contains(i) ? -1 : i - idx.Count(d => d < i));
         }
     }
 
@@ -521,6 +495,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             if (source == target) return;
             if (Native.FPDF_MovePages(Doc, &source, new CULong(1), target) == 0)
                 throw new PdfEditException("Seite konnte nicht verschoben werden.");
+            int s = source, t = target;
+            RemapOutline(i => i == s ? t : s < t ? (i > s && i <= t ? i - 1 : i) : (i >= t && i < s ? i + 1 : i));
         }
     }
 
@@ -531,7 +507,11 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         lock (Pdfium.Sync)
         {
             ReleaseFormPage(); // laufende Feldeingabe übernehmen
-            var temp = WriteTemp(Doc, target, _redacted);
+            // Geänderte Lesezeichen schreibt PdfOutlineWriter (entfernt dabei auch verwaiste Objekte wie nach dem Schwärzen).
+            Func<byte[], byte[]>? transform = _outline is { } outline
+                ? bytes => PdfOutlineWriter.Apply(bytes, outline, Native.FPDF_GetPageCount(Doc))
+                : _redacted ? PdfGarbage.Collect : null;
+            var temp = WriteTemp(Doc, target, transform);
             if (!IsSameFile(target, Path))
             {
                 MoveIntoPlace(temp, target);
@@ -575,6 +555,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
         _doc = handle;
         _source = source;
+        _outline = null; // die gespeicherte Datei enthält die Lesezeichen jetzt selbst
+        _fileVersion++;
         InitForm();
     }
 

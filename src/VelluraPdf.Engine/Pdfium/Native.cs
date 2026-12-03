@@ -83,6 +83,7 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetAction(nint bookmark);
     [LibraryImport(Lib)] public static partial nint FPDFAction_GetDest(nint doc, nint action);
     [LibraryImport(Lib)] public static partial int FPDFDest_GetDestPageIndex(nint doc, nint dest);
+    [LibraryImport(Lib)] public static partial int FPDFDest_GetLocationInPage(nint dest, int* hasX, int* hasY, int* hasZoom, float* x, float* y, float* zoom);
 
     [LibraryImport(Lib)] public static partial void FPDFPage_Delete(nint doc, int index);
     [LibraryImport(Lib)] public static partial int FPDF_MovePages(nint doc, int* indices, CULong length, int destIndex);

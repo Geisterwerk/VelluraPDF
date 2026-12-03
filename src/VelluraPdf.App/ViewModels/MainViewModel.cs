@@ -116,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
         session.Opened += OnOpened;
         session.Closed += OnClosed;
         session.PagesChanged += OnPagesChanged;
+        session.OutlineChanged += OnOutlineChanged;
         session.StateChanged += RefreshState;
         session.BusyChanged += (busy, msg) =>
         {
@@ -748,9 +749,7 @@ public sealed partial class MainViewModel : ObservableObject
         ResetAnnotations();
         WarningText = null;
         BuildThumbnails();
-        Outline.Clear();
-        foreach (var item in Session.Outline) Outline.Add(ToNode(item));
-        HasOutline = Outline.Count > 0;
+        RebuildOutline(keepState: false);
         SidebarTab = HasOutline ? 1 : 0;
         PageCount = Session.Pages.Count;
         CurrentPage = 0;
@@ -765,13 +764,6 @@ public sealed partial class MainViewModel : ObservableObject
         StatusText = $"{Session.DisplayName} geöffnet";
     }
 
-    private static OutlineNode ToNode(OutlineItem item)
-    {
-        var node = new OutlineNode(item.Title, item.PageIndex);
-        foreach (var child in item.Children) node.Children.Add(ToNode(child));
-        return node;
-    }
-
     private void OnClosed()
     {
         ResetSearch();
@@ -779,6 +771,7 @@ public sealed partial class MainViewModel : ObservableObject
         Tool = AnnotationTool.Select;
         ResetAnnotations();
         Thumbnails.Clear();
+        SelectedOutline = null;
         Outline.Clear();
         HasOutline = false;
         PageCount = 0;
