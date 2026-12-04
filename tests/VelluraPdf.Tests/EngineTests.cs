@@ -146,6 +146,31 @@ public sealed class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Saving_in_place_survives_a_locked_file_when_reopening()
+    {
+        var src = TestPdf.Create(_tmp.File("a.pdf"));
+        using var doc = _engine.Open(src).Document;
+        try
+        {
+            // Gespeicherte Datei dauerhaft gesperrt: weiter mit privater Kopie, Dokument bleibt nutzbar
+            PdfiumDocument.BeforeReopenForTests = f => { if (f == src) throw new IOException("gesperrt"); };
+            doc.DeletePages([0]);
+            doc.Save(src);
+            Assert.Equal([2, 3, 4, 5], PageOrder(doc));
+            Assert.Equal(src, doc.Path);
+
+            // Nicht einmal eine Kopie lässt sich öffnen: klare Meldung, dass trotzdem gespeichert wurde
+            PdfiumDocument.BeforeReopenForTests = _ => throw new IOException("gesperrt");
+            doc.DeletePages([0]);
+            var e = Assert.Throws<PdfSaveException>(() => doc.Save(src));
+            Assert.Contains("gespeichert", e.Message);
+        }
+        finally { PdfiumDocument.BeforeReopenForTests = null; }
+        using (var a = _engine.Open(src).Document) Assert.Equal(3, a.PageCount);
+        Assert.Empty(Directory.GetFiles(_tmp.Path, "*.tmp"));
+    }
+
+    [Fact]
     public void Save_keeps_encryption()
     {
         var path = TestPdf.Create(_tmp.File("secret.pdf"), pages: 2, password: "geheim");

@@ -540,17 +540,61 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 if (oldBacking != null) TryDelete(oldBacking);
                 throw new PdfSaveException(ReplaceError(e), e);
             }
-            Reopen(target);
-            _backingTemp = null;
-            if (oldBacking != null) TryDelete(oldBacking);
+            try
+            {
+                ReopenAfterSave(target);
+            }
+            finally
+            {
+                if (oldBacking != null && oldBacking != _backingTemp) TryDelete(oldBacking);
+            }
         }
     }
+
+    /// <summary>
+    /// Nach dem Ersetzen die gespeicherte Datei wieder öffnen. Kurze Sperren (Virenscanner, Indexdienst) werden
+    /// abgewartet; klappt es dann nicht, wird mit einer privaten Kopie weitergearbeitet. Scheitert auch das, ist die
+    /// Datei trotzdem gespeichert – das wird verständlich gemeldet statt als rohe Ein-/Ausgabe-Ausnahme.
+    /// </summary>
+    private void ReopenAfterSave(string target)
+    {
+        Exception? last = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            if (attempt > 0) Thread.Sleep(100 * attempt);
+            try
+            {
+                Reopen(target);
+                _backingTemp = null;
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { last = e; }
+        }
+        var copy = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"vellura-{Guid.NewGuid():N}.pdf.tmp");
+        try
+        {
+            File.Copy(target, copy);
+            Reopen(copy);
+            _backingTemp = copy;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or PdfSaveException)
+        {
+            TryDelete(copy);
+            _backingTemp = null;
+            throw new PdfSaveException(
+                $"Die Datei wurde gespeichert, konnte danach aber nicht wieder geöffnet werden:\n{last?.Message ?? e.Message}\n\nBitte die Datei erneut öffnen.", last ?? e);
+        }
+    }
+
+    /// <summary>Nur für Tests: simuliert eine gesperrte Datei beim Wiederöffnen.</summary>
+    [ThreadStatic] internal static Action<string>? BeforeReopenForTests;
 
     private static string ReplaceError(Exception e) =>
         $"Die Zieldatei konnte nicht ersetzt werden:\n{e.Message}\n\nIst sie evtl. in einem anderen Programm geöffnet?";
 
     private void Reopen(string file)
     {
+        BeforeReopenForTests?.Invoke(file);
         var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.RandomAccess);
         var source = new StreamSource(stream);
         var handle = LoadFrom(source, _password, out int error);
