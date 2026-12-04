@@ -171,6 +171,15 @@ public sealed class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Files_too_large_for_pdfium_are_refused_instead_of_truncated()
+    {
+        // Unter Windows ist die Dateilänge für PDFium ein 32-Bit-Wert – größere Dateien würden abgeschnitten.
+        if (OperatingSystem.IsWindows()) Assert.Equal(uint.MaxValue, StreamSource.MaxLength);
+        Assert.True(StreamSource.MaxLength >= uint.MaxValue);
+        Assert.Contains("zu groß", StreamSource.TooLarge(5L << 30));
+    }
+
+    [Fact]
     public void Save_keeps_encryption()
     {
         var path = TestPdf.Create(_tmp.File("secret.pdf"), pages: 2, password: "geheim");

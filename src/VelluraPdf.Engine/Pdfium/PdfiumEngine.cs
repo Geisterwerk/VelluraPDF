@@ -27,6 +27,12 @@ public sealed partial class PdfiumEngine : IPdfEngine
             stream.Dispose();
             throw new PdfOpenException("Die Datei ist leer (0 Byte).");
         }
+        if (stream.Length > StreamSource.MaxLength)
+        {
+            var size = stream.Length;
+            stream.Dispose();
+            throw new PdfOpenException(StreamSource.TooLarge(size));
+        }
 
         Pdfium.EnsureInitialized();
         PdfiumDocument? doc = null;

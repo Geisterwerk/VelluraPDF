@@ -277,8 +277,19 @@ internal sealed unsafe class StreamSource : IDisposable
     private GCHandle _handle;
     public FPDF_FILEACCESS* Access { get; private set; }
 
+    /// <summary>
+    /// Größte Datei, deren Länge PDFium übergeben werden kann: Die Länge ist ein C-<c>unsigned long</c> –
+    /// unter Windows (auch 64 Bit) nur 32 Bit breit. Größere Dateien würden sonst still abgeschnitten.
+    /// </summary>
+    internal static readonly long MaxLength = sizeof(CULong) == 4 ? uint.MaxValue : long.MaxValue;
+
+    internal static string TooLarge(long length) =>
+        $"Die Datei ist mit {length / (1024.0 * 1024 * 1024):0.#} GB zu groß. Unterstützt werden Dateien bis {MaxLength / (1024.0 * 1024 * 1024):0.#} GB.";
+
     public StreamSource(FileStream stream)
     {
+        if (stream.Length > MaxLength)
+            throw new PdfOpenException(TooLarge(stream.Length));
         _stream = stream;
         _handle = GCHandle.Alloc(stream);
         Access = (FPDF_FILEACCESS*)NativeMemory.AllocZeroed((nuint)sizeof(FPDF_FILEACCESS));
