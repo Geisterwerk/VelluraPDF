@@ -113,6 +113,10 @@ public sealed class CompareWindow : Window
     public PageComparison? Selected => _list.SelectedItem as PageComparison;
     public string SummaryText => _cmp.Result.Summary;
 
+    /// <summary>Gerenderte Seitenbilder (links, rechts) im Speicher – begrenzt auf <see cref="MaxCachedPagesPerSide"/> je Hälfte.</summary>
+    public (int Left, int Right) CachedPageImages => (_left.CachedPages, _right.CachedPages);
+    public const int MaxCachedPagesPerSide = ComparePane.MaxCachedPages;
+
     public void Next() => Jump(+1);
     public void Previous() => Jump(-1);
 
@@ -191,7 +195,10 @@ public sealed class CompareWindow : Window
         private readonly IReadOnlyList<PageInfo> _infos;
         private readonly IBrush _fill;
         private readonly IPen _pen;
+        /// <summary>So viele gerenderte Seiten bleiben je Hälfte im Speicher (zuletzt gezeigte zuerst).</summary>
+        public const int MaxCachedPages = 6;
         private readonly Dictionary<int, (double Scale, Bitmap Image)> _cache = [];
+        private readonly List<int> _recent = []; // zuletzt gezeigte Seite am Ende
         private readonly HashSet<(int, double)> _loading = [];
         private int? _page;
         private IReadOnlyList<PdfRect> _marks = [];
@@ -219,6 +226,22 @@ public sealed class CompareWindow : Window
             _released = true;
             foreach (var (_, img) in _cache.Values) img.Dispose();
             _cache.Clear();
+            _recent.Clear();
+        }
+
+        public int CachedPages => _cache.Count;
+
+        /// <summary>Seite als zuletzt benutzt vermerken und die ältesten Bilder über der Grenze freigeben.</summary>
+        private void Touch(int page)
+        {
+            _recent.Remove(page);
+            _recent.Add(page);
+            while (_recent.Count > MaxCachedPages)
+            {
+                int oldest = _recent[0];
+                _recent.RemoveAt(0);
+                if (_cache.Remove(oldest, out var entry)) entry.Image.Dispose();
+            }
         }
 
         public override void Render(DrawingContext ctx)
@@ -246,6 +269,7 @@ public sealed class CompareWindow : Window
             ctx.DrawRectangle(Brushes.White, null, pageRect, 0, 0, new BoxShadows(new BoxShadow { Blur = 12, Color = Color.FromArgb(40, 0, 0, 0), OffsetY = 2 }));
 
             double wanted = s * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
+            Touch(page);
             if (_cache.TryGetValue(page, out var c))
             {
                 using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
@@ -279,6 +303,7 @@ public sealed class CompareWindow : Window
                     old.Image.Dispose();
                 }
                 _cache[page] = (scale, bmp);
+                if (!_recent.Contains(page)) { bmp.Dispose(); _cache.Remove(page); return; } // inzwischen verdrängt
                 InvalidateVisual();
             }), TaskScheduler.Default);
         }

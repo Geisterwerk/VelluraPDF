@@ -132,6 +132,31 @@ public sealed class CompareUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Compare_window_keeps_only_a_few_page_images_in_memory()
+    {
+        var count = CompareWindow.MaxCachedPagesPerSide + 4;
+        var a = CreateWithContent(_tmp.File("lang-v1.pdf"), Enumerable.Range(1, count).Select(n => Page(n)).ToArray());
+        var b = CreateWithContent(_tmp.File("lang-v2.pdf"), Enumerable.Range(1, count).Select(n => Page(n, "Der Vertrag beginnt am ersten Juni")).ToArray());
+        Open(a);
+        _vm.Dialogs = new DialogService(_window);
+        var task = _vm.CompareWithAsync(b);
+        WaitUntil(() => _window.OwnedWindows.Count == 1);
+        var win = Assert.IsType<CompareWindow>(_window.OwnedWindows[0]);
+        for (int i = 0; i < count; i++)
+        {
+            Pump(250);
+            win.Next();
+        }
+        Pump(500);
+        var (left, right) = win.CachedPageImages;
+        Assert.InRange(left, 1, CompareWindow.MaxCachedPagesPerSide);
+        Assert.InRange(right, 1, CompareWindow.MaxCachedPagesPerSide);
+        win.Close();
+        WaitUntil(() => task.IsCompleted);
+        Assert.Equal((0, 0), win.CachedPageImages);                               // beim Schließen alles freigegeben
+    }
+
+    [AvaloniaFact]
     public void Default_app_offer_registers_and_opens_settings_after_confirmation()
     {
         var fake = new FakeDefaultApp();
