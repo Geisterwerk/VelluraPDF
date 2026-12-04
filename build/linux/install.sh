@@ -16,7 +16,15 @@ mkdir -p "$APP" "$BIN" "$DESK" "$ICON"
 cp -R "$HERE/app/." "$APP/"
 chmod +x "$APP/VelluraPDF"
 ln -sf "$APP/VelluraPDF" "$BIN/VelluraPDF"
-sed "s#^Exec=.*#Exec=$APP/VelluraPDF %f#" "$HERE/vellurapdf.desktop" > "$DESK/vellurapdf.desktop"
+# Exec nach der Desktop-Entry-Spezifikation: Pfad in Anführungszeichen, darin " ` $ \ mit \ maskieren, danach
+# jeden \ verdoppeln (Zeichenketten-Escape) und % als %% schreiben – so funktionieren auch Leerzeichen, # oder &.
+EXEC_PATH=$(printf '%s' "$APP/VelluraPDF" | sed -e 's/[\\"`$]/\\&/g' -e 's/\\/\\\\/g' -e 's/%/%%/g')
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in
+    Exec=*) printf 'Exec="%s" %%f\n' "$EXEC_PATH" ;;
+    *) printf '%s\n' "$line" ;;
+  esac
+done < "$HERE/vellurapdf.desktop" > "$DESK/vellurapdf.desktop"
 cp "$HERE/vellurapdf.png" "$ICON/vellurapdf.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESK" || true
 echo "VelluraPDF installiert. Start über das Anwendungsmenü oder mit: $BIN/VelluraPDF"
