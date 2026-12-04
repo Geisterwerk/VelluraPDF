@@ -524,14 +524,15 @@ public sealed partial class MainViewModel : ObservableObject
             await Dialogs.ShowErrorAsync("Ziel nicht möglich", $"„{Path.GetFileName(path)}“ ist in einem anderen Tab geöffnet. Bitte einen anderen Namen wählen.");
             return false;
         }
+        var temp = Path.Combine(Path.GetDirectoryName(path)!, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
         try
         {
-            var temp = Path.Combine(Path.GetDirectoryName(path)!, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
             await File.WriteAllBytesAsync(temp, result.Data);
             File.Move(temp, path, overwrite: true);
         }
         catch (Exception e)
         {
+            try { File.Delete(temp); } catch { /* bestmöglich: keine versteckte Temp-Datei zurücklassen */ }
             await Dialogs.ShowErrorAsync("Speichern fehlgeschlagen", $"„{Path.GetFileName(path)}“ konnte nicht gespeichert werden:\n{e.Message}");
             return false;
         }

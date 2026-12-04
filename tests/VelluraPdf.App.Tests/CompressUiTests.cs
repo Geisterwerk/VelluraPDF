@@ -171,6 +171,19 @@ public sealed class CompressUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_failed_save_leaves_no_hidden_temp_file_behind()
+    {
+        Run(_tabs.OpenAsync([Photo("foto.jpg", 2400, 1800)]));
+        var vm = _tabs.Current!;
+        var blocked = _tmp.File("ziel.pdf");
+        Directory.CreateDirectory(blocked);                                     // Ziel lässt sich nicht ersetzen
+        _dialogs.SavePaths.Enqueue(blocked);
+        Run(vm.CompressAsync(CompressionPreset.All[0].Options));
+        Assert.Contains(_dialogs.Errors, e => e.StartsWith("Speichern fehlgeschlagen"));
+        Assert.Empty(Directory.GetFiles(_tmp.Path, "*.tmp"));
+    }
+
+    [AvaloniaFact]
     public void Cancelling_writes_nothing()
     {
         Run(_tabs.OpenAsync([Photo("foto.jpg", 2400, 1800)]));
