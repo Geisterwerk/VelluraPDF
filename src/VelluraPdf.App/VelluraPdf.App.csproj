@@ -31,4 +31,11 @@
   <ItemGroup>
     <ProjectReference Include="..\VelluraPdf.Core\VelluraPdf.Core.csproj" />
   </ItemGroup>
+  <!-- Avalonia.DesignerSupport.dll braucht nur die XAML-Vorschau der IDE (Debug). In Release-Builds und damit in den
+       Paketen fehlt sie ganz – auch in deps.json, sonst würde der Start eine fehlende Datei bemängeln. -->
+  <Target Name="ExcludeDesignerSupportFromRelease" AfterTargets="ResolvePackageAssets" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(Filename)' == 'Avalonia.DesignerSupport'" />
+    </ItemGroup>
+  </Target>
 </Project>
