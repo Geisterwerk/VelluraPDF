@@ -288,10 +288,19 @@ internal static partial class PdfSyntax
         return i;
     }
 
+    /// <summary>
+    /// Größte Verschachtelungstiefe von Wörterbüchern und Arrays. PDFium selbst liest nur 64 Ebenen; ohne Grenze
+    /// könnte eine präparierte Datei mit Tausenden „[[[[…“ den Stapel überlaufen lassen (Absturz ohne Fehlermeldung).
+    /// </summary>
+    internal const int MaxDepth = 100;
+
     /// <summary>Index direkt hinter dem Wert, der bei <paramref name="i"/> beginnt.</summary>
-    public static int SkipValue(string s, int i)
+    public static int SkipValue(string s, int i) => SkipValue(s, i, 0);
+
+    private static int SkipValue(string s, int i, int nesting)
     {
         if (i >= s.Length) throw new FormatException("Wert erwartet");
+        if (nesting > MaxDepth) throw new FormatException("Zu tief verschachtelt");
         char c = s[i];
         if (At(s, i, "<<"))
         {
@@ -301,7 +310,7 @@ internal static partial class PdfSyntax
                 i = SkipWhite(s, i);
                 if (i >= s.Length) throw new FormatException("Wörterbuch nicht beendet");
                 if (At(s, i, ">>")) return i + 2;
-                i = SkipValue(s, i);
+                i = SkipValue(s, i, nesting + 1);
             }
         }
         if (c == '[')
@@ -312,7 +321,7 @@ internal static partial class PdfSyntax
                 i = SkipWhite(s, i);
                 if (i >= s.Length) throw new FormatException("Array nicht beendet");
                 if (s[i] == ']') return i + 1;
-                i = SkipValue(s, i);
+                i = SkipValue(s, i, nesting + 1);
             }
         }
         if (c == '(')
