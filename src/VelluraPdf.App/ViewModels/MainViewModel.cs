@@ -761,6 +761,14 @@ public sealed partial class MainViewModel : ObservableObject
         if (settings.MakeDefaultRequested) await MakeDefaultPdfApp();
     }
 
+    /// <summary>Dialog „Über VelluraPDF“ (Menü ⋮).</summary>
+    [RelayCommand]
+    private async Task ShowAbout()
+    {
+        if (Dialogs is null) return;
+        await Dialogs.ShowAboutAsync(new AboutViewModel(Dialogs));
+    }
+
     // ================================================================== Suche
     [RelayCommand]
     private void Find()

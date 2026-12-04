@@ -48,6 +48,8 @@ public interface IDialogService
     Task SetClipboardTextAsync(string text);
     /// <summary>Einstellungen zeigen; Änderungen gelten sofort, der Dialog kehrt nach dem Schließen zurück.</summary>
     Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings);
+    /// <summary>Dialog „Über VelluraPDF“ zeigen; kehrt nach dem Schließen zurück.</summary>
+    Task ShowAboutAsync(VelluraPdf.App.ViewModels.AboutViewModel about);
     /// <summary>Stärke der Komprimierung wählen; null = abgebrochen.</summary>
     Task<CompressionPreset?> AskCompressionAsync(string fileName);
 }

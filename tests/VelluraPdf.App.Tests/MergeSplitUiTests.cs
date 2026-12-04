@@ -77,6 +77,12 @@ internal sealed class FakeDialogs : IDialogService
         SettingsShown.Add(settings);
         return OnSettings?.Invoke(settings) ?? Task.CompletedTask;
     }
+    public List<AboutViewModel> AboutShown { get; } = [];
+    public Task ShowAboutAsync(AboutViewModel about)
+    {
+        AboutShown.Add(about);
+        return Task.CompletedTask;
+    }
 }
 
 public sealed class MergeSplitUiTests : IDisposable

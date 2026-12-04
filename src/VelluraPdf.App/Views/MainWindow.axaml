@@ -181,6 +181,9 @@
               <MenuItem x:Name="SettingsMenuItem" Header="Einstellungen …" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="AboutMenuItem" Header="Über VelluraPDF …" Command="{Binding ShowAboutCommand}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="InformationOutline" /></MenuItem.Icon>
+              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
         </Button>
