@@ -171,10 +171,30 @@ public partial class MainWindow : Window
         {
             if (tab == _vm && args.PropertyName is nameof(MainViewModel.CurrentPage) or nameof(MainViewModel.PageCount))
                 Dispatcher.UIThread.Post(SyncThumbnailSelection);
+            if (tab == _vm && args.PropertyName == nameof(MainViewModel.IsSidebarOpen)) UpdateSidebarColumn();
         };
         var view = new DocumentView { DataContext = tab, IsVisible = tab == _vm };
         _views[tab] = view;
         DocHost.Children.Add(view);
+    }
+
+    /// <summary>Zuletzt eingestellte Breite der Seitenleiste (Trenner), gilt für alle Tabs des Fensters.</summary>
+    private double _sidebarWidth = 270;
+
+    /// <summary>
+    /// Spalte der Seitenleiste an den aktuellen Tab anpassen: Ausgeblendet hat sie die Breite 0 – sonst bliebe links
+    /// ein leerer Streifen, weil eine feste Spaltenbreite auch ohne sichtbaren Inhalt Platz belegt.
+    /// </summary>
+    private void UpdateSidebarColumn()
+    {
+        var column = ContentGrid.ColumnDefinitions[0];
+        if (_vm?.IsSidebarOpen == true)
+            column.Width = new GridLength(_sidebarWidth);
+        else
+        {
+            if (column.Width.Value > 0) _sidebarWidth = column.Width.Value;
+            column.Width = new GridLength(0);
+        }
     }
 
     private void Unwire(MainViewModel tab)
@@ -192,6 +212,7 @@ public partial class MainWindow : Window
         if (!tabs.Items.Contains(_vm)) tabs.Add(_vm);
         tabs.Current = _vm;
         foreach (var (tab, view) in _views) view.IsVisible = tab == _vm;
+        UpdateSidebarColumn();
         _vm.RefreshRecent(); // die Liste teilen sich alle Tabs
         Dispatcher.UIThread.Post(SyncThumbnailSelection);
         if (_vm.HasDocument) Dispatcher.UIThread.Post(() => CurrentView?.FocusDocument());

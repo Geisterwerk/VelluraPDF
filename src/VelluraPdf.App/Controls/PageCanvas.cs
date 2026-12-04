@@ -177,6 +177,19 @@ public sealed class PageCanvas : Control
         Renderer.Request(page, IsTiled(page, renderScale) ? RenderService<Bitmap>.BackgroundScale(_pages[page].Width, _pages[page].Height) : renderScale, RenderChannel.View);
     }
 
+    /// <summary>Lage des Ursprungs dieser Fläche im Fenster in Bildschirmpixeln (Bildlauf kann Bruchteile ergeben).</summary>
+    private Point DeviceOrigin() =>
+        TopLevel.GetTopLevel(this) is { } top && this.TranslatePoint(default, top) is { } p ? p * RenderScaling : default;
+
+    /// <summary>Punkt (DIP, lokal) so verschieben, dass er auf einer ganzen Bildschirmpixel-Grenze liegt.</summary>
+    private Point SnapToDevicePixels(Point local, Point deviceOrigin)
+    {
+        double rs = RenderScaling;
+        return new Point(
+            (Math.Round(local.X * rs + deviceOrigin.X) - deviceOrigin.X) / rs,
+            (Math.Round(local.Y * rs + deviceOrigin.Y) - deviceOrigin.Y) / rs);
+    }
+
     public override void Render(DrawingContext ctx)
     {
         if (_pages.Count == 0 || Renderer is null) return;
@@ -188,23 +201,35 @@ public sealed class PageCanvas : Control
         for (int i = first; i <= last; i++)
             if (IsTiled(i, renderScale)) CollectTiles(i, renderScale, tiles);
         Renderer.SetVisibleTiles(tiles.Select(t => t.Id), renderScale);
+        var deviceOrigin = DeviceOrigin();
 
         for (int i = first; i <= last; i++)
         {
             var r = PageRect(i);
+            var snapped = SnapToDevicePixels(r.TopLeft, deviceOrigin);
             bool tiled = IsTiled(i, renderScale);
             double baseScale = tiled ? RenderService<Bitmap>.BackgroundScale(_pages[i].Width, _pages[i].Height) : renderScale;
             var image = Renderer.GetCached(i, baseScale) ?? Renderer.Request(i, baseScale, RenderChannel.View) ?? Renderer.GetBestAvailable(i);
             ctx.DrawRectangle(image is null ? LoadingBrush : Brushes.White, null, new RoundedRect(r, 2), PageShadow);
             if (image is not null)
-                ctx.DrawImage(image, new Rect(0, 0, image.PixelSize.Width, image.PixelSize.Height), r);
+            {
+                // Passt das Bild zum aktuellen Zoom, wird es 1:1 auf ganze Bildschirmpixel gesetzt – sonst würde es um
+                // Bruchteile eines Pixels verschoben bzw. gestreckt und interpoliert, und Text wirkt verwaschen.
+                // Platzhalter anderer Auflösung (beim Zoomen) werden weiter auf die Seitenfläche gestreckt.
+                var size = new Size(image.PixelSize.Width / RenderScaling, image.PixelSize.Height / RenderScaling);
+                bool exact = Math.Abs(size.Width - r.Width) * RenderScaling < 1.5 && Math.Abs(size.Height - r.Height) * RenderScaling < 1.5;
+                // Pixelgenau ohne Interpolation: Der hochwertige Filter (bikubisch) zeichnet selbst bei 1:1 weich.
+                using (exact ? ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }) : default(IDisposable))
+                    ctx.DrawImage(image, new Rect(0, 0, image.PixelSize.Width, image.PixelSize.Height), exact ? new Rect(snapped, size) : r);
+            }
             if (tiled)
             {
                 using (ctx.PushClip(r))
+                using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }))
                     foreach (var (id, dest) in tiles)
                         if (id.Page == i && Renderer.RequestTile(id, renderScale) is { } tile)
                             ctx.DrawImage(tile, new Rect(0, 0, tile.PixelSize.Width, tile.PixelSize.Height),
-                                new Rect(dest.X, dest.Y, tile.PixelSize.Width / RenderScaling, tile.PixelSize.Height / RenderScaling));
+                                new Rect(snapped.X + (dest.X - r.X), snapped.Y + (dest.Y - r.Y), tile.PixelSize.Width / RenderScaling, tile.PixelSize.Height / RenderScaling));
             }
 
             if (Hits.TryGetValue(i, out var hits))
