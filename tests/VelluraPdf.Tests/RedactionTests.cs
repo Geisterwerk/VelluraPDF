@@ -161,6 +161,39 @@ public sealed class RedactionTests : IDisposable
         Assert.DoesNotContain("Erika Geheim", Everything(output));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // schreibgeschützt: nicht über das Formular änderbar, erst das Speichern leert den Elternwert
+    public void A_field_shown_on_several_pages_loses_its_value_everywhere(bool readOnly)
+    {
+        // Ein Feld „Name“ mit je einem Widget auf Seite 1 und 2; beide zeigen den Wert über ihr Erscheinungsbild.
+        string Stream(string dict, string data) => $"<< {dict} /Length {data.Length} >>\nstream\n{data}\nendstream";
+        const string Ap = "/Type /XObject /Subtype /Form /BBox [0 0 300 24] /Resources << /Font << /Helv 5 0 R >> >>";
+        var src = Build(_tmp.File("zweiseitig.pdf"),
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> >> >>", // 1
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>",                                                                  // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [7 0 R] >>",                                         // 3
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [8 0 R] >>",                                         // 4
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                               // 5
+            "<< /FT /Tx /T (Name) /V (MehrseitenGeheim) /DA (/Helv 12 Tf 0 g) /Kids [7 0 R 8 0 R]" + (readOnly ? " /Ff 1" : "") + " >>",                         // 6
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 600 440 624] /F 4 /P 3 0 R /AP << /N 9 0 R >> >>",     // 7
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 600 440 624] /F 4 /P 4 0 R /AP << /N 10 0 R >> >>",    // 8
+            Stream(Ap, "BT /Helv 12 Tf 2 6 Td (MehrseitenGeheim) Tj ET"),                                                       // 9
+            Stream(Ap, "BT /Helv 12 Tf 2 6 Td (MehrseitenGeheim) Tj ET"));                                                      // 10
+        var output = _tmp.File("zweiseitig-geschwaerzt.pdf");
+        using (var doc = _engine.Open(src).Document)
+        {
+            Assert.Equal("MehrseitenGeheim", doc.GetFormFields(1).Single().Value);
+            doc.Redact(0, [new PdfRect(0, 0, 595, 842)]);
+            if (!readOnly) Assert.Equal("", doc.GetFormFields(1).Single().Value);
+            doc.Save(output);
+        }
+        Assert.DoesNotContain("MehrseitenGeheim", Everything(output));
+        using var reopened = _engine.Open(output).Document;
+        var field = reopened.GetFormFields(1).Single();
+        Assert.Equal(("Name", ""), (field.Name, field.Value));                             // Feld auf Seite 2 bleibt nutzbar
+    }
+
     [Fact]
     public void Tags_xfa_thumbnails_and_default_values_do_not_keep_redacted_text()
     {

@@ -264,6 +264,54 @@ internal static partial class PdfSyntax
         }
     }
 
+    /// <summary>
+    /// Text einer PDF-Zeichenkette („(…)“ mit Escapes oder „&lt;…&gt;“ hex): UTF-16BE mit BOM, UTF-8 mit BOM,
+    /// sonst PDFDocEncoding (hier vereinfacht als Latin-1).
+    /// </summary>
+    public static string DecodeString(string value)
+    {
+        var v = value.Trim();
+        var bytes = new List<byte>();
+        if (v.StartsWith('(') && v.EndsWith(')'))
+        {
+            for (int i = 1; i < v.Length - 1; i++)
+            {
+                char c = v[i];
+                if (c != '\\') { bytes.Add((byte)c); continue; }
+                if (++i >= v.Length - 1) break;
+                c = v[i];
+                switch (c)
+                {
+                    case 'n': bytes.Add((byte)'\n'); break;
+                    case 'r': bytes.Add((byte)'\r'); break;
+                    case 't': bytes.Add((byte)'\t'); break;
+                    case 'b': bytes.Add((byte)'\b'); break;
+                    case 'f': bytes.Add((byte)'\f'); break;
+                    case '\r': if (i + 1 < v.Length - 1 && v[i + 1] == '\n') i++; break; // Zeilenfortsetzung
+                    case '\n': break;
+                    case >= '0' and <= '7':
+                        int code = 0;
+                        for (int k = 0; k < 3 && i < v.Length - 1 && v[i] is >= '0' and <= '7'; k++, i++) code = code * 8 + (v[i] - '0');
+                        i--;
+                        bytes.Add((byte)code);
+                        break;
+                    default: bytes.Add((byte)c); break;
+                }
+            }
+        }
+        else if (v.StartsWith('<') && v.EndsWith('>'))
+        {
+            var hex = string.Concat(v[1..^1].Where(Uri.IsHexDigit));
+            if (hex.Length % 2 == 1) hex += "0";
+            bytes.AddRange(Convert.FromHexString(hex));
+        }
+        else return v;
+        var data = bytes.ToArray();
+        if (data is [0xFE, 0xFF, ..]) return Encoding.BigEndianUnicode.GetString(data, 2, data.Length - 2);
+        if (data is [0xEF, 0xBB, 0xBF, ..]) return Encoding.UTF8.GetString(data, 3, data.Length - 3);
+        return Encoding.Latin1.GetString(data);
+    }
+
     public static string BuildDict(IEnumerable<(string Key, string Value)> entries) =>
         "<<" + string.Concat(entries.Select(e => $" /{e.Key} {e.Value}")) + " >>";
 

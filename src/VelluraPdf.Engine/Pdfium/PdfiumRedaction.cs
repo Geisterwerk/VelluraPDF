@@ -21,6 +21,7 @@ internal sealed unsafe partial class PdfiumDocument
             foreach (var a in areas) BlackOut(image, a);
 
             double width, height;
+            var clearedFields = new HashSet<string>();
             var page = LoadPage(pageIndex);
             try
             {
@@ -41,7 +42,12 @@ internal sealed unsafe partial class PdfiumDocument
                     var annot = Native.FPDFPage_GetAnnot(page, i);
                     if (annot != 0)
                     {
-                        if (Native.FPDFAnnot_GetSubtype(annot) == Native.FPDF_ANNOT_WIDGET) ClearFieldValue(annot);
+                        if (Native.FPDFAnnot_GetSubtype(annot) == Native.FPDF_ANNOT_WIDGET)
+                        {
+                            if (_form != 0 && ReadFormString(annot, &Native.FPDFAnnot_GetFormFieldName) is { Length: > 0 } field)
+                                clearedFields.Add(field);
+                            ClearFieldValue(annot);
+                        }
                         Native.FPDFPage_CloseAnnot(annot);
                     }
                     if (Native.FPDFPage_RemoveAnnot(page, i) == 0)
@@ -54,13 +60,65 @@ internal sealed unsafe partial class PdfiumDocument
                 Native.FPDF_ClosePage(page);
             }
             InsertImage(pageIndex, image, new PdfRect(0, 0, width, height), Native.FPDFBitmap_BGRx); // deckend, ohne Maske
+            _clearedFields.UnionWith(clearedFields);
+            ClearOtherWidgets(pageIndex, clearedFields);
         }
     }
 
-    /// <summary>Wert des Felds leeren – im Widget und in übergeordneten Feldern (/Parent), die das Formular weiter kennt.</summary>
+    /// <summary>
+    /// Ein Feld kann Widgets auf mehreren Seiten haben (gleicher Name, gemeinsamer Wert im Eltern-Feld). Die übrigen
+    /// Widgets dürfen den Wert nicht weiter zeigen: Textfelder werden über das Formular geleert (das setzt auch den
+    /// gemeinsamen Wert und erneuert alle Erscheinungsbilder), sonst wird das Erscheinungsbild entfernt. Eltern-Felder
+    /// ohne <c>/Type /Annot</c> erreicht die PDFium-Schnittstelle nicht – dort leert <see cref="PdfGarbage"/> beim Speichern.
+    /// </summary>
+    private void ClearOtherWidgets(int redactedPage, HashSet<string> fields)
+    {
+        if (fields.Count == 0 || _form == 0) return;
+        int count = Native.FPDF_GetPageCount(Doc);
+        for (int p = 0; p < count; p++)
+        {
+            if (p == redactedPage) continue;
+            var page = LoadPage(p);
+            try
+            {
+                Native.FORM_OnAfterLoadPage(page, _form);
+                int n = Native.FPDFPage_GetAnnotCount(page);
+                for (int i = 0; i < n; i++)
+                {
+                    var annot = Native.FPDFPage_GetAnnot(page, i);
+                    if (annot == 0) continue;
+                    try
+                    {
+                        if (Native.FPDFAnnot_GetSubtype(annot) != Native.FPDF_ANNOT_WIDGET
+                            || !fields.Contains(ReadFormString(annot, &Native.FPDFAnnot_GetFormFieldName))) continue;
+                        if (Native.FPDFAnnot_GetFormFieldType(_form, annot) == Native.FPDF_FORMFIELD_TEXTFIELD
+                            && Native.FORM_SetFocusedAnnot(_form, annot) != 0)
+                        {
+                            Native.FORM_SelectAllText(_form, page);
+                            fixed (char* empty = "\0") Native.FORM_ReplaceSelection(_form, page, empty);
+                            Native.FORM_ForceToKillFocus(_form);
+                        }
+                        if (ReadFormString(annot, &Native.FPDFAnnot_GetFormFieldValue).Length > 0) ClearFieldValue(annot);
+                    }
+                    finally
+                    {
+                        Native.FPDFPage_CloseAnnot(annot);
+                    }
+                }
+            }
+            finally
+            {
+                Native.FORM_ForceToKillFocus(_form);
+                Native.FORM_OnBeforeClosePage(page, _form);
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
     /// <summary>Wert, Vorgabewert und formatierter Wert (Rich Text) eines Felds.</summary>
     private static readonly byte[][] ValueKeys = ["V\0"u8.ToArray(), "DV\0"u8.ToArray(), "RV\0"u8.ToArray()];
 
+    /// <summary>Wert des Felds leeren – im Widget und in übergeordneten Feldern (/Parent), die das Formular weiter kennt.</summary>
     private static void ClearFieldValue(nint annot)
     {
         fixed (char* empty = "\0")

@@ -81,6 +81,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     private readonly byte[]? _password; // nur im Speicher, für das Wiederöffnen nach dem Speichern
     private string? _backingTemp; // falls Ersetzen beim Speichern scheiterte
     private bool _redacted;       // geschwärzt -> beim Speichern verwaiste Objekte entfernen
+    private readonly HashSet<string> _clearedFields = []; // geschwärzte Felder -> beim Speichern im ganzen Feldbaum leeren
 
     public string Path { get; private set; }
 
@@ -518,10 +519,11 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             var outline = _outline;
             int pageCount = Native.FPDF_GetPageCount(Doc);
             bool redacted = _redacted;
+            var clearedFields = _clearedFields.ToHashSet();
             Func<byte[], byte[]>? transform = outline is null && !redacted ? null : bytes =>
             {
                 if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
-                return redacted ? PdfGarbage.Collect(bytes) : bytes;
+                return redacted ? PdfGarbage.Collect(bytes, clearedFields) : bytes;
             };
             var temp = WriteTemp(Doc, target, transform);
             if (!IsSameFile(target, Path))
@@ -534,6 +536,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             // Quelle überschreiben: Die Temp-Datei enthält alle Änderungen. Dokument schließen,
             // ersetzen und neu öffnen – schlägt das Ersetzen fehl, arbeiten wir mit der Temp-Datei weiter.
             CloseHandles(deleteBackingTemp: false);
+            _clearedFields.Clear(); // ab hier wird nur noch die bereinigte Datei geöffnet
             var oldBacking = _backingTemp;
             try
             {
