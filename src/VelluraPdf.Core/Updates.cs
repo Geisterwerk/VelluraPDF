@@ -42,13 +42,29 @@ public static class UpdateCheck
             if (!root.TryGetProperty("tag_name", out var tag) || tag.ValueKind != JsonValueKind.String) return null;
             if (ParseVersion(tag.GetString()!) is not { } version || version <= Normalize(current)) return null;
             var url = root.TryGetProperty("html_url", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString()! : "";
-            if (!url.StartsWith(ReleasesPage + "/", StringComparison.Ordinal)) url = ReleasesPage + "/latest";
+            if (!IsReleasePage(url)) url = ReleasesPage + "/latest";
             return new UpdateInfo(version, url);
         }
         catch (JsonException)
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Nur eine Release-Seite des Projekts („…/releases/tag/&lt;Name&gt;“): https, github.com, ohne Benutzer, Port,
+    /// Abfrage, Anker oder Pfadtricks wie „..“ bzw. kodierte Zeichen – die normalisierte Adresse muss exakt der
+    /// angegebenen entsprechen.
+    /// </summary>
+    public static bool IsReleasePage(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme != Uri.UriSchemeHttps || uri.Host != "github.com" || !uri.IsDefaultPort || uri.UserInfo.Length > 0
+            || uri.Query.Length > 0 || uri.Fragment.Length > 0 || uri.AbsoluteUri != url) return false;
+        var prefix = ReleasesPage + "/tag/";
+        if (!url.StartsWith(prefix, StringComparison.Ordinal)) return false;
+        var tag = url[prefix.Length..];
+        return tag.Length > 0 && tag.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
     }
 
     private static bool Bool(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;

@@ -47,6 +47,23 @@ public sealed class UpdateCheckTests
     }
 
     [Theory]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/../../andere/x")]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/tag/%2e%2e/%2e%2e/x")]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/tag/v1?x=1")]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/tag/v1#x")]
+    [InlineData("https://github.com:8443/Geisterwerk/VelluraPDF/releases/tag/v1")]
+    [InlineData("https://nutzer@github.com/Geisterwerk/VelluraPDF/releases/tag/v1")]
+    [InlineData("http://github.com/Geisterwerk/VelluraPDF/releases/tag/v1")]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/download/v1/x.exe")]
+    [InlineData("https://github.com/Geisterwerk/VelluraPDF/releases/tag/")]
+    public void Tricky_release_links_are_replaced_by_the_release_overview(string url)
+    {
+        Assert.False(UpdateCheck.IsReleasePage(url));
+        var info = UpdateCheck.Parse(Release("v0.9.0", url: url), Installed);
+        Assert.Equal("https://github.com/Geisterwerk/VelluraPDF/releases/latest", info!.Url);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("kein json")]
     [InlineData("[]")]
