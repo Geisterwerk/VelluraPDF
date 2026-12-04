@@ -54,7 +54,7 @@ Die Prüfsummen stehen in `SHA256SUMS.txt`.
 
 ## Aus dem Quellcode starten
 
-Voraussetzung: [.NET 9 SDK](https://dotnet.microsoft.com/download).
+Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 git clone https://github.com/Geisterwerk/VelluraPDF.git

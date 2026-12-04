@@ -5,7 +5,7 @@
 | Thema | Entscheidung | Begründung |
 |---|---|---|
 | Plattform | Native Desktop-App (Windows, Linux, macOS) | Lokale Verarbeitung, kein Cloud-Zwang |
-| Sprache | C# / .NET 9 | Performance, Tooling, einfache Weitergabe als Self-contained-Build |
+| Sprache | C# / .NET 10 | Performance, Tooling, einfache Weitergabe als Self-contained-Build |
 | UI | Avalonia 12 + Fluent-Theme, MVVM (CommunityToolkit.Mvvm) | Natives, eigenständig gezeichnetes UI ohne Web-Technik; modernes Design inkl. Dark Mode |
 | PDF-Engine | PDFium (Google, BSD-3) über eigene schlanke P/Invoke-Bindings | Sehr schnelles Rendering, Reparatur defekter Dateien, Verschlüsselung, Seitenbearbeitung; MIT-kompatibel |
 
@@ -164,7 +164,7 @@ Aufklappzustand und Auswahl bleiben. Verschlüsselte Dokumente: nur lesen (Titel
 
 **Texterkennung (OCR, nur Windows):** `WindowsOcr` (App) spricht `Windows.Media.Ocr` direkt über die
 WinRT-ABI an (`RoGetActivationFactory`, Methoden über die vtable, Reihenfolgen und IIDs aus den SDK-Headern) – ohne
-CsWinRT-Projektion, damit die App weiter `net9.0` bleibt und kein Paket dazukommt. Die Pixel gehen als IBuffer
+CsWinRT-Projektion, damit die App weiter `net10.0` bleibt und kein Paket dazukommt. Die Pixel gehen als IBuffer
 (`CryptographicBuffer.CreateFromByteArray`) in ein `SoftwareBitmap`, `RecognizeAsync` wird durch Abfragen von
 `IAsyncInfo.Status` abgewartet; alles läuft in einem MTA-Thread. Erkennungssprache: die des Benutzerprofils.
 `DocumentSession.RecognizeTextAsync` liest alle Seiten – ob ein PDF „Text“ enthält, sagt wenig: Scans mit digitaler
