@@ -60,6 +60,8 @@ Root: HKA; Subkey: "Software\Classes\VelluraPDF.Document"; ValueType: string; Va
 Root: HKA; Subkey: "Software\Classes\VelluraPDF.Document\DefaultIcon"; ValueType: string; ValueData: "{app}\VelluraPDF.exe,0"; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\VelluraPDF.Document\shell\open\command"; ValueType: string; ValueData: """{app}\VelluraPDF.exe"" ""%1"""; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "VelluraPDF.Document"; ValueData: ""; Flags: uninsdeletevalue; Tasks: openwith
+; Ganzer Schlüssel (samt shell\open\command) wird bei der Deinstallation entfernt
+Root: HKA; Subkey: "Software\Classes\Applications\VelluraPDF.exe"; Flags: uninsdeletekey; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\Applications\VelluraPDF.exe\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\Applications\VelluraPDF.exe\shell\open\command"; ValueType: string; ValueData: """{app}\VelluraPDF.exe"" ""%1"""; Tasks: openwith
 Root: HKA; Subkey: "Software\Geisterwerk\VelluraPDF"; Flags: uninsdeletekey; Tasks: openwith
