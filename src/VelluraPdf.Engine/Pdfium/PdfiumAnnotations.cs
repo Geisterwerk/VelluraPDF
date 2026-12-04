@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -60,6 +61,7 @@ internal sealed unsafe partial class PdfiumDocument
             {
                 var geo = new Geometry(page);
                 var result = new List<Annotation>();
+                var seen = new Dictionary<string, int>();
                 int n = Native.FPDFPage_GetAnnotCount(page);
                 for (int i = 0; i < n; i++)
                 {
@@ -67,7 +69,12 @@ internal sealed unsafe partial class PdfiumDocument
                     if (annot == 0) continue;
                     try
                     {
-                        if (ReadAnnotation(annot, geo) is { } a) result.Add(a);
+                        var id = AnnotationId(annot, seen);
+                        if (ReadAnnotation(annot, geo, id) is { } a) result.Add(a);
+                    }
+                    catch (Exception e) when (e is FormatException or OverflowException or ArgumentException)
+                    {
+                        // Kaputte Werte in einer fremden Anmerkung: nur diese weglassen, nicht die ganze Seite
                     }
                     finally
                     {
@@ -83,7 +90,25 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
-    private static Annotation? ReadAnnotation(nint annot, Geometry geo)
+    /// <summary>
+    /// Stabile Kennung: /NM, sonst aus Art, Lage und Inhalt abgeleitet (gleiche Anmerkungen werden durchgezählt) –
+    /// ohne beim bloßen Lesen etwas ins Dokument zu schreiben. Muss für jede Anmerkung der Seite in Reihenfolge
+    /// aufgerufen werden (auch für übersprungene), damit Lesen und Suchen dieselben Kennungen erhalten.
+    /// </summary>
+    private static string AnnotationId(nint annot, Dictionary<string, int> seen)
+    {
+        var nm = GetString(annot, "NM");
+        if (nm.Length > 0) return nm;
+        FS_RECTF r;
+        if (Native.FPDFAnnot_GetRect(annot, &r) == 0) r = default;
+        var key = string.Create(CultureInfo.InvariantCulture,
+            $"{Native.FPDFAnnot_GetSubtype(annot)}|{r.Left:0.##}|{r.Top:0.##}|{r.Right:0.##}|{r.Bottom:0.##}|{GetString(annot, "Contents")}");
+        int count = seen.TryGetValue(key, out var c) ? c : 0;
+        seen[key] = count + 1;
+        return "auto-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key + "|" + count)))[..20].ToLowerInvariant();
+    }
+
+    private static Annotation? ReadAnnotation(nint annot, Geometry geo, string id)
     {
         int subtype = Native.FPDFAnnot_GetSubtype(annot);
         if (subtype is 0 or Native.FPDF_ANNOT_LINK or Native.FPDF_ANNOT_POPUP or 20 /* Widget */) return null;
@@ -103,21 +128,13 @@ internal sealed unsafe partial class PdfiumDocument
             _ => AnnotationKind.Other,
         };
 
-        // Stabile Kennung über /NM; fehlt sie (fremde PDFs), wird sie einmalig vergeben.
-        var id = GetString(annot, "NM");
-        if (id.Length == 0)
-        {
-            id = Annotation.NewId();
-            SetString(annot, "NM", id);
-        }
-
         FS_RECTF r;
         if (Native.FPDFAnnot_GetRect(annot, &r) == 0) return null;
         var bounds = geo.ToDisplay(r.Left, r.Top, r.Right, r.Bottom);
 
         // PDFium liefert die Farbe nicht, sobald ein Erscheinungsbild existiert -> eigene Kopie in /VelluraColor.
         uint cr, cg, cb, ca2;
-        var color = GetString(annot, ColorKey) is { Length: 7 } hex ? PdfColor.FromHex(hex)
+        var color = PdfColor.TryFromHex(GetString(annot, ColorKey)) is { } own ? own
             : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Color, &cr, &cg, &cb, &ca2) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
             : kind == AnnotationKind.Highlight ? new PdfColor(255, 214, 0)
             : DefaultColor;
@@ -129,7 +146,7 @@ internal sealed unsafe partial class PdfiumDocument
             opacity = Native.FPDFAnnot_GetNumberValue(annot, key, &ca) != 0 && ca is > 0 and <= 1 ? Math.Round(ca, 2) : 1;
         PdfColor? fill = null;
         if (kind is AnnotationKind.Rectangle or AnnotationKind.Ellipse)
-            fill = GetString(annot, FillKey) is { Length: 7 } fh ? PdfColor.FromHex(fh)
+            fill = PdfColor.TryFromHex(GetString(annot, FillKey)) is { } ownFill ? ownFill
                 : Native.FPDFAnnot_GetColor(annot, Native.COLORTYPE_Interior, &cr, &cg, &cb, &ca2) != 0 ? new PdfColor((byte)cr, (byte)cg, (byte)cb)
                 : null;
 
@@ -188,7 +205,8 @@ internal sealed unsafe partial class PdfiumDocument
             size = s;
         if (DaColor.Match(da) is { Success: true } c)
         {
-            byte Comp(int g) => (byte)Math.Clamp(Math.Round(double.Parse(c.Groups[g].Value, CultureInfo.InvariantCulture) * 255), 0, 255);
+            byte Comp(int g) => double.TryParse(c.Groups[g].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v)
+                ? (byte)Math.Clamp(Math.Round(v * 255), 0, 255) : (byte)0; // z. B. „1.2.3“ aus einem kaputten /DA
             color = new PdfColor(Comp(1), Comp(2), Comp(3));
         }
         else if (da.Length == 0) color = fallback;
@@ -223,6 +241,7 @@ internal sealed unsafe partial class PdfiumDocument
                 var geo = new Geometry(page);
                 var annot = Native.FPDFPage_CreateAnnot(page, subtype);
                 if (annot == 0) throw new PdfEditException("Die Anmerkung konnte nicht erstellt werden.");
+                bool complete = false;
                 try
                 {
                     SetString(annot, "NM", a.Id);
@@ -292,10 +311,15 @@ internal sealed unsafe partial class PdfiumDocument
                         SetString(annot, StampKey, "1");
                         BuildStampAppearance(annot, geo, a);
                     }
+                    FailBeforeCompleteForTests?.Invoke(a);
+                    complete = true;
                 }
                 finally
                 {
+                    // Scheitert der Aufbau mittendrin, darf keine halbe Anmerkung (ohne Rückgängig-Eintrag) bleiben.
+                    int index = complete ? -1 : Native.FPDFPage_GetAnnotIndex(page, annot);
                     Native.FPDFPage_CloseAnnot(annot);
+                    if (index >= 0) Native.FPDFPage_RemoveAnnot(page, index);
                 }
                 GenerateAppearances(page);
             }
@@ -310,6 +334,9 @@ internal sealed unsafe partial class PdfiumDocument
     /// Erscheinungsbild des Stempels: abgerundeter Rahmen und Text (Helvetica-Bold) in der Stempelfarbe, als Objekte
     /// im Stempel selbst (nicht im Seiteninhalt). Koordinaten über <see cref="Geometry"/> – aufrecht auch auf gedrehten Seiten.
     /// </summary>
+    /// <summary>Nur für Tests: simuliert einen Fehler mitten im Aufbau einer Anmerkung.</summary>
+    [ThreadStatic] internal static Action<Annotation>? FailBeforeCompleteForTests;
+
     private void BuildStampAppearance(nint annot, Geometry geo, Annotation a)
     {
         var b = a.Bounds;
@@ -397,6 +424,7 @@ internal sealed unsafe partial class PdfiumDocument
             var page = LoadPage(pageIndex);
             try
             {
+                var seen = new Dictionary<string, int>();
                 int n = Native.FPDFPage_GetAnnotCount(page);
                 for (int i = 0; i < n; i++)
                 {
@@ -406,7 +434,7 @@ internal sealed unsafe partial class PdfiumDocument
                     bool match;
                     try
                     {
-                        match = GetString(annot, "NM") == id;
+                        match = AnnotationId(annot, seen) == id;
                         if (match)
                         {
                             // Zugehöriges Popup (Kommentarfenster fremder Programme) mit entfernen.

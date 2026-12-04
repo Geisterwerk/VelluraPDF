@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace VelluraPdf.Engine;
 
 /// <summary>Rechteck in PDF-Punkten (1/72 Zoll), Koordinaten der angezeigten (gedrehten) Seite, y nach unten.</summary>
@@ -266,9 +268,14 @@ public readonly record struct TextWord(string Text, PdfRect Bounds);
 /// <summary>RGB-Farbe (0–255).</summary>
 public readonly record struct PdfColor(byte R, byte G, byte B)
 {
-    public static PdfColor FromHex(string hex)
+    public static PdfColor FromHex(string hex) =>
+        TryFromHex(hex) ?? throw new FormatException($"„{hex}“ ist keine Farbe im Format #RRGGBB.");
+
+    /// <summary>„#RRGGBB“ lesen; null bei anderem Inhalt (z. B. aus fremden PDFs).</summary>
+    public static PdfColor? TryFromHex(string? hex)
     {
-        var v = Convert.ToUInt32(hex.TrimStart('#'), 16);
+        var s = hex?.Trim().TrimStart('#') ?? "";
+        if (s.Length != 6 || !uint.TryParse(s, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var v)) return null;
         return new PdfColor((byte)(v >> 16), (byte)(v >> 8), (byte)v);
     }
 

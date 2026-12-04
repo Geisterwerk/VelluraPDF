@@ -195,4 +195,46 @@ public sealed class AnnotationTests : IDisposable
         doc.AddAnnotation(0, new Annotation("n", AnnotationKind.Note, new PdfRect(10, 10, 34, 34), Yellow, "x"));
         Assert.All(doc.GetAnnotations(0), x => Assert.False(string.IsNullOrEmpty(x.Id)));
     }
+
+    [Fact]
+    public void A_failing_stamp_leaves_no_half_annotation_behind()
+    {
+        using var doc = Open();
+        var stamp = new Annotation(Annotation.NewId(), AnnotationKind.Stamp, new PdfRect(100, 100, 300, 160), Red, "GEPRÜFT");
+        PdfiumDocument.FailBeforeCompleteForTests = _ => throw new PdfEditException("simuliert");
+        try { Assert.Throws<PdfEditException>(() => doc.AddAnnotation(0, stamp)); }
+        finally { PdfiumDocument.FailBeforeCompleteForTests = null; }
+        Assert.Empty(doc.GetAnnotations(0));
+        doc.AddAnnotation(0, stamp);                                            // danach normal möglich
+        Assert.Single(doc.GetAnnotations(0));
+    }
+
+    [Fact]
+    public void Foreign_annotations_with_broken_values_are_read_without_changing_the_document()
+    {
+        // Ohne /NM, mit kaputter eigener Farbe, kaputtem /DA und eine mit nicht lesbarem Rechteck-Inhalt
+        var path = TestPdf.FromObjects(_tmp.File("fremd.pdf"),
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [4 0 R 5 0 R 6 0 R 7 0 R] >>",
+            "<< /Type /Annot /Subtype /Square /Rect [100 600 200 700] /C [1 0 0] /VelluraColor (#ZZZZZZ) /VelluraFill (xyz) >>",
+            "<< /Type /Annot /Subtype /FreeText /Rect [100 400 300 450] /Contents (Hallo) /DA (1.2.3 0 0 rg /Helv 12 Tf) >>",
+            "<< /Type /Annot /Subtype /Square /Rect [300 600 400 700] /C [0 0 1] >>",
+            "<< /Type /Annot /Subtype /Square /Rect [300 600 400 700] /C [0 0 1] >>"); // zweimal gleich
+        var before = File.ReadAllBytes(path);
+        using var doc = _engine.Open(path).Document;
+        var list = doc.GetAnnotations(0);
+        Assert.Equal(4, list.Count);
+        Assert.Equal(new PdfColor(255, 0, 0), list[0].Color);                  // Farbe aus /C statt Absturz
+        Assert.Equal(AnnotationKind.FreeText, list[1].Kind);
+        Assert.Equal(12, list[1].FontSize, 1);
+        Assert.All(list, a => Assert.StartsWith("auto-", a.Id));
+        Assert.Equal(4, list.Select(a => a.Id).Distinct().Count());             // gleiche Anmerkungen trotzdem unterscheidbar
+        Assert.Equal(list.Select(a => a.Id), doc.GetAnnotations(0).Select(a => a.Id)); // stabil
+
+        doc.RemoveAnnotation(0, list[3].Id);
+        var rest = doc.GetAnnotations(0);
+        Assert.Equal([list[0].Id, list[1].Id, list[2].Id], rest.Select(a => a.Id));
+        Assert.Equal(before, File.ReadAllBytes(path));                          // Lesen hat die Datei nicht verändert
+    }
 }

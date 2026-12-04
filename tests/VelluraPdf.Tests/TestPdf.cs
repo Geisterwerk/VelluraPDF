@@ -110,6 +110,26 @@ internal static class TestPdf
         return path;
     }
 
+    /// <summary>Einfaches PDF aus frei vorgegebenen Objekten (Nummer = Position + 1, Objekt 1 ist der Katalog).</summary>
+    public static string FromObjects(string path, params string[] objects)
+    {
+        var ms = new MemoryStream();
+        void W(string s) => ms.Write(Encoding.Latin1.GetBytes(s));
+        W("%PDF-1.7\n");
+        var offsets = new List<long>();
+        for (int i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(ms.Position);
+            W($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        long xref = ms.Position;
+        W($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) W($"{o:D10} 00000 n \n");
+        W($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        File.WriteAllBytes(path, ms.ToArray());
+        return path;
+    }
+
     /// <summary>Textzeile für <see cref="CreateWithContent"/>: Grundlinie <paramref name="y"/> von oben (Anzeige-Koordinaten).</summary>
     public static string Line(string text, double y, double x = 72) =>
         FormattableString.Invariant($"BT /F1 14 Tf {x} {842 - y} Td ({text}) Tj ET\n");
