@@ -44,6 +44,23 @@ public sealed class RenderPlaceholderTests : IDisposable
     }
 
     [Fact]
+    public async Task After_a_page_change_an_older_sharper_image_never_comes_back_as_placeholder()
+    {
+        // Formularfeld: Text gelöscht, dann erneut geklickt. Vorher gab es ein scharfes Bild (Zoom 2) mit dem Text.
+        await _session.OpenAsync(TestPdf.Create(_tmp.File("f.pdf"), 1));
+        var oldSharp = await RenderAsync(0, 2);
+        _session.Render.InvalidatePage(0);                                       // Text gelöscht
+        var afterDelete = await RenderAsync(0, 1);                               // nur in Zoom 1 neu gerendert
+        Assert.Same(afterDelete, _session.Render.GetBestAvailable(0));
+
+        _session.Render.InvalidatePage(0);                                       // erneuter Klick: Seite neu zeichnen
+        var placeholder = _session.Render.GetBestAvailable(0);
+        Assert.NotSame(oldSharp, placeholder);                                   // nicht das alte Bild mit Text
+        Assert.Same(afterDelete, placeholder);
+        Assert.Null(_session.Render.GetCached(0, 2));                            // alter Stand ist verworfen
+    }
+
+    [Fact]
     public async Task Content_edits_keep_old_images_until_the_new_ones_are_rendered()
     {
         await _session.OpenAsync(TestPdf.Create(_tmp.File("a.pdf"), 2));

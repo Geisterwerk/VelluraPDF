@@ -121,13 +121,17 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         return node.Value.Entry.Image;
     }
 
-    /// <summary>Platzhalter einer Seite verwerfen, sobald ein aktuelles Seitenbild da ist.</summary>
+    /// <summary>
+    /// Platzhalter und Bilder früherer Stände einer Seite verwerfen, sobald ein aktuelles Seitenbild da ist – sonst
+    /// könnte ein älteres, aber schärferes Bild (z. B. mit inzwischen gelöschtem Feldtext) wieder auftauchen.
+    /// </summary>
     private void RemoveStale(int page)
     {
+        int current = Epoch(page);
         for (var n = _lru.First; n is not null;)
         {
             var next = n.Next;
-            if (n.Value.Key.Epoch == StaleEpoch && n.Value.Key.Page == page)
+            if (n.Value.Key.Page == page && n.Value.Key.Epoch < current)
             {
                 _lru.Remove(n);
                 _cache.Remove(n.Value.Key);
@@ -137,20 +141,22 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         }
     }
 
-    /// <summary>Bestes vorhandenes Bild einer ganzen Seite (beliebige Skalierung) als Platzhalter beim Zoomen.</summary>
+    /// <summary>
+    /// Bestes vorhandenes Bild einer ganzen Seite (beliebige Skalierung) als Platzhalter beim Zoomen oder nach einer
+    /// Änderung: der neueste Stand der Seite zuerst (aktuell vor früheren Ständen vor veralteten Platzhaltern),
+    /// innerhalb desselben Stands das schärfste.
+    /// </summary>
     public TImage? GetBestAvailable(int page)
     {
-        // Aktuelle Bilder vor veralteten Platzhaltern, sonst das schärfste.
         Entry? best = null;
-        bool bestStale = true;
+        int bestEpoch = int.MinValue;
         foreach (var (key, entry) in _lru)
         {
             if (key.Revision != _revision || key.Page != page || key.TileX >= 0) continue;
-            bool stale = key.Epoch == StaleEpoch;
-            if (best is null || (bestStale && !stale) || (stale == bestStale && entry.Scale > best.Scale))
+            if (best is null || key.Epoch > bestEpoch || (key.Epoch == bestEpoch && entry.Scale > best.Scale))
             {
                 best = entry;
-                bestStale = stale;
+                bestEpoch = key.Epoch;
             }
         }
         return best?.Image;
