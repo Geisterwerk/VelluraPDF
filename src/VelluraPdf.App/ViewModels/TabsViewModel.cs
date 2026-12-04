@@ -159,18 +159,40 @@ public sealed partial class TabsViewModel : ObservableObject
             open.StatusText = $"{open.FileName} ist bereits geöffnet";
             return;
         }
-        var previous = Current;
-        var target = Current is { HasDocument: false } empty ? empty : NewTab();
-        Current = target;
-        await target.OpenFilesAsync(files);
-        // Öffnen abgebrochen oder fehlgeschlagen: den eben angelegten Tab wieder entfernen.
-        if (!target.HasDocument && target != previous && Items.Contains(target))
+        // Dieselbe Datei wird gerade schon geöffnet (z. B. Doppelklick in „Zuletzt geöffnet“): nichts doppelt tun.
+        var key = files.Count == 1 ? Path.GetFullPath(files[0]) : null;
+        if (key is not null && !_openingFiles.Add(key)) return;
+        try
         {
-            if (previous is not null && Items.Contains(previous)) Current = previous;
-            Items.Remove(target);
-            target.Session.Dispose();
+            var previous = Current;
+            // Ein leerer Tab, in den gerade schon geöffnet wird, ist nicht mehr frei.
+            var target = Current is { HasDocument: false } empty && !_openingInto.Contains(empty) ? empty : NewTab();
+            Current = target;
+            _openingInto.Add(target);
+            try
+            {
+                await target.OpenFilesAsync(files);
+            }
+            finally
+            {
+                _openingInto.Remove(target);
+            }
+            // Öffnen abgebrochen oder fehlgeschlagen: den eben angelegten Tab wieder entfernen.
+            if (!target.HasDocument && target != previous && Items.Contains(target))
+            {
+                if (previous is not null && Items.Contains(previous)) Current = previous;
+                Items.Remove(target);
+                target.Session.Dispose();
+            }
+        }
+        finally
+        {
+            if (key is not null) _openingFiles.Remove(key);
         }
     }
+
+    private readonly HashSet<MainViewModel> _openingInto = [];
+    private readonly HashSet<string> _openingFiles = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
     /// <summary>Jede Datei in einem eigenen Tab öffnen (z. B. beim Ablegen auf ein offenes Dokument).</summary>
     public async Task OpenEachAsync(IEnumerable<string> files)

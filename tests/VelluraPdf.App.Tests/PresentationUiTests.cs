@@ -125,4 +125,16 @@ public sealed class PresentationUiTests : IDisposable
         Assert.Equal(1, task.Result);
         Assert.Empty(_window.OwnedWindows);
     }
+
+    [AvaloniaFact]
+    public void Presentation_ends_when_its_document_is_closed()
+    {
+        Open(3);
+        var task = new DialogService(_window).PresentAsync(_session, 0);
+        Pump(200);
+        Assert.Single(_window.OwnedWindows);
+        _session.Close();                                                   // z. B. Tab geschlossen
+        WaitUntil(() => task.IsCompleted);
+        Assert.Empty(_window.OwnedWindows);
+    }
 }

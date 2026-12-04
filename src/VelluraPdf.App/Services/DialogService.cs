@@ -20,8 +20,23 @@ public sealed class DialogService(Window owner) : IDialogService
         var window = new VelluraPdf.App.Views.PresentationWindow(session.Render, session.Pages, startPage);
         var closed = new TaskCompletionSource();
         window.Closed += (_, _) => closed.TrySetResult();
-        window.Show(owner);
-        await closed.Task;
+        // Die Präsentation ist nicht modal: Wird der Tab geschlossen oder ein anderes Dokument geöffnet, darf sie
+        // nicht mit der entsorgten bzw. veralteten Sitzung weiterlaufen.
+        void End() => Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!closed.Task.IsCompleted) window.Close(); });
+        session.Closed += End;
+        session.Opened += End;
+        session.Disposed += End;
+        try
+        {
+            window.Show(owner);
+            await closed.Task;
+        }
+        finally
+        {
+            session.Closed -= End;
+            session.Opened -= End;
+            session.Disposed -= End;
+        }
         owner.Activate();
         return window.Page;
     }

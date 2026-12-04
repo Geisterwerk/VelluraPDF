@@ -49,6 +49,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
 
     public event Action? Opened;
     public event Action? Closed;
+    /// <summary>Sitzung wird freigegeben (Tab geschlossen) – abhängige Fenster müssen sich schließen.</summary>
+    public event Action? Disposed;
     public event Action? PagesChanged;
     /// <summary>Lesezeichen haben sich geändert (eigene Änderung, Rückgängig oder Seitenoperation).</summary>
     public event Action? OutlineChanged;
@@ -597,5 +599,6 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     {
         CloseCurrent();
         Worker.Dispose();
+        Disposed?.Invoke();
     }
 }

@@ -275,4 +275,19 @@ public sealed class TabUiTests : IDisposable
         Assert.True(first.IsDirty, "a.pdf behält seine Änderungen");
         Assert.True(first.Session.History.CanUndo);
     }
+
+    [AvaloniaFact]
+    public void Two_quick_opens_do_not_land_in_the_same_empty_tab()
+    {
+        var a = TestPdf.Create(_tmp.File("a.pdf"), pages: 3);
+        var b = TestPdf.Create(_tmp.File("b.pdf"), pages: 2);
+        // Doppelklick: dieselbe Datei zweimal gleichzeitig -> ein Tab
+        var first = _tabs.OpenAsync([a]);
+        var again = _tabs.OpenAsync([a]);
+        // Andere Datei, solange der leere Tab noch belegt wird -> eigener Tab
+        var other = _tabs.OpenAsync([b]);
+        Run(Task.WhenAll(first, again, other));
+        Assert.Equal(2, _tabs.Items.Count);
+        Assert.Equal(["a.pdf", "b.pdf"], _tabs.Items.Select(t => Path.GetFileName(t.Session.FilePath!)).Order());
+    }
 }
