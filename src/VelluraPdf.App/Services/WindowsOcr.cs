@@ -108,7 +108,12 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
             {
                 Check(Get(info, 7, &status));
                 if (status != AsyncStarted) break;
-                if (DateTime.UtcNow > end) throw new TimeoutException("Die Texterkennung antwortet nicht.");
+                if (DateTime.UtcNow > end)
+                {
+                    // Erkennung abbrechen, statt sie im Hintergrund weiterlaufen zu lassen (IAsyncInfo.Cancel)
+                    _ = ((delegate* unmanaged[Stdcall]<nint, int>)Slot(info, 9))(info.Ptr);
+                    throw new TimeoutException("Die Texterkennung antwortet nicht.");
+                }
                 Thread.Sleep(5);
             }
             if (status != AsyncCompleted)
@@ -126,41 +131,57 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
         nint linesPtr;
         Check(Get(result, 6, &linesPtr));
         using var lines = new ComPtr(linesPtr);
-        foreach (var line in Items(lines))
+        using var lineList = Items(lines);
+        foreach (var line in lineList)
         {
-            using (line)
+            nint wordsPtr;
+            Check(Get(line, 6, &wordsPtr));
+            using var lineWords = new ComPtr(wordsPtr);
+            using var list = Items(lineWords);
+            for (int i = 0; i < list.Count; i++)
             {
-                nint wordsPtr;
-                Check(Get(line, 6, &wordsPtr));
-                using var lineWords = new ComPtr(wordsPtr);
-                var list = Items(lineWords).ToList();
-                for (int i = 0; i < list.Count; i++)
-                {
-                    using var word = list[i];
-                    Rect r;
-                    Check(Get(word, 6, &r));
-                    nint text;
-                    Check(Get(word, 7, &text));
-                    words.Add(new RecognizedWord(TakeString(text), new PdfRect(r.X, r.Y, r.X + r.Width, r.Y + r.Height), i == list.Count - 1));
-                }
+                var word = list[i];
+                Rect r;
+                Check(Get(word, 6, &r));
+                nint text;
+                Check(Get(word, 7, &text));
+                words.Add(new RecognizedWord(TakeString(text), new PdfRect(r.X, r.Y, r.X + r.Width, r.Y + r.Height), i == list.Count - 1));
             }
         }
         return words;
     }
 
-    /// <summary>Elemente eines IVectorView (GetAt = 6, Size = 7).</summary>
-    private static IEnumerable<ComPtr> Items(ComPtr vector)
+    /// <summary>Elemente eines IVectorView (GetAt = 6, Size = 7); werden gemeinsam freigegeben, auch bei Fehlern.</summary>
+    private static ComList Items(ComPtr vector)
     {
         uint size;
         Check(Get(vector, 7, &size));
-        var items = new List<ComPtr>((int)size);
-        for (uint i = 0; i < size; i++)
+        var items = new ComList();
+        try
         {
-            nint item;
-            Check(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Slot(vector, 6))(vector.Ptr, i, &item));
-            items.Add(new ComPtr(item));
+            for (uint i = 0; i < size; i++)
+            {
+                nint item;
+                Check(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Slot(vector, 6))(vector.Ptr, i, &item));
+                items.Add(new ComPtr(item));
+            }
+            return items;
         }
-        return items;
+        catch
+        {
+            items.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Mehrere COM-Verweise, die zusammen freigegeben werden.</summary>
+    private sealed class ComList : List<ComPtr>, IDisposable
+    {
+        public void Dispose()
+        {
+            foreach (var item in this) item.Dispose();
+            Clear();
+        }
     }
 
     /// <summary>OcrEngine.TryCreateFromUserProfileLanguages (Slot 10); null, wenn keine Sprache passt.</summary>
