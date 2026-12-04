@@ -406,4 +406,28 @@ public sealed class PrintHelperTests
         BitConverter.TryWriteBytes(dm.AsSpan(94), (short)3);  // kurze Kante
         Assert.Equal(new PrinterSettings("P", true, "9", true, DuplexMode.ShortEdge), WindowsPrinterBackend.ReadSettings("P", dm));
     }
+
+    [Fact]
+    public async Task A_hanging_print_system_is_stopped_after_the_time_limit()
+    {
+        // Ein Programm, das lange läuft und nichts ausgibt – Stellvertreter für einen hängenden CUPS-Dienst
+        var (program, args) = OperatingSystem.IsWindows() ? ("ping", new[] { "-n", "30", "127.0.0.1" }) : ("sleep", new[] { "30" });
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var e = await Assert.ThrowsAsync<PrintException>(() => Cups.RunAsync(program, args, TimeSpan.FromMilliseconds(500)));
+        Assert.Contains("antwortet nicht", e.Message);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15), $"Abbruch dauerte {watch.Elapsed}");
+    }
+
+    [Fact]
+    public void Print_copies_go_into_a_folder_only_the_user_can_read()
+    {
+        var dir = Cups.PrivateTempDirectory();
+        try
+        {
+            Assert.True(dir.Exists);
+            if (!OperatingSystem.IsWindows())
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, dir.UnixFileMode);
+        }
+        finally { dir.Delete(true); }
+    }
 }

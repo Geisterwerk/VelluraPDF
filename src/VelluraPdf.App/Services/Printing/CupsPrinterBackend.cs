@@ -132,8 +132,14 @@ public static partial class Cups
         return args;
     }
 
-    /// <summary>Programm ausführen; liefert Exitcode und Ausgaben. Wirft <see cref="Win32Exception"/>, wenn es fehlt.</summary>
-    internal static async Task<(int Exit, string Out, string Err)> RunAsync(string program, IEnumerable<string> args)
+    /// <summary>Zeitlimit für Abfragen an CUPS – ein hängender Druckdienst darf den Dialog nicht blockieren.</summary>
+    public static readonly TimeSpan QueryTimeout = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// Programm ausführen; liefert Exitcode und Ausgaben. Wirft <see cref="Win32Exception"/>, wenn es fehlt, und
+    /// <see cref="PrintException"/>, wenn es nicht innerhalb von <paramref name="timeout"/> fertig wird (es wird dann beendet).
+    /// </summary>
+    public static async Task<(int Exit, string Out, string Err)> RunAsync(string program, IEnumerable<string> args, TimeSpan? timeout = null)
     {
         var psi = new ProcessStartInfo(program) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var a in args) psi.ArgumentList.Add(a);
@@ -141,9 +147,24 @@ public static partial class Cups
         using var p = Process.Start(psi) ?? throw new Win32Exception($"{program} konnte nicht gestartet werden.");
         var stdout = p.StandardOutput.ReadToEndAsync();
         var stderr = p.StandardError.ReadToEndAsync();
-        await p.WaitForExitAsync();
+        using var cts = new CancellationTokenSource(timeout ?? QueryTimeout);
+        try
+        {
+            await p.WaitForExitAsync(cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* schon beendet */ }
+            throw new PrintException($"Das Drucksystem antwortet nicht („{program}“ wurde nach {(int)(timeout ?? QueryTimeout).TotalSeconds} s abgebrochen).");
+        }
         return (p.ExitCode, await stdout, await stderr);
     }
+
+    /// <summary>
+    /// Eigener Ordner für die Druckfassung, nur für den aktuellen Benutzer zugänglich (unter Linux/macOS Rechte 700) –
+    /// im gemeinsamen <c>/tmp</c> wäre die Datei sonst je nach umask für andere Benutzer lesbar.
+    /// </summary>
+    public static DirectoryInfo PrivateTempDirectory() => Directory.CreateTempSubdirectory("VelluraPDF-Druck-");
 }
 
 /// <summary>Drucken unter Linux/macOS: die Druckfassung geht als PDF an <c>lp</c> (CUPS).</summary>
@@ -192,13 +213,14 @@ public sealed class CupsPrinterBackend : IPrinterBackend
 
     public async Task<PrintOutcome> PrintAsync(PrintJob job, IPrintDocument copy, string title, IProgress<string> status)
     {
-        var file = Path.Combine(Path.GetTempPath(), $"VelluraPDF-Druck-{Guid.NewGuid():N}.pdf");
+        var folder = Cups.PrivateTempDirectory();
+        var file = Path.Combine(folder.FullName, "Druckfassung.pdf");
         try
         {
             status.Report("Druckfassung wird erstellt …");
             await Task.Run(() => copy.SaveAs(file, job.Pages));
             status.Report($"Sende an {job.Settings.Printer} …");
-            var (exit, _, err) = await Cups.RunAsync("lp", Cups.LpArguments(job, title, file));
+            var (exit, _, err) = await Cups.RunAsync("lp", Cups.LpArguments(job, title, file), TimeSpan.FromMinutes(2));
             if (exit != 0) throw new PrintException($"Der Drucker „{job.Settings.Printer}“ hat den Auftrag abgelehnt:\n{err.Trim()}");
             return PrintOutcome.Printed;
         }
@@ -208,7 +230,7 @@ public sealed class CupsPrinterBackend : IPrinterBackend
         }
         finally
         {
-            try { File.Delete(file); } catch { /* lp hat die Datei bereits übernommen */ }
+            try { folder.Delete(recursive: true); } catch { /* lp hat die Datei bereits übernommen */ }
         }
     }
 }
