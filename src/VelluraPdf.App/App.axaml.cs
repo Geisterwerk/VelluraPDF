@@ -36,6 +36,14 @@ public partial class App : Application
                 window.Activate();
                 await window.Tabs.OpenEachAsync(paths);
             }));
+            // macOS übergibt Dateien („Öffnen mit“, Doppelklick im Finder) nicht als Argument, sondern als Apple Event.
+            if (TryGetFeature(typeof(Avalonia.Controls.ApplicationLifetimes.IActivatableLifetime)) is Avalonia.Controls.ApplicationLifetimes.IActivatableLifetime activatable)
+                activatable.Activated += (_, e) =>
+                {
+                    if (e is not Avalonia.Controls.ApplicationLifetimes.FileActivatedEventArgs opened) return;
+                    var paths = opened.Files.Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>().ToList();
+                    if (paths.Count > 0) Avalonia.Threading.Dispatcher.UIThread.Post(async () => await window.Tabs.OpenEachAsync(paths));
+                };
             desktop.Exit += (_, _) => { instance.Dispose(); window.Tabs.DisposeAll(); };
             var args = desktop.Args ?? [];
             MainViewModel.Settings = new SettingsStore(SettingsStore.DefaultPath);
