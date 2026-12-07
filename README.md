@@ -1,137 +1,147 @@
 # VelluraPDF
 
-Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal, ohne Cloud, ohne Konto, ohne Wasserzeichen.
+**English** · [Deutsch](README.de.md)
 
-![VelluraPDF – helles Design](docs/screenshot-light.png)
+A fast, modern PDF viewer and editor for the desktop. Everything runs locally – no cloud, no account, no watermarks.
+The interface is available in English and German.
+
+![VelluraPDF – light theme](docs/screenshot-light-en.png)
 
 <details>
-<summary>Dunkles Design</summary>
+<summary>Dark theme</summary>
 
-![VelluraPDF – dunkles Design](docs/screenshot-dark.png)
+![VelluraPDF – dark theme](docs/screenshot-dark-en.png)
 </details>
 
-## Funktionen
+## Features
 
-- **Tabs:** mehrere Dokumente gleichzeitig offen, jedes in einem eigenen Tab mit eigener Ansicht und eigenem Rückgängig-Verlauf; ist eine Datei schon offen, wird nur zu ihrem Tab gewechselt. Schließen per Kreuz, mittlerer Maustaste oder Strg+W, beim Beenden wird für jedes geänderte Dokument nachgefragt. Tabs lassen sich mit der Maus umsortieren (oder Strg+Umschalt+Bild↑/↓). Beim nächsten Start sind die zuletzt offenen Tabs in derselben Reihenfolge wieder da, jeweils an der zuletzt gelesenen Stelle – abschaltbar in den Einstellungen; passwortgeschützte Dateien werden dabei nicht automatisch geöffnet
-- **Anzeigen & Navigieren:** flüssiges Scrollen auch bei Tausenden Seiten, Zoom bis 1600 % (Strg+Mausrad am Cursor verankert, Seitenbreite, ganze Seite; bei hohem Zoom gestochen scharf durch Kachel-Rendering), Miniaturen, Gliederung/Lesezeichen, Volltextsuche mit Hervorhebung – auf Wunsch („In allen offenen Tabs suchen“) über alle offenen Dokumente, die Treffer nach Dokument gruppiert; ein Klick auf einen Treffer in einem anderen Dokument wechselt in dessen Tab und springt zur Fundstelle
-- **Lesezeichen:** im Tab „Inhalt“ mit „Lesezeichen“ (Strg+B) die oben sichtbare Stelle merken, umbenennen (F2), verschieben, ein- und ausrücken (Alt+Pfeiltasten), löschen (Entf) oder auf eine neue Stelle setzen – auch vorhandene Lesezeichen des Dokuments. Gespeichert wird als normale PDF-Gliederung, die Acrobat, Edge, Chrome, Firefox und andere PDF-Programme anzeigen; gelöschte Lesezeichen bleiben dabei nicht unsichtbar in der Datei zurück. Nicht bei verschlüsselten PDFs
-- **Unterschreiben:** Unterschrift einmal mit Maus, Stift oder Finger zeichnen (schwarz oder blau); sie wird nur lokal gespeichert (unter Windows verschlüsselt, nicht im Roaming-Profil) und lässt sich danach per Klick setzen – in Standardgröße oder in einen aufgezogenen Rahmen eingepasst. Eingefügt als Freihand-Anmerkung: verschiebbar, löschbar, rückgängig zu machen. Das ist eine sichtbare Unterschrift, keine digitale (zertifikatsbasierte) Signatur
-- **Stempel:** fertige Stempel wie „ENTWURF“, „GEPRÜFT“, „GENEHMIGT“ oder „VERTRAULICH“ (Stempel-Knopf in der Werkzeugleiste), auf Wunsch mit dem heutigen Datum als zweiter Zeile, oder ein eigener Text. Setzen per Klick oder aufgezogenem Rahmen; als echte PDF-Stempel-Anmerkung eingefügt, die auch andere PDF-Programme anzeigen – verschiebbar, umfärbbar, Text per Doppelklick änderbar
-- **Buchansicht:** zwei Seiten nebeneinander – wahlweise mit einzelner Titelseite wie in einem gedruckten Buch (Knopf mit dem Buch in der Zoomleiste); Blättern springt dann eine Doppelseite weiter, „Ganze Seite“ zeigt die ganze Doppelseite
-- **Präsentation:** F5 / Strg+L oder der Knopf neben der Suche zeigt das Dokument ab der aktuellen Seite im Vollbild auf Schwarz; Pfeiltasten, Leertaste, Bild auf/ab, Mausrad oder Klick blättern, Pos1/Ende springen an Anfang/Ende, Esc beendet – danach steht die Ansicht auf der zuletzt gezeigten Seite
-- **Texterkennung (OCR, Windows):** „Text erkennen (OCR) …“ im Menü ⋮ macht Text durchsuchbar, der nur als Bild oder Grafik vorliegt – gescannte Seiten, Text in Bildern und in Pfade umgewandelte Schrift (z. B. aus InDesign). Alle Seiten werden mit der in Windows 10/11 eingebauten Texterkennung gelesen (offline, in der Sprache des Benutzerkontos); was noch nicht als Text vorhanden ist, liegt danach unsichtbar über der Seite – Suchen, Markieren und Kopieren funktionieren, das Aussehen bleibt gleich, vorhandener Text wird nicht verdoppelt. Bei langen Dokumenten lässt sich die Erkennung in der Statusleiste abbrechen. Rückgängig mit Strg+Z, gespeichert wird er wie jeder andere Text, sodass auch andere PDF-Programme ihn finden. Fehlt die Erkennungssprache, erklärt VelluraPDF, wo man sie in Windows hinzufügt. Unter Linux und macOS gibt es den Menüpunkt nicht
-- **Text kopieren:** im Auswahl-Werkzeug über den Text ziehen (Textcursor zeigt, wo Text ist), dann Strg+C oder Rechtsklick → „Kopieren“; Strg+A wählt den Text der aktuellen Seite. Gescannte Seiten enthalten nur ein Bild und keinen auswählbaren Text
-- **Schwärzen:** Werkzeug „Schwärzen“ (X): Bereiche aufziehen, ausgewählten Text per Rechtsklick vormerken oder einen Begriff (z. B. einen Namen) im ganzen Dokument vormerken; „Schwärzen anwenden“ entfernt den Inhalt darunter vollständig. Die betroffenen Seiten werden dabei zu Bildern (300 dpi, Text darauf ist danach nicht mehr auswählbar), Anmerkungen und Formularwerte dieser Seiten werden mit entfernt, und beim Speichern bleiben keine alten Reste in der Datei. Dabei werden auch Tag-Struktur (Barrierefreiheit), XFA-Formulardaten und Vorschaubilder des ganzen Dokuments entfernt, weil sie Text der Seiten ein zweites Mal enthalten können. Rückgängig bis zum Speichern. Das Ergebnis vor der Weitergabe bitte selbst prüfen – Dateiname, Lesezeichen, Dokumenteigenschaften, eingebettete Dateien sowie Feldnamen und Auswahllisten von Formularfeldern werden nicht geschwärzt
-- **Update-Hinweis:** Beim Start fragt VelluraPDF bei GitHub, ob es eine neuere Version gibt, und zeigt sie unten rechts in der Statusleiste an; ein Klick öffnet die Release-Seite im Browser. Es wird nichts automatisch heruntergeladen oder installiert und außer der Versionsnummer nichts übertragen. Das ✕ blendet den Hinweis für diese Version aus. Abschaltbar in den Einstellungen, dort auch „Jetzt suchen“. Das ist die einzige Internetverbindung, die VelluraPDF selbst aufbaut
-- **Einstellungen** (Menü ⋮ oder Strg+,): Erscheinungsbild (wie System, hell oder dunkel – wird gemerkt, auch beim Knopf Hell/Dunkel), Zoom für neu geöffnete Dokumente (Seitenbreite, ganze Seite, 100 %), Sprache (wie System, Deutsch oder Englisch – gilt nach einem Neustart), letzte Tabs beim Start, Standard-PDF-Programm (Windows), Stempel mit Datum. Außerdem lassen sich die Liste „Zuletzt geöffnet“ leeren und gespeicherte Unterschriften löschen. Änderungen gelten sofort
-- **PDF komprimieren:** „PDF komprimieren …“ im Menü ⋮ verkleinert Bilder auf eine Zielauflösung (Klein 100 dpi, Mittel 150 dpi, Hoch 220 dpi – gemessen an ihrer tatsächlichen Größe auf der Seite), speichert Fotos als JPEG neu, packt unkomprimierte Inhalte und entfernt Unbenutztes. Vorher zeigt VelluraPDF die Größe vorher/nachher; das Ergebnis wird immer eine neue Datei („Speichern unter“) und öffnet sich in einem neuen Tab, das Original bleibt unverändert. Grafiken und Bildschirmfotos mit wenigen Farben bleiben verlustfrei, Transparenzmasken und Sonderformate (z. B. CMYK) werden nicht angefasst. Nicht bei verschlüsselten PDFs
-- **Zwei PDFs vergleichen:** „Mit anderem PDF vergleichen …“ im Menü oben rechts (⋮) vergleicht das offene Dokument mit einer zweiten Datei: Seiten werden über ihren Text einander zugeordnet (eingefügte oder gelöschte Seiten verschieben den Rest nicht), dann Wort für Wort verglichen – links rot, was entfernt wurde, rechts grün, was neu ist. Seiten ohne Text (Scans) werden als Bild verglichen. Liste aller Seitenpaare, F3 / Umschalt+F3 springen zur nächsten bzw. vorigen Änderung
-- **Standard-PDF-Programm (Windows):** „VelluraPDF als Standard-PDF-Programm festlegen“ auf der Startseite trägt VelluraPDF für das eigene Benutzerkonto ein und öffnet die Windows-Einstellungen, in denen man es auswählt (Windows erlaubt Programmen nicht, das selbst zu tun). Ein Doppelklick auf ein PDF öffnet es dann als neuen Tab im bereits laufenden Fenster
-- **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren – alles mit Rückgängig/Wiederholen
-- **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. 18 Palettenfarben (kräftig, gedeckt, Textmarker-Töne) und „Weitere Farben …“ mit freier Farbwahl und Hex-Eingabe; frei gewählte Farben bleiben unter „Eigene Farben“ erhalten. Rechtecke und Ellipsen lassen sich füllen, Deckkraft 25–100 % – auch nachträglich für eine ausgewählte Anmerkung. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
-- **Formulare ausfüllen:** Textfelder, Kontrollkästchen, Optionsfelder, Auswahl- und Listenfelder direkt im Dokument bedienen (Tab springt zum nächsten Feld, Strg+A/C/X/V und Rückgängig im Feld); ausfüllbare Felder sind dezent hervorgehoben, die Werte werden normal gespeichert
-- **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
-- **Seiten aus Bildern:** Bilder (JPEG, PNG, BMP, GIF, WebP) öffnen oder auf der Startseite ablegen ergibt ein neues PDF mit einer Seite je Bild – z. B. für Scans und Fotos vom Handy. Über „PDF oder Bilder einfügen“ bzw. per Drag-and-Drop in die Miniaturleiste kommen Bilder als neue Seiten in ein offenes Dokument (ein Schritt zum Rückgängigmachen). Jede Seite ist so groß wie möglich innerhalb von A4, im Hoch- oder Querformat wie das Bild, ohne Ränder. Fotos werden anhand der Kamera-Angaben (EXIF) aufrecht gedreht; JPEG-Dateien werden unverändert übernommen, das PDF wird also kaum größer als die Fotos
-- **Zusammenführen:** mehrere PDFs auf einmal öffnen oder auf der Startseite ablegen ergibt ein neues Dokument (auf ein offenes Dokument abgelegte Dateien öffnen sich in eigenen Tabs); weitere PDFs am Ende, am Anfang, nach der aktuellen Seite oder per Drag-and-Drop an beliebiger Stelle der Miniaturleiste einfügen (auch passwortgeschützte Quellen)
-- **Teilen & Extrahieren:** gewählte Seiten als neue Datei, nach Bereichen (`1-3, 5, 8-`), alle N Seiten oder jede Seite einzeln – mit Live-Vorschau der entstehenden Dateien
-- **Drucken:** eigener Druckdialog mit Seitenvorschau – Drucker, Seiten, Kopien, Hoch-/Querformat, Farbe oder Schwarz-Weiß; unter „Weitere Einstellungen“ Papierformat, Seiten pro Blatt (bis 16), Skalieren (Standard, an Papier anpassen, Prozent) und beidseitiger Druck. Unter Windows zusätzlich die Einstellungen des Druckertreibers. Die Vorschau zeigt das Blatt so, wie es aus dem Drucker kommt. Unter Windows gehen die Seiten vektoriell an den Drucker, unter Linux und macOS über CUPS (`lp`). Seiten, die nicht zur Papierausrichtung passen, werden gedreht, zu große passend verkleinert; ausgefüllte Formularfelder und Anmerkungen werden mitgedruckt
-- **Speichern:** atomar über eine Temp-Datei; schlägt das Schreiben fehl, bleibt das Original unverändert und die Änderungen bleiben in der App erhalten. Verschlüsselung bleibt erhalten.
-- **Robust:** beschädigte PDFs werden repariert, passwortgeschützte Dokumente per Dialog geöffnet, verständliche Fehlermeldungen
-- **Zuletzt geöffnet:** Liste auf dem Startbildschirm und in der Titelleiste; jede Datei öffnet wieder auf der zuletzt gelesenen Seite
-- **Modern:** Fluent-Design, helles und dunkles Theme (folgt dem System), eigene Titelleiste, Drag-and-Drop von Dateien
+- **Tabs:** open several documents at once, each in its own tab with its own view and undo history; if a file is already open, VelluraPDF just switches to its tab. Close with the ✕, the middle mouse button or Ctrl+W; on exit you are asked about every modified document. Reorder tabs with the mouse (or Ctrl+Shift+PgUp/PgDn). On the next start the last open tabs come back in the same order, each at the spot you were reading – can be turned off in the settings; password-protected files are not reopened automatically
+- **Viewing & navigation:** smooth scrolling even with thousands of pages, zoom up to 1600% (Ctrl+mouse wheel anchored at the cursor, fit width, fit page; razor-sharp at high zoom thanks to tiled rendering), thumbnails, outline/bookmarks, full-text search with highlighting – optionally (“Search in all open tabs”) across all open documents, with results grouped by document; clicking a result in another document switches to its tab and jumps to the match
+- **Bookmarks:** in the “Contents” tab, “Bookmark” (Ctrl+B) remembers the spot visible at the top; rename (F2), move, indent and outdent (Alt+arrow keys), delete (Del) or point a bookmark to a new spot – including the document’s existing bookmarks. They are saved as a normal PDF outline that Acrobat, Edge, Chrome, Firefox and other PDF apps show; deleted bookmarks do not linger invisibly in the file. Not available for encrypted PDFs
+- **Signing:** draw your signature once with mouse, pen or finger (black or blue); it is stored locally only (encrypted on Windows, not in the roaming profile) and can then be placed with a click – at standard size or fitted into a frame you drag. Inserted as a freehand annotation: movable, deletable, undoable. This is a visible signature, not a digital (certificate-based) one
+- **Stamps:** ready-made stamps such as “DRAFT”, “REVIEWED”, “APPROVED” or “CONFIDENTIAL” (stamp button in the toolbar), optionally with today’s date as a second line, or your own text. Place with a click or by dragging a frame; inserted as a real PDF stamp annotation that other PDF apps show too – movable, recolorable, text editable by double-click
+- **Book view:** two pages side by side – optionally with a separate cover page like a printed book (book button in the zoom bar); paging then moves a whole spread, “Fit page” shows the entire spread
+- **Presentation:** F5 / Ctrl+L or the button next to search shows the document full screen on black, starting at the current page; arrow keys, space, PgUp/PgDn, mouse wheel or click to page, Home/End jump to start/end, Esc ends – the view then stays on the last page shown
+- **Text recognition (OCR, Windows):** “Recognize text (OCR)…” in the ⋮ menu makes text searchable that only exists as an image or graphics – scanned pages, text in images and text converted to outlines (e.g. from InDesign). All pages are read with the text recognition built into Windows 10/11 (offline, in the user account’s language); whatever is not already text is laid invisibly over the page – search, selection and copying work, the appearance stays the same, existing text is not duplicated. For long documents the recognition can be cancelled in the status bar. Undo with Ctrl+Z; the text is saved like any other text, so other PDF apps find it too. If the recognition language is missing, VelluraPDF explains where to add it in Windows. Not available on Linux and macOS
+- **Copy text:** with the select tool, drag over the text (the text cursor shows where text is), then Ctrl+C or right-click → “Copy”; Ctrl+A selects the text of the current page. Scanned pages contain only an image and no selectable text
+- **Redaction:** “Redact” tool (X): drag areas, mark selected text via right-click, or mark a term (e.g. a name) throughout the document; “Apply redaction” removes the content underneath completely. The affected pages become images (300 dpi, their text is no longer selectable), annotations and form values on those pages are removed as well, and no old remnants stay in the file when saving. Tag structure (accessibility), XFA form data and thumbnails of the whole document are removed too, because they can contain the pages’ text a second time. Undoable until you save. Please check the result yourself before sharing – the file name, bookmarks, document properties, embedded files, and form field names and choice lists are not redacted
+- **Update notice:** on startup VelluraPDF asks GitHub whether a newer version exists and shows it at the bottom right of the status bar; a click opens the release page in the browser. Nothing is downloaded or installed automatically and nothing but the version number is transferred. The ✕ hides the notice for that version. Can be turned off in the settings, which also offer “Check now”. This is the only internet connection VelluraPDF makes on its own
+- **Settings** (⋮ menu or Ctrl+,): theme (system, light or dark – remembered, also when using the light/dark button), zoom for newly opened documents (page width, whole page, 100%), language (system, German or English – applies after a restart), reopen last tabs on startup, default PDF app (Windows), stamps with date. You can also clear the “Recent files” list and delete saved signatures. Changes apply immediately
+- **Compress PDF:** “Compress PDF…” in the ⋮ menu downsamples images to a target resolution (Small 100 dpi, Medium 150 dpi, High 220 dpi – measured at their actual size on the page), re-saves photos as JPEG, compresses uncompressed content and removes unused data. VelluraPDF shows the size before and after first; the result is always a new file (“Save as”) and opens in a new tab, the original stays unchanged. Graphics and screenshots with few colors stay lossless, transparency masks and special formats (e.g. CMYK) are left untouched. Not available for encrypted PDFs
+- **Compare two PDFs:** “Compare with another PDF…” in the menu at the top right (⋮) compares the open document with a second file: pages are matched by their text (inserted or deleted pages don’t shift the rest), then compared word by word – removed text in red on the left, new text in green on the right. Pages without text (scans) are compared as images. List of all page pairs; F3 / Shift+F3 jump to the next or previous change
+- **Default PDF app (Windows):** “Set VelluraPDF as the default PDF app” on the start page registers VelluraPDF for your user account and opens the Windows settings where you select it (Windows doesn’t let apps do that themselves). Double-clicking a PDF then opens it as a new tab in the already running window
+- **Edit pages:** rotate, delete, reorder by drag and drop in the thumbnail bar – all with undo/redo
+- **Annotations:** highlight, underline and strike out text; rectangles, ellipses, freehand lines; notes (comments) and free text – select, move, recolor, delete, all with undo. 18 palette colors (bold, muted, highlighter tones) and “More colors…” with a free color picker and hex input; custom colors are kept under “Custom colors”. Rectangles and ellipses can be filled, opacity 25–100% – also afterwards for a selected annotation. Overview of all annotations in the “Notes” sidebar tab. Saved as standard PDF annotations, visible in any PDF app
+- **Fill in forms:** use text fields, checkboxes, radio buttons, combo boxes and list boxes right in the document (Tab jumps to the next field, Ctrl+A/C/X/V and undo inside a field); fillable fields are subtly highlighted, values are saved normally
+- **Insert images & text:** place PNG, JPEG, BMP, GIF or WebP with a click at original size or into a dragged area; text in a standard font as permanent page content – upright even on rotated pages, with undo
+- **Pages from images:** opening images (JPEG, PNG, BMP, GIF, WebP) or dropping them on the start page creates a new PDF with one page per image – e.g. for scans and phone photos. With “Insert PDF or images” or by dragging into the thumbnail bar, images become new pages in an open document (one undo step). Each page is as large as possible within A4, portrait or landscape like the image, without margins. Photos are rotated upright based on the camera data (EXIF); JPEG files are taken over unchanged, so the PDF is barely larger than the photos
+- **Merge:** opening several PDFs at once or dropping them on the start page creates a new document (files dropped on an open document open in their own tabs); insert more PDFs at the end, at the beginning, after the current page or anywhere in the thumbnail bar by drag and drop (password-protected sources too)
+- **Split & extract:** selected pages as a new file, by ranges (`1-3, 5, 8-`), every N pages or each page separately – with a live preview of the resulting files
+- **Print:** custom print dialog with page preview – printer, pages, copies, portrait/landscape, color or black & white; under “More settings” paper size, pages per sheet (up to 16), scaling (default, fit to paper, percent) and two-sided printing. On Windows also the printer driver’s settings. The preview shows the sheet as it comes out of the printer. On Windows pages are sent to the printer as vectors, on Linux and macOS via CUPS (`lp`). Pages that don’t match the paper orientation are rotated, oversized ones scaled down to fit; filled-in form fields and annotations are printed too
+- **Saving:** atomic via a temporary file; if writing fails, the original stays unchanged and your changes remain in the app. Encryption is preserved.
+- **Robust:** damaged PDFs are repaired, password-protected documents opened via a dialog, clear error messages
+- **Recent files:** list on the start screen and in the title bar; each file reopens at the page you last read
+- **Modern:** Fluent design, light and dark theme (follows the system), custom title bar, drag and drop of files
 
 ## Installation
 
-Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – ohne .NET-Installation lauffähig:
+Ready-made packages are available under [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – they run without installing .NET:
 
-| System | Paket | Hinweis |
+| System | Package | Notes |
 |---|---|---|
-| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; registriert VelluraPDF optional als PDF-Programm und öffnet am Ende auf Wunsch die Windows-Einstellungen, um es als Standard festzulegen. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
-| Linux (x64) | `…-linux-x64.tar.gz` | Entpacken, `./install.sh` (installiert nach `~/.local`, mit Menüeintrag) oder direkt `app/VelluraPDF` starten. |
-| macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert: beim ersten Start Rechtsklick → „Öffnen“ oder `xattr -cr /Applications/VelluraPDF.app`. |
+| Windows 10/11 (x64) | `…-win-x64-setup.exe` or `…-win-x64.zip` | The installer needs no administrator rights; it optionally registers VelluraPDF as a PDF app and at the end can open the Windows settings to make it the default. Since it is not signed, SmartScreen warns on first launch (“More info” → “Run anyway”). |
+| Linux (x64) | `…-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`, with a menu entry) or start `app/VelluraPDF` directly. |
+| macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | Drag `VelluraPDF.app` into “Applications”. Not notarized: on first launch right-click → “Open”, or run `xattr -cr /Applications/VelluraPDF.app`. |
 
-Die Prüfsummen stehen in `SHA256SUMS.txt`.
+Checksums are in `SHA256SUMS.txt`.
 
-## Aus dem Quellcode starten
+## Running from source
 
-Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requirement: [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 git clone https://github.com/Geisterwerk/VelluraPDF.git
 cd VelluraPDF
-dotnet run --project src/VelluraPdf.App -- [datei.pdf]
+dotnet run --project src/VelluraPdf.App -- [file.pdf]
 ```
 
-Optionen: `--dark` / `--light` erzwingen ein Theme.
+Options: `--dark` / `--light` force a theme, `--lang=en` / `--lang=de` force the interface language.
 
-Eigenständige Anwendung bauen (Beispiel Windows x64):
+Build a self-contained app (example Windows x64):
 
 ```powershell
 dotnet publish src/VelluraPdf.App -c Release -r win-x64 --self-contained -o publish/win-x64
 ```
 
-Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
+Tests: `dotnet test` (engine, core and headless UI tests).
 
-Release erstellen: Tag `vX.Y.Z` pushen – der Workflow [release.yml](.github/workflows/release.yml) testet, baut für
-Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den Windows-Installer baut lokal
-`ISCC.exe /DAppVersion=X.Y.Z build\installer.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) nach einem
-`dotnet publish … -o publish/win-x64`. Das App-Symbol entsteht mit `python build/make-icon.py`.
+Creating a release: push a tag `vX.Y.Z` – the workflow [release.yml](.github/workflows/release.yml) tests, builds for
+Windows, Linux and macOS and creates the GitHub release with all packages. To build the Windows installer locally, run
+`ISCC.exe /DAppVersion=X.Y.Z build\installer.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) after a
+`dotnet publish … -o publish/win-x64`. The app icon is generated with `python build/make-icon.py`.
 
-## Tastenkürzel
+## Translations
 
-| Aktion | Kürzel |
+All interface texts live in `Localization/Strings.resx` (German) and `Strings.en.resx` (English) in each project
+(App, Core, Engine). A test checks that every German text has an English translation with the same placeholders.
+See [ARCHITECTURE.md](ARCHITECTURE.md) (German) for details.
+
+## Keyboard shortcuts
+
+| Action | Shortcut |
 |---|---|
-| Öffnen / Speichern / Speichern unter | Strg+O / Strg+S / Strg+Umschalt+S |
-| Neuer Tab / Tab schließen | Strg+T / Strg+W (Strg+F4) |
-| Nächster / vorheriger Tab | Strg+Tab / Strg+Umschalt+Tab |
-| Tab nach links / rechts verschieben | Strg+Umschalt+Bild↑ / Strg+Umschalt+Bild↓ |
-| Drucken | Strg+P |
-| Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
-| Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |
-| Erste / letzte Seite | Strg+Pos1 / Strg+Ende |
-| Vergrößern / Verkleinern / 100 % | Strg++ / Strg+− / Strg+0 |
-| Seitenbreite / ganze Seite | Strg+1 / Strg+2 |
-| Seite drehen rechts / links | Strg+R / Strg+Umschalt+R |
-| Seiten löschen | Entf (in der Miniaturleiste) |
-| Seiten extrahieren / PDF teilen | Strg+E |
-| PDF am Ende anhängen | Strg+Umschalt+I |
-| Suchen / nächster / vorheriger Treffer | Strg+F / F3 / Umschalt+F3 |
-| Ausgewählten Text kopieren / Text der Seite auswählen | Strg+C / Strg+A |
-| Seitenleiste ein/aus | F9 |
-| Präsentation im Vollbild | F5 / Strg+L (Esc beendet) |
-| Werkzeuge: Auswählen / Markieren / Unterstreichen / Durchstreichen | V / H / U / S |
-| Werkzeuge: Rechteck / Ellipse / Freihand / Notiz / Freitext | R / E / P / N / T |
-| Werkzeuge: Bild / Text einfügen (fester Seiteninhalt) | B / F |
-| Werkzeug: Schwärzen | X |
-| PDF-Vergleich: nächste / vorherige Änderung | F3 / Umschalt+F3 |
-| Anmerkung löschen / Werkzeug verlassen bzw. Textauswahl aufheben | Entf / Esc |
-| Formularfeld: nächstes Feld / Eingabe beenden | Tab / Esc |
+| Open / Save / Save as | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
+| New tab / Close tab | Ctrl+T / Ctrl+W (Ctrl+F4) |
+| Next / previous tab | Ctrl+Tab / Ctrl+Shift+Tab |
+| Move tab left / right | Ctrl+Shift+PgUp / Ctrl+Shift+PgDn |
+| Print | Ctrl+P |
+| Undo / Redo | Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) |
+| Next / previous page | Ctrl+PgDn / Ctrl+PgUp, Alt+→ / Alt+← |
+| First / last page | Ctrl+Home / Ctrl+End |
+| Zoom in / Zoom out / 100% | Ctrl++ / Ctrl+− / Ctrl+0 |
+| Fit width / fit page | Ctrl+1 / Ctrl+2 |
+| Rotate page right / left | Ctrl+R / Ctrl+Shift+R |
+| Delete pages | Del (in the thumbnail bar) |
+| Extract pages / split PDF | Ctrl+E |
+| Append PDF at the end | Ctrl+Shift+I |
+| Search / next / previous match | Ctrl+F / F3 / Shift+F3 |
+| Copy selected text / select text of the page | Ctrl+C / Ctrl+A |
+| Toggle sidebar | F9 |
+| Full-screen presentation | F5 / Ctrl+L (Esc ends) |
+| Tools: Select / Highlight / Underline / Strikeout | V / H / U / S |
+| Tools: Rectangle / Ellipse / Freehand / Note / Free text | R / E / P / N / T |
+| Tools: Insert image / text (permanent page content) | B / F |
+| Tool: Redact | X |
+| PDF comparison: next / previous change | F3 / Shift+F3 |
+| Delete annotation / leave tool or clear text selection | Del / Esc |
+| Form field: next field / finish input | Tab / Esc |
 
-## Architektur
+## Architecture
 
-Strikte Trennung in Engine (PDFium), Core (Sitzung, Undo/Redo, Hintergrund-Worker, Render-Cache) und UI (Avalonia).
-Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+Strict separation into Engine (PDFium), Core (session, undo/redo, background worker, render cache) and UI (Avalonia).
+Details (in German): [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
 
-- [x] PDFs zusammenführen und teilen
-- [x] Annotationen: Markieren, Formen, Kommentare, Freitext
-- [x] Bilder und Textfelder einfügen
-- [x] Neue Seiten aus Bildern (Scans, Handyfotos)
-- [x] Kachel-Rendering für sehr hohe Zoomstufen
-- [x] Zuletzt geöffnete Dateien (mit „weiterlesen, wo man aufgehört hat“)
-- [x] Installer und Releases (Windows-Installer, Linux-Paket, macOS-App) per GitHub Actions
-- [x] Update auf Avalonia 12
-- [x] Formulare (AcroForm) ausfüllen
-- [x] Drucken
-- [x] Mehrere Dokumente in Tabs
-- [x] Stempel (Entwurf, Geprüft + Datum …)
-- [x] Einstellungsdialog
-- [x] Lesezeichen anlegen und bearbeiten
-- [x] PDF komprimieren
-- [x] Hinweis auf neue Versionen
-- [x] Texterkennung (OCR) für gescannte Seiten (Windows)
+- [x] Merge and split PDFs
+- [x] Annotations: highlight, shapes, comments, free text
+- [x] Insert images and text
+- [x] New pages from images (scans, phone photos)
+- [x] Tiled rendering for very high zoom levels
+- [x] Recent files (with “continue where you left off”)
+- [x] Installer and releases (Windows installer, Linux package, macOS app) via GitHub Actions
+- [x] Update to Avalonia 12
+- [x] Fill in forms (AcroForm)
+- [x] Printing
+- [x] Multiple documents in tabs
+- [x] Stamps (draft, reviewed + date …)
+- [x] Settings dialog
+- [x] Create and edit bookmarks
+- [x] Compress PDF
+- [x] Notice about new versions
+- [x] Text recognition (OCR) for scanned pages (Windows)
+- [x] English user interface
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Verwendete Drittkomponenten und deren Lizenzen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), die vollständigen Lizenztexte stehen in [licenses](licenses). Alle drei liegen auch jedem Download bei.
+[MIT](LICENSE). Third-party components and their licenses: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); the full license texts are in [licenses](licenses). All three are also included in every download.
