@@ -46,7 +46,7 @@ internal sealed unsafe partial class PdfiumDocument
     {
         lock (Pdfium.Sync)
         {
-            if (IsEncrypted) throw new PdfEditException("Lesezeichen lassen sich in verschlüsselten PDFs nicht ändern.");
+            if (IsEncrypted) throw new PdfEditException(Strings.Outline_Encrypted);
             var previous = _outline is { } changed
                 ? new OutlineState(changed, _fileVersion, changed)
                 : new OutlineState(null, _fileVersion, ToWriterItems(GetOutline()));
@@ -96,7 +96,7 @@ internal sealed unsafe partial class PdfiumDocument
 
     private PdfOutlineWriter.Item ToWriterItem(OutlineItem item, int pageCount, Dictionary<int, nint> pages, int depth)
     {
-        if (depth > 32) throw new PdfEditException("Die Lesezeichen sind zu tief verschachtelt.");
+        if (depth > 32) throw new PdfEditException(Strings.Outline_TooDeep);
         int page = item.PageIndex >= 0 && item.PageIndex < pageCount ? item.PageIndex : -1;
         double? x = null, y = null;
         if (page >= 0 && item.Top is { } top && GeometryPage(page, pages) is var p and not 0)
@@ -242,5 +242,5 @@ internal static class PdfOutlineWriter
     private static string Num(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     private static PdfSaveException Fail() =>
-        new("Die Lesezeichen konnten nicht in die Datei geschrieben werden. Das Dokument wurde nicht gespeichert.");
+        new(Strings.Outline_WriteFailed);
 }

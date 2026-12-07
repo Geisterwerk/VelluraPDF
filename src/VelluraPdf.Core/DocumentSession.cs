@@ -77,7 +77,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
 
     private async Task<OpenResult> OpenAsync(string path, string? password, string? busyName)
     {
-        SetBusy(true, $"Öffne {busyName ?? System.IO.Path.GetFileName(path)} …");
+        SetBusy(true, string.Format(Strings.Session_Opening, busyName ?? System.IO.Path.GetFileName(path)));
         PdfOpenResult res;
         bool encrypted;
         try
@@ -91,7 +91,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         catch (PdfWrongPasswordException) { return new OpenResult(OpenOutcome.WrongPassword); }
         catch (PdfPasswordRequiredException) { return new OpenResult(OpenOutcome.PasswordRequired); }
         catch (PdfException e) { return new OpenResult(OpenOutcome.Failed, e.Message); }
-        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, $"Unerwarteter Fehler beim Öffnen:\n{e.Message}"); }
+        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, string.Format(Strings.Session_UnexpectedOpenError, e.Message)); }
         finally { SetBusy(false); }
 
         CloseCurrent();
@@ -151,10 +151,10 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<OpenResult> InsertFileAsync(string path, string? password, int at)
     {
-        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Kein bearbeitbares Dokument geöffnet.");
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoEditableDocument);
         var name = System.IO.Path.GetFileName(path);
         IPageSnapshot snapshot;
-        SetBusy(true, $"Lese {name} …");
+        SetBusy(true, string.Format(Strings.Session_Reading, name));
         try
         {
             snapshot = await Worker.Run(WorkPriority.Edit, () =>
@@ -173,10 +173,10 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         catch (PdfWrongPasswordException) { return new OpenResult(OpenOutcome.WrongPassword); }
         catch (PdfPasswordRequiredException) { return new OpenResult(OpenOutcome.PasswordRequired); }
         catch (PdfException e) { return new OpenResult(OpenOutcome.Failed, e.Message); }
-        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, $"„{name}“ konnte nicht gelesen werden:\n{e.Message}"); }
+        catch (Exception e) { return new OpenResult(OpenOutcome.Failed, string.Format(Strings.Session_ReadFailed, name, e.Message)); }
         finally { SetBusy(false); }
 
-        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Das Dokument wurde inzwischen geschlossen.");
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, Strings.Session_DocumentClosed);
         await Execute(new InsertPagesCommand(snapshot, at, name));
         return new OpenResult(OpenOutcome.Opened);
     }
@@ -187,11 +187,11 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<OpenResult> InsertImagesAsync(IReadOnlyList<string> paths, int at, Func<string, RasterImage> decode)
     {
-        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Kein bearbeitbares Dokument geöffnet.");
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoEditableDocument);
         if (paths.Count == 0) return new OpenResult(OpenOutcome.Opened);
         var (snapshot, error) = await CreateImagePagesAsync(paths, decode);
         if (snapshot is null) return new OpenResult(OpenOutcome.Failed, error);
-        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, "Das Dokument wurde inzwischen geschlossen.");
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, Strings.Session_DocumentClosed);
         await Execute(new InsertPagesCommand(snapshot, at, System.IO.Path.GetFileName(paths[0]), ImagePages.Label(paths)));
         return new OpenResult(OpenOutcome.Opened);
     }
@@ -199,7 +199,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// <summary>Neues, unbenanntes Dokument aus Bildern (je Bild eine Seite). „Speichern“ fragt danach nach einem Ziel.</summary>
     public async Task<OpenResult> OpenImagesAsync(IReadOnlyList<string> paths, Func<string, RasterImage> decode, string untitledName)
     {
-        if (paths.Count == 0) return new OpenResult(OpenOutcome.Failed, "Keine Bilder angegeben.");
+        if (paths.Count == 0) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoImages);
         var (snapshot, error) = await CreateImagePagesAsync(paths, decode);
         if (snapshot is null) return new OpenResult(OpenOutcome.Failed, error);
         var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"VelluraPDF-{Guid.NewGuid():N}.pdf");
@@ -209,7 +209,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
         catch (Exception e)
         {
-            return new OpenResult(OpenOutcome.Failed, $"Das neue Dokument konnte nicht angelegt werden:\n{e.Message}");
+            return new OpenResult(OpenOutcome.Failed, string.Format(Strings.Session_NewDocumentFailed, e.Message));
         }
         var result = await OpenAsync(temp, null, untitledName);
         // Die Engine liest weiter aus der offenen Datei; löschen geht trotzdem (FileShare.Delete).
@@ -220,7 +220,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
 
     private async Task<(IPageSnapshot? Snapshot, string? Error)> CreateImagePagesAsync(IReadOnlyList<string> paths, Func<string, RasterImage> decode)
     {
-        SetBusy(true, paths.Count == 1 ? $"Lese {System.IO.Path.GetFileName(paths[0])} …" : $"Lese {paths.Count} Bilder …");
+        SetBusy(true, paths.Count == 1 ? string.Format(Strings.Session_Reading, System.IO.Path.GetFileName(paths[0])) : string.Format(Strings.Session_ReadingImages, paths.Count));
         try
         {
             var snapshot = await Worker.Run(WorkPriority.Edit,
@@ -228,7 +228,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             return (snapshot, null);
         }
         catch (PdfException e) { return (null, e.Message); }
-        catch (Exception e) { return (null, $"Die Bilder konnten nicht übernommen werden:\n{e.Message}"); }
+        catch (Exception e) { return (null, string.Format(Strings.Session_ImagesFailed, e.Message)); }
         finally { SetBusy(false); }
     }
 
@@ -238,9 +238,9 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<(OpenResult Result, ComparisonSession? Comparison)> CompareWithAsync(string path, string? password)
     {
-        if (Document is not { } doc) return (new OpenResult(OpenOutcome.Failed, "Kein Dokument geöffnet."), null);
+        if (Document is not { } doc) return (new OpenResult(OpenOutcome.Failed, Strings.Session_NoDocument), null);
         var name = System.IO.Path.GetFileName(path);
-        SetBusy(true, $"Vergleiche mit {name} …");
+        SetBusy(true, string.Format(Strings.Session_Comparing, name));
         try
         {
             var (other, result) = await Worker.Run(WorkPriority.Edit, () =>
@@ -261,7 +261,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         catch (PdfWrongPasswordException) { return (new OpenResult(OpenOutcome.WrongPassword), null); }
         catch (PdfPasswordRequiredException) { return (new OpenResult(OpenOutcome.PasswordRequired), null); }
         catch (PdfException e) { return (new OpenResult(OpenOutcome.Failed, e.Message), null); }
-        catch (Exception e) { return (new OpenResult(OpenOutcome.Failed, $"„{name}“ konnte nicht verglichen werden:\n{e.Message}"), null); }
+        catch (Exception e) { return (new OpenResult(OpenOutcome.Failed, string.Format(Strings.Session_CompareFailed, name, e.Message)), null); }
         finally { SetBusy(false); }
     }
 
@@ -271,15 +271,15 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<string?> ExportAsync(IReadOnlyList<SplitPart> parts)
     {
-        if (Document is not { } doc) return "Kein Dokument geöffnet.";
+        if (Document is not { } doc) return Strings.Session_NoDocument;
         int done = 0;
         try
         {
             foreach (var part in parts)
             {
                 SetBusy(true, parts.Count == 1
-                    ? $"Speichere {System.IO.Path.GetFileName(part.Path)} …"
-                    : $"Speichere Datei {done + 1} von {parts.Count} …");
+                    ? string.Format(Strings.Session_Saving, System.IO.Path.GetFileName(part.Path))
+                    : string.Format(Strings.Session_SavingFileOf, done + 1, parts.Count));
                 try
                 {
                     await Worker.Run(WorkPriority.Edit, () => doc.ExportPages(part.Pages, part.Path));
@@ -291,8 +291,10 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
         catch (Exception e)
         {
-            var prefix = done > 0 ? $"{done} von {parts.Count} Dateien wurden geschrieben. " : "";
-            return $"{prefix}„{System.IO.Path.GetFileName(parts[done].Path)}“ konnte nicht gespeichert werden:\n{e.Message}";
+            var failed = System.IO.Path.GetFileName(parts[done].Path);
+            return done > 0
+                ? string.Format(Strings.Session_ExportFailedPartial, done, parts.Count, failed, e.Message)
+                : string.Format(Strings.Session_ExportFailed, failed, e.Message);
         }
     }
 
@@ -303,8 +305,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<CompressionResult> CompressAsync(CompressionOptions options, IImageCodec codec)
     {
-        if (Document is not { } doc) throw new InvalidOperationException("Kein Dokument geöffnet.");
-        SetBusy(true, $"Komprimiere {DisplayName} …");
+        if (Document is not { } doc) throw new InvalidOperationException(Strings.Session_NoDocument);
+        SetBusy(true, string.Format(Strings.Session_Compressing, DisplayName));
         try
         {
             return await Worker.Run(WorkPriority.Edit, () => doc.CreateCompressedCopy(options, codec));
@@ -333,7 +335,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             {
                 cancel.ThrowIfCancellationRequested();
                 int page = pages[k];
-                SetBusy(true, pages.Count == 1 ? "Texterkennung …" : $"Texterkennung: Seite {k + 1} von {pages.Count} …");
+                SetBusy(true, pages.Count == 1 ? Strings.Session_Ocr : string.Format(Strings.Session_OcrPage, k + 1, pages.Count));
                 try
                 {
                     var info = Pages[page];
@@ -438,7 +440,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     /// </summary>
     public async Task<IPrintDocument> CreatePrintCopyAsync()
     {
-        if (Document is not { } doc) throw new InvalidOperationException("Kein Dokument geöffnet.");
+        if (Document is not { } doc) throw new InvalidOperationException(Strings.Session_NoDocument);
         var copy = await Worker.Run(WorkPriority.Edit, () => doc.CreatePrintCopy(Enumerable.Range(0, doc.PageCount).ToArray()));
         if (doc == Document && FormFocused)
         {
@@ -522,7 +524,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         {
             if (doc != Document) return;
             History.Clear(clean: false);
-            EditFailed?.Invoke($"„{cmd.Label}“ ist fehlgeschlagen:\n{e.Message}\n\nDer Rückgängig-Verlauf wurde zurückgesetzt.");
+            EditFailed?.Invoke(string.Format(Strings.Session_EditFailed, cmd.Label, e.Message));
             try
             {
                 var (pages, outline) = await Worker.Run(WorkPriority.Edit, () => (doc.GetPageInfos(), doc.GetOutline()));
@@ -558,17 +560,17 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     // ------------------------------------------------------------------ Speichern
-    public const string SavingInProgress = "Das Dokument wird gerade gespeichert – bitte einen Moment warten.";
+    public static string SavingInProgress => Strings.Session_SavingInProgress;
 
     /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
     public async Task<string?> SaveAsync(string? path = null)
     {
-        if (Document is not { } doc) return "Kein Dokument geöffnet.";
+        if (Document is not { } doc) return Strings.Session_NoDocument;
         if (IsSaving) return SavingInProgress;
-        if (path is null && IsUntitled) return "Für ein neues Dokument bitte „Speichern unter“ verwenden.";
+        if (path is null && IsUntitled) return Strings.Session_UseSaveAs;
         var target = path ?? doc.Path;
         IsSaving = true;
-        SetBusy(true, $"Speichere {System.IO.Path.GetFileName(target)} …");
+        SetBusy(true, string.Format(Strings.Session_Saving, System.IO.Path.GetFileName(target)));
         StateChanged?.Invoke();
         try
         {

@@ -4,6 +4,7 @@
         xmlns:v="using:VelluraPdf.App.Views"
         xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:l="using:VelluraPdf.App"
         x:Class="VelluraPdf.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
@@ -64,17 +65,17 @@
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="6,0,0,0">
         <Separator Classes="vertical" />
-        <Button Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="Öffnen (Strg+O)">
+        <Button Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static l:Strings.Main_OpenTip}">
           <mi:MaterialIcon Kind="FolderOpenOutline" />
         </Button>
-        <Button Classes="icon" x:Name="RecentButton" IsEnabled="{Binding HasRecent}" ToolTip.Tip="Zuletzt geöffnet">
+        <Button Classes="icon" x:Name="RecentButton" IsEnabled="{Binding HasRecent}" ToolTip.Tip="{x:Static l:Strings.Main_Recent}">
           <mi:MaterialIcon Kind="History" />
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
               <StackPanel Width="380" Spacing="4">
                 <DockPanel Margin="6,2,2,4">
-                  <Button DockPanel.Dock="Right" Classes="link" Content="Liste leeren" Command="{Binding ClearRecentCommand}" />
-                  <TextBlock Text="Zuletzt geöffnet" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Classes="link" Content="{x:Static l:Strings.Main_ClearList}" Command="{Binding ClearRecentCommand}" />
+                  <TextBlock Text="{x:Static l:Strings.Main_Recent}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer MaxHeight="420">
                   <ItemsControl x:Name="RecentMenuList" ItemsSource="{Binding RecentItems}">
@@ -99,13 +100,13 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <Button Classes="icon" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern (Strg+S)">
+        <Button Classes="icon" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_SaveTip}">
           <mi:MaterialIcon Kind="ContentSaveOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SaveAsCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Speichern unter … (Strg+Umschalt+S)">
+        <Button Classes="icon" Command="{Binding SaveAsCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_SaveAsTip}">
           <mi:MaterialIcon Kind="ContentSaveEditOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding PrintCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Drucken (Strg+P)">
+        <Button Classes="icon" Command="{Binding PrintCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_PrintTip}">
           <mi:MaterialIcon Kind="PrinterOutline" />
         </Button>
         <Separator Classes="vertical" />
@@ -116,33 +117,33 @@
           <mi:MaterialIcon Kind="Redo" />
         </Button>
         <Separator Classes="vertical" />
-        <Button Classes="icon" Command="{Binding RotateLeftCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Gegen den Uhrzeigersinn drehen (Strg+Umschalt+R)">
+        <Button Classes="icon" Command="{Binding RotateLeftCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_RotateLeftTip}">
           <mi:MaterialIcon Kind="RotateLeft" />
         </Button>
-        <Button Classes="icon" Command="{Binding RotateRightCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Im Uhrzeigersinn drehen (Strg+R)">
+        <Button Classes="icon" Command="{Binding RotateRightCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_RotateRightTip}">
           <mi:MaterialIcon Kind="RotateRight" />
         </Button>
-        <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Seite(n) löschen (Entf in der Seitenleiste)">
+        <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_DeletePagesTip}">
           <mi:MaterialIcon Kind="TrashCanOutline" />
         </Button>
         <Separator Classes="vertical" />
-        <Button Classes="icon" x:Name="InsertButton" IsEnabled="{Binding CanEdit}" ToolTip.Tip="PDF oder Bilder einfügen / zusammenführen">
+        <Button Classes="icon" x:Name="InsertButton" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_InsertTip}">
           <mi:MaterialIcon Kind="FilePlusOutline" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem Header="Am Ende anhängen …" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
+              <MenuItem Header="{x:Static l:Strings.Main_AppendAtEnd}" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseDown" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem Header="Nach aktueller Seite einfügen …" Command="{Binding InsertPdfAfterCurrentCommand}">
+              <MenuItem Header="{x:Static l:Strings.Main_InsertAfterCurrent}" Command="{Binding InsertPdfAfterCurrentCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseRight" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem Header="Am Anfang einfügen …" Command="{Binding InsertPdfAtStartCommand}">
+              <MenuItem Header="{x:Static l:Strings.Main_InsertAtStart}" Command="{Binding InsertPdfAtStartCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
               </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <Button Classes="icon" Command="{Binding ExtractPagesCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Seiten extrahieren / PDF teilen (Strg+E)">
+        <Button Classes="icon" Command="{Binding ExtractPagesCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_ExtractTip}">
           <mi:MaterialIcon Kind="CallSplit" />
         </Button>
       </StackPanel>
@@ -150,38 +151,38 @@
       <!-- Spalte 2 bleibt frei: hier lässt sich das Fenster ziehen. Dateinamen stehen in den Tabs. -->
 
       <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
-        <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Suchen (Strg+F)">
+        <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_FindTip}">
           <mi:MaterialIcon Kind="Magnify" />
         </Button>
         <Button x:Name="PresentButton" Classes="icon" Command="{Binding PresentCommand}" IsEnabled="{Binding HasDocument}"
-                ToolTip.Tip="Präsentation im Vollbild (F5) – Pfeiltasten blättern, Esc beendet">
+                ToolTip.Tip="{x:Static l:Strings.Main_PresentTip}">
           <mi:MaterialIcon Kind="PresentationPlay" />
         </Button>
-        <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="Seitenleiste (F9)">
+        <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="{x:Static l:Strings.Main_SidebarTip}">
           <mi:MaterialIcon Kind="DockLeft" />
         </ToggleButton>
-        <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Hell/Dunkel umschalten">
+        <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{x:Static l:Strings.Main_ToggleThemeTip}">
           <mi:MaterialIcon Kind="ThemeLightDark" />
         </Button>
-        <Button x:Name="MoreButton" Classes="icon" ToolTip.Tip="Weitere Funktionen">
+        <Button x:Name="MoreButton" Classes="icon" ToolTip.Tip="{x:Static l:Strings.Main_MoreTip}">
           <mi:MaterialIcon Kind="DotsVertical" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
-              <MenuItem x:Name="CompareMenuItem" Header="Mit anderem PDF vergleichen …" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
+              <MenuItem x:Name="CompareMenuItem" Header="{x:Static l:Strings.Main_Compare}" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="OcrMenuItem" Header="Text erkennen (OCR) …" Command="{Binding RecognizeTextCommand}"
+              <MenuItem x:Name="OcrMenuItem" Header="{x:Static l:Strings.Main_Ocr}" Command="{Binding RecognizeTextCommand}"
                         IsVisible="{Binding CanRecognizeText}" IsEnabled="{Binding CanEdit}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="TextRecognition" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="CompressMenuItem" Header="PDF komprimieren …" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
+              <MenuItem x:Name="CompressMenuItem" Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
               </MenuItem>
               <Separator />
-              <MenuItem x:Name="SettingsMenuItem" Header="Einstellungen …" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
+              <MenuItem x:Name="SettingsMenuItem" Header="{x:Static l:Strings.Main_Settings}" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="AboutMenuItem" Header="Über VelluraPDF …" Command="{Binding ShowAboutCommand}">
+              <MenuItem x:Name="AboutMenuItem" Header="{x:Static l:Strings.Main_About}" Command="{Binding ShowAboutCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="InformationOutline" /></MenuItem.Icon>
               </MenuItem>
             </MenuFlyout>
@@ -212,11 +213,11 @@
                            TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                   <mi:MaterialIcon Kind="LockOutline" Width="13" Height="13" IsVisible="{Binding IsEncrypted}"
-                                   Foreground="{DynamicResource SubtleTextBrush}" ToolTip.Tip="Verschlüsselt" />
+                                   Foreground="{DynamicResource SubtleTextBrush}" ToolTip.Tip="{x:Static l:Strings.Main_EncryptedTip}" />
                   <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsDirty}"
-                           ToolTip.Tip="Ungespeicherte Änderungen" />
+                           ToolTip.Tip="{x:Static l:Strings.Main_UnsavedTip}" />
                 </StackPanel>
-                <Button Grid.Column="3" Classes="tabClose" Margin="6,0,0,0" ToolTip.Tip="Tab schließen (Strg+W)"
+                <Button Grid.Column="3" Classes="tabClose" Margin="6,0,0,0" ToolTip.Tip="{x:Static l:Strings.Main_CloseTabTip}"
                         Command="{Binding $parent[ListBox].((vm:TabsViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
                   <mi:MaterialIcon Kind="Close" Width="12" Height="12" />
                 </Button>
@@ -226,7 +227,7 @@
         </ListBox>
       </ScrollViewer>
       <Button Grid.Column="1" x:Name="NewTabButton" Classes="icon" Width="30" Height="30" Margin="4,0,0,0" HorizontalAlignment="Left"
-              Command="{Binding AddTabCommand}" ToolTip.Tip="Neuer Tab (Strg+T)">
+              Command="{Binding AddTabCommand}" ToolTip.Tip="{x:Static l:Strings.Main_NewTabTip}">
         <mi:MaterialIcon Kind="Plus" />
       </Button>
     </Grid>
@@ -237,25 +238,25 @@
       <!-- Seitenleiste -->
       <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding IsSidebarOpen}">
         <TabControl Classes="segmented" SelectedIndex="{Binding SidebarTab}" IsEnabled="{Binding HasDocument}">
-          <TabItem Header="Seiten">
+          <TabItem Header="{x:Static l:Strings.Main_TabPages}">
             <ListBox x:Name="ThumbList" Classes="thumbs" ItemsSource="{Binding Thumbnails}" SelectionMode="Multiple"
                      DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Im Uhrzeigersinn drehen" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R">
+                  <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R">
                     <MenuItem.Icon><mi:MaterialIcon Kind="RotateRight" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Gegen den Uhrzeigersinn drehen" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R">
+                  <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R">
                     <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Löschen" Command="{Binding DeletePagesCommand}" InputGesture="Delete">
+                  <MenuItem Header="{x:Static l:Strings.Common_Delete}" Command="{Binding DeletePagesCommand}" InputGesture="Delete">
                     <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
                   </MenuItem>
                   <Separator />
-                  <MenuItem Header="Als PDF extrahieren …" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E">
+                  <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E">
                     <MenuItem.Icon><mi:MaterialIcon Kind="FileExportOutline" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="PDF oder Bild danach einfügen …" Command="{Binding InsertPdfAfterCurrentCommand}">
+                  <MenuItem Header="{x:Static l:Strings.Main_InsertPdfOrImageAfter}" Command="{Binding InsertPdfAfterCurrentCommand}">
                     <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
                   </MenuItem>
                 </ContextMenu>
@@ -273,34 +274,34 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </TabItem>
-          <TabItem Header="Inhalt" ToolTip.Tip="Lesezeichen (Gliederung) des Dokuments">
+          <TabItem Header="{x:Static l:Strings.Main_TabContents}" ToolTip.Tip="{x:Static l:Strings.Main_TabContentsTip}">
             <DockPanel>
               <!-- Lesezeichen bearbeiten: Hinzufügen, dann die Aktionen für das ausgewählte Lesezeichen (bricht bei schmaler Leiste um) -->
               <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,4" IsVisible="{Binding CanEditBookmarks}">
                 <Button x:Name="AddBookmarkButton" Classes="seg" Margin="0,0,6,0" Command="{Binding AddBookmarkCommand}"
-                        ToolTip.Tip="Lesezeichen für die oben sichtbare Stelle anlegen (Strg+B)">
+                        ToolTip.Tip="{x:Static l:Strings.Main_AddBookmarkTip}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <mi:MaterialIcon Kind="BookmarkPlusOutline" Width="15" Height="15" />
-                    <TextBlock Text="Lesezeichen" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Static l:Strings.Main_Bookmark}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChangeBookmark}">
-                  <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="Umbenennen (F2)">
+                  <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_RenameTip}">
                     <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />
                   </Button>
-                  <Button x:Name="BookmarkUpButton" Classes="seg" Command="{Binding MoveBookmarkUpCommand}" ToolTip.Tip="Nach oben (Alt+↑)">
+                  <Button x:Name="BookmarkUpButton" Classes="seg" Command="{Binding MoveBookmarkUpCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveUpTip}">
                     <mi:MaterialIcon Kind="ArrowUp" Width="15" Height="15" />
                   </Button>
-                  <Button x:Name="BookmarkDownButton" Classes="seg" Command="{Binding MoveBookmarkDownCommand}" ToolTip.Tip="Nach unten (Alt+↓)">
+                  <Button x:Name="BookmarkDownButton" Classes="seg" Command="{Binding MoveBookmarkDownCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveDownTip}">
                     <mi:MaterialIcon Kind="ArrowDown" Width="15" Height="15" />
                   </Button>
-                  <Button x:Name="OutdentBookmarkButton" Classes="seg" Command="{Binding OutdentBookmarkCommand}" ToolTip.Tip="Ausrücken – eine Ebene höher (Alt+←)">
+                  <Button x:Name="OutdentBookmarkButton" Classes="seg" Command="{Binding OutdentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_OutdentTip}">
                     <mi:MaterialIcon Kind="FormatIndentDecrease" Width="15" Height="15" />
                   </Button>
-                  <Button x:Name="IndentBookmarkButton" Classes="seg" Command="{Binding IndentBookmarkCommand}" ToolTip.Tip="Einrücken – unter das vorherige Lesezeichen (Alt+→)">
+                  <Button x:Name="IndentBookmarkButton" Classes="seg" Command="{Binding IndentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_IndentTip}">
                     <mi:MaterialIcon Kind="FormatIndentIncrease" Width="15" Height="15" />
                   </Button>
-                  <Button x:Name="DeleteBookmarkButton" Classes="seg" Command="{Binding DeleteBookmarkCommand}" ToolTip.Tip="Löschen (Entf)">
+                  <Button x:Name="DeleteBookmarkButton" Classes="seg" Command="{Binding DeleteBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_DeleteTip}">
                     <mi:MaterialIcon Kind="TrashCanOutline" Width="15" Height="15" />
                   </Button>
                 </StackPanel>
@@ -322,30 +323,30 @@
                   </TreeView.Styles>
                   <TreeView.ContextMenu>
                     <ContextMenu x:Name="BookmarkMenu" IsEnabled="{Binding CanEditBookmarks}">
-                      <MenuItem Header="Lesezeichen hinzufügen" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B">
+                      <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B">
                         <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
                       </MenuItem>
                       <Separator />
-                      <MenuItem Header="Umbenennen …" Command="{Binding RenameBookmarkCommand}" InputGesture="F2" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Main_Rename}" Command="{Binding RenameBookmarkCommand}" InputGesture="F2" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="PencilOutline" /></MenuItem.Icon>
                       </MenuItem>
-                      <MenuItem x:Name="SetBookmarkTargetItem" Header="Ziel auf die oben sichtbare Stelle setzen" Command="{Binding SetBookmarkTargetCommand}" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem x:Name="SetBookmarkTargetItem" Header="{x:Static l:Strings.Main_SetBookmarkTarget}" Command="{Binding SetBookmarkTargetCommand}" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="CrosshairsGps" /></MenuItem.Icon>
                       </MenuItem>
-                      <MenuItem Header="Nach oben" Command="{Binding MoveBookmarkUpCommand}" InputGesture="Alt+Up" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Main_MoveUp}" Command="{Binding MoveBookmarkUpCommand}" InputGesture="Alt+Up" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="ArrowUp" /></MenuItem.Icon>
                       </MenuItem>
-                      <MenuItem Header="Nach unten" Command="{Binding MoveBookmarkDownCommand}" InputGesture="Alt+Down" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Main_MoveDown}" Command="{Binding MoveBookmarkDownCommand}" InputGesture="Alt+Down" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="ArrowDown" /></MenuItem.Icon>
                       </MenuItem>
-                      <MenuItem Header="Ausrücken" Command="{Binding OutdentBookmarkCommand}" InputGesture="Alt+Left" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Main_Outdent}" Command="{Binding OutdentBookmarkCommand}" InputGesture="Alt+Left" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="FormatIndentDecrease" /></MenuItem.Icon>
                       </MenuItem>
-                      <MenuItem Header="Einrücken" Command="{Binding IndentBookmarkCommand}" InputGesture="Alt+Right" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Main_Indent}" Command="{Binding IndentBookmarkCommand}" InputGesture="Alt+Right" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="FormatIndentIncrease" /></MenuItem.Icon>
                       </MenuItem>
                       <Separator />
-                      <MenuItem Header="Löschen" Command="{Binding DeleteBookmarkCommand}" InputGesture="Delete" IsEnabled="{Binding CanChangeBookmark}">
+                      <MenuItem Header="{x:Static l:Strings.Common_Delete}" Command="{Binding DeleteBookmarkCommand}" InputGesture="Delete" IsEnabled="{Binding CanChangeBookmark}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
                       </MenuItem>
                     </ContextMenu>
@@ -365,10 +366,10 @@
               </Grid>
             </DockPanel>
           </TabItem>
-          <TabItem Header="Suche">
+          <TabItem Header="{x:Static l:Strings.Main_TabSearch}">
             <DockPanel Margin="10,4,10,10">
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto">
-                <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="Im Dokument suchen …"
+                <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static l:Strings.Main_SearchPlaceholder}"
                          Classes="clearButton" FontSize="13">
                   <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding RunSearchCommand}" />
@@ -378,14 +379,14 @@
                     <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" Margin="8,0,0,0" Foreground="{DynamicResource SubtleTextBrush}" />
                   </TextBox.InnerLeftContent>
                 </TextBox>
-                <Button Grid.Column="1" Classes="icon" Margin="4,0,0,0" Command="{Binding PreviousHitCommand}" ToolTip.Tip="Vorheriger Treffer (Umschalt+F3)">
+                <Button Grid.Column="1" Classes="icon" Margin="4,0,0,0" Command="{Binding PreviousHitCommand}" ToolTip.Tip="{x:Static l:Strings.Main_PrevHitTip}">
                   <mi:MaterialIcon Kind="ChevronUp" />
                 </Button>
-                <Button Grid.Column="2" Classes="icon" Command="{Binding NextHitCommand}" ToolTip.Tip="Nächster Treffer (F3)">
+                <Button Grid.Column="2" Classes="icon" Command="{Binding NextHitCommand}" ToolTip.Tip="{x:Static l:Strings.Main_NextHitTip}">
                   <mi:MaterialIcon Kind="ChevronDown" />
                 </Button>
               </Grid>
-              <CheckBox x:Name="SearchAllTabsBox" DockPanel.Dock="Top" Content="In allen offenen Tabs suchen" FontSize="12"
+              <CheckBox x:Name="SearchAllTabsBox" DockPanel.Dock="Top" Content="{x:Static l:Strings.Main_SearchAllTabs}" FontSize="12"
                         Margin="2,6,0,0" IsChecked="{Binding SearchAllTabs}" IsVisible="{Binding CanSearchAllTabs}" />
               <TextBlock DockPanel.Dock="Top" Text="{Binding SearchStatus}" Classes="subtle" FontSize="12" Margin="2,8,0,0" />
               <TextBlock DockPanel.Dock="Top" Text="{Binding OtherTabsStatus}" Classes="subtle" FontSize="12" Margin="2,2,0,0"
@@ -410,7 +411,7 @@
               </ListBox>
             </DockPanel>
           </TabItem>
-          <TabItem Header="Notizen" ToolTip.Tip="Anmerkungen und Kommentare">
+          <TabItem Header="{x:Static l:Strings.Main_TabNotes}" ToolTip.Tip="{x:Static l:Strings.Main_TabNotesTip}">
             <Grid>
               <ListBox x:Name="AnnotationList" Classes="plain" ItemsSource="{Binding AnnotationList}" Background="Transparent" Margin="6,0">
                 <ListBox.ItemTemplate>
@@ -426,7 +427,7 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
-              <TextBlock Text="Keine Anmerkungen. Werkzeuge links in der Dokumentansicht: markieren, zeichnen, kommentieren."
+              <TextBlock Text="{x:Static l:Strings.Main_NoAnnotations}"
                          Classes="subtle" FontSize="13" Margin="16" TextWrapping="Wrap"
                          IsVisible="{Binding !AnnotationList.Count}" />
             </Grid>
@@ -466,22 +467,22 @@
                   <Border Width="64" Height="64" CornerRadius="18" Background="{DynamicResource SelectionBrush}" HorizontalAlignment="Center">
                     <mi:MaterialIcon Kind="FilePdfBox" Width="36" Height="36" Foreground="{DynamicResource AccentBrush}" />
                   </Border>
-                  <TextBlock Text="PDF öffnen" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
-                  <TextBlock Text="Datei hierher ziehen oder auswählen" Classes="subtle" FontSize="13" HorizontalAlignment="Center" />
+                  <TextBlock Text="{x:Static l:Strings.Main_OpenPdf}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                  <TextBlock Text="{x:Static l:Strings.Main_DropHint}" Classes="subtle" FontSize="13" HorizontalAlignment="Center" />
                   <StackPanel x:Name="DropHints" Spacing="2" MaxWidth="400" HorizontalAlignment="Center">
-                    <TextBlock Text="Mehrere Dateien werden zu einem PDF zusammengeführt" Classes="subtle" FontSize="12" Opacity="0.8"
+                    <TextBlock Text="{x:Static l:Strings.Main_DropMerge}" Classes="subtle" FontSize="12" Opacity="0.8"
                                TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-                    <TextBlock Text="Bilder (JPG, PNG …) werden zu PDF-Seiten" Classes="subtle" FontSize="12" Opacity="0.8"
+                    <TextBlock Text="{x:Static l:Strings.Main_DropImages}" Classes="subtle" FontSize="12" Opacity="0.8"
                                TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
                   </StackPanel>
                   <Button Classes="accent" Command="{Binding OpenCommand}" HorizontalAlignment="Center" Margin="0,10,0,0"
                           Padding="18,8" CornerRadius="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <mi:MaterialIcon Kind="FolderOpenOutline" Width="16" Height="16" />
-                      <TextBlock Text="Datei auswählen" />
+                      <TextBlock Text="{x:Static l:Strings.Main_ChooseFile}" />
                     </StackPanel>
                   </Button>
-                  <TextBlock Text="Strg+O" Classes="subtle" FontSize="11" HorizontalAlignment="Center" />
+                  <TextBlock Text="{x:Static l:Strings.Main_OpenShortcut}" Classes="subtle" FontSize="11" HorizontalAlignment="Center" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -489,8 +490,8 @@
                     BoxShadow="0 8 32 0 #12000000" IsVisible="{Binding HasRecent}">
               <StackPanel Spacing="4">
                 <DockPanel Margin="6,0,2,4">
-                  <Button DockPanel.Dock="Right" Classes="link" Content="Liste leeren" Command="{Binding ClearRecentCommand}" />
-                  <TextBlock Text="Zuletzt geöffnet" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Classes="link" Content="{x:Static l:Strings.Main_ClearList}" Command="{Binding ClearRecentCommand}" />
+                  <TextBlock Text="{x:Static l:Strings.Main_Recent}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer MaxHeight="232">
                   <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentItems}">
@@ -514,10 +515,10 @@
               </StackPanel>
             </Border>
             <Button x:Name="DefaultAppLink" Classes="link" HorizontalAlignment="Center" Command="{Binding MakeDefaultPdfAppCommand}"
-                    IsVisible="{Binding ShowDefaultAppOffer}" ToolTip.Tip="PDF-Dateien per Doppelklick in VelluraPDF öffnen">
+                    IsVisible="{Binding ShowDefaultAppOffer}" ToolTip.Tip="{x:Static l:Strings.Main_DefaultAppTip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="CheckDecagram" Width="14" Height="14" />
-                <TextBlock Text="VelluraPDF als Standard-PDF-Programm festlegen" />
+                <TextBlock Text="{x:Static l:Strings.Main_MakeDefaultApp}" />
               </StackPanel>
             </Button>
            </StackPanel>
@@ -532,24 +533,24 @@
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
         <ProgressBar IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
                      IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
-        <Button x:Name="CancelRecognitionButton" Content="Abbrechen" FontSize="12" Padding="8,1" MinHeight="20"
+        <Button x:Name="CancelRecognitionButton" Content="{x:Static l:Strings.Common_Cancel}" FontSize="12" Padding="8,1" MinHeight="20"
                 Command="{Binding CancelRecognitionCommand}" IsVisible="{Binding IsRecognizing}" />
       </StackPanel>
       <TextBlock Grid.Column="2" Classes="subtle" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDocument}"
-                 Text="{Binding PageCount, StringFormat='{}{0} Seiten'}" />
+                 Text="{Binding PageCount, StringFormat={x:Static l:Strings.Main_PageCountFormat}}" />
       <!-- Hinweis auf eine neuere Version -->
       <StackPanel Grid.Column="3" x:Name="UpdateHint" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="14,0,0,0"
                   IsVisible="{Binding UpdateState.HasHint}">
         <Button x:Name="UpdateLink" Padding="8,2" MinHeight="22" FontSize="12" Command="{Binding UpdateState.OpenReleaseCommand}"
                 Background="{DynamicResource AccentBrush}" Foreground="White" CornerRadius="11"
-                ToolTip.Tip="Release-Seite auf GitHub öffnen (Download und Änderungen)">
+                ToolTip.Tip="{x:Static l:Strings.Main_UpdateLinkTip}">
           <StackPanel Orientation="Horizontal" Spacing="5">
             <mi:MaterialIcon Kind="ArrowUpBoldCircleOutline" Width="14" Height="14" />
             <TextBlock Text="{Binding UpdateState.HintText}" />
           </StackPanel>
         </Button>
         <Button x:Name="UpdateDismiss" Classes="icon" Width="22" Height="22" Command="{Binding UpdateState.DismissCommand}"
-                ToolTip.Tip="Hinweis für diese Version ausblenden">
+                ToolTip.Tip="{x:Static l:Strings.Main_UpdateDismissTip}">
           <mi:MaterialIcon Kind="Close" Width="12" Height="12" />
         </Button>
       </StackPanel>

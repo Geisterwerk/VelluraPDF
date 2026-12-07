@@ -214,7 +214,7 @@ public partial class DocumentView
             e.Handled = true;
             if (Distance(from, to) < 1.5) { _selectRequest++; _vm.ClearTextSelection(); return; } // einfacher Klick hebt auf
             await RequestTextSelection(tp, from, to);
-            if (_vm.HasTextSelection) _vm.StatusText = "Text ausgewählt – Strg+C kopiert";
+            if (_vm.HasTextSelection) _vm.StatusText = Strings.View_TextSelected;
             return;
         }
         var gesture = _gesture;
@@ -271,7 +271,7 @@ public partial class DocumentView
                         var rects = await _vm.TextRectsAsync(page, start, end);
                         if (rects.Count > 0)
                             await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, rects[0], color, Quads: rects)));
-                        else _vm.StatusText = "Hier wurde kein Text gefunden – zum Markieren über Text ziehen (bei gescannten Seiten ein Rechteck verwenden).";
+                        else _vm.StatusText = Strings.View_NoTextHere;
                         break;
                     case AnnotationTool.Rectangle or AnnotationTool.Ellipse when bounds.Width > 3 && bounds.Height > 3:
                         await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, bounds, color, LineWidth: _vm.LineWidth)));
@@ -291,7 +291,7 @@ public partial class DocumentView
                         break;
                     case AnnotationTool.Redact:
                         if (bounds.Width > 2 && bounds.Height > 2) _vm.AddRedaction(page, bounds);
-                        else if (!_vm.RemoveRedactionAt(page, end)) _vm.StatusText = "Zum Vormerken einen Bereich aufziehen";
+                        else if (!_vm.RemoveRedactionAt(page, end)) _vm.StatusText = Strings.View_RedactDragHint;
                         break;
                     case AnnotationTool.FreeText:
                         bool sized = bounds.Width > 20 && bounds.Height > 10;

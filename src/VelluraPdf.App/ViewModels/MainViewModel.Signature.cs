@@ -128,7 +128,7 @@ public sealed partial class MainViewModel
         }
         var (strokes, bounds) = sig.FitInto(box);
         double line = Math.Clamp(sig.LineWidth * sig.ScaleToFit(box), 0.6, 4);
-        return new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, PdfColor.FromHex(sig.Color), "Unterschrift", LineWidth: Math.Round(line, 2), Strokes: strokes);
+        return new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, PdfColor.FromHex(sig.Color), Strings.Signature_AnnotationText, LineWidth: Math.Round(line, 2), Strokes: strokes);
     }
 
     /// <summary>Wartende Unterschrift setzen; danach zurück zum Auswahl-Werkzeug.</summary>
@@ -137,6 +137,6 @@ public sealed partial class MainViewModel
         if (!CanEdit || SignatureAnnotation(page, frame, at) is not { } annotation) return;
         Tool = AnnotationTool.Select;
         await AddAnnotation(page, annotation);
-        StatusText = "Unterschrift eingefügt – ziehen verschiebt, Entf löscht";
+        StatusText = Strings.Signature_Placed;
     }
 }

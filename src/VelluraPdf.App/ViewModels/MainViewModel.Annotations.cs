@@ -14,12 +14,12 @@ public sealed partial class MainViewModel
     /// <summary>Feste Farben in drei Reihen zu sechs: kräftig, gedeckt/neutral, hell (Textmarker).</summary>
     public static IReadOnlyList<ColorChoice> Palette { get; } =
     [
-        new("Rot", "#E53935"), new("Orange", "#FB8C00"), new("Gelb", "#FFD600"),
-        new("Grün", "#43A047"), new("Türkis", "#00ACC1"), new("Blau", "#1E88E5"),
-        new("Violett", "#8E24AA"), new("Pink", "#D81B60"), new("Braun", "#6D4C41"),
-        new("Grau", "#757575"), new("Schwarz", "#212121"), new("Weiß", "#FFFFFF"),
-        new("Hellgelb", "#FFF176"), new("Hellgrün", "#AED581"), new("Hellblau", "#81D4FA"),
-        new("Rosa", "#F48FB1"), new("Lavendel", "#B39DDB"), new("Apricot", "#FFCC80"),
+        new(Strings.Annot_ColorRed, "#E53935"), new(Strings.Annot_ColorOrange, "#FB8C00"), new(Strings.Annot_ColorYellow, "#FFD600"),
+        new(Strings.Annot_ColorGreen, "#43A047"), new(Strings.Annot_ColorTurquoise, "#00ACC1"), new(Strings.Annot_ColorBlue, "#1E88E5"),
+        new(Strings.Annot_ColorViolet, "#8E24AA"), new(Strings.Annot_ColorPink, "#D81B60"), new(Strings.Annot_ColorBrown, "#6D4C41"),
+        new(Strings.Annot_ColorGray, "#757575"), new(Strings.Annot_ColorBlack, "#212121"), new(Strings.Annot_ColorWhite, "#FFFFFF"),
+        new(Strings.Annot_ColorLightYellow, "#FFF176"), new(Strings.Annot_ColorLightGreen, "#AED581"), new(Strings.Annot_ColorLightBlue, "#81D4FA"),
+        new(Strings.Annot_ColorRose, "#F48FB1"), new(Strings.Annot_ColorLavender, "#B39DDB"), new(Strings.Annot_ColorApricot, "#FFCC80"),
     ];
 
     private RecentColors? _colors;
@@ -93,16 +93,16 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowRedactionBar));
         AnnotationStatus = value switch
         {
-            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => "Text mit gedrückter Maustaste überstreichen",
-            AnnotationTool.Rectangle or AnnotationTool.Ellipse => "Rahmen aufziehen",
-            AnnotationTool.Ink => "Mit gedrückter Maustaste zeichnen",
-            AnnotationTool.Note => "Klicken, um eine Notiz zu setzen",
-            AnnotationTool.FreeText => "Klicken oder Bereich aufziehen, um Text zu setzen",
-            AnnotationTool.Image => "Klicken (Originalgröße) oder Bereich aufziehen, um ein Bild einzufügen",
-            AnnotationTool.Text => "Klicken, um festen Text einzufügen",
-            AnnotationTool.Signature => "Klicken, um die Unterschrift zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
-            AnnotationTool.Stamp => "Klicken, um den Stempel zu setzen – oder einen Rahmen für die Größe aufziehen (Esc bricht ab)",
-            AnnotationTool.Redact => "Bereich zum Schwärzen aufziehen – Klick auf eine Vormerkung entfernt sie",
+            AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => Strings.Annot_HintMarkup,
+            AnnotationTool.Rectangle or AnnotationTool.Ellipse => Strings.Annot_HintShape,
+            AnnotationTool.Ink => Strings.Annot_HintInk,
+            AnnotationTool.Note => Strings.Annot_HintNote,
+            AnnotationTool.FreeText => Strings.Annot_HintFreeText,
+            AnnotationTool.Image => Strings.Annot_HintImage,
+            AnnotationTool.Text => Strings.Annot_HintText,
+            AnnotationTool.Signature => Strings.Annot_HintSignature,
+            AnnotationTool.Stamp => Strings.Annot_HintStamp,
+            AnnotationTool.Redact => Strings.Annot_HintRedact,
             _ => "",
         };
     }
@@ -112,14 +112,21 @@ public sealed partial class MainViewModel
     /// <summary>In der Palette markierte Farbe: Füllfarbe oder Rand-/Linienfarbe, je nach Umschalter.</summary>
     public string PaletteMark => EditFill ? FillColor ?? "" : CurrentColor;
     public bool HasNoFill => FillColor is null;
-    public string OpacityText => $"{Opacity * 100:0} %";
+    public string OpacityText => string.Format(Strings.Annot_OpacityPercent, Opacity * 100);
+
+    /// <summary>Deckkraft in Prozent ohne Einheit („75“), sprachunabhängig – für den aktiven Knopf.</summary>
+    public string OpacityPercent => Math.Round(Opacity * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
     partial void OnEditFillChanged(bool value) => OnPropertyChanged(nameof(PaletteMark));
     partial void OnFillColorChanged(string? value)
     {
         OnPropertyChanged(nameof(PaletteMark));
         OnPropertyChanged(nameof(HasNoFill));
     }
-    partial void OnOpacityChanged(double value) => OnPropertyChanged(nameof(OpacityText));
+    partial void OnOpacityChanged(double value)
+    {
+        OnPropertyChanged(nameof(OpacityText));
+        OnPropertyChanged(nameof(OpacityPercent));
+    }
 
     /// <summary>Wendet Deckkraft und Füllung der aktuellen Einstellungen auf eine neue Anmerkung an.</summary>
     public Annotation Styled(Annotation a) => a with
@@ -135,7 +142,7 @@ public sealed partial class MainViewModel
     {
         FillColor = null;
         if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.CanFill && sel.A.Fill is not null)
-            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Fill = null }, "Füllung entfernen"));
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Fill = null }, Strings.Annot_UndoRemoveFill));
     }
 
     [RelayCommand]
@@ -143,7 +150,7 @@ public sealed partial class MainViewModel
     {
         Opacity = Math.Clamp(double.Parse(percent, System.Globalization.CultureInfo.InvariantCulture) / 100, 0.05, 1);
         if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.HasOpacity && Math.Abs(sel.A.Opacity - Opacity) > 0.005)
-            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Opacity = Opacity }, "Deckkraft ändern"));
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Opacity = Opacity }, Strings.Annot_UndoOpacity));
     }
 
     [RelayCommand] private void SetTool(AnnotationTool tool) => Tool = HasDocument ? tool : AnnotationTool.Select;
@@ -155,13 +162,13 @@ public sealed partial class MainViewModel
         {
             FillColor = hex;
             if (SelectedAnnotationData() is { } s && s.A.IsEditable && s.A.CanFill && s.A.Fill?.ToHex() != hex)
-                await Session.Execute(new ReplaceAnnotationCommand(s.Page, s.A, s.A with { Fill = PdfColor.FromHex(hex) }, "Füllung ändern"));
+                await Session.Execute(new ReplaceAnnotationCommand(s.Page, s.A, s.A with { Fill = PdfColor.FromHex(hex) }, Strings.Annot_UndoFill));
             return;
         }
         if (Tool == AnnotationTool.Highlight) MarkupColor = hex; else PenColor = hex;
         // Ausgewählte Anmerkung direkt umfärben
         if (SelectedAnnotationData() is { } sel && sel.A.IsEditable && sel.A.Color.ToHex() != hex)
-            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Color = PdfColor.FromHex(hex) }, "Farbe ändern"));
+            await Session.Execute(new ReplaceAnnotationCommand(sel.Page, sel.A, sel.A with { Color = PdfColor.FromHex(hex) }, Strings.Annot_UndoColor));
     }
 
     [RelayCommand] private void SetLineWidth(string width) => LineWidth = double.Parse(width, System.Globalization.CultureInfo.InvariantCulture);
@@ -202,8 +209,8 @@ public sealed partial class MainViewModel
         SelectedAnnotation = selection;
         if (selection is { } s && FindAnnotation(s.Page, s.Id) is { } a)
             StatusText = a.IsEditable
-                ? $"{AnnotationLabels.Name(a.Kind)} ausgewählt – ziehen verschiebt, Entf löscht{(a.Kind is AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp ? ", Doppelklick bearbeitet" : "")}"
-                : "Diese Anmerkung wurde mit einem anderen Programm erstellt und kann hier nicht bearbeitet werden.";
+                ? string.Format(a.Kind is AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp ? Strings.Annot_SelectedEditText : Strings.Annot_Selected, AnnotationLabels.Name(a.Kind))
+                : Strings.Annot_ForeignNotEditable;
         AnnotationsChanged?.Invoke();
     }
 
@@ -268,7 +275,7 @@ public sealed partial class MainViewModel
     {
         if (!CanEdit || !annotation.IsEditable || (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)) return Task.CompletedTask;
         _keepPageAfterEdit = CurrentPage;
-        return Session.Execute(new ReplaceAnnotationCommand(page, annotation, annotation.Offset(dx, dy), $"{AnnotationLabels.Name(annotation.Kind)} verschieben"));
+        return Session.Execute(new ReplaceAnnotationCommand(page, annotation, annotation.Offset(dx, dy), string.Format(Strings.Annot_UndoMove, AnnotationLabels.Name(annotation.Kind))));
     }
 
     [RelayCommand]
@@ -277,20 +284,20 @@ public sealed partial class MainViewModel
         if (SelectedAnnotationData() is not { } sel || !CanEdit) return;
         if (!sel.A.IsEditable)
         {
-            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Löschen nicht möglich", "Diese Art von Anmerkung kann VelluraPDF (noch) nicht wiederherstellen und deshalb nicht löschen.");
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync(Strings.Annot_CannotDeleteTitle, Strings.Annot_CannotDeleteText);
             return;
         }
         _keepPageAfterEdit = CurrentPage;
         SelectAnnotation(null);
         await Session.Execute(new RemoveAnnotationCommand(sel.Page, sel.A));
-        StatusText = $"{AnnotationLabels.Name(sel.A.Kind)} gelöscht – Strg+Z macht das rückgängig";
+        StatusText = string.Format(Strings.Annot_Deleted, AnnotationLabels.Name(sel.A.Kind));
     }
 
     /// <summary>Notiz an der Stelle <paramref name="at"/> (Anzeige-Koordinaten) setzen; fragt nach dem Text.</summary>
     public async Task CreateNoteAsync(int page, PdfPoint at)
     {
         if (Dialogs is null || !CanEdit) return;
-        var text = await Dialogs.AskTextAsync("Notiz", "Kommentar zu dieser Stelle:", "", "Hinzufügen");
+        var text = await Dialogs.AskTextAsync(Strings.Annot_NoteTitle, Strings.Annot_NotePrompt, "", Strings.Annot_AddButton);
         if (string.IsNullOrWhiteSpace(text)) return;
         var bounds = new PdfRect(at.X, at.Y, at.X + 22, at.Y + 22);
         await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.Note, bounds, PdfColor.FromHex(PenColor), text.Trim()));
@@ -300,7 +307,7 @@ public sealed partial class MainViewModel
     public async Task CreateFreeTextAsync(int page, PdfRect area, bool sized, double pageWidth)
     {
         if (Dialogs is null || !CanEdit) return;
-        var text = await Dialogs.AskTextAsync("Text einfügen", "Text, der auf der Seite erscheinen soll:", "", "Einfügen");
+        var text = await Dialogs.AskTextAsync(Strings.Annot_InsertTextTitle, Strings.Annot_InsertTextPrompt, "", Strings.Annot_InsertButton);
         if (string.IsNullOrWhiteSpace(text) || !await CheckStandardFontAsync(text)) return;
         await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.FreeText, FreeTextBounds(text, area, sized, pageWidth),
             PdfColor.FromHex(PenColor), text.TrimEnd(), FontSize: FontSize));
@@ -317,9 +324,10 @@ public sealed partial class MainViewModel
     public async Task EditAnnotationTextAsync(int page, Annotation a)
     {
         if (Dialogs is null || !CanEdit || a.Kind is not (AnnotationKind.Note or AnnotationKind.FreeText or AnnotationKind.Stamp)) return;
-        var title = a.Kind switch { AnnotationKind.Note => "Notiz bearbeiten", AnnotationKind.Stamp => "Stempel bearbeiten", _ => "Text bearbeiten" };
-        var prompt = a.Kind switch { AnnotationKind.Note => "Kommentar:", AnnotationKind.Stamp => "Text des Stempels (zweite Zeile z. B. für das Datum):", _ => "Text:" };
-        var text = await Dialogs.AskTextAsync(title, prompt, a.Contents, "Übernehmen");
+        var title = a.Kind switch { AnnotationKind.Note => Strings.Annot_EditNoteTitle, AnnotationKind.Stamp => Strings.Annot_EditStampTitle, _ => Strings.Annot_EditTextTitle };
+        var undoLabel = a.Kind switch { AnnotationKind.Note => Strings.Annot_UndoEditNote, AnnotationKind.Stamp => Strings.Annot_UndoEditStamp, _ => Strings.Annot_UndoEditText };
+        var prompt = a.Kind switch { AnnotationKind.Note => Strings.Annot_EditNotePrompt, AnnotationKind.Stamp => Strings.Annot_EditStampPrompt, _ => Strings.Annot_EditTextPrompt };
+        var text = await Dialogs.AskTextAsync(title, prompt, a.Contents, Strings.Common_Apply);
         if (text is null || text == a.Contents) return;
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -331,7 +339,7 @@ public sealed partial class MainViewModel
         var updated = a with { Contents = a.Kind == AnnotationKind.Stamp ? string.Join("\n", StampLayout.Lines(text)) : text.TrimEnd() };
         if (a.Kind == AnnotationKind.FreeText) updated = updated with { Bounds = FreeTextBounds(text, a.Bounds, sized: false, pageWidth: double.MaxValue) };
         _keepPageAfterEdit = CurrentPage;
-        await Session.Execute(new ReplaceAnnotationCommand(page, a, updated, title.Replace("bearbeiten", "ändern")));
+        await Session.Execute(new ReplaceAnnotationCommand(page, a, updated, undoLabel));
     }
 
     /// <summary>Freitext nutzt die PDF-Standardschrift (WinAnsi): andere Zeichen würden fehlen.</summary>
@@ -340,8 +348,8 @@ public sealed partial class MainViewModel
         var bad = text.Where(c => !IsWinAnsi(c)).Distinct().Take(5).ToArray();
         if (bad.Length == 0) return true;
         if (Dialogs is not null)
-            await Dialogs.ShowErrorAsync("Zeichen nicht darstellbar",
-                $"Folgende Zeichen kann die PDF-Standardschrift nicht darstellen: {string.Join(" ", bad)}\n\nBitte als Notiz (Kommentar) hinzufügen – dort ist jeder Text möglich.");
+            await Dialogs.ShowErrorAsync(Strings.Annot_CharsUnsupportedTitle,
+                string.Format(Strings.Annot_CharsUnsupportedText, string.Join(" ", bad)));
         return false;
     }
 

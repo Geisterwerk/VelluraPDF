@@ -245,11 +245,11 @@ public sealed record FormResult(bool Handled, bool Changed, int? FocusPage, IRea
 /// <summary>Basis aller Engine-Fehler; <see cref="Exception.Message"/> ist für Nutzer formuliert.</summary>
 public class PdfException(string message, Exception? inner = null) : Exception(message, inner);
 public class PdfOpenException(string message, Exception? inner = null) : PdfException(message, inner);
-public class PdfPasswordRequiredException(string path, string? message = null) : PdfException(message ?? "Das Dokument ist passwortgeschützt.")
+public class PdfPasswordRequiredException(string path, string? message = null) : PdfException(message ?? Strings.Pdf_PasswordRequired)
 {
     public string FilePath { get; } = path;
 }
-public sealed class PdfWrongPasswordException(string path) : PdfPasswordRequiredException(path, "Das Passwort ist falsch.");
+public sealed class PdfWrongPasswordException(string path) : PdfPasswordRequiredException(path, Strings.Pdf_WrongPassword);
 public sealed class PdfSaveException(string message, Exception? inner = null) : PdfException(message, inner);
 public sealed class PdfEditException(string message, Exception? inner = null) : PdfException(message, inner);
 
@@ -269,7 +269,7 @@ public readonly record struct TextWord(string Text, PdfRect Bounds);
 public readonly record struct PdfColor(byte R, byte G, byte B)
 {
     public static PdfColor FromHex(string hex) =>
-        TryFromHex(hex) ?? throw new FormatException($"„{hex}“ ist keine Farbe im Format #RRGGBB.");
+        TryFromHex(hex) ?? throw new FormatException(string.Format(Strings.Pdf_InvalidColor, hex));
 
     /// <summary>„#RRGGBB“ lesen; null bei anderem Inhalt (z. B. aus fremden PDFs).</summary>
     public static PdfColor? TryFromHex(string? hex)

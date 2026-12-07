@@ -24,8 +24,8 @@ public sealed partial class MainViewModel
         catch (Exception e)
         {
             // InvalidDataException bringt eine verständliche Meldung mit; sonst z. B. Speichermangel beim Skalieren
-            await Dialogs.ShowErrorAsync("Bild kann nicht eingefügt werden",
-                e is InvalidDataException ? e.Message : $"„{Path.GetFileName(path)}“ konnte nicht gelesen werden: {e.Message}");
+            await Dialogs.ShowErrorAsync(Strings.Doc_ImageInsertFailed,
+                e is InvalidDataException ? e.Message : string.Format(Strings.Doc_ImageReadFailed, Path.GetFileName(path), e.Message));
             return;
         }
 
@@ -44,18 +44,18 @@ public sealed partial class MainViewModel
         double x = Math.Clamp(area.X0, 0, Math.Max(0, info.Width - w)), y = Math.Clamp(area.Y0, 0, Math.Max(0, info.Height - h));
         _keepPageAfterEdit = CurrentPage;
         await Session.Execute(new InsertImageCommand(page, image, new PdfRect(x, y, x + w, y + h)));
-        StatusText = "Bild eingefügt – es ist jetzt fester Bestandteil der Seite (Strg+Z macht das rückgängig)";
+        StatusText = Strings.Doc_ImageInserted;
     }
 
     /// <summary>Text als festen Seiteninhalt in der aktuellen Farbe und Schriftgröße einfügen.</summary>
     public async Task InsertTextAsync(int page, PdfPoint at)
     {
         if (Dialogs is null || !CanEdit) return;
-        var text = await Dialogs.AskTextAsync("Text einfügen", "Dieser Text wird fester Bestandteil der Seite (wie gedruckt):", "", "Einfügen");
+        var text = await Dialogs.AskTextAsync(Strings.Text_InsertTitle, Strings.Text_InsertFixedPrompt, "", Strings.Text_InsertButton);
         if (string.IsNullOrWhiteSpace(text) || !await CheckStandardFontAsync(text)) return;
         _keepPageAfterEdit = CurrentPage;
         await Session.Execute(new InsertTextCommand(page, text.TrimEnd(), at, FontSize, PdfColor.FromHex(PenColor), StandardFont.Helvetica));
-        StatusText = "Text eingefügt – Strg+Z macht das rückgängig";
+        StatusText = Strings.Text_Inserted;
     }
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]

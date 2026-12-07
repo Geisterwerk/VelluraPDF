@@ -71,13 +71,13 @@ public sealed class PrintDialogService(Window owner, IPrinterBackend backend) : 
     {
         var printers = await backend.GetPrintersAsync();
         if (printers.Names.Count == 0)
-            throw new PrintException("Es ist kein Drucker eingerichtet.\n\nBitte zuerst in den Systemeinstellungen einen Drucker hinzufügen.");
+            throw new PrintException(Strings.Print_NoPrinter);
 
-        request.Status.Report("Druckvorschau wird vorbereitet …");
+        request.Status.Report(Strings.Print_StatusPreparing);
         IPrintDocument copy;
         try { copy = await request.CreateCopy(); }
         catch (PdfException e) { throw new PrintException(e.Message, e); }
-        request.Status.Report("Drucken …");
+        request.Status.Report(Strings.Print_StatusPrinting);
         try
         {
             var dialog = new PrintDialog(request, copy, backend, printers);
@@ -90,7 +90,7 @@ public sealed class PrintDialogService(Window owner, IPrinterBackend backend) : 
             }
             catch (Exception e) when (e is not PrintException)
             {
-                throw new PrintException($"Drucken fehlgeschlagen:\n{e.Message}", e);
+                throw new PrintException(string.Format(Strings.Print_Failed, e.Message), e);
             }
         }
         finally

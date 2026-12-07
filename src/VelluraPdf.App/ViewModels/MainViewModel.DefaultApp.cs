@@ -42,22 +42,19 @@ public sealed partial class MainViewModel
     private async Task MakeDefaultPdfApp()
     {
         if (_defaultApp is null || Dialogs is null) return;
-        bool ok = await Dialogs.ConfirmAsync("Standard-PDF-Programm",
-            "VelluraPDF wird für dein Benutzerkonto als Programm für PDF-Dateien eingetragen:\n" +
-            $"{_defaultApp.ExePath}\n\n" +
-            "Danach öffnen sich die Windows-Einstellungen „Standard-Apps“. Windows lässt die Wahl nur dort zu: " +
-            "bei „.pdf“ VelluraPDF auswählen bzw. „Als Standard festlegen“ klicken.",
-            "Weiter");
+        bool ok = await Dialogs.ConfirmAsync(Strings.DefaultApp_Title,
+            string.Format(Strings.DefaultApp_ConfirmText, _defaultApp.ExePath),
+            Strings.Doc_Continue);
         if (!ok) return;
         try
         {
             _defaultApp.Register();
             _defaultApp.OpenSettings();
-            StatusText = "Windows-Einstellungen geöffnet – dort bei „.pdf“ VelluraPDF auswählen";
+            StatusText = Strings.DefaultApp_SettingsOpened;
         }
         catch (Exception e)
         {
-            await Dialogs.ShowErrorAsync("Standard-PDF-Programm", $"VelluraPDF konnte nicht eingetragen werden:\n{e.Message}");
+            await Dialogs.ShowErrorAsync(Strings.DefaultApp_Title, string.Format(Strings.DefaultApp_RegisterFailed, e.Message));
         }
         RefreshDefaultApp();
     }

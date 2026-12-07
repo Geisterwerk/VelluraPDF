@@ -10,7 +10,7 @@ public sealed partial class PdfiumEngine : IPdfEngine
     public PdfOpenResult Open(string path, string? password = null)
     {
         var fullPath = System.IO.Path.GetFullPath(path);
-        if (!File.Exists(fullPath)) throw new PdfOpenException($"Datei nicht gefunden:\n{fullPath}");
+        if (!File.Exists(fullPath)) throw new PdfOpenException(string.Format(Strings.Pdf_FileNotFound, fullPath));
 
         FileStream stream;
         try
@@ -20,12 +20,12 @@ public sealed partial class PdfiumEngine : IPdfEngine
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new PdfOpenException($"Die Datei kann nicht gelesen werden:\n{e.Message}", e);
+            throw new PdfOpenException(string.Format(Strings.Pdf_FileCannotRead, e.Message), e);
         }
         if (stream.Length == 0)
         {
             stream.Dispose();
-            throw new PdfOpenException("Die Datei ist leer (0 Byte).");
+            throw new PdfOpenException(Strings.Pdf_FileEmpty);
         }
         if (stream.Length > StreamSource.MaxLength)
         {
@@ -47,15 +47,15 @@ public sealed partial class PdfiumEngine : IPdfEngine
                 {
                     Native.FPDF_ERR_PASSWORD when password is null => new PdfPasswordRequiredException(fullPath),
                     Native.FPDF_ERR_PASSWORD => new PdfWrongPasswordException(fullPath),
-                    Native.FPDF_ERR_SECURITY => new PdfOpenException("Das Dokument verwendet ein nicht unterstütztes Verschlüsselungsverfahren."),
-                    Native.FPDF_ERR_FILE => new PdfOpenException("Die Datei konnte nicht gelesen werden."),
-                    _ => new PdfOpenException("Die Datei ist kein gültiges PDF oder so stark beschädigt, dass sie nicht repariert werden kann."),
+                    Native.FPDF_ERR_SECURITY => new PdfOpenException(Strings.Pdf_UnsupportedEncryption),
+                    Native.FPDF_ERR_FILE => new PdfOpenException(Strings.Pdf_FileReadFailed),
+                    _ => new PdfOpenException(Strings.Pdf_InvalidPdf),
                 };
             }
             try
             {
                 doc = new PdfiumDocument(handle, source, fullPath, password);
-                if (doc.PageCount == 0) throw new PdfOpenException("Das Dokument enthält keine (lesbaren) Seiten.");
+                if (doc.PageCount == 0) throw new PdfOpenException(Strings.Pdf_NoPages);
                 var pages = doc.GetPageInfos();
                 var outline = doc.GetOutline();
                 return new PdfOpenResult(doc, pages, outline, []);
@@ -68,7 +68,7 @@ public sealed partial class PdfiumEngine : IPdfEngine
             catch (Exception e)
             {
                 doc?.Dispose();
-                throw new PdfOpenException($"Die Seitenstruktur des PDFs ist beschädigt.\n\nDetails: {e.Message}", e);
+                throw new PdfOpenException(string.Format(Strings.Pdf_PageTreeDamaged, e.Message), e);
             }
         }
     }
@@ -126,7 +126,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     private nint LoadPage(int index)
     {
         var page = Native.FPDF_LoadPage(Doc, index);
-        if (page == 0) throw new PdfException($"Seite {index + 1} ist beschädigt und kann nicht geladen werden.");
+        if (page == 0) throw new PdfException(string.Format(Strings.Pdf_PageDamaged, index + 1));
         return page;
     }
 
@@ -167,7 +167,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 {
                     // Direkt in das verwaltete Array rendern -> keine zusätzliche Kopie.
                     var bmp = Native.FPDFBitmap_CreateEx(pw, ph, Native.FPDFBitmap_BGRA, buffer, stride);
-                    if (bmp == 0) throw new PdfException("Nicht genug Speicher, um die Seite darzustellen.");
+                    if (bmp == 0) throw new PdfException(Strings.Pdf_RenderOutOfMemory);
                     try
                     {
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, pw, ph, 0xFFFFFFFF);
@@ -196,7 +196,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             try
             {
                 long fw = (long)Math.Round(Native.FPDF_GetPageWidthF(page) * scale), fh = (long)Math.Round(Native.FPDF_GetPageHeightF(page) * scale);
-                if (fw > int.MaxValue / 2 || fh > int.MaxValue / 2) throw new PdfException("Zoomstufe zu hoch.");
+                if (fw > int.MaxValue / 2 || fh > int.MaxValue / 2) throw new PdfException(Strings.Pdf_ZoomTooHigh);
                 // Ausschnitt auf die Seite begrenzen
                 width = (int)Math.Min(width, fw - x);
                 height = (int)Math.Min(height, fh - y);
@@ -206,7 +206,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 fixed (byte* buffer = pixels)
                 {
                     var bmp = Native.FPDFBitmap_CreateEx(width, height, Native.FPDFBitmap_BGRA, buffer, stride);
-                    if (bmp == 0) throw new PdfException("Nicht genug Speicher, um die Seite darzustellen.");
+                    if (bmp == 0) throw new PdfException(Strings.Pdf_RenderOutOfMemory);
                     try
                     {
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, width, height, 0xFFFFFFFF);
@@ -301,13 +301,13 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         int n = Native.FPDF_GetPageCount(Doc);
         var idx = indices.Distinct().Order().ToArray();
         if (idx.Length == 0 || idx[0] < 0 || idx[^1] >= n)
-            throw new PdfEditException($"Ungültige Seitenauswahl: {string.Join(", ", indices)}");
+            throw new PdfEditException(string.Format(Strings.Pdf_InvalidPageSelection, string.Join(", ", indices)));
         return idx;
     }
 
     public void RotatePages(IReadOnlyList<int> indices, int delta)
     {
-        if (delta % 90 != 0) throw new PdfEditException("Drehung nur in 90°-Schritten möglich.");
+        if (delta % 90 != 0) throw new PdfEditException(Strings.Pdf_RotateStep);
         lock (Pdfium.Sync)
         {
             ReleaseFormPage();
@@ -333,7 +333,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 fixed (int* p = idx)
                 {
                     if (Native.FPDF_ImportPagesByIndex(tmp, Doc, p, new CULong((nuint)idx.Length), 0) == 0)
-                        throw new PdfEditException("Seiten konnten nicht kopiert werden.");
+                        throw new PdfEditException(Strings.Pdf_CopyPagesFailed);
                 }
                 using var ms = new MemoryStream();
                 PdfStreamWriter.Save(tmp, ms);
@@ -355,12 +355,12 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             fixed (byte* data = snap.Data)
             {
                 var src = Native.FPDF_LoadMemDocument64(data, (nuint)snap.Data.Length, null);
-                if (src == 0) throw new PdfEditException("Gesicherte Seiten sind beschädigt.");
+                if (src == 0) throw new PdfEditException(Strings.Pdf_SnapshotDamaged);
                 try
                 {
                     int i = snapshotIndex;
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, &i, new CULong(1), at) == 0)
-                        throw new PdfEditException("Seite konnte nicht wiederhergestellt werden.");
+                        throw new PdfEditException(Strings.Pdf_RestorePageFailed);
                     RemapOutline(p => p >= at ? p + 1 : p);
                 }
                 finally
@@ -381,13 +381,13 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             fixed (byte* data = snap.Data)
             {
                 var src = Native.FPDF_LoadMemDocument64(data, (nuint)snap.Data.Length, null);
-                if (src == 0) throw new PdfEditException("Die einzufügenden Seiten sind beschädigt.");
+                if (src == 0) throw new PdfEditException(Strings.Pdf_InsertSourceDamaged);
                 try
                 {
                     // indices = null -> alle Seiten der Quelle
                     int before = Native.FPDF_GetPageCount(Doc);
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, null, new CULong(0), at) == 0)
-                        throw new PdfEditException("Die Seiten konnten nicht eingefügt werden.");
+                        throw new PdfEditException(Strings.Pdf_InsertPagesFailed);
                     int added = Native.FPDF_GetPageCount(Doc) - before;
                     RemapOutline(p => p >= at ? p + added : p);
                 }
@@ -403,21 +403,21 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     {
         var target = System.IO.Path.GetFullPath(path);
         if (IsSameFile(target, Path))
-            throw new PdfSaveException("Die geöffnete Datei kann nicht als Ziel für extrahierte Seiten dienen.");
+            throw new PdfSaveException(Strings.Pdf_ExportTargetIsSource);
         lock (Pdfium.Sync)
         {
             ReleaseFormPage();
             int n = Native.FPDF_GetPageCount(Doc);
             var order = indices.ToArray();
             if (order.Length == 0 || order.Any(i => i < 0 || i >= n))
-                throw new PdfEditException("Ungültige Seitenauswahl für den Export.");
+                throw new PdfEditException(Strings.Pdf_InvalidExportSelection);
             var newDoc = Native.FPDF_CreateNewDocument();
             try
             {
                 fixed (int* p = order)
                 {
                     if (Native.FPDF_ImportPagesByIndex(newDoc, Doc, p, new CULong((nuint)order.Length), 0) == 0)
-                        throw new PdfEditException("Die Seiten konnten nicht kopiert werden.");
+                        throw new PdfEditException(Strings.Pdf_ExportCopyFailed);
                 }
                 var temp = WriteTemp(newDoc, target);
                 MoveIntoPlace(temp, target);
@@ -461,7 +461,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         {
             TryDelete(temp);
             if (e is PdfSaveException) throw;
-            throw new PdfSaveException($"Die Datei konnte nicht geschrieben werden:\n{e.Message}", e);
+            throw new PdfSaveException(string.Format(Strings.Pdf_WriteFailed, e.Message), e);
         }
     }
 
@@ -485,7 +485,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             ReleaseFormPage();
             var idx = CheckIndices(indices);
             if (idx.Length >= Native.FPDF_GetPageCount(Doc))
-                throw new PdfEditException("Ein PDF muss mindestens eine Seite behalten.");
+                throw new PdfEditException(Strings.Pdf_KeepOnePage);
             for (int k = idx.Length - 1; k >= 0; k--) Native.FPDFPage_Delete(Doc, idx[k]);
             var deleted = idx.ToHashSet();
             RemapOutline(i => deleted.Contains(i) ? -1 : i - idx.Count(d => d < i));
@@ -498,10 +498,10 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         {
             ReleaseFormPage();
             int n = Native.FPDF_GetPageCount(Doc);
-            if (source < 0 || source >= n || target < 0 || target >= n) throw new PdfEditException("Ungültige Seitenposition.");
+            if (source < 0 || source >= n || target < 0 || target >= n) throw new PdfEditException(Strings.Pdf_InvalidPagePosition);
             if (source == target) return;
             if (Native.FPDF_MovePages(Doc, &source, new CULong(1), target) == 0)
-                throw new PdfEditException("Seite konnte nicht verschoben werden.");
+                throw new PdfEditException(Strings.Pdf_MovePageFailed);
             int s = source, t = target;
             RemapOutline(i => i == s ? t : s < t ? (i > s && i <= t ? i - 1 : i) : (i >= t && i < s ? i + 1 : i));
         }
@@ -591,7 +591,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             TryDelete(copy);
             _backingTemp = null;
             throw new PdfSaveException(
-                $"Die Datei wurde gespeichert, konnte danach aber nicht wieder geöffnet werden:\n{last?.Message ?? e.Message}\n\nBitte die Datei erneut öffnen.", last ?? e);
+                string.Format(Strings.Pdf_ReopenAfterSaveFailed, last?.Message ?? e.Message), last ?? e);
         }
     }
 
@@ -599,7 +599,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     [ThreadStatic] internal static Action<string>? BeforeReopenForTests;
 
     private static string ReplaceError(Exception e) =>
-        $"Die Zieldatei konnte nicht ersetzt werden:\n{e.Message}\n\nIst sie evtl. in einem anderen Programm geöffnet?";
+        string.Format(Strings.Pdf_ReplaceFailed, e.Message);
 
     private void Reopen(string file)
     {
@@ -610,7 +610,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         if (handle == 0)
         {
             source.Dispose();
-            throw new PdfSaveException($"Gespeicherte Datei konnte nicht erneut geöffnet werden (Fehler {error}).");
+            throw new PdfSaveException(string.Format(Strings.Pdf_ReopenError, error));
         }
         _doc = handle;
         _source = source;

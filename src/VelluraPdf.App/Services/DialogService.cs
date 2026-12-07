@@ -12,8 +12,8 @@ namespace VelluraPdf.App.Services;
 /// <summary>Schlanke, im Stil der App gehaltene Dialoge (Avalonia hat keine eingebaute MessageBox).</summary>
 public sealed class DialogService(Window owner) : IDialogService
 {
-    private static readonly FilePickerFileType PdfType = new("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
-    private static readonly FilePickerFileType PdfOrImageType = new("PDF-Dokumente und Bilder") { Patterns = ["*.pdf", .. ImageLoader.Extensions] };
+    private static readonly FilePickerFileType PdfType = new(Strings.Dialog_PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    private static readonly FilePickerFileType PdfOrImageType = new(Strings.Dialog_PdfAndImages) { Patterns = ["*.pdf", .. ImageLoader.Extensions] };
 
     public async Task<int> PresentAsync(DocumentSession<Avalonia.Media.Imaging.Bitmap> session, int startPage)
     {
@@ -55,16 +55,16 @@ public sealed class DialogService(Window owner) : IDialogService
         {
             Title = title,
             AllowMultiple = allowMultiple,
-            FileTypeFilter = title.Contains("Bild") ? [PdfOrImageType, PdfType, FilePickerFileTypes.All] : [PdfType, FilePickerFileTypes.All],
+            FileTypeFilter = title.Contains(Strings.Dialog_ImageTitleMarker, StringComparison.OrdinalIgnoreCase) ? [PdfOrImageType, PdfType, FilePickerFileTypes.All] : [PdfType, FilePickerFileTypes.All],
         });
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }
 
-    public async Task<string?> PickSaveFileAsync(string suggestedName, string title = "Speichern unter")
+    public async Task<string?> PickSaveFileAsync(string suggestedName, string title = "")
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = title,
+            Title = title.Length > 0 ? title : Strings.Dialog_SaveAs,
             SuggestedFileName = suggestedName,
             DefaultExtension = "pdf",
             FileTypeChoices = [PdfType],
@@ -79,9 +79,9 @@ public sealed class DialogService(Window owner) : IDialogService
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Bild einfügen",
+            Title = Strings.Dialog_InsertImage,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = ImageLoader.Extensions }, FilePickerFileTypes.All],
+            FileTypeFilter = [new FilePickerFileType(Strings.Dialog_Images) { Patterns = ImageLoader.Extensions }, FilePickerFileTypes.All],
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
@@ -114,10 +114,9 @@ public sealed class DialogService(Window owner) : IDialogService
             radio.IsCheckedChanged += (_, _) => { if (radio.IsChecked == true) choice = preset; };
             list.Children.Add(radio);
         }
-        var r = await Show("PDF komprimieren",
-            $"Bilder in „{fileName}“ werden auf die gewählte Auflösung verkleinert, Fotos als JPEG neu gespeichert und "
-            + "Unbenutztes entfernt. Das Ergebnis wird eine neue Datei – das Original bleibt unverändert.",
-            [("Weiter", true, (object?)"ok"), ("Abbrechen", false, null)], list, width: 480);
+        var r = await Show(Strings.Dialog_CompressTitle,
+            string.Format(Strings.Dialog_CompressMessage, fileName),
+            [(Strings.Dialog_Continue, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], list, width: 480);
         return r is "ok" ? choice : null;
     }
 
@@ -126,7 +125,7 @@ public sealed class DialogService(Window owner) : IDialogService
         var box = new TextBox
         {
             Text = initial, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 260,
-            FontSize = 13.5, PlaceholderText = "Umschalt+Eingabe für eine neue Zeile",
+            FontSize = 13.5, PlaceholderText = Strings.Dialog_NewLineHint,
         };
         object? result = null;
         // Eingabe bestätigt, Umschalt+Eingabe bricht die Zeile um.
@@ -139,29 +138,30 @@ public sealed class DialogService(Window owner) : IDialogService
                 e.Handled = true;
             }
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        var r = await Show(title, message, [(acceptText, true, (object?)"ok"), ("Abbrechen", false, null)], box);
+        var r = await Show(title, message, [(acceptText, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], box);
         return (r ?? result) is "ok" ? box.Text ?? "" : null;
     }
 
     public async Task<string?> PickColorAsync(string initialHex)
     {
         var panel = new ColorPickerPanel(Color.TryParse(initialHex, out var c) ? c : Colors.Red);
-        var r = await Show("Weitere Farben", "Farbe im Feld wählen, Helligkeit links einstellen oder als Hex-Wert eingeben, z. B. #FF8800.",
-            [("Übernehmen", true, (object?)"ok"), ("Abbrechen", false, null)], panel);
+        var r = await Show(Strings.Dialog_MoreColorsTitle, Strings.Dialog_MoreColorsMessage,
+            [(Strings.Common_Apply, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], panel);
         return r is "ok" ? ColorPickerPanel.ToHex(panel.Color) : null;
     }
 
-    /// <summary>Kugelschreiber-Farben für die Unterschrift.</summary>
-    public static readonly (string Name, string Hex)[] SignatureInks = [("Schwarz", "#1A1A1A"), ("Blau", "#1E3A8A")];
+    /// <summary>Kugelschreiber-Farben für die Unterschrift (Name = fester Bezeichner für den Control-Namen, Label = Anzeige).</summary>
+    public static (string Name, string Label, string Hex)[] SignatureInks =>
+        [("Schwarz", Strings.Dialog_InkBlack, "#1A1A1A"), ("Blau", Strings.Dialog_InkBlue, "#1E3A8A")];
 
     public async Task<SavedSignature?> DrawSignatureAsync()
     {
         var pad = new VelluraPdf.App.Controls.SignaturePad { Name = "SignaturePad" };
         var ink = SignatureInks[0].Hex;
         var inkRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        foreach (var (name, hex) in SignatureInks)
+        foreach (var (name, label, hex) in SignatureInks)
         {
-            var b = new Button { Content = name, Name = "Ink" + name };
+            var b = new Button { Content = label, Name = "Ink" + name };
             b.Classes.Add("seg");
             if (hex == ink) b.Classes.Add("active");
             b.Click += (_, _) =>
@@ -172,7 +172,7 @@ public sealed class DialogService(Window owner) : IDialogService
             };
             inkRow.Children.Add(b);
         }
-        var clear = new Button { Content = "Löschen", Name = "ClearSignature", HorizontalAlignment = HorizontalAlignment.Right, IsEnabled = false };
+        var clear = new Button { Content = Strings.Common_Delete, Name = "ClearSignature", HorizontalAlignment = HorizontalAlignment.Right, IsEnabled = false };
         clear.Classes.Add("seg");
         clear.Click += (_, _) => pad.Clear();
         pad.Changed += () => clear.IsEnabled = !pad.IsEmpty;
@@ -182,29 +182,28 @@ public sealed class DialogService(Window owner) : IDialogService
         tools.Children.Add(inkRow);
         var panel = new StackPanel { Spacing = 8, Children = { pad, tools } };
 
-        var r = await Show("Unterschrift zeichnen",
-            "Mit Maus, Stift oder Finger im Feld unterschreiben. Die Unterschrift wird nur auf diesem Rechner gespeichert.",
-            [("Übernehmen", true, (object?)"ok"), ("Abbrechen", false, null)], panel, width: 520);
+        var r = await Show(Strings.Dialog_SignatureTitle, Strings.Dialog_SignatureMessage,
+            [(Strings.Common_Apply, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], panel, width: 520);
         return r is "ok" ? SavedSignature.FromStrokes(pad.Strokes, ink, VelluraPdf.App.Controls.SignaturePad.Thickness) : null;
     }
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
-        await Show(title, message, [(confirmText, true, (object?)"ok"), ("Abbrechen", false, null)]) is "ok";
+        await Show(title, message, [(confirmText, true, (object?)"ok"), (Strings.Common_Cancel, false, null)]) is "ok";
 
     public Task ShowErrorAsync(string title, string message) =>
-        Show(title, message, [("OK", true, (object?)null)]);
+        Show(title, message, [(Strings.Common_OK, true, (object?)null)]);
 
     public async Task<SaveChoice> AskSaveChangesAsync(string fileName) =>
-        (SaveChoice)(await Show("Änderungen speichern?",
-            $"„{fileName}“ enthält ungespeicherte Änderungen.",
-            [("Speichern", true, SaveChoice.Save), ("Nicht speichern", false, SaveChoice.Discard), ("Abbrechen", false, SaveChoice.Cancel)])
+        (SaveChoice)(await Show(Strings.Dialog_SaveChangesTitle,
+            string.Format(Strings.Dialog_SaveChangesMessage, fileName),
+            [(Strings.Common_Save, true, SaveChoice.Save), (Strings.Dialog_DontSave, false, SaveChoice.Discard), (Strings.Common_Cancel, false, SaveChoice.Cancel)])
             ?? SaveChoice.Cancel);
 
     public async Task<string?> AskPasswordAsync(string fileName, bool wasWrong)
     {
-        var box = new TextBox { PasswordChar = '•', PlaceholderText = "Passwort", RevealPassword = false, Classes = { "revealPasswordButton" } };
-        var message = wasWrong ? "Das Passwort war falsch. Bitte erneut versuchen." : $"„{fileName}“ ist passwortgeschützt.";
-        var result = await Show("Passwort erforderlich", message, [("Öffnen", true, (object?)"ok"), ("Abbrechen", false, null)], box);
+        var box = new TextBox { PasswordChar = '•', PlaceholderText = Strings.Dialog_Password, RevealPassword = false, Classes = { "revealPasswordButton" } };
+        var message = wasWrong ? Strings.Dialog_PasswordWrong : string.Format(Strings.Dialog_PasswordProtected, fileName);
+        var result = await Show(Strings.Dialog_PasswordTitle, message, [(Strings.Common_Open, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], box);
         return result is "ok" ? box.Text ?? "" : null;
     }
 

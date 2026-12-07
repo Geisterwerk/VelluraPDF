@@ -96,8 +96,8 @@ public sealed partial class TabsViewModel : ObservableObject
         if (active is not null && FindOpen(active) is { } tab) Current = tab;
         int skipped = last.Tabs.Count - tabs.Count;
         if (Current is { } cur)
-            cur.StatusText = $"Letzte Sitzung wiederhergestellt: {opened} {(opened == 1 ? "Datei" : "Dateien")}" +
-                (skipped > 0 ? $" ({skipped} nicht geöffnet – nicht mehr vorhanden oder passwortgeschützt)" : "");
+            cur.StatusText = string.Format(opened == 1 ? Strings.Tabs_SessionRestoredOne : Strings.Tabs_SessionRestoredMany, opened) +
+                (skipped > 0 ? " " + string.Format(Strings.Tabs_SessionSkipped, skipped) : "");
         return opened;
     }
 
@@ -156,7 +156,7 @@ public sealed partial class TabsViewModel : ObservableObject
         if (files.Count == 1 && FindOpen(files[0]) is { } open)
         {
             Current = open;
-            open.StatusText = $"{open.FileName} ist bereits geöffnet";
+            open.StatusText = string.Format(Strings.Tabs_AlreadyOpen, open.FileName);
             return;
         }
         // Dieselbe Datei wird gerade schon geöffnet (z. B. Doppelklick in „Zuletzt geöffnet“): nichts doppelt tun.

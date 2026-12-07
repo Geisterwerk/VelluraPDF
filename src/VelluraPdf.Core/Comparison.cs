@@ -39,13 +39,13 @@ public sealed record ComparisonResult(IReadOnlyList<PageComparison> Pages)
     {
         get
         {
-            if (Identical) return "Keine Unterschiede gefunden";
-            var parts = new List<string> { DifferentCount == 1 ? "1 Seite unterschiedlich" : $"{DifferentCount} Seiten unterschiedlich" };
-            if (RemovedWords > 0) parts.Add($"{RemovedWords} {(RemovedWords == 1 ? "Wort" : "Wörter")} entfernt");
-            if (AddedWords > 0) parts.Add($"{AddedWords} {(AddedWords == 1 ? "Wort" : "Wörter")} hinzugefügt");
+            if (Identical) return Strings.Compare_NoDifferences;
+            var parts = new List<string> { DifferentCount == 1 ? Strings.Compare_PageDifferentOne : string.Format(Strings.Compare_PagesDifferentMany, DifferentCount) };
+            if (RemovedWords > 0) parts.Add(RemovedWords == 1 ? Strings.Compare_WordRemovedOne : string.Format(Strings.Compare_WordsRemovedMany, RemovedWords));
+            if (AddedWords > 0) parts.Add(AddedWords == 1 ? Strings.Compare_WordAddedOne : string.Format(Strings.Compare_WordsAddedMany, AddedWords));
             int removed = Pages.Count(p => p.Change == PageChange.Removed), added = Pages.Count(p => p.Change == PageChange.Added);
-            if (removed > 0) parts.Add(removed == 1 ? "1 Seite fehlt" : $"{removed} Seiten fehlen");
-            if (added > 0) parts.Add(added == 1 ? "1 Seite neu" : $"{added} Seiten neu");
+            if (removed > 0) parts.Add(removed == 1 ? Strings.Compare_PageMissingOne : string.Format(Strings.Compare_PagesMissingMany, removed));
+            if (added > 0) parts.Add(added == 1 ? Strings.Compare_PageNewOne : string.Format(Strings.Compare_PagesNewMany, added));
             return string.Join(" · ", parts);
         }
     }

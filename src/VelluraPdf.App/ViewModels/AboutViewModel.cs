@@ -14,7 +14,7 @@ public sealed partial class AboutViewModel(IDialogService? dialogs)
     /// <summary>Version dieser App, z. B. „1.1.0“.</summary>
     public string Version { get; } = UpdateCheck.Format(UpdateCheck.Current);
 
-    public string VersionText => $"Version {Version}";
+    public string VersionText => string.Format(Strings.About_Version, Version);
 
     /// <summary>Laufzeit und Oberfläche, z. B. „.NET 10.0.1 · Avalonia 12.2.1“.</summary>
     public string Platform { get; } = $".NET {Environment.Version.ToString(3)} · Avalonia {ProductVersion(typeof(Avalonia.Application).Assembly)}";

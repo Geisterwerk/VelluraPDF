@@ -32,8 +32,8 @@ public sealed partial class MainViewModel
 
     /// <summary>Hinweis im leeren Tab „Inhalt“.</summary>
     public string OutlineHint => IsEncrypted
-        ? "Dieses Dokument hat keine Lesezeichen. In verschlüsselten PDFs lassen sie sich nicht anlegen."
-        : "Noch keine Lesezeichen. „Lesezeichen“ (Strg+B) merkt sich die oben sichtbare Stelle – gespeichert in der PDF-Datei, sichtbar auch in anderen PDF-Programmen.";
+        ? Strings.Bookmark_HintEncrypted
+        : Strings.Bookmark_HintEmpty;
 
     /// <summary>Programmatische Auswahl (nach dem Bearbeiten) springt nicht zum Ziel.</summary>
     private bool _selectingBookmark;
@@ -82,8 +82,8 @@ public sealed partial class MainViewModel
     {
         if (!CanEditBookmarks || Dialogs is null || !HasDocument) return;
         var (page, top) = CurrentPlace();
-        var title = CleanTitle(await Dialogs.AskTextAsync("Lesezeichen hinzufügen",
-            $"Name des Lesezeichens für die oben sichtbare Stelle (Seite {page + 1}):", $"Seite {page + 1}", "Hinzufügen"));
+        var title = CleanTitle(await Dialogs.AskTextAsync(Strings.Bookmark_Add,
+            string.Format(Strings.Bookmark_AddPrompt, page + 1), string.Format(Strings.Bookmark_DefaultName, page + 1), Strings.Annot_AddButton));
         if (title is null || !CanEditBookmarks) return;
         var node = new OutlineNode(title, page, top);
         if (SelectedOutline is { } after)
@@ -102,18 +102,18 @@ public sealed partial class MainViewModel
         HasOutline = true;
         SidebarTab = 1;
         SelectBookmark(node);
-        await CommitOutline("Lesezeichen hinzufügen");
-        StatusText = $"Lesezeichen „{title}“ hinzugefügt – F2 benennt um, Entf löscht";
+        await CommitOutline(Strings.Bookmark_Add);
+        StatusText = string.Format(Strings.Bookmark_Added, title);
     }
 
     [RelayCommand]
     private async Task RenameBookmark()
     {
         if (!CanChangeBookmark || Dialogs is null || SelectedOutline is not { } node) return;
-        var title = CleanTitle(await Dialogs.AskTextAsync("Lesezeichen umbenennen", "Name des Lesezeichens:", node.Title, "Übernehmen"));
+        var title = CleanTitle(await Dialogs.AskTextAsync(Strings.Bookmark_Rename, Strings.Bookmark_RenamePrompt, node.Title, Strings.Common_Apply));
         if (title is null || title == node.Title || !CanEditBookmarks) return;
         node.Title = title;
-        await CommitOutline("Lesezeichen umbenennen");
+        await CommitOutline(Strings.Bookmark_Rename);
     }
 
     [RelayCommand]
@@ -125,7 +125,7 @@ public sealed partial class MainViewModel
         siblings.RemoveAt(index);
         HasOutline = Outline.Count > 0;
         SelectBookmark(index < siblings.Count ? siblings[index] : index > 0 ? siblings[index - 1] : node.Parent);
-        await CommitOutline(node.Children.Count > 0 ? "Lesezeichen samt Unterpunkten löschen" : "Lesezeichen löschen");
+        await CommitOutline(node.Children.Count > 0 ? Strings.Bookmark_UndoDeleteWithChildren : Strings.Bookmark_UndoDelete);
     }
 
     [RelayCommand] private Task MoveBookmarkUp() => MoveBookmark(-1);
@@ -139,7 +139,7 @@ public sealed partial class MainViewModel
         if (target < 0 || target >= siblings.Count) return;
         siblings.Move(index, target);
         SelectBookmark(node);
-        await CommitOutline("Lesezeichen verschieben");
+        await CommitOutline(Strings.Bookmark_UndoMove);
     }
 
     /// <summary>Unter das vorherige Lesezeichen einrücken.</summary>
@@ -156,7 +156,7 @@ public sealed partial class MainViewModel
         parent.Children.Add(node);
         parent.IsExpanded = true;
         SelectBookmark(node);
-        await CommitOutline("Lesezeichen einrücken");
+        await CommitOutline(Strings.Bookmark_UndoIndent);
     }
 
     /// <summary>Eine Ebene nach oben, direkt hinter das bisher übergeordnete Lesezeichen.</summary>
@@ -169,7 +169,7 @@ public sealed partial class MainViewModel
         node.Parent = parent.Parent;
         target.Insert(target.IndexOf(parent) + 1, node);
         SelectBookmark(node);
-        await CommitOutline("Lesezeichen ausrücken");
+        await CommitOutline(Strings.Bookmark_UndoOutdent);
     }
 
     /// <summary>Ziel des Lesezeichens auf die oben sichtbare Stelle setzen.</summary>
@@ -181,8 +181,8 @@ public sealed partial class MainViewModel
         if (node.PageIndex == page && node.Top == top) return;
         node.PageIndex = page;
         node.Top = top;
-        await CommitOutline("Lesezeichen-Ziel ändern");
-        StatusText = $"„{node.DisplayTitle}“ führt jetzt zu Seite {page + 1}";
+        await CommitOutline(Strings.Bookmark_UndoSetTarget);
+        StatusText = string.Format(Strings.Bookmark_TargetSet, node.DisplayTitle, page + 1);
     }
 
     private static int Depth(OutlineNode node)

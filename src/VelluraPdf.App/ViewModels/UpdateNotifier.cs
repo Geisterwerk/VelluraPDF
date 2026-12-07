@@ -29,7 +29,7 @@ public sealed partial class UpdateNotifier : ObservableObject
     private UpdateInfo? _available;
 
     public bool HasHint => Available is not null;
-    public string HintText => Available is { } a ? $"VelluraPDF {a.VersionText} ist verfügbar" : "";
+    public string HintText => Available is { } a ? string.Format(Strings.Update_Available, a.VersionText) : "";
 
     /// <summary>Öffnet eine Webseite im Browser (Tests: eigene Aktion).</summary>
     public Action<string> OpenUrl { get; set; } = url =>
@@ -52,18 +52,18 @@ public sealed partial class UpdateNotifier : ObservableObject
     /// <summary>„Jetzt suchen“ in den Einstellungen; liefert den Text für den Dialog.</summary>
     public async Task<string> CheckNowAsync()
     {
-        if (!CanCheck) return "Suche nach Updates ist nicht verfügbar.";
+        if (!CanCheck) return Strings.Update_CheckUnavailable;
         try
         {
             var info = await Fetch!(CancellationToken.None);
             Show(info, manual: true);
             return info is null
-                ? $"VelluraPDF {UpdateCheck.Format(UpdateCheck.Current)} ist aktuell."
-                : $"VelluraPDF {info.VersionText} ist verfügbar (installiert: {UpdateCheck.Format(UpdateCheck.Current)}).";
+                ? string.Format(Strings.Update_UpToDate, UpdateCheck.Format(UpdateCheck.Current))
+                : string.Format(Strings.Update_AvailableInstalled, info.VersionText, UpdateCheck.Format(UpdateCheck.Current));
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException)
         {
-            return "GitHub ist gerade nicht erreichbar.";
+            return Strings.Update_Unreachable;
         }
     }
 

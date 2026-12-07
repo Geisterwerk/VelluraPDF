@@ -22,6 +22,26 @@ public sealed partial class SettingsViewModel(MainViewModel owner) : ObservableO
         }
     }
 
+    /// <summary>Sprache der Oberfläche; gilt erst nach einem Neustart.</summary>
+    public UiLanguage Language
+    {
+        get => MainViewModel.Settings.Current.Language;
+        set
+        {
+            if (Language == value) return;
+            MainViewModel.Settings.Update(s => s with { Language = value });
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(LanguageNeedsRestart));
+        }
+    }
+
+    /// <summary>Die gewählte Sprache weicht von der laufenden ab: Hinweis „gilt nach Neustart“ zeigen.</summary>
+    public bool LanguageNeedsRestart =>
+        Core.Language.Resolve(Language, StartupCulture).Name != System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    /// <summary>Systemsprache beim Start (vor dem Umstellen der Oberflächensprache), für „Wie System“.</summary>
+    public static System.Globalization.CultureInfo StartupCulture { get; set; } = System.Globalization.CultureInfo.InstalledUICulture;
+
     public OpenZoom OpenZoom
     {
         get => MainViewModel.Settings.Current.OpenZoom;
@@ -71,12 +91,12 @@ public sealed partial class SettingsViewModel(MainViewModel owner) : ObservableO
     public bool CanCheckForUpdates => MainViewModel.Updates.CanCheck;
 
     /// <summary>Ergebnis von „Jetzt suchen“ (leer, solange nicht gesucht wurde).</summary>
-    [ObservableProperty] private string _updateStatus = $"Installiert: VelluraPDF {UpdateCheck.Format(UpdateCheck.Current)}";
+    [ObservableProperty] private string _updateStatus = string.Format(Strings.Settings_Installed, UpdateCheck.Format(UpdateCheck.Current));
 
     [RelayCommand]
     private async Task CheckNow()
     {
-        UpdateStatus = "Suche …";
+        UpdateStatus = Strings.Settings_Searching;
         UpdateStatus = await MainViewModel.Updates.CheckNowAsync();
     }
 

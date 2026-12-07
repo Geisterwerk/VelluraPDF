@@ -18,7 +18,7 @@ public sealed partial class MainViewModel
 
     public int RedactionCount => _redactions.Values.Sum(l => l.Count);
     public bool HasRedactions => RedactionCount > 0;
-    public string RedactionSummary => RedactionCount == 1 ? "1 Bereich vorgemerkt" : $"{RedactionCount} Bereiche vorgemerkt";
+    public string RedactionSummary => RedactionCount == 1 ? Strings.Redact_SummaryOne : string.Format(Strings.Redact_SummaryMany, RedactionCount);
     /// <summary>Leiste „Schwärzen“ zeigen: Werkzeug aktiv oder Bereiche vorgemerkt.</summary>
     public bool ShowRedactionBar => HasDocument && (Tool == AnnotationTool.Redact || HasRedactions);
 
@@ -71,7 +71,7 @@ public sealed partial class MainViewModel
         if (SelectedText is not { } sel) return;
         AddRedactions(sel.Page, sel.Span.Rects.Select(r => Pad(r, 1)));
         ClearTextSelection();
-        StatusText = $"{RedactionSummary} – „Schwärzen anwenden“ entfernt sie endgültig";
+        StatusText = string.Format(Strings.Redact_MarkedStatus, RedactionSummary);
     }
 
     private bool CanMarkSelection() => HasTextSelection && CanEdit;
@@ -89,8 +89,9 @@ public sealed partial class MainViewModel
             AddRedactions(page, rects.Select(r => Pad(r, 1)));
             count += rects.Count;
         }
-        StatusText = count == 0 ? $"„{term}“ kommt im Dokument nicht vor."
-            : $"„{term}“: {count} Fundstelle{(count == 1 ? "" : "n")} auf {hits.Count} Seite{(hits.Count == 1 ? "" : "n")} vorgemerkt";
+        StatusText = count == 0 ? string.Format(Strings.Redact_TermNotFound, term)
+            : string.Format(count == 1 ? Strings.Redact_TermMarkedOne : hits.Count == 1 ? Strings.Redact_TermMarkedManyOnePage : Strings.Redact_TermMarkedMany,
+                term, count, hits.Count);
     }
 
     private bool CanMarkTerm() => RedactionTerm.Trim().Length > 0;
@@ -99,7 +100,7 @@ public sealed partial class MainViewModel
     private void DiscardRedactions()
     {
         ClearRedactions();
-        StatusText = "Vorgemerkte Bereiche verworfen";
+        StatusText = Strings.Redact_Discarded;
     }
 
     private void ClearRedactions()
@@ -114,12 +115,10 @@ public sealed partial class MainViewModel
     {
         if (!HasRedactions || !CanEdit || Dialogs is null) return;
         int pages = _redactions.Count;
-        bool ok = await Dialogs.ConfirmAsync("Schwärzen anwenden",
-            $"{RedactionSummary.Replace(" vorgemerkt", "")} auf {pages} Seite{(pages == 1 ? "" : "n")} werden geschwärzt.\n\n" +
-            "Der Inhalt darunter wird vollständig entfernt. Die betroffenen Seiten werden dabei zu Bildern: " +
-            "Text darauf lässt sich danach nicht mehr auswählen oder durchsuchen.\n\n" +
-            "Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weitergabe selbst.",
-            "Schwärzen");
+        var head = RedactionCount == 1 ? Strings.Redact_ApplyHeadOne : pages == 1 ? Strings.Redact_ApplyHeadManyOnePage : Strings.Redact_ApplyHeadMany;
+        bool ok = await Dialogs.ConfirmAsync(Strings.Redact_ApplyTitle,
+            string.Format(head, RedactionCount, pages) + "\n\n" + Strings.Redact_ApplyBody,
+            Strings.Redact_ApplyButton);
         if (!ok) return;
         await FormKillFocusAsync();
         var areas = _redactions.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<PdfRect>)kv.Value.ToArray());
@@ -127,7 +126,7 @@ public sealed partial class MainViewModel
         ClearRedactions();
         Tool = AnnotationTool.Select;
         await Session.Execute(cmd);
-        StatusText = $"{cmd.Label.Replace("schwärzen", "geschwärzt")} – beim Speichern wird der Inhalt endgültig aus der Datei entfernt";
+        StatusText = cmd.AreaCount == 1 ? Strings.Redact_AppliedOne : string.Format(Strings.Redact_AppliedMany, cmd.AreaCount);
     }
 
     private static PdfRect Pad(PdfRect r, double by) => new(r.X0 - by, r.Y0 - by, r.X1 + by, r.Y1 + by);

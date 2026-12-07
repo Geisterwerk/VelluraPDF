@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Annot_CannotCreateKind" xml:space="preserve">
+    <value>Diese Art von Anmerkung kann nicht erstellt werden.</value>
+  </data>
+  <data name="Annot_CreateFailed" xml:space="preserve">
+    <value>Die Anmerkung konnte nicht erstellt werden.</value>
+  </data>
+  <data name="Annot_InkSaveFailed" xml:space="preserve">
+    <value>Die Freihandlinie konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="Annot_NotFound" xml:space="preserve">
+    <value>Die Anmerkung wurde nicht gefunden.</value>
+  </data>
+  <data name="Annot_RemoveFailed" xml:space="preserve">
+    <value>Die Anmerkung konnte nicht entfernt werden.</value>
+  </data>
+  <data name="Annot_StampDrawFailed" xml:space="preserve">
+    <value>Der Stempel konnte nicht gezeichnet werden.</value>
+  </data>
+  <data name="Annot_StampNoText" xml:space="preserve">
+    <value>Der Stempel hat keinen Text.</value>
+  </data>
+  <data name="Annot_StampTextFailed" xml:space="preserve">
+    <value>Der Stempeltext konnte nicht angelegt werden.</value>
+  </data>
+  <data name="Annot_StampUnsupportedChars" xml:space="preserve">
+    <value>Der Stempeltext enthält Zeichen, die die Schrift nicht darstellen kann.</value>
+  </data>
+  <data name="Compress_Encrypted" xml:space="preserve">
+    <value>Verschlüsselte PDFs lassen sich nicht komprimieren.</value>
+  </data>
+  <data name="Compress_Failed" xml:space="preserve">
+    <value>Das Dokument konnte nicht komprimiert werden (unerwarteter Dateiaufbau).</value>
+  </data>
+  <data name="Content_ImageCreateFailed" xml:space="preserve">
+    <value>Das Bild konnte nicht angelegt werden.</value>
+  </data>
+  <data name="Content_ImageEmpty" xml:space="preserve">
+    <value>Das Bild ist leer.</value>
+  </data>
+  <data name="Content_ImageImportFailed" xml:space="preserve">
+    <value>Das Bild konnte nicht übernommen werden.</value>
+  </data>
+  <data name="Content_ImageOutOfMemory" xml:space="preserve">
+    <value>Nicht genug Speicher für das Bild.</value>
+  </data>
+  <data name="Content_InsertedNotFound" xml:space="preserve">
+    <value>Die eingefügten Inhalte wurden nicht mehr gefunden.</value>
+  </data>
+  <data name="Content_NoText" xml:space="preserve">
+    <value>Kein Text angegeben.</value>
+  </data>
+  <data name="Content_PageUpdateFailed" xml:space="preserve">
+    <value>Der Seiteninhalt konnte nicht aktualisiert werden.</value>
+  </data>
+  <data name="Content_RemoveFailed" xml:space="preserve">
+    <value>Inhalt konnte nicht entfernt werden.</value>
+  </data>
+  <data name="Content_TextCreateFailed" xml:space="preserve">
+    <value>Der Text konnte nicht angelegt werden.</value>
+  </data>
+  <data name="Content_TextUnsupportedChars" xml:space="preserve">
+    <value>Der Text enthält Zeichen, die die Schrift nicht darstellen kann.</value>
+  </data>
+  <data name="Image_Empty" xml:space="preserve">
+    <value>„{0}“ ist leer.</value>
+  </data>
+  <data name="Image_ImportFailed" xml:space="preserve">
+    <value>„{0}“ konnte nicht übernommen werden.</value>
+  </data>
+  <data name="Image_NewDocOutOfMemory" xml:space="preserve">
+    <value>Nicht genug Speicher für ein neues Dokument.</value>
+  </data>
+  <data name="Image_NoImages" xml:space="preserve">
+    <value>Keine Bilder angegeben.</value>
+  </data>
+  <data name="Image_PageContentFailed" xml:space="preserve">
+    <value>Der Seiteninhalt konnte nicht erzeugt werden.</value>
+  </data>
+  <data name="Image_PageCreateFailed" xml:space="preserve">
+    <value>Die Seite konnte nicht angelegt werden.</value>
+  </data>
+  <data name="Outline_Encrypted" xml:space="preserve">
+    <value>Lesezeichen lassen sich in verschlüsselten PDFs nicht ändern.</value>
+  </data>
+  <data name="Outline_TooDeep" xml:space="preserve">
+    <value>Die Lesezeichen sind zu tief verschachtelt.</value>
+  </data>
+  <data name="Outline_WriteFailed" xml:space="preserve">
+    <value>Die Lesezeichen konnten nicht in die Datei geschrieben werden. Das Dokument wurde nicht gespeichert.</value>
+  </data>
+  <data name="Pdf_CopyPagesFailed" xml:space="preserve">
+    <value>Seiten konnten nicht kopiert werden.</value>
+  </data>
+  <data name="Pdf_ExportCopyFailed" xml:space="preserve">
+    <value>Die Seiten konnten nicht kopiert werden.</value>
+  </data>
+  <data name="Pdf_ExportTargetIsSource" xml:space="preserve">
+    <value>Die geöffnete Datei kann nicht als Ziel für extrahierte Seiten dienen.</value>
+  </data>
+  <data name="Pdf_FileCannotRead" xml:space="preserve">
+    <value>Die Datei kann nicht gelesen werden:
+{0}</value>
+  </data>
+  <data name="Pdf_FileEmpty" xml:space="preserve">
+    <value>Die Datei ist leer (0 Byte).</value>
+  </data>
+  <data name="Pdf_FileNotFound" xml:space="preserve">
+    <value>Datei nicht gefunden:
+{0}</value>
+  </data>
+  <data name="Pdf_FileReadFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht gelesen werden.</value>
+  </data>
+  <data name="Pdf_FileTooLarge" xml:space="preserve">
+    <value>Die Datei ist mit {0:0.#} GB zu groß. Unterstützt werden Dateien bis {1:0.#} GB.</value>
+  </data>
+  <data name="Pdf_InsertPagesFailed" xml:space="preserve">
+    <value>Die Seiten konnten nicht eingefügt werden.</value>
+  </data>
+  <data name="Pdf_InsertSourceDamaged" xml:space="preserve">
+    <value>Die einzufügenden Seiten sind beschädigt.</value>
+  </data>
+  <data name="Pdf_InvalidColor" xml:space="preserve">
+    <value>„{0}“ ist keine Farbe im Format #RRGGBB.</value>
+  </data>
+  <data name="Pdf_InvalidExportSelection" xml:space="preserve">
+    <value>Ungültige Seitenauswahl für den Export.</value>
+  </data>
+  <data name="Pdf_InvalidPagePosition" xml:space="preserve">
+    <value>Ungültige Seitenposition.</value>
+  </data>
+  <data name="Pdf_InvalidPageSelection" xml:space="preserve">
+    <value>Ungültige Seitenauswahl: {0}</value>
+  </data>
+  <data name="Pdf_InvalidPdf" xml:space="preserve">
+    <value>Die Datei ist kein gültiges PDF oder so stark beschädigt, dass sie nicht repariert werden kann.</value>
+  </data>
+  <data name="Pdf_KeepOnePage" xml:space="preserve">
+    <value>Ein PDF muss mindestens eine Seite behalten.</value>
+  </data>
+  <data name="Pdf_LibraryMissing" xml:space="preserve">
+    <value>Die PDF-Bibliothek (pdfium) wurde nicht gefunden. Bitte die Anwendung neu installieren.</value>
+  </data>
+  <data name="Pdf_MovePageFailed" xml:space="preserve">
+    <value>Seite konnte nicht verschoben werden.</value>
+  </data>
+  <data name="Pdf_NoPages" xml:space="preserve">
+    <value>Das Dokument enthält keine (lesbaren) Seiten.</value>
+  </data>
+  <data name="Pdf_PageDamaged" xml:space="preserve">
+    <value>Seite {0} ist beschädigt und kann nicht geladen werden.</value>
+  </data>
+  <data name="Pdf_PageTreeDamaged" xml:space="preserve">
+    <value>Die Seitenstruktur des PDFs ist beschädigt.
+
+Details: {0}</value>
+  </data>
+  <data name="Pdf_PasswordRequired" xml:space="preserve">
+    <value>Das Dokument ist passwortgeschützt.</value>
+  </data>
+  <data name="Pdf_RenderOutOfMemory" xml:space="preserve">
+    <value>Nicht genug Speicher, um die Seite darzustellen.</value>
+  </data>
+  <data name="Pdf_ReopenAfterSaveFailed" xml:space="preserve">
+    <value>Die Datei wurde gespeichert, konnte danach aber nicht wieder geöffnet werden:
+{0}
+
+Bitte die Datei erneut öffnen.</value>
+  </data>
+  <data name="Pdf_ReopenError" xml:space="preserve">
+    <value>Gespeicherte Datei konnte nicht erneut geöffnet werden (Fehler {0}).</value>
+  </data>
+  <data name="Pdf_ReplaceFailed" xml:space="preserve">
+    <value>Die Zieldatei konnte nicht ersetzt werden:
+{0}
+
+Ist sie evtl. in einem anderen Programm geöffnet?</value>
+  </data>
+  <data name="Pdf_RestorePageFailed" xml:space="preserve">
+    <value>Seite konnte nicht wiederhergestellt werden.</value>
+  </data>
+  <data name="Pdf_RotateStep" xml:space="preserve">
+    <value>Drehung nur in 90°-Schritten möglich.</value>
+  </data>
+  <data name="Pdf_SerializeFailed" xml:space="preserve">
+    <value>PDFium konnte das Dokument nicht serialisieren.</value>
+  </data>
+  <data name="Pdf_SnapshotDamaged" xml:space="preserve">
+    <value>Gesicherte Seiten sind beschädigt.</value>
+  </data>
+  <data name="Pdf_UnsupportedEncryption" xml:space="preserve">
+    <value>Das Dokument verwendet ein nicht unterstütztes Verschlüsselungsverfahren.</value>
+  </data>
+  <data name="Pdf_WriteFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht geschrieben werden:
+{0}</value>
+  </data>
+  <data name="Pdf_WrongPassword" xml:space="preserve">
+    <value>Das Passwort ist falsch.</value>
+  </data>
+  <data name="Pdf_ZoomTooHigh" xml:space="preserve">
+    <value>Zoomstufe zu hoch.</value>
+  </data>
+  <data name="Print_CopyFailed" xml:space="preserve">
+    <value>Die Druckfassung konnte nicht erstellt werden.</value>
+  </data>
+  <data name="Print_PageFailed" xml:space="preserve">
+    <value>Seite {0} kann nicht gedruckt werden.</value>
+  </data>
+  <data name="Print_PagesCopyFailed" xml:space="preserve">
+    <value>Die Seiten der Druckfassung konnten nicht übernommen werden.</value>
+  </data>
+  <data name="Print_PreviewOutOfMemory" xml:space="preserve">
+    <value>Nicht genug Speicher für die Druckvorschau.</value>
+  </data>
+  <data name="Redact_AnnotRemoveFailed" xml:space="preserve">
+    <value>Eine Anmerkung konnte nicht entfernt werden.</value>
+  </data>
+  <data name="Redact_CleanupFailed" xml:space="preserve">
+    <value>Das geschwärzte Dokument konnte nicht sicher bereinigt werden. Es wurde nicht gespeichert.</value>
+  </data>
+  <data name="Redact_ContentRemoveFailed" xml:space="preserve">
+    <value>Der Seiteninhalt konnte nicht entfernt werden.</value>
+  </data>
+</root>

@@ -3,4 +3,16 @@
   <ItemGroup>
     <ProjectReference Include="..\VelluraPdf.Engine\VelluraPdf.Engine.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Oberflächentexte: Localization/Strings.resx (Deutsch) und Strings.en.resx; Klasse Strings wird beim Bauen erzeugt -->
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>VelluraPdf.Core</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <LogicalName>VelluraPdf.Core.Strings.resources</LogicalName>
+      <PublicClass>false</PublicClass>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Localization\Strings.en.resx" LogicalName="VelluraPdf.Core.Strings.en.resources" />
+  </ItemGroup>
 </Project>

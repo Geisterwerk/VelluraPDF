@@ -216,7 +216,7 @@ internal sealed unsafe partial class PdfiumDocument
     // ------------------------------------------------------------------ Schreiben
     public void AddAnnotation(int pageIndex, Annotation a)
     {
-        if (!a.IsEditable) throw new PdfEditException("Diese Art von Anmerkung kann nicht erstellt werden.");
+        if (!a.IsEditable) throw new PdfEditException(Strings.Annot_CannotCreateKind);
         int subtype = a.Kind switch
         {
             AnnotationKind.Highlight => Native.FPDF_ANNOT_HIGHLIGHT,
@@ -230,7 +230,7 @@ internal sealed unsafe partial class PdfiumDocument
             _ => Native.FPDF_ANNOT_FREETEXT,
         };
         if (a.Kind == AnnotationKind.Stamp && StampLayout.Lines(a.Contents).Length == 0)
-            throw new PdfEditException("Der Stempel hat keinen Text.");
+            throw new PdfEditException(Strings.Annot_StampNoText);
 
         lock (Pdfium.Sync)
         {
@@ -240,7 +240,7 @@ internal sealed unsafe partial class PdfiumDocument
             {
                 var geo = new Geometry(page);
                 var annot = Native.FPDFPage_CreateAnnot(page, subtype);
-                if (annot == 0) throw new PdfEditException("Die Anmerkung konnte nicht erstellt werden.");
+                if (annot == 0) throw new PdfEditException(Strings.Annot_CreateFailed);
                 bool complete = false;
                 try
                 {
@@ -281,7 +281,7 @@ internal sealed unsafe partial class PdfiumDocument
                                 var pts = stroke.Select(p => { var (x, y) = geo.ToPage(p); return new FS_POINTF { X = x, Y = y }; }).ToArray();
                                 fixed (FS_POINTF* pp = pts)
                                     if (Native.FPDFAnnot_AddInkStroke(annot, pp, (nuint)pts.Length) < 0)
-                                        throw new PdfEditException("Die Freihandlinie konnte nicht gespeichert werden.");
+                                        throw new PdfEditException(Strings.Annot_InkSaveFailed);
                             }
                             var all = strokes.SelectMany(s => s).ToArray();
                             if (all.Length > 0)
@@ -348,7 +348,7 @@ internal sealed unsafe partial class PdfiumDocument
         const double k = 0.5523; // Kreisnäherung durch Bézierkurven
         var start = P(h + r, h);
         var path = Native.FPDFPageObj_CreateNewPath(start.X, start.Y);
-        if (path == 0) throw new PdfEditException("Der Stempel konnte nicht gezeichnet werden.");
+        if (path == 0) throw new PdfEditException(Strings.Annot_StampDrawFailed);
         void Line(double x, double y) { var p = P(x, y); Native.FPDFPath_LineTo(path, p.X, p.Y); }
         void Corner(double x1, double y1, double x2, double y2, double x3, double y3)
         {
@@ -370,7 +370,7 @@ internal sealed unsafe partial class PdfiumDocument
         if (Native.FPDFAnnot_AppendObject(annot, path) == 0)
         {
             Native.FPDFPageObj_Destroy(path);
-            throw new PdfEditException("Der Stempel konnte nicht gezeichnet werden.");
+            throw new PdfEditException(Strings.Annot_StampDrawFailed);
         }
 
         // Richtungsvektoren „rechts“ und „oben“ der Anzeige im Seitenraum
@@ -383,13 +383,13 @@ internal sealed unsafe partial class PdfiumDocument
         {
             nint text;
             fixed (byte* f = fontName) text = Native.FPDFPageObj_NewTextObj(Doc, f, (float)line.Size);
-            if (text == 0) throw new PdfEditException("Der Stempeltext konnte nicht angelegt werden.");
+            if (text == 0) throw new PdfEditException(Strings.Annot_StampTextFailed);
             fixed (char* t = line.Text + "\0")
             {
                 if (Native.FPDFText_SetText(text, t) == 0)
                 {
                     Native.FPDFPageObj_Destroy(text);
-                    throw new PdfEditException("Der Stempeltext enthält Zeichen, die die Schrift nicht darstellen kann.");
+                    throw new PdfEditException(Strings.Annot_StampUnsupportedChars);
                 }
             }
             Native.FPDFPageObj_SetFillColor(text, a.Color.R, a.Color.G, a.Color.B, 255);
@@ -398,7 +398,7 @@ internal sealed unsafe partial class PdfiumDocument
             if (Native.FPDFAnnot_AppendObject(annot, text) == 0)
             {
                 Native.FPDFPageObj_Destroy(text);
-                throw new PdfEditException("Der Stempeltext konnte nicht angelegt werden.");
+                throw new PdfEditException(Strings.Annot_StampTextFailed);
             }
         }
     }
@@ -457,10 +457,10 @@ internal sealed unsafe partial class PdfiumDocument
 
                     foreach (var idx in new[] { i, popup }.Where(x => x >= 0).OrderDescending())
                         if (Native.FPDFPage_RemoveAnnot(page, idx) == 0)
-                            throw new PdfEditException("Die Anmerkung konnte nicht entfernt werden.");
+                            throw new PdfEditException(Strings.Annot_RemoveFailed);
                     return;
                 }
-                throw new PdfEditException("Die Anmerkung wurde nicht gefunden.");
+                throw new PdfEditException(Strings.Annot_NotFound);
             }
             finally
             {

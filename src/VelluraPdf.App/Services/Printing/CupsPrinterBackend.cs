@@ -155,7 +155,7 @@ public static partial class Cups
         catch (OperationCanceledException)
         {
             try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* schon beendet */ }
-            throw new PrintException($"Das Drucksystem antwortet nicht („{program}“ wurde nach {(int)(timeout ?? QueryTimeout).TotalSeconds} s abgebrochen).");
+            throw new PrintException(string.Format(Strings.Print_CupsTimeout, program, (int)(timeout ?? QueryTimeout).TotalSeconds));
         }
         return (p.ExitCode, await stdout, await stderr);
     }
@@ -186,7 +186,7 @@ public sealed class CupsPrinterBackend : IPrinterBackend
         }
         catch (Win32Exception)
         {
-            throw new PrintException("Das Drucksystem CUPS wurde nicht gefunden (Programm „lpstat“ fehlt).\n\nUnter Linux z. B. das Paket „cups-client“ installieren.");
+            throw new PrintException(Strings.Print_CupsMissing);
         }
     }
 
@@ -217,16 +217,16 @@ public sealed class CupsPrinterBackend : IPrinterBackend
         var file = Path.Combine(folder.FullName, "Druckfassung.pdf");
         try
         {
-            status.Report("Druckfassung wird erstellt …");
+            status.Report(Strings.Print_StatusCreatingPrintCopy);
             await Task.Run(() => copy.SaveAs(file, job.Pages));
-            status.Report($"Sende an {job.Settings.Printer} …");
+            status.Report(string.Format(Strings.Print_StatusSendingTo, job.Settings.Printer));
             var (exit, _, err) = await Cups.RunAsync("lp", Cups.LpArguments(job, title, file), TimeSpan.FromMinutes(2));
-            if (exit != 0) throw new PrintException($"Der Drucker „{job.Settings.Printer}“ hat den Auftrag abgelehnt:\n{err.Trim()}");
+            if (exit != 0) throw new PrintException(string.Format(Strings.Print_JobRejected, job.Settings.Printer, err.Trim()));
             return PrintOutcome.Printed;
         }
         catch (Win32Exception)
         {
-            throw new PrintException("Das Programm „lp“ (CUPS) wurde nicht gefunden.");
+            throw new PrintException(Strings.Print_LpMissing);
         }
         finally
         {

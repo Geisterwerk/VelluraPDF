@@ -11,7 +11,7 @@ internal sealed unsafe partial class PdfiumDocument
     private PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target, int format)
     {
         if (image.Width <= 0 || image.Height <= 0 || target.Width <= 0 || target.Height <= 0)
-            throw new PdfEditException("Das Bild ist leer.");
+            throw new PdfEditException(Strings.Content_ImageEmpty);
         lock (Pdfium.Sync)
         {
             ReleaseFormPage();
@@ -21,18 +21,18 @@ internal sealed unsafe partial class PdfiumDocument
                 var geo = new Geometry(page);
                 int first = Native.FPDFPage_CountObjects(page);
                 var obj = Native.FPDFPageObj_NewImageObj(Doc);
-                if (obj == 0) throw new PdfEditException("Das Bild konnte nicht angelegt werden.");
+                if (obj == 0) throw new PdfEditException(Strings.Content_ImageCreateFailed);
                 bool inserted = false;
                 try
                 {
                     fixed (byte* px = image.Pixels)
                     {
                         var bmp = Native.FPDFBitmap_CreateEx(image.Width, image.Height, format, px, image.Stride);
-                        if (bmp == 0) throw new PdfEditException("Nicht genug Speicher für das Bild.");
+                        if (bmp == 0) throw new PdfEditException(Strings.Content_ImageOutOfMemory);
                         try
                         {
                             if (Native.FPDFImageObj_SetBitmap(&page, 1, obj, bmp) == 0)
-                                throw new PdfEditException("Das Bild konnte nicht übernommen werden.");
+                                throw new PdfEditException(Strings.Content_ImageImportFailed);
                         }
                         finally
                         {
@@ -64,7 +64,7 @@ internal sealed unsafe partial class PdfiumDocument
     public PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica)
     {
         var lines = text.Replace("\r\n", "\n").Split('\n');
-        if (fontSize <= 0 || lines.All(string.IsNullOrWhiteSpace)) throw new PdfEditException("Kein Text angegeben.");
+        if (fontSize <= 0 || lines.All(string.IsNullOrWhiteSpace)) throw new PdfEditException(Strings.Content_NoText);
         var fontName = Encoding.ASCII.GetBytes(font switch
         {
             StandardFont.TimesRoman => "Times-Roman",
@@ -91,13 +91,13 @@ internal sealed unsafe partial class PdfiumDocument
                     if (lines[i].Length == 0) continue;
                     nint obj;
                     fixed (byte* f = fontName) obj = Native.FPDFPageObj_NewTextObj(Doc, f, (float)fontSize);
-                    if (obj == 0) throw new PdfEditException("Der Text konnte nicht angelegt werden.");
+                    if (obj == 0) throw new PdfEditException(Strings.Content_TextCreateFailed);
                     fixed (char* t = lines[i] + "\0")
                     {
                         if (Native.FPDFText_SetText(obj, t) == 0)
                         {
                             Native.FPDFPageObj_Destroy(obj);
-                            throw new PdfEditException("Der Text enthält Zeichen, die die Schrift nicht darstellen kann.");
+                            throw new PdfEditException(Strings.Content_TextUnsupportedChars);
                         }
                     }
                     Native.FPDFPageObj_SetFillColor(obj, color.R, color.G, color.B, 255);
@@ -195,13 +195,13 @@ internal sealed unsafe partial class PdfiumDocument
             {
                 int n = Native.FPDFPage_CountObjects(page);
                 if (range.First < 0 || range.Count <= 0 || range.First + range.Count > n)
-                    throw new PdfEditException("Die eingefügten Inhalte wurden nicht mehr gefunden.");
+                    throw new PdfEditException(Strings.Content_InsertedNotFound);
                 // Erst alle Handles holen, dann entfernen (Indizes verschieben sich beim Entfernen).
                 var objs = Enumerable.Range(range.First, range.Count).Select(i => Native.FPDFPage_GetObject(page, i)).ToArray();
                 foreach (var obj in objs)
                 {
                     if (obj == 0 || Native.FPDFPage_RemoveObject(page, obj) == 0)
-                        throw new PdfEditException("Inhalt konnte nicht entfernt werden.");
+                        throw new PdfEditException(Strings.Content_RemoveFailed);
                     Native.FPDFPageObj_Destroy(obj);
                 }
                 Commit(page);
@@ -216,6 +216,6 @@ internal sealed unsafe partial class PdfiumDocument
     private static void Commit(nint page)
     {
         if (Native.FPDFPage_GenerateContent(page) == 0)
-            throw new PdfEditException("Der Seiteninhalt konnte nicht aktualisiert werden.");
+            throw new PdfEditException(Strings.Content_PageUpdateFailed);
     }
 }

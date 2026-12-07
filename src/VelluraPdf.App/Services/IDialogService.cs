@@ -15,9 +15,9 @@ public sealed record CompressionPreset(string Name, string Description, VelluraP
 {
     public static readonly CompressionPreset[] All =
     [
-        new("Klein", "Bilder mit 100 dpi – zum Mailen und Ansehen am Bildschirm", new(100, 60)),
-        new("Mittel (empfohlen)", "Bilder mit 150 dpi – gut lesbar, auch ausgedruckt", new(150, 75)),
-        new("Hoch", "Bilder mit 220 dpi – für guten Druck", new(220, 85)),
+        new(Strings.Dialog_CompressSmall, Strings.Dialog_CompressSmallDescription, new(100, 60)),
+        new(Strings.Dialog_CompressMedium, Strings.Dialog_CompressMediumDescription, new(150, 75)),
+        new(Strings.Dialog_CompressHigh, Strings.Dialog_CompressHighDescription, new(220, 85)),
     ];
     public const int Default = 1;
 }
@@ -27,7 +27,8 @@ public interface IDialogService
 {
     /// <summary>Eine oder mehrere PDF-Dateien wählen; leere Liste = abgebrochen.</summary>
     Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple);
-    Task<string?> PickSaveFileAsync(string suggestedName, string title = "Speichern unter");
+    /// <summary>Speicherort wählen; leerer <paramref name="title"/> = „Speichern unter“.</summary>
+    Task<string?> PickSaveFileAsync(string suggestedName, string title = "");
     Task ShowErrorAsync(string title, string message);
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
     Task<SaveChoice> AskSaveChangesAsync(string fileName);

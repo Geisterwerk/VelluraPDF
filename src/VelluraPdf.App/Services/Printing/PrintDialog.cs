@@ -70,7 +70,7 @@ public sealed class PrintDialog
         _copy = copy;
         _backend = backend;
 
-        Window = DialogService.CreateDialogWindow("Drucken", 980);
+        Window = DialogService.CreateDialogWindow(Strings.Print_Title, 980);
         Window.SizeToContent = SizeToContent.Manual;
         Window.Height = 700;
         Window.MinWidth = 780;
@@ -93,8 +93,8 @@ public sealed class PrintDialog
         _previewHost.SizeChanged += (_, _) => RefreshPreview();
         _previewHost.PointerWheelChanged += (_, e) => { Navigate(e.Delta.Y < 0 ? 1 : -1); e.Handled = true; };
 
-        PreviousPage = NavButton("M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z", "Vorheriges Blatt (Bild ↑)");
-        NextPage = NavButton("M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z", "Nächstes Blatt (Bild ↓)");
+        PreviousPage = NavButton("M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z", Strings.Print_PreviousSheetTip);
+        NextPage = NavButton("M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z", Strings.Print_NextSheetTip);
         PreviousPage.Click += (_, _) => Navigate(-1);
         NextPage.Click += (_, _) => Navigate(1);
         PreviewLabel = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center, MinWidth = 170, TextAlignment = TextAlignment.Center };
@@ -110,20 +110,20 @@ public sealed class PrintDialog
         // ---------------------------------------------------------- Einstellungen (rechts)
         Summary = new TextBlock { FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 4) };
-        header.Children.Add(new TextBlock { Text = "Drucken", FontSize = 18, FontWeight = FontWeight.SemiBold });
+        header.Children.Add(new TextBlock { Text = Strings.Print_Title, FontSize = 18, FontWeight = FontWeight.SemiBold });
         Grid.SetColumn(Summary, 1);
         header.Children.Add(Summary);
 
         Printer = Combo(printers.Names);
         Printer.SelectedItem = printers.Default is { } d && printers.Names.Contains(d) ? d : printers.Names[0];
         Printer.SelectionChanged += (_, _) => LoadCapabilities();
-        PrinterSettings = new Button { Content = "Druckereinstellungen …", FontSize = 12.5, Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(6), IsVisible = backend.HasPrinterSettings, HorizontalAlignment = HorizontalAlignment.Left };
-        ToolTip.SetTip(PrinterSettings, "Einstellungen des Druckertreibers, z. B. Papierfach, Druckqualität oder Heftung");
+        PrinterSettings = new Button { Content = Strings.Print_PrinterSettings, FontSize = 12.5, Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(6), IsVisible = backend.HasPrinterSettings, HorizontalAlignment = HorizontalAlignment.Left };
+        ToolTip.SetTip(PrinterSettings, Strings.Print_PrinterSettingsTip);
         PrinterSettings.Click += async (_, _) => await ShowPrinterSettings();
 
-        PagesMode = Combo(new[] { "Alle", $"Aktuelle Seite ({request.CurrentPage + 1})", "Benutzerdefiniert" });
+        PagesMode = Combo(new[] { Strings.Print_PagesAll, string.Format(Strings.Print_PagesCurrent, request.CurrentPage + 1), Strings.Print_Custom });
         PagesMode.SelectedIndex = 0;
-        RangeText = new TextBox { PlaceholderText = "z. B. 1-3, 5, 8-", FontSize = 13.5, IsVisible = false };
+        RangeText = new TextBox { PlaceholderText = Strings.Print_RangePlaceholder, FontSize = 13.5, IsVisible = false };
         RangeText.TextChanged += (_, _) => UpdatePages();
         PagesMode.SelectionChanged += (_, _) =>
         {
@@ -134,16 +134,16 @@ public sealed class PrintDialog
         Hint = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
 
         Copies = new NumericUpDown { Minimum = 1, Maximum = 999, Increment = 1, Value = 1, FormatString = "0", Width = 130, FontSize = 13.5, HorizontalAlignment = HorizontalAlignment.Left };
-        Collate = new CheckBox { Content = "Sortieren", IsChecked = true, IsVisible = false, FontSize = 13.5 };
-        ToolTip.SetTip(Collate, "Sortiert: 1, 2, 3 – 1, 2, 3. Sonst: 1, 1 – 2, 2 – 3, 3.");
+        Collate = new CheckBox { Content = Strings.Print_Collate, IsChecked = true, IsVisible = false, FontSize = 13.5 };
+        ToolTip.SetTip(Collate, Strings.Print_CollateTip);
         Copies.ValueChanged += (_, _) => { UpdateCollate(); UpdateSummary(); };
 
         var (w0, h0) = copy.PageSize(Math.Clamp(request.CurrentPage, 0, request.PageCount - 1));
-        Orientation = Combo(new[] { "Hochformat", "Querformat" });
+        Orientation = Combo(new[] { Strings.Print_Portrait, Strings.Print_Landscape });
         Orientation.SelectedIndex = w0 > h0 ? 1 : 0;
         Orientation.SelectionChanged += (_, _) => { if (!_updating) RefreshPaper(); };
 
-        ColorMode = Combo(new[] { "Farbe", "Schwarz-Weiß" });
+        ColorMode = Combo(new[] { Strings.Print_Color, Strings.Print_BlackWhite });
         ColorMode.SelectedIndex = 0;
         ColorMode.SelectionChanged += (_, _) => { if (!_updating) RefreshPreview(); };
 
@@ -152,15 +152,15 @@ public sealed class PrintDialog
         PagesPerSheet = Combo(SheetLayout.PagesPerSheetChoices);
         PagesPerSheet.SelectedIndex = 0;
         PagesPerSheet.SelectionChanged += (_, _) => { Scaling!.IsEnabled = PagesPerSheetValue == 1; UpdatePages(); };
-        Scaling = Combo(new[] { "Standard", "An Papier anpassen", "Benutzerdefiniert" });
+        Scaling = Combo(new[] { Strings.Print_ScaleDefault, Strings.Print_ScaleFit, Strings.Print_Custom });
         Scaling.SelectedIndex = 0;
-        ToolTip.SetTip(Scaling, "Standard: Originalgröße, nur zu große Seiten werden verkleinert.");
+        ToolTip.SetTip(Scaling, Strings.Print_ScaleTip);
         ScalePercent = new NumericUpDown { Minimum = 10, Maximum = 400, Increment = 5, Value = 100, FormatString = "0", Width = 130, FontSize = 13.5, HorizontalAlignment = HorizontalAlignment.Left };
         ScalePercent.ValueChanged += (_, _) => RefreshPreview();
         _percentRow = Row("", new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, Children = { ScalePercent, new TextBlock { Text = "%", FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center } } });
         _percentRow.IsVisible = false;
         Scaling.SelectionChanged += (_, _) => { _percentRow.IsVisible = Scaling.SelectedIndex == 2; RefreshPreview(); };
-        Duplex = Combo(new[] { "Aus", "Ja – an langer Kante wenden", "Ja – an kurzer Kante wenden" });
+        Duplex = Combo(new[] { Strings.Print_DuplexOff, Strings.Print_DuplexLongEdge, Strings.Print_DuplexShortEdge });
         Duplex.SelectedIndex = 0;
         Duplex.SelectionChanged += (_, _) => { UpdateCollate(); UpdateSummary(); };
 
@@ -168,12 +168,12 @@ public sealed class PrintDialog
         {
             Spacing = 12,
             IsVisible = s_moreExpanded,
-            Children = { Row("Papierformat", Paper), Row("Seiten pro Blatt", PagesPerSheet), Row("Skalieren", Scaling), _percentRow, Row("Beidseitig", Duplex) },
+            Children = { Row(Strings.Print_Paper, Paper), Row(Strings.Print_PagesPerSheet, PagesPerSheet), Row(Strings.Print_Scale, Scaling), _percentRow, Row(Strings.Print_Duplex, Duplex) },
         };
         var chevron = new PathIcon { Width = 14, Height = 14, Data = StreamGeometry.Parse("M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z") };
         chevron.RenderTransform = new RotateTransform(s_moreExpanded ? 180 : 0);
         var moreContent = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        moreContent.Children.Add(new TextBlock { Text = "Weitere Einstellungen", FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
+        moreContent.Children.Add(new TextBlock { Text = Strings.Print_MoreSettings, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(chevron, 1);
         moreContent.Children.Add(chevron);
         MoreSettings = new Button { Content = moreContent, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0, 8), CornerRadius = new CornerRadius(6) };
@@ -191,11 +191,11 @@ public sealed class PrintDialog
             Children =
             {
                 header,
-                Row("Drucker", Printer), Row("", PrinterSettings),
-                Row("Seiten", PagesMode), Row("", RangeText), Row("", Hint),
-                Row("Kopien", Copies), Row("", Collate),
-                Row("Layout", Orientation),
-                Row("Farbe", ColorMode),
+                Row(Strings.Print_Printer, Printer), Row("", PrinterSettings),
+                Row(Strings.Print_Pages, PagesMode), Row("", RangeText), Row("", Hint),
+                Row(Strings.Print_Copies, Copies), Row("", Collate),
+                Row(Strings.Print_Layout, Orientation),
+                Row(Strings.Print_Color, ColorMode),
                 divider, MoreSettings, _more,
             },
         };
@@ -203,10 +203,10 @@ public sealed class PrintDialog
         foreach (var row in body.Children.OfType<Grid>().Where(g => g.Tag is Control))
             row.Bind(Visual.IsVisibleProperty, ((Control)row.Tag!).GetObservable(Visual.IsVisibleProperty));
 
-        PrintButton = new Button { Content = "Drucken", MinWidth = 110, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        PrintButton = new Button { Content = Strings.Print_PrintButton, MinWidth = 110, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
         PrintButton.Classes.Add("accent");
         PrintButton.Click += (_, _) => Confirm();
-        CancelButton = new Button { Content = "Abbrechen", MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        CancelButton = new Button { Content = Strings.Common_Cancel, MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
         CancelButton.Click += (_, _) => Window.Close();
         var buttons = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(24, 12, 24, 20), Children = { PrintButton, CancelButton } };
 
@@ -287,7 +287,7 @@ public sealed class PrintDialog
         try
         {
             _pages = ParsePages();
-            if (_pages.Count == 0) error = "Bitte mindestens eine Seite angeben.";
+            if (_pages.Count == 0) error = Strings.Print_NoPagesError;
         }
         catch (FormatException e)
         {
@@ -318,7 +318,7 @@ public sealed class PrintDialog
         PrintButton.IsEnabled = _pages is { Count: > 0 } && !_paperLoading;
         if (_pages is not { Count: > 0 } pages) { Summary.Text = ""; return; }
         int sheets = PrintLayout.SheetCount(pages.Count, CurrentLayout(), CopyCount, DuplexValue != DuplexMode.Off);
-        Summary.Text = $"{sheets} {(sheets == 1 ? "Blatt" : "Blätter")} Papier";
+        Summary.Text = string.Format(sheets == 1 ? Strings.Print_SheetsOne : Strings.Print_SheetsMany, sheets);
     }
 
     // ---------------------------------------------------------- Drucker
@@ -370,7 +370,7 @@ public sealed class PrintDialog
         {
             if (version != _paperVersion) return;
             _metrics = Cups.Metrics((595, 842), settings.Landscape);
-            _paperError.Text = e is PrintException ? e.Message : $"Der Drucker „{settings.Printer}“ antwortet nicht.";
+            _paperError.Text = e is PrintException ? e.Message : string.Format(Strings.Print_PrinterNotResponding, settings.Printer);
             _paperError.IsVisible = true;
         }
         _paperLoading = false;
@@ -412,15 +412,15 @@ public sealed class PrintDialog
         if (_sheets.Count == 0)
         {
             _paper.IsVisible = false;
-            PreviewLabel.Text = "Keine Seiten ausgewählt";
+            PreviewLabel.Text = Strings.Print_NoPagesSelected;
             PreviousPage.IsEnabled = NextPage.IsEnabled = false;
             return;
         }
         _sheetIndex = Math.Clamp(_sheetIndex, 0, _sheets.Count - 1);
         var pages = _sheets[_sheetIndex];
-        PreviewLabel.Text = PagesPerSheetValue > 1 ? $"Blatt {_sheetIndex + 1} von {_sheets.Count}"
-            : _sheets.Count == _request.PageCount ? $"Seite {pages[0] + 1} von {_sheets.Count}"
-            : $"Seite {pages[0] + 1}  ·  {_sheetIndex + 1} von {_sheets.Count}";
+        PreviewLabel.Text = PagesPerSheetValue > 1 ? string.Format(Strings.Print_PreviewSheetOf, _sheetIndex + 1, _sheets.Count)
+            : _sheets.Count == _request.PageCount ? string.Format(Strings.Print_PreviewPageOf, pages[0] + 1, _sheets.Count)
+            : string.Format(Strings.Print_PreviewPageIndexOf, pages[0] + 1, _sheetIndex + 1, _sheets.Count);
         PreviousPage.IsEnabled = _sheetIndex > 0;
         NextPage.IsEnabled = _sheetIndex < _sheets.Count - 1;
 

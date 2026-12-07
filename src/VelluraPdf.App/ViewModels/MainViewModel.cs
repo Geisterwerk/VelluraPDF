@@ -13,7 +13,7 @@ namespace VelluraPdf.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     public const string AppName = "VelluraPDF";
-    public const string NewTabTitle = "Neuer Tab";
+    public static string NewTabTitle => Strings.Doc_NewTab;
     private static readonly Size ThumbBox = new(120, 160);
 
     public DocumentSession<Bitmap> Session { get; }
@@ -75,8 +75,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _canEdit;
     [ObservableProperty] private bool _canUndo;
     [ObservableProperty] private bool _canRedo;
-    [ObservableProperty] private string _undoTip = "Rückgängig (Strg+Z)";
-    [ObservableProperty] private string _redoTip = "Wiederholen (Strg+Y)";
+    [ObservableProperty] private string _undoTip = Strings.Doc_UndoTip;
+    [ObservableProperty] private string _redoTip = Strings.Doc_RedoTip;
     [ObservableProperty] private int _pageCount;
     [ObservableProperty] private int _currentPage; // 0-basiert, von der Ansicht gemeldet
     [ObservableProperty] private string _pageInput = "";
@@ -85,7 +85,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Einzelseiten oder Buchansicht (zwei Seiten nebeneinander).</summary>
     [ObservableProperty] private PageLayout _pageLayout = PageLayout.Single;
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusText = "Bereit";
+    [ObservableProperty] private string _statusText = Strings.Doc_Ready;
     [ObservableProperty] private string? _warningText;
     [ObservableProperty] private bool _isSidebarOpen = true;
     [ObservableProperty] private int _sidebarTab;
@@ -97,9 +97,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string ZoomText => FitMode switch
     {
-        FitMode.Width => "Breite",
-        FitMode.Page => "Seite",
-        _ => $"{Zoom * 100:0} %",
+        FitMode.Width => Strings.Doc_ZoomWidth,
+        FitMode.Page => Strings.Doc_ZoomPage,
+        _ => string.Format(Strings.Doc_ZoomPercent, Zoom * 100),
     };
 
     public event Action? FocusSearchRequested;
@@ -127,17 +127,17 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsBusy = busy;
             if (busy) StatusText = msg;
-            else if (StatusText.EndsWith('…')) StatusText = "Bereit";
+            else if (StatusText.EndsWith('…')) StatusText = Strings.Doc_Ready;
         };
-        session.EditFailed += msg => _ = Dialogs?.ShowErrorAsync("Bearbeitung fehlgeschlagen", msg);
+        session.EditFailed += msg => _ = Dialogs?.ShowErrorAsync(Strings.Doc_EditFailed, msg);
         session.Render.Rendered += OnRendered;
-        session.Render.RenderFailed += (page, msg) => StatusText = $"Seite {page + 1} konnte nicht dargestellt werden: {msg}";
+        session.Render.RenderFailed += (page, msg) => StatusText = string.Format(Strings.Doc_RenderFailed, page + 1, msg);
 
         var search = session.Search;
         search.PageHits += OnPageHits;
-        search.Progress += (done, total) => SearchStatus = $"Suche … {done} / {total} Seiten";
+        search.Progress += (done, total) => SearchStatus = string.Format(Strings.Doc_SearchProgress, done, total);
         search.Finished += OnSearchFinished;
-        search.Failed += msg => SearchStatus = $"Suche fehlgeschlagen: {msg}";
+        search.Failed += msg => SearchStatus = string.Format(Strings.Doc_SearchFailed, msg);
     }
 
     partial void OnZoomChanged(double value) => OnPropertyChanged(nameof(ZoomText));
@@ -145,13 +145,13 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnCurrentPageChanged(int value) => PageInput = (value + 1).ToString();
 
     // ================================================================== Datei
-    public const string MergedName = "Zusammengeführt.pdf";
+    public static string MergedName => Strings.Doc_MergedName;
 
     [RelayCommand]
     private async Task Open()
     {
         if (Dialogs is null) return;
-        var files = await Dialogs.PickOpenFilesAsync("PDF oder Bilder öffnen – mehrere Dateien werden zusammengeführt", allowMultiple: true);
+        var files = await Dialogs.PickOpenFilesAsync(Strings.Doc_OpenTitle, allowMultiple: true);
         if (Host is not null) await Host.OpenAsync(files);
         else await OpenFilesAsync(files);
     }
@@ -171,8 +171,8 @@ public sealed partial class MainViewModel : ObservableObject
             Viewport?.GoToPage(0);
             int total = images.Count + more;
             StatusText = total == 1
-                ? $"Neues Dokument aus {Path.GetFileName(files[0])} – zum Behalten „Speichern unter“ wählen"
-                : $"{total} Dateien zusammengeführt ({PageCount} Seiten) – zum Behalten „Speichern unter“ wählen";
+                ? string.Format(Strings.Doc_NewFromImage, Path.GetFileName(files[0]))
+                : string.Format(Strings.Doc_FilesMerged, total, PageCount);
             return;
         }
         if (files.Count == 1) { await OpenFileAsync(files[0]); return; }
@@ -181,7 +181,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (inserted == 0) return; // nur die erste Datei ist offen – normal weiterarbeiten
         Session.MarkUntitled(MergedName);
         Viewport?.GoToPage(0);
-        StatusText = $"{inserted + 1} Dateien zusammengeführt ({PageCount} Seiten) – zum Behalten „Speichern unter“ wählen";
+        StatusText = string.Format(Strings.Doc_FilesMerged, inserted + 1, PageCount);
     }
 
     /// <summary>Wandelt Bilddateien (außer JPEG) in Pixel um; in Tests austauschbar.</summary>
@@ -193,7 +193,7 @@ public sealed partial class MainViewModel : ObservableObject
         RememberPosition();
         var result = await Session.OpenImagesAsync(images, DecodeImage, name);
         if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
-            await Dialogs.ShowErrorAsync("Bild kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_ImageOpenFailed, result.Error ?? Strings.Doc_UnknownError);
         return result.Outcome == OpenOutcome.Opened;
     }
 
@@ -205,7 +205,7 @@ public sealed partial class MainViewModel : ObservableObject
         RememberPosition();
         var result = await WithPasswordAsync(path, pw => Session.OpenAsync(path, pw));
         if (result.Outcome == OpenOutcome.Failed && Dialogs is not null)
-            await Dialogs.ShowErrorAsync("PDF kann nicht geöffnet werden", result.Error ?? "Unbekannter Fehler.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_PdfOpenFailed, result.Error ?? Strings.Doc_UnknownError);
         if (result.Outcome == OpenOutcome.Opened) OnFileOpened(Session.FilePath ?? path);
         return result.Outcome == OpenOutcome.Opened;
     }
@@ -228,7 +228,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task Compare()
     {
         if (!HasDocument || Dialogs is null) return;
-        var files = await Dialogs.PickOpenFilesAsync($"PDF zum Vergleich mit „{Session.DisplayName}“ wählen", allowMultiple: false);
+        var files = await Dialogs.PickOpenFilesAsync(string.Format(Strings.Doc_CompareTitle, Session.DisplayName), allowMultiple: false);
         if (files.Count > 0) await CompareWithAsync(files[0]);
     }
 
@@ -246,13 +246,13 @@ public sealed partial class MainViewModel : ObservableObject
         });
         if (result.Outcome == OpenOutcome.Failed)
         {
-            await Dialogs.ShowErrorAsync("Vergleich nicht möglich", result.Error ?? "Unbekannter Fehler.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_CompareFailed, result.Error ?? Strings.Doc_UnknownError);
             return;
         }
         if (comparison is null) return;
         using (comparison)
         {
-            StatusText = $"Vergleich mit {comparison.RightName}: {comparison.Result.Summary}";
+            StatusText = string.Format(Strings.Doc_CompareStatus, comparison.RightName, comparison.Result.Summary);
             await Dialogs.ShowComparisonAsync(comparison);
         }
     }
@@ -265,7 +265,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task PickAndInsertAsync(int at)
     {
         if (!CanEdit || Dialogs is null) return;
-        var files = await Dialogs.PickOpenFilesAsync("PDF oder Bilder einfügen – je Bild eine neue Seite", allowMultiple: true);
+        var files = await Dialogs.PickOpenFilesAsync(Strings.Doc_InsertTitle, allowMultiple: true);
         await InsertFilesAsync(files, at);
     }
 
@@ -296,15 +296,18 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _keepPageAfterEdit = null;
                 if (result.Outcome == OpenOutcome.Failed)
-                    errors.Add(images.Count > 0 && images.Count > 1 ? result.Error ?? "" : $"„{Path.GetFileName(batch[0])}“: {result.Error}");
+                    errors.Add(images.Count > 0 && images.Count > 1 ? result.Error ?? "" : string.Format(Strings.Doc_FileError, Path.GetFileName(batch[0]), result.Error));
             }
         }
         if (errors.Count > 0 && Dialogs is not null)
-            await Dialogs.ShowErrorAsync("Nicht alle Dateien konnten eingefügt werden", string.Join("\n\n", errors));
+            await Dialogs.ShowErrorAsync(Strings.Doc_InsertFailed, string.Join("\n\n", errors));
         if (count > 0 && !quiet)
         {
             int added = PageCount - pagesBefore;
-            StatusText = $"{added} {(added == 1 ? "Seite" : "Seiten")} aus {count} {(count == 1 ? "Datei" : "Dateien")} eingefügt – Strg+Z macht das rückgängig";
+            var format = added == 1
+                ? count == 1 ? Strings.Doc_InsertedPageFromFile : Strings.Doc_InsertedPageFromFiles
+                : count == 1 ? Strings.Doc_InsertedPagesFromFile : Strings.Doc_InsertedPagesFromFiles;
+            StatusText = string.Format(format, added, count);
         }
         return count;
     }
@@ -334,20 +337,20 @@ public sealed partial class MainViewModel : ObservableObject
             if (request.Mode == SplitMode.Extract)
             {
                 PageRanges.ParseFlat(request.Ranges, PageCount); // vor dem Dateidialog prüfen
-                extractPath = await Dialogs.PickSaveFileAsync($"{request.BaseName}_Auszug.pdf", "Seiten extrahieren");
+                extractPath = await Dialogs.PickSaveFileAsync(string.Format(Strings.Doc_ExtractFileName, request.BaseName), Strings.Doc_ExtractPages);
                 if (extractPath is null) return false;
             }
             parts = SplitPlanner.Plan(request.Mode, PageCount, request.Ranges, request.EveryN, request.Folder, request.BaseName, extractPath);
         }
         catch (FormatException e)
         {
-            await Dialogs.ShowErrorAsync("Ungültige Seitenangabe", e.Message);
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidPageRange, e.Message);
             return false;
         }
 
         if (Session.FilePath is { } open && parts.Any(p => string.Equals(Path.GetFullPath(p.Path), open, StringComparison.OrdinalIgnoreCase)))
         {
-            await Dialogs.ShowErrorAsync("Ziel nicht möglich", "Die geöffnete Datei kann nicht überschrieben werden. Bitte einen anderen Namen wählen.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, Strings.Doc_CantOverwriteOpen);
             return false;
         }
         // Beim Extrahieren hat der Speichern-Dialog bereits nach dem Überschreiben gefragt.
@@ -356,20 +359,20 @@ public sealed partial class MainViewModel : ObservableObject
             var existing = parts.Where(p => File.Exists(p.Path)).Select(p => Path.GetFileName(p.Path)).ToList();
             if (existing.Count > 0)
             {
-                var list = string.Join("\n", existing.Take(5)) + (existing.Count > 5 ? $"\n… und {existing.Count - 5} weitere" : "");
-                if (!await Dialogs.ConfirmAsync("Dateien ersetzen?", $"Folgende Dateien gibt es bereits:\n{list}", "Ersetzen")) return false;
+                var list = string.Join("\n", existing.Take(5)) + (existing.Count > 5 ? "\n" + string.Format(Strings.Doc_AndMore, existing.Count - 5) : "");
+                if (!await Dialogs.ConfirmAsync(Strings.Doc_ReplaceFilesTitle, string.Format(Strings.Doc_ReplaceFilesText, list), Strings.Doc_Replace)) return false;
             }
         }
 
         var error = await Session.ExportAsync(parts);
         if (error is not null)
         {
-            await Dialogs.ShowErrorAsync("Export fehlgeschlagen", error);
+            await Dialogs.ShowErrorAsync(Strings.Doc_ExportFailed, error);
             return false;
         }
         StatusText = parts.Count == 1
-            ? $"Gespeichert: {parts[0].Path}"
-            : $"{parts.Count} Dateien gespeichert in {Path.GetDirectoryName(parts[0].Path)}";
+            ? string.Format(Strings.Doc_Saved, parts[0].Path)
+            : string.Format(Strings.Doc_FilesSavedIn, parts.Count, Path.GetDirectoryName(parts[0].Path));
         return true;
     }
 
@@ -386,29 +389,23 @@ public sealed partial class MainViewModel : ObservableObject
         if (!HasDocument || Dialogs is null || TextRecognizerFactory is null || IsRecognizing) return;
         if (!CanEdit)
         {
-            await Dialogs.ShowErrorAsync("Texterkennung nicht möglich", "Dieses Dokument kann nicht bearbeitet werden (z. B. verschlüsselt).");
+            await Dialogs.ShowErrorAsync(Strings.Doc_OcrNotPossible, Strings.Doc_NotEditable);
             return;
         }
         if (_recognizer?.Factory != TextRecognizerFactory)
             _recognizer = TextRecognizerFactory() is { } created ? (TextRecognizerFactory, created) : null;
         if (_recognizer?.Ocr is not { } ocr)
         {
-            await Dialogs.ShowErrorAsync("Texterkennung nicht verfügbar",
-                "Windows hat für die Sprachen deines Benutzerkontos keine Texterkennung installiert.\n\n"
-                + "Unter Einstellungen → Zeit und Sprache → Sprache & Region bei der Sprache „Sprachoptionen“ öffnen und "
-                + "„Optische Zeichenerkennung“ hinzufügen, danach VelluraPDF neu starten.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_OcrUnavailable, Strings.Doc_OcrUnavailableText);
             return;
         }
         await FormKillFocusAsync();
         var pages = Enumerable.Range(0, PageCount).ToList();
-        var which = PageCount == 1 ? "Die Seite wird" : $"Alle {PageCount} Seiten werden";
-        var duration = PageCount >= 20 ? $" Das dauert etwa {Math.Max(1, PageCount / 60)} Minute(n) und lässt sich unten in der Statusleiste abbrechen." : "";
-        if (!await Dialogs.ConfirmAsync("Text erkennen (OCR)",
-                $"{which} gelesen (Sprache: {ocr.LanguageName}). Text, der noch nicht durchsuchbar ist – aus Scans, Bildern oder "
-                + "in Pfade umgewandelter Schrift –, wird unsichtbar über die Seiten gelegt: Danach lassen sie sich durchsuchen, "
-                + "und Text kann markiert und kopiert werden. Vorhandener Text wird nicht verdoppelt, das Aussehen ändert sich nicht."
-                + duration + "\n\nDie Erkennung kann Fehler enthalten; Strg+Z macht sie rückgängig.",
-                "Text erkennen"))
+        var intro = string.Format(PageCount == 1 ? Strings.Doc_OcrConfirmOne : Strings.Doc_OcrConfirmMany, ocr.LanguageName, PageCount);
+        var duration = PageCount >= 20 ? " " + string.Format(Strings.Doc_OcrDuration, Math.Max(1, PageCount / 60)) : "";
+        if (!await Dialogs.ConfirmAsync(Strings.Doc_OcrConfirmTitle,
+                intro + duration + "\n\n" + Strings.Doc_OcrMayContainErrors,
+                Strings.Doc_OcrConfirmButton))
             return;
         await RecognizeTextAsync(pages, ocr);
     }
@@ -433,12 +430,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Texterkennung abgebrochen – nichts geändert";
+            StatusText = Strings.Doc_OcrCanceled;
             return 0;
         }
         catch (Exception e)
         {
-            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Texterkennung fehlgeschlagen", e.Message);
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync(Strings.Doc_OcrFailed, e.Message);
             return 0;
         }
         finally
@@ -448,14 +445,15 @@ public sealed partial class MainViewModel : ObservableObject
         }
         if (result.Words == 0)
         {
-            StatusText = "Texterkennung: kein neuer Text";
+            StatusText = Strings.Doc_OcrNoNewTextStatus;
             if (Dialogs is not null)
-                await Dialogs.ShowErrorAsync("Kein neuer Text erkannt",
-                    "Auf den Seiten wurde kein Text gefunden, der nicht schon durchsuchbar ist.");
+                await Dialogs.ShowErrorAsync(Strings.Doc_OcrNoNewTextTitle, Strings.Doc_OcrNoNewTextText);
             return 0;
         }
-        StatusText = $"Texterkennung: {result.Words:N0} {(result.Words == 1 ? "Wort" : "Wörter")} auf {result.Pages} "
-                     + $"{(result.Pages == 1 ? "Seite" : "Seiten")} ergänzt – Strg+Z macht das rückgängig";
+        var done = result.Words == 1
+            ? result.Pages == 1 ? Strings.Doc_OcrDoneWordPage : Strings.Doc_OcrDoneWordPages
+            : result.Pages == 1 ? Strings.Doc_OcrDoneWordsPage : Strings.Doc_OcrDoneWordsPages;
+        StatusText = string.Format(done, result.Words, result.Pages);
         return result.Words;
     }
 
@@ -469,7 +467,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!HasDocument || Dialogs is null) return;
         if (IsEncrypted)
         {
-            await Dialogs.ShowErrorAsync("Komprimieren nicht möglich", "Verschlüsselte PDFs lassen sich nicht komprimieren.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_CompressNotPossible, Strings.Doc_CompressEncrypted);
             return;
         }
         var preset = await Dialogs.AskCompressionAsync(Session.DisplayName);
@@ -489,7 +487,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            await Dialogs.ShowErrorAsync("Komprimieren fehlgeschlagen", e.Message);
+            await Dialogs.ShowErrorAsync(Strings.Doc_CompressFailed, e.Message);
             return false;
         }
 
@@ -498,30 +496,30 @@ public sealed partial class MainViewModel : ObservableObject
         long after = result.Data.Length;
         if (after >= before * 0.98)
         {
-            await Dialogs.ShowErrorAsync("Keine Verkleinerung möglich",
-                $"„{Session.DisplayName}“ ist bereits gut komprimiert ({FormatSize(before)}). Mit dieser Einstellung wird die Datei nicht kleiner.");
-            StatusText = "Komprimieren: keine Verkleinerung möglich";
+            await Dialogs.ShowErrorAsync(Strings.Doc_NoReductionTitle,
+                string.Format(Strings.Doc_NoReductionText, Session.DisplayName, FormatSize(before)));
+            StatusText = Strings.Doc_NoReductionStatus;
             return false;
         }
         int percent = (int)Math.Round(100.0 * (before - after) / before);
-        var details = result.ImagesReduced switch { 0 => "", 1 => "\n1 Bild wurde verkleinert bzw. neu kodiert.", var n => $"\n{n} Bilder wurden verkleinert bzw. neu kodiert." };
-        if (!await Dialogs.ConfirmAsync("PDF komprimieren",
-                $"{FormatSize(before)} → {FormatSize(after)} (−{percent} %){details}\n\nDie komprimierte Fassung wird als neue Datei gespeichert.",
-                "Speichern unter …"))
+        var details = result.ImagesReduced switch { 0 => "", 1 => "\n" + Strings.Doc_ImagesReducedOne, var n => "\n" + string.Format(Strings.Doc_ImagesReducedMany, n) };
+        if (!await Dialogs.ConfirmAsync(Strings.Doc_CompressTitle,
+                string.Format(Strings.Doc_CompressConfirm, FormatSize(before), FormatSize(after), percent, details),
+                Strings.Doc_SaveAsButton))
             return false;
 
         var baseName = Path.GetFileNameWithoutExtension(Session.DisplayName);
-        var path = await Dialogs.PickSaveFileAsync($"{baseName}-komprimiert.pdf", "Komprimierte Fassung speichern");
+        var path = await Dialogs.PickSaveFileAsync(string.Format(Strings.Doc_CompressedFileName, baseName), Strings.Doc_SaveCompressedTitle);
         if (path is null) return false;
         path = Path.GetFullPath(path);
         if (Session.FilePath is { } open && string.Equals(Path.GetFullPath(open), path, StringComparison.OrdinalIgnoreCase))
         {
-            await Dialogs.ShowErrorAsync("Ziel nicht möglich", "Die geöffnete Datei kann nicht überschrieben werden. Bitte einen anderen Namen wählen.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, Strings.Doc_CantOverwriteOpen);
             return false;
         }
         if (Host?.FindOpen(path) is not null)
         {
-            await Dialogs.ShowErrorAsync("Ziel nicht möglich", $"„{Path.GetFileName(path)}“ ist in einem anderen Tab geöffnet. Bitte einen anderen Namen wählen.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, string.Format(Strings.Doc_OpenInOtherTab, Path.GetFileName(path)));
             return false;
         }
         var temp = Path.Combine(Path.GetDirectoryName(path)!, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
@@ -533,10 +531,10 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception e)
         {
             try { File.Delete(temp); } catch { /* bestmöglich: keine versteckte Temp-Datei zurücklassen */ }
-            await Dialogs.ShowErrorAsync("Speichern fehlgeschlagen", $"„{Path.GetFileName(path)}“ konnte nicht gespeichert werden:\n{e.Message}");
+            await Dialogs.ShowErrorAsync(Strings.Doc_SaveFailed, string.Format(Strings.Doc_SaveFailedFile, Path.GetFileName(path), e.Message));
             return false;
         }
-        StatusText = $"Komprimiert gespeichert: {path} ({FormatSize(before)} → {FormatSize(after)})";
+        StatusText = string.Format(Strings.Doc_CompressedSaved, path, FormatSize(before), FormatSize(after));
         if (Host is { } host) await host.OpenAsync([path]);
         return true;
     }
@@ -544,12 +542,12 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Dateigröße lesbar: „812 KB“, „12,4 MB“.</summary>
     public static string FormatSize(long bytes)
     {
-        var de = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
         return bytes switch
         {
-            < 1024 => $"{bytes} Bytes",
-            < 1024 * 1024 => string.Format(de, "{0:0} KB", Math.Max(1, bytes / 1024.0)),
-            _ => string.Format(de, "{0:0.0} MB", bytes / (1024.0 * 1024)),
+            < 1024 => string.Format(culture, Strings.Doc_SizeBytes, bytes),
+            < 1024 * 1024 => string.Format(culture, "{0:0} KB", Math.Max(1, bytes / 1024.0)),
+            _ => string.Format(culture, "{0:0.0} MB", bytes / (1024.0 * 1024)),
         };
     }
 
@@ -586,14 +584,14 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var outcome = await Printing.PrintAsync(request);
-            StatusText = outcome == Services.Printing.PrintOutcome.Printed ? "Druckauftrag gesendet" : "Drucken abgebrochen";
+            StatusText = outcome == Services.Printing.PrintOutcome.Printed ? Strings.Doc_PrintSent : Strings.Doc_PrintCanceled;
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             // Neben PrintException auch unerwartete Fehler des Druckdialogs oder Treibers
             if (e is not Services.Printing.PrintException) Services.ErrorReporter.Log(e, "Drucken");
-            StatusText = "Drucken fehlgeschlagen";
-            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Drucken fehlgeschlagen", e.Message);
+            StatusText = Strings.Doc_PrintFailed;
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync(Strings.Doc_PrintFailed, e.Message);
         }
         finally
         {
@@ -631,12 +629,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (error is null)
         {
             if (path is not null && Session.FilePath is { } saved) OnFileSavedAs(saved);
-            StatusText = $"Gespeichert: {Session.FilePath}";
+            StatusText = string.Format(Strings.Doc_Saved, Session.FilePath);
             return true;
         }
         if (Dialogs is not null)
-            await Dialogs.ShowErrorAsync("Speichern fehlgeschlagen",
-                error + "\n\nIhre Änderungen sind weiterhin im Programm vorhanden. Versuchen Sie „Speichern unter …“.");
+            await Dialogs.ShowErrorAsync(Strings.Doc_SaveFailed,
+                error + "\n\n" + Strings.Doc_SaveFailedHint);
         return false;
     }
 
@@ -671,11 +669,11 @@ public sealed partial class MainViewModel : ObservableObject
         if (pages.Count == 0) return;
         if (pages.Count >= PageCount)
         {
-            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Löschen nicht möglich", "Ein PDF muss mindestens eine Seite behalten.");
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync(Strings.Doc_DeleteNotPossible, Strings.Doc_KeepOnePage);
             return;
         }
         await Session.Execute(new DeletePagesCommand(pages));
-        StatusText = pages.Count == 1 ? "Seite gelöscht – Strg+Z macht das rückgängig" : $"{pages.Count} Seiten gelöscht – Strg+Z macht das rückgängig";
+        StatusText = pages.Count == 1 ? Strings.Doc_PageDeleted : string.Format(Strings.Doc_PagesDeleted, pages.Count);
     }
 
     private int? _keepPageAfterEdit;
@@ -712,9 +710,9 @@ public sealed partial class MainViewModel : ObservableObject
         Viewport?.SetLayout(value);
         StatusText = value switch
         {
-            PageLayout.TwoPage => "Buchansicht: zwei Seiten nebeneinander",
-            PageLayout.TwoPageCover => "Buchansicht: Titelseite einzeln, danach Doppelseiten",
-            _ => "Einzelseiten",
+            PageLayout.TwoPage => Strings.Doc_LayoutTwoPage,
+            PageLayout.TwoPageCover => Strings.Doc_LayoutTwoPageCover,
+            _ => Strings.Doc_LayoutSingle,
         };
     }
     [RelayCommand] private void FirstPage() => Viewport?.GoToPage(0);
@@ -800,7 +798,7 @@ public sealed partial class MainViewModel : ObservableObject
             _ownHeader = SearchResultItem.Header(TabTitle, null);
             SearchResults.Add(_ownHeader);
             _insertAt = 1;
-            OtherTabsStatus = "Andere Tabs werden durchsucht …";
+            OtherTabsStatus = Strings.Doc_SearchingOtherTabs;
             _ = SearchOtherTabsAsync(query, _searchGen);
         }
         Session.Search.Start(doc, query, Session.Pages.Count);
@@ -846,7 +844,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (_jumpPage is not null && _hitOrder.Count > 0) { _jumpPage = null; _hitPos = 0; ShowCurrentHit(); } // Seite hat keine Treffer mehr
         _jumpPage = null;
-        SearchStatus = total == 0 ? $"Keine Treffer für „{_lastQuery}“" : HitStatus();
+        SearchStatus = total == 0 ? string.Format(Strings.Doc_NoHits, _lastQuery) : HitStatus();
     }
 
     /// <summary>Durchsucht die Dokumente der anderen Tabs nacheinander und hängt ihre Treffer gruppiert an.</summary>
@@ -868,8 +866,8 @@ public sealed partial class MainViewModel : ObservableObject
             foreach (var (page, rects) in found) SearchResults.Add(new SearchResultItem(page, rects.Count, tab, grouped: true));
         }
         if (gen != _searchGen) return;
-        OtherTabsStatus = docs == 0 ? "In den anderen Tabs keine Treffer"
-            : $"Außerdem {hits} Treffer in {docs} {(docs == 1 ? "weiteren Tab" : "weiteren Tabs")}";
+        OtherTabsStatus = docs == 0 ? Strings.Doc_OtherTabsNoHits
+            : string.Format(docs > 1 ? Strings.Doc_OtherTabsHitsTabs : hits == 1 ? Strings.Doc_OtherTabsHitTab : Strings.Doc_OtherTabsHitsTab, hits, docs);
     }
 
     /// <summary>Suche über alle offenen Tabs (Schalter im Suchbereich, gilt für alle Tabs).</summary>
@@ -943,7 +941,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!Session.Search.IsRunning) SearchStatus = HitStatus();
     }
 
-    private string HitStatus() => _hitOrder.Count == 0 ? "" : $"Treffer {Math.Max(_hitPos, 0) + 1} von {_hitOrder.Count}";
+    private string HitStatus() => _hitOrder.Count == 0 ? "" : string.Format(Strings.Doc_HitOf, Math.Max(_hitPos, 0) + 1, _hitOrder.Count);
 
     // ================================================================== Sitzungsereignisse
     private void OnOpened()
@@ -966,7 +964,7 @@ public sealed partial class MainViewModel : ObservableObject
             case OpenZoom.ActualSize: Viewport?.SetZoom(1); break;
             default: Viewport?.SetFit(FitMode.Width); break;
         }
-        StatusText = $"{Session.DisplayName} geöffnet";
+        StatusText = string.Format(Strings.Doc_Opened, Session.DisplayName);
     }
 
     private void OnClosed()
@@ -981,7 +979,7 @@ public sealed partial class MainViewModel : ObservableObject
         HasOutline = false;
         PageCount = 0;
         Viewport?.ResetDocument();
-        StatusText = "Bereit";
+        StatusText = Strings.Doc_Ready;
     }
 
     private void OnPagesChanged()
@@ -1051,8 +1049,8 @@ public sealed partial class MainViewModel : ObservableObject
         CanEdit = s.CanEdit;
         CanUndo = s.CanEdit && s.History.CanUndo;
         CanRedo = s.CanEdit && s.History.CanRedo;
-        UndoTip = CanUndo ? $"Rückgängig: {s.History.UndoLabel} (Strg+Z)" : "Rückgängig (Strg+Z)";
-        RedoTip = CanRedo ? $"Wiederholen: {s.History.RedoLabel} (Strg+Y)" : "Wiederholen (Strg+Y)";
+        UndoTip = CanUndo ? string.Format(Strings.Doc_UndoTipLabel, s.History.UndoLabel) : Strings.Doc_UndoTip;
+        RedoTip = CanRedo ? string.Format(Strings.Doc_RedoTipLabel, s.History.RedoLabel) : Strings.Doc_RedoTip;
         TabTitle = s.HasDocument ? s.DisplayName : NewTabTitle;
         TabTip = s.FilePath ?? TabTitle;
         WindowTitle = s.HasDocument ? $"{s.DisplayName}{(s.IsDirty ? " •" : "")} – {AppName}" : AppName;

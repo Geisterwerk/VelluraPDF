@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Annot_CannotCreateKind" xml:space="preserve">
+    <value>This kind of annotation cannot be created.</value>
+  </data>
+  <data name="Annot_CreateFailed" xml:space="preserve">
+    <value>The annotation could not be created.</value>
+  </data>
+  <data name="Annot_InkSaveFailed" xml:space="preserve">
+    <value>The freehand line could not be saved.</value>
+  </data>
+  <data name="Annot_NotFound" xml:space="preserve">
+    <value>The annotation was not found.</value>
+  </data>
+  <data name="Annot_RemoveFailed" xml:space="preserve">
+    <value>The annotation could not be removed.</value>
+  </data>
+  <data name="Annot_StampDrawFailed" xml:space="preserve">
+    <value>The stamp could not be drawn.</value>
+  </data>
+  <data name="Annot_StampNoText" xml:space="preserve">
+    <value>The stamp has no text.</value>
+  </data>
+  <data name="Annot_StampTextFailed" xml:space="preserve">
+    <value>The stamp text could not be created.</value>
+  </data>
+  <data name="Annot_StampUnsupportedChars" xml:space="preserve">
+    <value>The stamp text contains characters the font cannot display.</value>
+  </data>
+  <data name="Compress_Encrypted" xml:space="preserve">
+    <value>Encrypted PDFs cannot be compressed.</value>
+  </data>
+  <data name="Compress_Failed" xml:space="preserve">
+    <value>The document could not be compressed (unexpected file structure).</value>
+  </data>
+  <data name="Content_ImageCreateFailed" xml:space="preserve">
+    <value>The image could not be created.</value>
+  </data>
+  <data name="Content_ImageEmpty" xml:space="preserve">
+    <value>The image is empty.</value>
+  </data>
+  <data name="Content_ImageImportFailed" xml:space="preserve">
+    <value>The image could not be imported.</value>
+  </data>
+  <data name="Content_ImageOutOfMemory" xml:space="preserve">
+    <value>Not enough memory for the image.</value>
+  </data>
+  <data name="Content_InsertedNotFound" xml:space="preserve">
+    <value>The inserted content could no longer be found.</value>
+  </data>
+  <data name="Content_NoText" xml:space="preserve">
+    <value>No text specified.</value>
+  </data>
+  <data name="Content_PageUpdateFailed" xml:space="preserve">
+    <value>The page content could not be updated.</value>
+  </data>
+  <data name="Content_RemoveFailed" xml:space="preserve">
+    <value>Content could not be removed.</value>
+  </data>
+  <data name="Content_TextCreateFailed" xml:space="preserve">
+    <value>The text could not be created.</value>
+  </data>
+  <data name="Content_TextUnsupportedChars" xml:space="preserve">
+    <value>The text contains characters the font cannot display.</value>
+  </data>
+  <data name="Image_Empty" xml:space="preserve">
+    <value>“{0}” is empty.</value>
+  </data>
+  <data name="Image_ImportFailed" xml:space="preserve">
+    <value>“{0}” could not be imported.</value>
+  </data>
+  <data name="Image_NewDocOutOfMemory" xml:space="preserve">
+    <value>Not enough memory for a new document.</value>
+  </data>
+  <data name="Image_NoImages" xml:space="preserve">
+    <value>No images specified.</value>
+  </data>
+  <data name="Image_PageContentFailed" xml:space="preserve">
+    <value>The page content could not be generated.</value>
+  </data>
+  <data name="Image_PageCreateFailed" xml:space="preserve">
+    <value>The page could not be created.</value>
+  </data>
+  <data name="Outline_Encrypted" xml:space="preserve">
+    <value>Bookmarks cannot be changed in encrypted PDFs.</value>
+  </data>
+  <data name="Outline_TooDeep" xml:space="preserve">
+    <value>The bookmarks are nested too deeply.</value>
+  </data>
+  <data name="Outline_WriteFailed" xml:space="preserve">
+    <value>The bookmarks could not be written to the file. The document was not saved.</value>
+  </data>
+  <data name="Pdf_CopyPagesFailed" xml:space="preserve">
+    <value>Pages could not be copied.</value>
+  </data>
+  <data name="Pdf_ExportCopyFailed" xml:space="preserve">
+    <value>The pages could not be copied.</value>
+  </data>
+  <data name="Pdf_ExportTargetIsSource" xml:space="preserve">
+    <value>The open file cannot be used as the target for extracted pages.</value>
+  </data>
+  <data name="Pdf_FileCannotRead" xml:space="preserve">
+    <value>The file cannot be read:
+{0}</value>
+  </data>
+  <data name="Pdf_FileEmpty" xml:space="preserve">
+    <value>The file is empty (0 bytes).</value>
+  </data>
+  <data name="Pdf_FileNotFound" xml:space="preserve">
+    <value>File not found:
+{0}</value>
+  </data>
+  <data name="Pdf_FileReadFailed" xml:space="preserve">
+    <value>The file could not be read.</value>
+  </data>
+  <data name="Pdf_FileTooLarge" xml:space="preserve">
+    <value>The file is too large ({0:0.#} GB). Files up to {1:0.#} GB are supported.</value>
+  </data>
+  <data name="Pdf_InsertPagesFailed" xml:space="preserve">
+    <value>The pages could not be inserted.</value>
+  </data>
+  <data name="Pdf_InsertSourceDamaged" xml:space="preserve">
+    <value>The pages to be inserted are damaged.</value>
+  </data>
+  <data name="Pdf_InvalidColor" xml:space="preserve">
+    <value>“{0}” is not a color in #RRGGBB format.</value>
+  </data>
+  <data name="Pdf_InvalidExportSelection" xml:space="preserve">
+    <value>Invalid page selection for export.</value>
+  </data>
+  <data name="Pdf_InvalidPagePosition" xml:space="preserve">
+    <value>Invalid page position.</value>
+  </data>
+  <data name="Pdf_InvalidPageSelection" xml:space="preserve">
+    <value>Invalid page selection: {0}</value>
+  </data>
+  <data name="Pdf_InvalidPdf" xml:space="preserve">
+    <value>The file is not a valid PDF or is too badly damaged to be repaired.</value>
+  </data>
+  <data name="Pdf_KeepOnePage" xml:space="preserve">
+    <value>A PDF must keep at least one page.</value>
+  </data>
+  <data name="Pdf_LibraryMissing" xml:space="preserve">
+    <value>The PDF library (pdfium) was not found. Please reinstall the application.</value>
+  </data>
+  <data name="Pdf_MovePageFailed" xml:space="preserve">
+    <value>Page could not be moved.</value>
+  </data>
+  <data name="Pdf_NoPages" xml:space="preserve">
+    <value>The document contains no (readable) pages.</value>
+  </data>
+  <data name="Pdf_PageDamaged" xml:space="preserve">
+    <value>Page {0} is damaged and cannot be loaded.</value>
+  </data>
+  <data name="Pdf_PageTreeDamaged" xml:space="preserve">
+    <value>The page structure of the PDF is damaged.
+
+Details: {0}</value>
+  </data>
+  <data name="Pdf_PasswordRequired" xml:space="preserve">
+    <value>The document is password-protected.</value>
+  </data>
+  <data name="Pdf_RenderOutOfMemory" xml:space="preserve">
+    <value>Not enough memory to display the page.</value>
+  </data>
+  <data name="Pdf_ReopenAfterSaveFailed" xml:space="preserve">
+    <value>The file was saved but could not be reopened afterwards:
+{0}
+
+Please open the file again.</value>
+  </data>
+  <data name="Pdf_ReopenError" xml:space="preserve">
+    <value>The saved file could not be reopened (error {0}).</value>
+  </data>
+  <data name="Pdf_ReplaceFailed" xml:space="preserve">
+    <value>The target file could not be replaced:
+{0}
+
+Is it perhaps open in another program?</value>
+  </data>
+  <data name="Pdf_RestorePageFailed" xml:space="preserve">
+    <value>Page could not be restored.</value>
+  </data>
+  <data name="Pdf_RotateStep" xml:space="preserve">
+    <value>Rotation is only possible in 90° steps.</value>
+  </data>
+  <data name="Pdf_SerializeFailed" xml:space="preserve">
+    <value>PDFium could not serialize the document.</value>
+  </data>
+  <data name="Pdf_SnapshotDamaged" xml:space="preserve">
+    <value>The saved pages are damaged.</value>
+  </data>
+  <data name="Pdf_UnsupportedEncryption" xml:space="preserve">
+    <value>The document uses an unsupported encryption method.</value>
+  </data>
+  <data name="Pdf_WriteFailed" xml:space="preserve">
+    <value>The file could not be written:
+{0}</value>
+  </data>
+  <data name="Pdf_WrongPassword" xml:space="preserve">
+    <value>The password is incorrect.</value>
+  </data>
+  <data name="Pdf_ZoomTooHigh" xml:space="preserve">
+    <value>Zoom level too high.</value>
+  </data>
+  <data name="Print_CopyFailed" xml:space="preserve">
+    <value>The print version could not be created.</value>
+  </data>
+  <data name="Print_PageFailed" xml:space="preserve">
+    <value>Page {0} cannot be printed.</value>
+  </data>
+  <data name="Print_PagesCopyFailed" xml:space="preserve">
+    <value>The pages of the print version could not be transferred.</value>
+  </data>
+  <data name="Print_PreviewOutOfMemory" xml:space="preserve">
+    <value>Not enough memory for the print preview.</value>
+  </data>
+  <data name="Redact_AnnotRemoveFailed" xml:space="preserve">
+    <value>An annotation could not be removed.</value>
+  </data>
+  <data name="Redact_CleanupFailed" xml:space="preserve">
+    <value>The redacted document could not be cleaned up safely. It was not saved.</value>
+  </data>
+  <data name="Redact_ContentRemoveFailed" xml:space="preserve">
+    <value>The page content could not be removed.</value>
+  </data>
+</root>

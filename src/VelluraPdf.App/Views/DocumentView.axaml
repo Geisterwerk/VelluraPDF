@@ -3,6 +3,7 @@
              xmlns:vm="using:VelluraPdf.App.ViewModels"
              xmlns:c="using:VelluraPdf.App.Controls"
              xmlns:app="using:VelluraPdf.App"
+             xmlns:l="using:VelluraPdf.App"
              xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="VelluraPdf.App.Views.DocumentView"
              x:DataType="vm:MainViewModel">
@@ -12,14 +13,14 @@
       <c:PageCanvas x:Name="Canvas" HorizontalAlignment="Left" VerticalAlignment="Top">
         <c:PageCanvas.ContextMenu>
           <ContextMenu x:Name="CanvasMenu" IsVisible="{Binding HasDocument}">
-            <MenuItem Header="Kopieren" Command="{Binding CopyTextCommand}" InputGesture="Ctrl+C">
+            <MenuItem Header="{x:Static l:Strings.DocView_Copy}" Command="{Binding CopyTextCommand}" InputGesture="Ctrl+C">
               <MenuItem.Icon><mi:MaterialIcon Kind="ContentCopy" /></MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Text der Seite auswählen" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
+            <MenuItem Header="{x:Static l:Strings.DocView_SelectPageText}" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
               <MenuItem.Icon><mi:MaterialIcon Kind="SelectAll" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Zum Schwärzen vormerken" Command="{Binding MarkSelectionForRedactionCommand}">
+            <MenuItem Header="{x:Static l:Strings.DocView_MarkForRedaction}" Command="{Binding MarkSelectionForRedactionCommand}">
               <MenuItem.Icon><mi:MaterialIcon Kind="CheckboxBlank" /></MenuItem.Icon>
             </MenuItem>
           </ContextMenu>
@@ -31,74 +32,74 @@
     <Border Classes="floating" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Padding="5"
             IsVisible="{Binding HasDocument}">
       <StackPanel Spacing="2">
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="Auswählen (V) – Text markieren und kopieren, Anmerkungen verschieben"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="{x:Static l:Strings.DocView_SelectTip}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Select}}">
           <mi:MaterialIcon Kind="CursorDefaultOutline" />
         </Button>
         <Separator Classes="horizontal" />
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Highlight}" ToolTip.Tip="Text markieren (H)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Highlight}" ToolTip.Tip="{x:Static l:Strings.DocView_HighlightTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Highlight}}">
           <mi:MaterialIcon Kind="Marker" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Underline}" ToolTip.Tip="Unterstreichen (U)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Underline}" ToolTip.Tip="{x:Static l:Strings.DocView_UnderlineTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Underline}}">
           <mi:MaterialIcon Kind="FormatUnderline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.StrikeOut}" ToolTip.Tip="Durchstreichen (S)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.StrikeOut}" ToolTip.Tip="{x:Static l:Strings.DocView_StrikeOutTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.StrikeOut}}">
           <mi:MaterialIcon Kind="FormatStrikethrough" />
         </Button>
         <Separator Classes="horizontal" />
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Rectangle}" ToolTip.Tip="Rechteck (R)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Rectangle}" ToolTip.Tip="{x:Static l:Strings.DocView_RectangleTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Rectangle}}">
           <mi:MaterialIcon Kind="RectangleOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" ToolTip.Tip="Ellipse (E)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" ToolTip.Tip="{x:Static l:Strings.DocView_EllipseTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ellipse}}">
           <mi:MaterialIcon Kind="EllipseOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" ToolTip.Tip="Freihand zeichnen (P)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" ToolTip.Tip="{x:Static l:Strings.DocView_InkTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ink}}">
           <mi:MaterialIcon Kind="Draw" />
         </Button>
         <Separator Classes="horizontal" />
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Note}" ToolTip.Tip="Notiz / Kommentar (N)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Note}" ToolTip.Tip="{x:Static l:Strings.DocView_NoteTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Note}}">
           <mi:MaterialIcon Kind="CommentTextOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FreeText}" ToolTip.Tip="Freitext (T)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FreeText}" ToolTip.Tip="{x:Static l:Strings.DocView_FreeTextTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.FreeText}}">
           <mi:MaterialIcon Kind="FormatText" />
         </Button>
         <Separator Classes="horizontal" />
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Image}" ToolTip.Tip="Bild einfügen – fester Seiteninhalt (B)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Image}" ToolTip.Tip="{x:Static l:Strings.DocView_ImageTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Image}}">
           <mi:MaterialIcon Kind="ImagePlusOutline" />
         </Button>
-        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Text}" ToolTip.Tip="Text einfügen – fester Seiteninhalt (F)" IsEnabled="{Binding CanEdit}"
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Text}" ToolTip.Tip="{x:Static l:Strings.DocView_TextTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Text}}">
           <mi:MaterialIcon Kind="TextBoxPlusOutline" />
         </Button>
-        <Button x:Name="SignatureButton" Classes="icon" ToolTip.Tip="Unterschreiben" IsEnabled="{Binding CanEdit}"
+        <Button x:Name="SignatureButton" Classes="icon" ToolTip.Tip="{x:Static l:Strings.DocView_Sign}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Signature}}">
           <mi:MaterialIcon Kind="SignatureFreehand" />
           <Button.Flyout>
             <Flyout Placement="RightEdgeAlignedTop">
               <StackPanel x:Name="SignaturePanel" Spacing="8" Width="236" Margin="2">
-                <TextBlock Text="Unterschreiben" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static l:Strings.DocView_Sign}" FontSize="12" FontWeight="SemiBold" />
                 <TextBlock Classes="subtle" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasSavedSignatures}"
-                           Text="Noch keine Unterschrift gespeichert." />
+                           Text="{x:Static l:Strings.DocView_NoSignatures}" />
                 <ItemsControl x:Name="SignatureList" ItemsSource="{Binding SavedSignatures}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SignatureChoice">
                       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                        <Button Classes="signature" HorizontalAlignment="Stretch" ToolTip.Tip="Diese Unterschrift setzen"
+                        <Button Classes="signature" HorizontalAlignment="Stretch" ToolTip.Tip="{x:Static l:Strings.DocView_UseSignatureTip}"
                                 Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).UseSignatureCommand}"
                                 CommandParameter="{Binding}">
                           <Path Data="{Binding Preview}" Stroke="{Binding Brush}" StrokeThickness="1.6" Stretch="Uniform"
                                 StrokeLineCap="Round" StrokeJoin="Round" Height="40" Margin="6,2" />
                         </Button>
-                        <Button Grid.Column="1" Classes="icon delete" VerticalAlignment="Center" Margin="2,0,0,0" ToolTip.Tip="Unterschrift löschen"
+                        <Button Grid.Column="1" Classes="icon delete" VerticalAlignment="Center" Margin="2,0,0,0" ToolTip.Tip="{x:Static l:Strings.DocView_DeleteSignatureTip}"
                                 Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteSignatureCommand}"
                                 CommandParameter="{Binding}">
                           <mi:MaterialIcon Kind="TrashCanOutline" Width="16" Height="16" />
@@ -110,29 +111,29 @@
                 <Button x:Name="NewSignatureButton" Command="{Binding NewSignatureCommand}" HorizontalAlignment="Stretch">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
-                    <TextBlock Text="Neue Unterschrift …" />
+                    <TextBlock Text="{x:Static l:Strings.DocView_NewSignature}" />
                   </StackPanel>
                 </Button>
                 <TextBlock Classes="subtle" FontSize="11" TextWrapping="Wrap"
-                           Text="Sichtbare Unterschrift als Freihand-Anmerkung – keine digitale (zertifikatsbasierte) Signatur." />
+                           Text="{x:Static l:Strings.DocView_SignatureHint}" />
               </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
-        <Button x:Name="StampButton" Classes="icon" ToolTip.Tip="Stempel" IsEnabled="{Binding CanEdit}"
+        <Button x:Name="StampButton" Classes="icon" ToolTip.Tip="{x:Static l:Strings.DocView_Stamp}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Stamp}}">
           <mi:MaterialIcon Kind="Stamper" />
           <Button.Flyout>
             <Flyout Placement="RightEdgeAlignedTop">
               <StackPanel x:Name="StampPanel" Spacing="8" Width="252" Margin="2">
-                <TextBlock Text="Stempel" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static l:Strings.DocView_Stamp}" FontSize="12" FontWeight="SemiBold" />
                 <ItemsControl x:Name="StampList" ItemsSource="{x:Static vm:MainViewModel.StampPresets}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:StampPreset">
-                      <Button Classes="stamp" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" ToolTip.Tip="Diesen Stempel setzen"
+                      <Button Classes="stamp" HorizontalAlignment="Stretch" Margin="0,0,4,4" Padding="4" ToolTip.Tip="{x:Static l:Strings.DocView_UseStampTip}"
                               Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).UseStampCommand}" CommandParameter="{Binding}">
                         <Border BorderBrush="{Binding Brush}" BorderThickness="1.5" CornerRadius="4" Padding="4,2" HorizontalAlignment="Center">
                           <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="Bold" FontSize="11" />
@@ -141,41 +142,41 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <CheckBox x:Name="StampDateBox" Classes="keep" Content="Mit heutigem Datum" FontSize="12" IsChecked="{Binding StampWithDate}" />
+                <CheckBox x:Name="StampDateBox" Classes="keep" Content="{x:Static l:Strings.DocView_StampWithDate}" FontSize="12" IsChecked="{Binding StampWithDate}" />
                 <Button x:Name="CustomStampButton" Command="{Binding CustomStampCommand}" HorizontalAlignment="Stretch">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="Pencil" Width="14" Height="14" />
-                    <TextBlock Text="Eigener Stempel …" />
+                    <TextBlock Text="{x:Static l:Strings.DocView_CustomStamp}" />
                   </StackPanel>
                 </Button>
                 <TextBlock Classes="subtle" FontSize="11" TextWrapping="Wrap"
-                           Text="Klicken setzt den Stempel, ein aufgezogener Rahmen bestimmt die Größe. Doppelklick ändert den Text." />
+                           Text="{x:Static l:Strings.DocView_StampHint}" />
               </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
         <Button x:Name="RedactButton" Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Redact}"
-                ToolTip.Tip="Schwärzen (X) – Bereiche vormerken und dauerhaft entfernen" IsEnabled="{Binding CanEdit}"
+                ToolTip.Tip="{x:Static l:Strings.DocView_RedactTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Redact}}">
           <mi:MaterialIcon Kind="CheckboxBlank" />
         </Button>
         <Separator Classes="horizontal" />
-        <Button Classes="icon" ToolTip.Tip="Farbe und Strichstärke" IsEnabled="{Binding CanEdit}">
+        <Button Classes="icon" ToolTip.Tip="{x:Static l:Strings.DocView_ColorTip}" IsEnabled="{Binding CanEdit}">
           <Ellipse Width="18" Height="18" Fill="{Binding CurrentColor, Converter={x:Static app:Converters.HexToBrush}}"
                    Stroke="{DynamicResource DividerBrush}" StrokeThickness="1" />
           <Button.Flyout>
             <Flyout Placement="RightEdgeAlignedTop">
               <StackPanel Spacing="10" Margin="2">
                 <DockPanel>
-                  <TextBlock Text="Farbe" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock Text="{x:Static l:Strings.DocView_Color}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                   <!-- Umschalter: Palette wählt Rand-/Linienfarbe oder Füllfarbe (Rechteck, Ellipse) -->
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
-                    <Button x:Name="StrokeTargetButton" Classes="seg" Content="Rand" Command="{Binding SetEditFillCommand}"
-                            Classes.active="{Binding !EditFill}" ToolTip.Tip="Farbe für Rand, Linie, Markierung und Text">
+                    <Button x:Name="StrokeTargetButton" Classes="seg" Content="{x:Static l:Strings.DocView_Stroke}" Command="{Binding SetEditFillCommand}"
+                            Classes.active="{Binding !EditFill}" ToolTip.Tip="{x:Static l:Strings.DocView_StrokeTip}">
                       <Button.CommandParameter><x:Boolean>False</x:Boolean></Button.CommandParameter>
                     </Button>
-                    <Button x:Name="FillTargetButton" Classes="seg" Content="Füllung" Command="{Binding SetEditFillCommand}"
-                            Classes.active="{Binding EditFill}" ToolTip.Tip="Füllfarbe für Rechtecke und Ellipsen">
+                    <Button x:Name="FillTargetButton" Classes="seg" Content="{x:Static l:Strings.DocView_Fill}" Command="{Binding SetEditFillCommand}"
+                            Classes.active="{Binding EditFill}" ToolTip.Tip="{x:Static l:Strings.DocView_FillTip}">
                       <Button.CommandParameter><x:Boolean>True</x:Boolean></Button.CommandParameter>
                     </Button>
                   </StackPanel>
@@ -184,7 +185,7 @@
                         IsVisible="{Binding EditFill}" Classes.active="{Binding HasNoFill}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="InvertColorsOff" Width="14" Height="14" />
-                    <TextBlock Text="Ohne Füllung" />
+                    <TextBlock Text="{x:Static l:Strings.DocView_NoFill}" />
                   </StackPanel>
                 </Button>
                 <ItemsControl x:Name="PaletteList" ItemsSource="{x:Static vm:MainViewModel.Palette}" HorizontalAlignment="Left">
@@ -206,7 +207,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="Eigene Farben" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static l:Strings.DocView_CustomColors}" FontSize="12" FontWeight="SemiBold" />
                 <WrapPanel Width="192" HorizontalAlignment="Left">
                   <ItemsControl x:Name="CustomColorList" ItemsSource="{Binding CustomColors}">
                     <ItemsControl.ItemsPanel>
@@ -228,31 +229,31 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <Button x:Name="MoreColorsButton" Classes="swatch more" Margin="2" Command="{Binding PickCustomColorCommand}"
-                          ToolTip.Tip="Weitere Farben …">
+                          ToolTip.Tip="{x:Static l:Strings.DocView_MoreColorsTip}">
                     <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
                   </Button>
                 </WrapPanel>
                 <DockPanel>
-                  <TextBlock Text="Deckkraft" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Text="{x:Static l:Strings.DocView_Opacity}" FontSize="12" FontWeight="SemiBold" />
                   <TextBlock Text="{Binding OpacityText}" FontSize="12" Classes="subtle" HorizontalAlignment="Right" />
                 </DockPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Classes="seg" Content="100 %" Command="{Binding SetOpacityCommand}" CommandParameter="100"
-                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='100 %'}" />
+                          Classes.active="{Binding OpacityPercent, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='100'}" />
                   <Button Classes="seg" Content="75 %" Command="{Binding SetOpacityCommand}" CommandParameter="75"
-                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='75 %'}" />
+                          Classes.active="{Binding OpacityPercent, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='75'}" />
                   <Button Classes="seg" Content="50 %" Command="{Binding SetOpacityCommand}" CommandParameter="50"
-                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='50 %'}" />
+                          Classes.active="{Binding OpacityPercent, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='50'}" />
                   <Button Classes="seg" Content="25 %" Command="{Binding SetOpacityCommand}" CommandParameter="25"
-                          Classes.active="{Binding OpacityText, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='25 %'}" />
+                          Classes.active="{Binding OpacityPercent, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter='25'}" />
                 </StackPanel>
-                <TextBlock Text="Strichstärke" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static l:Strings.DocView_LineWidth}" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="Fein" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />
-                  <Button Content="Mittel" Command="{Binding SetLineWidthCommand}" CommandParameter="2" />
-                  <Button Content="Kräftig" Command="{Binding SetLineWidthCommand}" CommandParameter="4" />
+                  <Button Content="{x:Static l:Strings.DocView_Thin}" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />
+                  <Button Content="{x:Static l:Strings.DocView_Medium}" Command="{Binding SetLineWidthCommand}" CommandParameter="2" />
+                  <Button Content="{x:Static l:Strings.DocView_Thick}" Command="{Binding SetLineWidthCommand}" CommandParameter="4" />
                 </StackPanel>
-                <TextBlock Text="Schriftgröße (Text)" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static l:Strings.DocView_FontSize}" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Content="10" Command="{Binding SetFontSizeCommand}" CommandParameter="10" />
                   <Button Content="14" Command="{Binding SetFontSizeCommand}" CommandParameter="14" />
@@ -271,18 +272,18 @@
             IsVisible="{Binding ShowRedactionBar}">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <mi:MaterialIcon Kind="CheckboxBlank" VerticalAlignment="Center" />
-        <TextBlock Text="Schwärzen" FontWeight="SemiBold" VerticalAlignment="Center" />
-        <TextBox x:Name="RedactionTermBox" Text="{Binding RedactionTerm}" Width="180" PlaceholderText="Begriff im ganzen Dokument …"
-                 ToolTip.Tip="Alle Fundstellen dieses Begriffs vormerken (z. B. ein Name)">
+        <TextBlock Text="{x:Static l:Strings.DocView_Redact}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBox x:Name="RedactionTermBox" Text="{Binding RedactionTerm}" Width="180" PlaceholderText="{x:Static l:Strings.DocView_RedactionTermPlaceholder}"
+                 ToolTip.Tip="{x:Static l:Strings.DocView_RedactionTermTip}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding MarkRedactionTermCommand}" />
           </TextBox.KeyBindings>
         </TextBox>
-        <Button Content="Vormerken" Command="{Binding MarkRedactionTermCommand}" />
+        <Button Content="{x:Static l:Strings.DocView_MarkTerm}" Command="{Binding MarkRedactionTermCommand}" />
         <Separator Classes="vertical" />
         <TextBlock Classes="subtle" Text="{Binding RedactionSummary}" VerticalAlignment="Center" MinWidth="130" />
-        <Button x:Name="ApplyRedactionsButton" Classes="accent" Content="Schwärzen anwenden" Command="{Binding ApplyRedactionsCommand}" />
-        <Button Content="Verwerfen" Command="{Binding DiscardRedactionsCommand}" />
+        <Button x:Name="ApplyRedactionsButton" Classes="accent" Content="{x:Static l:Strings.DocView_ApplyRedactions}" Command="{Binding ApplyRedactionsCommand}" />
+        <Button Content="{x:Static l:Strings.DocView_Discard}" Command="{Binding DiscardRedactionsCommand}" />
       </StackPanel>
     </Border>
 
@@ -296,27 +297,27 @@
         </Transitions>
       </Border.Transitions>
       <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-        <Button Classes="icon" Command="{Binding PreviousPageCommand}" ToolTip.Tip="Vorherige Seite (Strg+Bild↑)">
+        <Button Classes="icon" Command="{Binding PreviousPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_PrevPageTip}">
           <mi:MaterialIcon Kind="ChevronUp" />
         </Button>
         <TextBox x:Name="PageBox" Text="{Binding PageInput}" Width="52" MinHeight="30" Padding="6,4"
                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="13"
-                 ToolTip.Tip="Gehe zu Seite (Strg+G)" />
+                 ToolTip.Tip="{x:Static l:Strings.DocView_GoToPageTip}" />
         <TextBlock Classes="subtle" VerticalAlignment="Center" Margin="6,0,4,0" FontSize="13"
                    Text="{Binding PageCount, StringFormat='/ {0}'}" />
-        <Button Classes="icon" Command="{Binding NextPageCommand}" ToolTip.Tip="Nächste Seite (Strg+Bild↓)">
+        <Button Classes="icon" Command="{Binding NextPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_NextPageTip}">
           <mi:MaterialIcon Kind="ChevronDown" />
         </Button>
         <Separator Classes="vertical" />
-        <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Verkleinern (Strg+−)">
+        <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_ZoomOutTip}">
           <mi:MaterialIcon Kind="Minus" />
         </Button>
-        <Button x:Name="ZoomButton" Classes="icon" Width="68" ToolTip.Tip="Zoomstufe wählen">
+        <Button x:Name="ZoomButton" Classes="icon" Width="68" ToolTip.Tip="{x:Static l:Strings.DocView_ZoomLevelTip}">
           <TextBlock Text="{Binding ZoomText}" FontSize="13" FontWeight="Medium" />
           <Button.Flyout>
             <MenuFlyout Placement="Top">
-              <MenuItem Header="Seitenbreite" Command="{Binding FitWidthCommand}" InputGesture="Ctrl+1" />
-              <MenuItem Header="Ganze Seite" Command="{Binding FitPageCommand}" InputGesture="Ctrl+2" />
+              <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="Ctrl+1" />
+              <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="Ctrl+2" />
               <Separator />
               <MenuItem Header="50 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="50" />
               <MenuItem Header="75 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="75" />
@@ -329,26 +330,26 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="Vergrößern (Strg++)">
+        <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_ZoomInTip}">
           <mi:MaterialIcon Kind="Plus" />
         </Button>
         <Separator Classes="vertical" />
-        <Button Classes="icon" Command="{Binding FitWidthCommand}" ToolTip.Tip="Seitenbreite (Strg+1)">
+        <Button Classes="icon" Command="{Binding FitWidthCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_FitWidthTip}">
           <mi:MaterialIcon Kind="ArrowExpandHorizontal" />
         </Button>
-        <Button Classes="icon" Command="{Binding FitPageCommand}" ToolTip.Tip="Ganze Seite (Strg+2)">
+        <Button Classes="icon" Command="{Binding FitPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_FitPageTip}">
           <mi:MaterialIcon Kind="FitToPageOutline" />
         </Button>
-        <Button x:Name="LayoutButton" Classes="icon" ToolTip.Tip="Seitenanordnung: Einzelseiten oder Buchansicht"
+        <Button x:Name="LayoutButton" Classes="icon" ToolTip.Tip="{x:Static l:Strings.DocView_LayoutTip}"
                 Classes.active="{Binding PageLayout, Converter={x:Static app:Converters.NotEqualsParameter}, ConverterParameter={x:Static vm:PageLayout.Single}}">
           <mi:MaterialIcon Kind="BookOpenPageVariantOutline" />
           <Button.Flyout>
             <MenuFlyout Placement="Top">
-              <MenuItem Header="Einzelseiten" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.Single}"
+              <MenuItem Header="{x:Static l:Strings.DocView_SinglePages}" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.Single}"
                         IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.Single}}" />
-              <MenuItem Header="Zwei Seiten nebeneinander" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPage}"
+              <MenuItem Header="{x:Static l:Strings.DocView_TwoPages}" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPage}"
                         IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPage}}" />
-              <MenuItem Header="Zwei Seiten, Titelseite einzeln" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPageCover}"
+              <MenuItem Header="{x:Static l:Strings.DocView_TwoPagesCover}" ToggleType="Radio" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPageCover}"
                         IsChecked="{Binding PageLayout, Mode=OneWay, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPageCover}}" />
             </MenuFlyout>
           </Button.Flyout>

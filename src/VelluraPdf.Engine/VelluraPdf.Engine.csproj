@@ -11,4 +11,16 @@
   <ItemGroup>
     <InternalsVisibleTo Include="VelluraPdf.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Oberflächentexte: Localization/Strings.resx (Deutsch) und Strings.en.resx; Klasse Strings wird beim Bauen erzeugt -->
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>VelluraPdf.Engine</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <LogicalName>VelluraPdf.Engine.Strings.resources</LogicalName>
+      <PublicClass>false</PublicClass>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Localization\Strings.en.resx" LogicalName="VelluraPdf.Engine.Strings.en.resources" />
+  </ItemGroup>
 </Project>

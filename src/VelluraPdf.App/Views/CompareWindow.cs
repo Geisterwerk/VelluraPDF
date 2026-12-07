@@ -28,7 +28,7 @@ public sealed class CompareWindow : Window
     public CompareWindow(ComparisonSession comparison)
     {
         _cmp = comparison;
-        Title = $"Vergleich: {comparison.LeftName} ↔ {comparison.RightName}";
+        Title = string.Format(Strings.Compare_WindowTitle, comparison.LeftName, comparison.RightName);
         Width = 1280;
         Height = 860;
         MinWidth = 760;
@@ -42,20 +42,20 @@ public sealed class CompareWindow : Window
         var summary = new TextBlock { Text = comparison.Result.Summary, FontSize = 13 };
         summary.Bind(TextBlock.ForegroundProperty, summary.GetResourceObservable("SubtleTextBrush"));
         var legend = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(0, 4, 0, 0) };
-        legend.Children.Add(Legend(RemovedColor, $"entfernt / geändert in {comparison.LeftName} (links)"));
-        legend.Children.Add(Legend(AddedColor, $"neu / geändert in {comparison.RightName} (rechts)"));
+        legend.Children.Add(Legend(RemovedColor, string.Format(Strings.Compare_LegendLeft, comparison.LeftName)));
+        legend.Children.Add(Legend(AddedColor, string.Format(Strings.Compare_LegendRight, comparison.RightName)));
         var info = new StackPanel { Spacing = 2 };
         info.Children.Add(title);
         info.Children.Add(summary);
         info.Children.Add(legend);
 
-        _prev = new Button { Content = "◀  Vorherige Änderung", Name = "PrevChange" };
-        _next = new Button { Content = "Nächste Änderung  ▶", Name = "NextChange" };
+        _prev = new Button { Content = Strings.Compare_PrevChange, Name = "PrevChange" };
+        _next = new Button { Content = Strings.Compare_NextChange, Name = "NextChange" };
         _prev.Click += (_, _) => Previous();
         _next.Click += (_, _) => Next();
-        ToolTip.SetTip(_prev, "Umschalt+F3");
+        ToolTip.SetTip(_prev, Strings.Compare_PrevChangeTip);
         ToolTip.SetTip(_next, "F3");
-        var close = new Button { Content = "Schließen", IsCancel = true };
+        var close = new Button { Content = Strings.Common_Close, IsCancel = true };
         close.Click += (_, _) => Close();
         _position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontSize = 13, Margin = new Thickness(0, 0, 6, 0) };
         _position.Bind(TextBlock.ForegroundProperty, _position.GetResourceObservable("SubtleTextBrush"));
@@ -149,7 +149,7 @@ public sealed class CompareWindow : Window
         _prev.IsEnabled = pages.Take(Math.Max(idx, 0)).Any(x => x.IsDifferent);
         _next.IsEnabled = pages.Skip(idx + 1).Any(x => x.IsDifferent);
         int diffNo = pages.Take(idx + 1).Count(x => x.IsDifferent);
-        _position.Text = p is { IsDifferent: true } ? $"Änderung {diffNo} von {_cmp.Result.DifferentCount}" : "";
+        _position.Text = p is { IsDifferent: true } ? string.Format(Strings.Compare_Position, diffNo, _cmp.Result.DifferentCount) : "";
     }
 
     private static Control Legend(Color color, string text)
@@ -165,15 +165,15 @@ public sealed class CompareWindow : Window
         static string N(int? page) => page is { } x ? (x + 1).ToString() : "–";
         var (text, color) = p.Change switch
         {
-            PageChange.Same => ("gleich", (Color?)null),
-            PageChange.Removed => ("nur links (fehlt rechts)", RemovedColor),
-            PageChange.Added => ("nur rechts (neu)", AddedColor),
-            _ when p.Visual => ("Bild unterschiedlich", Color.FromRgb(251, 140, 0)),
-            _ => ($"geändert  −{p.RemovedWords} / +{p.AddedWords}", Color.FromRgb(251, 140, 0)),
+            PageChange.Same => (Strings.Compare_Same, (Color?)null),
+            PageChange.Removed => (Strings.Compare_OnlyLeft, RemovedColor),
+            PageChange.Added => (Strings.Compare_OnlyRight, AddedColor),
+            _ when p.Visual => (Strings.Compare_ImageDiffers, Color.FromRgb(251, 140, 0)),
+            _ => (string.Format(Strings.Compare_Changed, p.RemovedWords, p.AddedWords), Color.FromRgb(251, 140, 0)),
         };
         var dot = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         if (color is { } c) dot.Background = new SolidColorBrush(c);
-        var label = new TextBlock { Text = $"Seite {N(p.PageA)} ↔ {N(p.PageB)}", FontWeight = p.IsDifferent ? FontWeight.SemiBold : FontWeight.Normal };
+        var label = new TextBlock { Text = string.Format(Strings.Compare_PagePair, N(p.PageA), N(p.PageB)), FontWeight = p.IsDifferent ? FontWeight.SemiBold : FontWeight.Normal };
         var detail = new TextBlock { Text = text, FontSize = 11.5 };
         detail.Bind(TextBlock.ForegroundProperty, detail.GetResourceObservable("SubtleTextBrush"));
         var texts = new StackPanel();
@@ -248,7 +248,7 @@ public sealed class CompareWindow : Window
         {
             var text = (TopLevel.GetTopLevel(this) as Window)?.Foreground ?? Brushes.Gray;
             var subtle = this.FindResource(ActualThemeVariant, "SubtleTextBrush") as IBrush ?? Brushes.Gray;
-            var caption = _page is { } pg ? $"{_name}  ·  Seite {pg + 1} von {_infos.Count}" : $"{_name}  ·  keine entsprechende Seite";
+            var caption = _page is { } pg ? string.Format(Strings.Compare_PaneCaption, _name, pg + 1, _infos.Count) : string.Format(Strings.Compare_PaneNoPage, _name);
             var ft = new FormattedText(caption, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold), 13, text)
             { MaxTextWidth = Math.Max(10, Bounds.Width - 12), Trimming = TextTrimming.CharacterEllipsis, MaxLineCount = 1 };
             ctx.DrawText(ft, new Point(6, 5));
@@ -258,7 +258,7 @@ public sealed class CompareWindow : Window
             if (_page is not { } page || page >= _infos.Count)
             {
                 ctx.DrawRectangle(null, new Pen(subtle, 1, new DashStyle([5, 4], 0)), new RoundedRect(area.Deflate(20), 10));
-                var none = new FormattedText("Diese Seite gibt es hier nicht", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 13, subtle);
+                var none = new FormattedText(Strings.Compare_PageMissing, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 13, subtle);
                 ctx.DrawText(none, area.Center - new Point(none.Width / 2, none.Height / 2));
                 return;
             }

@@ -38,4 +38,16 @@
       <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(Filename)' == 'Avalonia.DesignerSupport'" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <!-- Oberflächentexte: Localization/Strings.resx (Deutsch) und Strings.en.resx; Klasse Strings wird beim Bauen erzeugt -->
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>VelluraPdf.App</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <LogicalName>VelluraPdf.App.Strings.resources</LogicalName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Localization\Strings.en.resx" LogicalName="VelluraPdf.App.Strings.en.resources" />
+  </ItemGroup>
 </Project>

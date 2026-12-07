@@ -9,11 +9,15 @@ public enum ThemeChoice { System, Light, Dark }
 /// <summary>Zoom, mit dem ein frisch geöffnetes Dokument angezeigt wird.</summary>
 public enum OpenZoom { PageWidth, WholePage, ActualSize }
 
+/// <summary>Sprache der Oberfläche: wie das Betriebssystem (Deutsch, sonst Englisch), Deutsch oder Englisch.</summary>
+public enum UiLanguage { System, German, English }
+
 /// <summary>Einstellungen der App (Dialog „Einstellungen“).</summary>
 /// <param name="CheckForUpdates">Beim Start bei GitHub nach einer neueren Version fragen.</param>
 /// <param name="SkippedUpdate">Version, deren Hinweis weggeklickt wurde (erst eine noch neuere wird wieder gemeldet).</param>
+/// <param name="Language">Sprache der Oberfläche; gilt ab dem nächsten Start.</param>
 public sealed record AppSettings(ThemeChoice Theme = ThemeChoice.System, OpenZoom OpenZoom = OpenZoom.PageWidth, bool StampWithDate = true,
-    bool CheckForUpdates = true, string? SkippedUpdate = null);
+    bool CheckForUpdates = true, string? SkippedUpdate = null, UiLanguage Language = UiLanguage.System);
 
 /// <summary>
 /// Ablage der Einstellungen als settings.json neben recent.json (nur lokal). Ohne Pfad (Tests) nur im Speicher.
@@ -56,6 +60,7 @@ public sealed class SettingsStore
             {
                 Theme = Enum.IsDefined(s.Theme) ? s.Theme : ThemeChoice.System,
                 OpenZoom = Enum.IsDefined(s.OpenZoom) ? s.OpenZoom : OpenZoom.PageWidth,
+                Language = Enum.IsDefined(s.Language) ? s.Language : UiLanguage.System,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)

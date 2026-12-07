@@ -262,7 +262,7 @@ internal static class Pdfium
             }
             catch (DllNotFoundException e)
             {
-                throw new PdfException("Die PDF-Bibliothek (pdfium) wurde nicht gefunden. Bitte die Anwendung neu installieren.", e);
+                throw new PdfException(Strings.Pdf_LibraryMissing, e);
             }
             _initialized = true;
         }
@@ -285,7 +285,7 @@ internal sealed unsafe class StreamSource : IDisposable
     internal static readonly long MaxLength = sizeof(CULong) == 4 ? uint.MaxValue : long.MaxValue;
 
     internal static string TooLarge(long length) =>
-        $"Die Datei ist mit {length / (1024.0 * 1024 * 1024):0.#} GB zu groß. Unterstützt werden Dateien bis {MaxLength / (1024.0 * 1024 * 1024):0.#} GB.";
+        string.Format(Strings.Pdf_FileTooLarge, length / (1024.0 * 1024 * 1024), MaxLength / (1024.0 * 1024 * 1024));
 
     public StreamSource(FileStream stream)
     {
@@ -341,7 +341,7 @@ internal static unsafe class PdfStreamWriter
             fw->Base.WriteBlock = &WriteBlock;
             fw->Handle = GCHandle.ToIntPtr(handle);
             if (Native.FPDF_SaveAsCopy(doc, &fw->Base, flags) == 0)
-                throw new PdfSaveException("PDFium konnte das Dokument nicht serialisieren.");
+                throw new PdfSaveException(Strings.Pdf_SerializeFailed);
         }
         finally
         {

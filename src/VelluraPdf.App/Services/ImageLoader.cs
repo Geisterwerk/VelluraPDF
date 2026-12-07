@@ -47,14 +47,14 @@ public static class ImageLoader
             }
             if ((long)w * h > MaxFullDecodePixels)
                 throw new InvalidDataException(
-                    $"„{Path.GetFileName(path)}“ ist mit {codec.Info.Width} × {codec.Info.Height} Pixeln zu groß für dieses Bildformat. Bitte vorher verkleinern oder als PNG/JPEG speichern.");
+                    string.Format(Strings.Image_TooLarge, Path.GetFileName(path), codec.Info.Width, codec.Info.Height));
             var full = Decode(codec, w, h) ?? throw Unsupported(path);
             return (w, h) == (tw, th) ? full : SkiaImageCodec.Instance.Resize(full, tw, th);
         }
     }
 
     private static InvalidDataException Unsupported(string path, Exception? inner = null) =>
-        new($"„{Path.GetFileName(path)}“ ist kein unterstütztes Bild (PNG, JPEG, BMP, GIF, WebP).", inner);
+        new(string.Format(Strings.Image_Unsupported, Path.GetFileName(path)), inner);
 
     private static RasterImage? Decode(SKCodec codec, int w, int h)
     {

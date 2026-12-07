@@ -11,5 +11,7 @@
     <Copyright>Copyright (c) 2026 Geisterwerk</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <!-- Texte stehen deutsch im Hauptassembly, Englisch als Satellit (Localization/Strings.en.resx) -->
+    <NeutralLanguage>de</NeutralLanguage>
   </PropertyGroup>
 </Project>

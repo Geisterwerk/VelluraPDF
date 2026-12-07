@@ -298,7 +298,7 @@ internal static class PdfCompressor
     }
 
     private static PdfSaveException Fail() =>
-        new("Das Dokument konnte nicht komprimiert werden (unerwarteter Dateiaufbau).");
+        new(Strings.Compress_Failed);
 }
 
 internal sealed unsafe partial class PdfiumDocument
@@ -309,7 +309,7 @@ internal sealed unsafe partial class PdfiumDocument
         Dictionary<string, (double W, double H)> usage;
         lock (Pdfium.Sync)
         {
-            if (IsEncrypted) throw new PdfEditException("Verschlüsselte PDFs lassen sich nicht komprimieren.");
+            if (IsEncrypted) throw new PdfEditException(Strings.Compress_Encrypted);
             ReleaseFormPage(); // laufende Feldeingabe übernehmen
             usage = ImageUsage();
             using var ms = new MemoryStream();

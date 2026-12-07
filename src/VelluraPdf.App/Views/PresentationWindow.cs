@@ -29,7 +29,7 @@ public sealed class PresentationWindow : Window
         _renderer = renderer;
         _pages = pages;
         Page = Math.Clamp(startPage, 0, Math.Max(0, pages.Count - 1));
-        Title = "Präsentation";
+        Title = Strings.Present_Title;
         Background = Brushes.Black;
         WindowState = WindowState.FullScreen;
         WindowDecorations = WindowDecorations.None;
@@ -82,7 +82,7 @@ public sealed class PresentationWindow : Window
 
     private void ShowBadge()
     {
-        _badgeText.Text = _started ? $"{Page + 1} / {_pages.Count}" : $"{Page + 1} / {_pages.Count}  ·  Esc beendet die Präsentation";
+        _badgeText.Text = _started ? $"{Page + 1} / {_pages.Count}" : string.Format(Strings.Present_BadgeHint, Page + 1, _pages.Count);
         _badge.IsVisible = true;
         Cursor = Cursor.Default;
         _hideTimer.Stop();

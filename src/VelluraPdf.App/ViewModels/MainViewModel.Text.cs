@@ -68,8 +68,8 @@ public sealed partial class MainViewModel
         var span = await Session.GetPageTextAsync(page);
         SelectText(page, span);
         StatusText = span.IsEmpty
-            ? "Auf dieser Seite gibt es keinen auswählbaren Text (bei gescannten Seiten ist der Text nur ein Bild)."
-            : $"Text von Seite {page + 1} ausgewählt – Strg+C kopiert";
+            ? Strings.Text_NoSelectableText
+            : string.Format(Strings.Text_PageSelected, page + 1);
     }
 
     [RelayCommand(CanExecute = nameof(HasTextSelection))]
@@ -78,6 +78,6 @@ public sealed partial class MainViewModel
         if (SelectedText is not { } sel || sel.Span.IsEmpty || Dialogs is null) return;
         await Dialogs.SetClipboardTextAsync(sel.Span.Text.Replace("\n", Environment.NewLine));
         int n = sel.Span.Text.Count(c => !char.IsWhiteSpace(c));
-        StatusText = n == 1 ? "1 Zeichen kopiert" : $"{n} Zeichen kopiert";
+        StatusText = n == 1 ? Strings.Text_CopiedOne : string.Format(Strings.Text_CopiedMany, n);
     }
 }

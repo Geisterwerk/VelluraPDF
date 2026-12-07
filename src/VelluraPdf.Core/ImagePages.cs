@@ -35,7 +35,7 @@ public static class ImagePages
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new PdfEditException($"„{name}“ kann nicht gelesen werden:\n{e.Message}", e);
+            throw new PdfEditException(string.Format(Strings.Image_CannotRead, name, e.Message), e);
         }
 
         byte[]? jpeg = null;
@@ -54,11 +54,11 @@ public static class ImagePages
             }
             catch (Exception e)
             {
-                throw new PdfEditException(e is InvalidDataException ? e.Message : $"„{name}“ ist kein lesbares Bild:\n{e.Message}", e);
+                throw new PdfEditException(e is InvalidDataException ? e.Message : string.Format(Strings.Image_NotAnImage, name, e.Message), e);
             }
             (width, height) = (bitmap.Width, bitmap.Height);
         }
-        if (width <= 0 || height <= 0) throw new PdfEditException($"„{name}“ ist leer.");
+        if (width <= 0 || height <= 0) throw new PdfEditException(string.Format(Strings.Image_Empty, name));
         var (w, h) = ImagePage.SwapsSides(orientation) ? (height, width) : (width, height);
         var (pw, ph) = PageSize(w, h);
         return new ImagePage(name, jpeg, bitmap, width, height, orientation, pw, ph);
@@ -66,7 +66,7 @@ public static class ImagePages
 
     /// <summary>Beschriftung für den Verlauf („„foto.jpg“ einfügen“ bzw. „3 Bilder einfügen“).</summary>
     public static string Label(IReadOnlyList<string> paths) =>
-        paths.Count == 1 ? $"„{System.IO.Path.GetFileName(paths[0])}“ einfügen" : $"{paths.Count} Bilder einfügen";
+        paths.Count == 1 ? string.Format(Strings.Commands_InsertFile, System.IO.Path.GetFileName(paths[0])) : string.Format(Strings.Image_InsertMany, paths.Count);
 
     public readonly record struct JpegInfo(int Width, int Height, int Components, int Orientation);
 

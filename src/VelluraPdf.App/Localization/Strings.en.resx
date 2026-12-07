@@ -1,0 +1,1723 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutDialog_Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="AboutDialog_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="AboutDialog_CopyTip" xml:space="preserve">
+    <value>Copy version, runtime and operating system – e.g. for a bug report</value>
+  </data>
+  <data name="AboutDialog_License" xml:space="preserve">
+    <value>{0} · Free software under the MIT License</value>
+  </data>
+  <data name="AboutDialog_Licenses" xml:space="preserve">
+    <value>Licenses</value>
+  </data>
+  <data name="AboutDialog_LicensesTip" xml:space="preserve">
+    <value>Open the program folder with the license texts</value>
+  </data>
+  <data name="AboutDialog_ProjectPage" xml:space="preserve">
+    <value>Project page</value>
+  </data>
+  <data name="AboutDialog_Tagline" xml:space="preserve">
+    <value>Fast PDF viewer and editor for the desktop. Everything runs locally – no cloud, no account.</value>
+  </data>
+  <data name="AboutDialog_ThirdParty" xml:space="preserve">
+    <value>Uses PDFium, .NET, Avalonia, SkiaSharp and other components. Their licenses are in THIRD-PARTY-NOTICES.md and in the “licenses” folder next to the program.</value>
+  </data>
+  <data name="AboutDialog_Title" xml:space="preserve">
+    <value>About VelluraPDF</value>
+  </data>
+  <data name="Annot_AddButton" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Annot_CannotDeleteText" xml:space="preserve">
+    <value>VelluraPDF cannot restore this kind of annotation (yet) and therefore cannot delete it.</value>
+  </data>
+  <data name="Annot_CannotDeleteTitle" xml:space="preserve">
+    <value>Cannot delete</value>
+  </data>
+  <data name="Annot_CharsUnsupportedText" xml:space="preserve">
+    <value>The standard PDF font cannot display these characters: {0}
+
+Please add the text as a note (comment) instead – notes can contain any text.</value>
+  </data>
+  <data name="Annot_CharsUnsupportedTitle" xml:space="preserve">
+    <value>Characters not supported</value>
+  </data>
+  <data name="Annot_ColorApricot" xml:space="preserve">
+    <value>Apricot</value>
+  </data>
+  <data name="Annot_ColorBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Annot_ColorBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Annot_ColorBrown" xml:space="preserve">
+    <value>Brown</value>
+  </data>
+  <data name="Annot_ColorGray" xml:space="preserve">
+    <value>Gray</value>
+  </data>
+  <data name="Annot_ColorGreen" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Annot_ColorLavender" xml:space="preserve">
+    <value>Lavender</value>
+  </data>
+  <data name="Annot_ColorLightBlue" xml:space="preserve">
+    <value>Light blue</value>
+  </data>
+  <data name="Annot_ColorLightGreen" xml:space="preserve">
+    <value>Light green</value>
+  </data>
+  <data name="Annot_ColorLightYellow" xml:space="preserve">
+    <value>Light yellow</value>
+  </data>
+  <data name="Annot_ColorOrange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Annot_ColorPink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="Annot_ColorRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Annot_ColorRose" xml:space="preserve">
+    <value>Rose</value>
+  </data>
+  <data name="Annot_ColorTurquoise" xml:space="preserve">
+    <value>Turquoise</value>
+  </data>
+  <data name="Annot_ColorViolet" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="Annot_ColorWhite" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Annot_ColorYellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Annot_Deleted" xml:space="preserve">
+    <value>{0} deleted – Ctrl+Z undoes this</value>
+  </data>
+  <data name="Annot_EditNotePrompt" xml:space="preserve">
+    <value>Comment:</value>
+  </data>
+  <data name="Annot_EditNoteTitle" xml:space="preserve">
+    <value>Edit note</value>
+  </data>
+  <data name="Annot_EditStampPrompt" xml:space="preserve">
+    <value>Stamp text (second line e.g. for the date):</value>
+  </data>
+  <data name="Annot_EditStampTitle" xml:space="preserve">
+    <value>Edit stamp</value>
+  </data>
+  <data name="Annot_EditTextPrompt" xml:space="preserve">
+    <value>Text:</value>
+  </data>
+  <data name="Annot_EditTextTitle" xml:space="preserve">
+    <value>Edit text</value>
+  </data>
+  <data name="Annot_ForeignNotEditable" xml:space="preserve">
+    <value>This annotation was created with another program and cannot be edited here.</value>
+  </data>
+  <data name="Annot_HintFreeText" xml:space="preserve">
+    <value>Click or drag an area to place text</value>
+  </data>
+  <data name="Annot_HintImage" xml:space="preserve">
+    <value>Click (original size) or drag an area to insert an image</value>
+  </data>
+  <data name="Annot_HintInk" xml:space="preserve">
+    <value>Draw while holding the mouse button</value>
+  </data>
+  <data name="Annot_HintMarkup" xml:space="preserve">
+    <value>Drag across text while holding the mouse button</value>
+  </data>
+  <data name="Annot_HintNote" xml:space="preserve">
+    <value>Click to place a note</value>
+  </data>
+  <data name="Annot_HintRedact" xml:space="preserve">
+    <value>Drag an area to redact – click a marked area to remove it</value>
+  </data>
+  <data name="Annot_HintShape" xml:space="preserve">
+    <value>Drag to draw a frame</value>
+  </data>
+  <data name="Annot_HintSignature" xml:space="preserve">
+    <value>Click to place the signature – or drag a frame to set its size (Esc cancels)</value>
+  </data>
+  <data name="Annot_HintStamp" xml:space="preserve">
+    <value>Click to place the stamp – or drag a frame to set its size (Esc cancels)</value>
+  </data>
+  <data name="Annot_HintText" xml:space="preserve">
+    <value>Click to insert fixed text</value>
+  </data>
+  <data name="Annot_InsertButton" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Annot_InsertTextPrompt" xml:space="preserve">
+    <value>Text to appear on the page:</value>
+  </data>
+  <data name="Annot_InsertTextTitle" xml:space="preserve">
+    <value>Insert text</value>
+  </data>
+  <data name="Annot_NotePrompt" xml:space="preserve">
+    <value>Comment on this spot:</value>
+  </data>
+  <data name="Annot_NoteTitle" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Annot_OpacityPercent" xml:space="preserve">
+    <value>{0:0}%</value>
+  </data>
+  <data name="Annot_Selected" xml:space="preserve">
+    <value>{0} selected – drag to move, Del deletes</value>
+  </data>
+  <data name="Annot_SelectedEditText" xml:space="preserve">
+    <value>{0} selected – drag to move, Del deletes, double-click edits</value>
+  </data>
+  <data name="Annot_UndoColor" xml:space="preserve">
+    <value>Change color</value>
+  </data>
+  <data name="Annot_UndoEditNote" xml:space="preserve">
+    <value>Change note</value>
+  </data>
+  <data name="Annot_UndoEditStamp" xml:space="preserve">
+    <value>Change stamp</value>
+  </data>
+  <data name="Annot_UndoEditText" xml:space="preserve">
+    <value>Change text</value>
+  </data>
+  <data name="Annot_UndoFill" xml:space="preserve">
+    <value>Change fill</value>
+  </data>
+  <data name="Annot_UndoMove" xml:space="preserve">
+    <value>Move {0}</value>
+  </data>
+  <data name="Annot_UndoOpacity" xml:space="preserve">
+    <value>Change opacity</value>
+  </data>
+  <data name="Annot_UndoRemoveFill" xml:space="preserve">
+    <value>Remove fill</value>
+  </data>
+  <data name="Bookmark_Add" xml:space="preserve">
+    <value>Add bookmark</value>
+  </data>
+  <data name="Bookmark_Added" xml:space="preserve">
+    <value>Bookmark “{0}” added – F2 renames, Del deletes</value>
+  </data>
+  <data name="Bookmark_AddPrompt" xml:space="preserve">
+    <value>Name of the bookmark for the spot visible at the top (page {0}):</value>
+  </data>
+  <data name="Bookmark_DefaultName" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Bookmark_HintEmpty" xml:space="preserve">
+    <value>No bookmarks yet. “Bookmark” (Ctrl+B) remembers the spot visible at the top – saved in the PDF file and visible in other PDF apps too.</value>
+  </data>
+  <data name="Bookmark_HintEncrypted" xml:space="preserve">
+    <value>This document has no bookmarks. Bookmarks cannot be added to encrypted PDFs.</value>
+  </data>
+  <data name="Bookmark_Rename" xml:space="preserve">
+    <value>Rename bookmark</value>
+  </data>
+  <data name="Bookmark_RenamePrompt" xml:space="preserve">
+    <value>Bookmark name:</value>
+  </data>
+  <data name="Bookmark_TargetSet" xml:space="preserve">
+    <value>“{0}” now leads to page {1}</value>
+  </data>
+  <data name="Bookmark_UndoDelete" xml:space="preserve">
+    <value>Delete bookmark</value>
+  </data>
+  <data name="Bookmark_UndoDeleteWithChildren" xml:space="preserve">
+    <value>Delete bookmark and its sub-items</value>
+  </data>
+  <data name="Bookmark_UndoIndent" xml:space="preserve">
+    <value>Indent bookmark</value>
+  </data>
+  <data name="Bookmark_UndoMove" xml:space="preserve">
+    <value>Move bookmark</value>
+  </data>
+  <data name="Bookmark_UndoOutdent" xml:space="preserve">
+    <value>Outdent bookmark</value>
+  </data>
+  <data name="Bookmark_UndoSetTarget" xml:space="preserve">
+    <value>Change bookmark target</value>
+  </data>
+  <data name="Common_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Common_PdfFiles" xml:space="preserve">
+    <value>PDF files</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Compare_Changed" xml:space="preserve">
+    <value>changed  −{0} / +{1}</value>
+  </data>
+  <data name="Compare_ImageDiffers" xml:space="preserve">
+    <value>image differs</value>
+  </data>
+  <data name="Compare_LegendLeft" xml:space="preserve">
+    <value>removed / changed in {0} (left)</value>
+  </data>
+  <data name="Compare_LegendRight" xml:space="preserve">
+    <value>new / changed in {0} (right)</value>
+  </data>
+  <data name="Compare_NextChange" xml:space="preserve">
+    <value>Next change  ▶</value>
+  </data>
+  <data name="Compare_OnlyLeft" xml:space="preserve">
+    <value>left only (missing on the right)</value>
+  </data>
+  <data name="Compare_OnlyRight" xml:space="preserve">
+    <value>right only (new)</value>
+  </data>
+  <data name="Compare_PageMissing" xml:space="preserve">
+    <value>This page doesn’t exist here</value>
+  </data>
+  <data name="Compare_PagePair" xml:space="preserve">
+    <value>Page {0} ↔ {1}</value>
+  </data>
+  <data name="Compare_PaneCaption" xml:space="preserve">
+    <value>{0}  ·  Page {1} of {2}</value>
+  </data>
+  <data name="Compare_PaneNoPage" xml:space="preserve">
+    <value>{0}  ·  no corresponding page</value>
+  </data>
+  <data name="Compare_Position" xml:space="preserve">
+    <value>Change {0} of {1}</value>
+  </data>
+  <data name="Compare_PrevChange" xml:space="preserve">
+    <value>◀  Previous change</value>
+  </data>
+  <data name="Compare_PrevChangeTip" xml:space="preserve">
+    <value>Shift+F3</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>same</value>
+  </data>
+  <data name="Compare_WindowTitle" xml:space="preserve">
+    <value>Comparison: {0} ↔ {1}</value>
+  </data>
+  <data name="DefaultApp_ConfirmText" xml:space="preserve">
+    <value>VelluraPDF will be registered for your user account as an app for PDF files:
+{0}
+
+Windows Settings will then open at “Default apps”. Windows only allows the choice there: select VelluraPDF for “.pdf” or click “Set default”.</value>
+  </data>
+  <data name="DefaultApp_RegisterFailed" xml:space="preserve">
+    <value>VelluraPDF could not be registered:
+{0}</value>
+  </data>
+  <data name="DefaultApp_SettingsOpened" xml:space="preserve">
+    <value>Windows Settings opened – select VelluraPDF for “.pdf” there</value>
+  </data>
+  <data name="DefaultApp_Title" xml:space="preserve">
+    <value>Default PDF app</value>
+  </data>
+  <data name="DefaultAppSvc_Description" xml:space="preserve">
+    <value>View, annotate and edit PDF documents</value>
+  </data>
+  <data name="DefaultAppSvc_FileTypeName" xml:space="preserve">
+    <value>PDF document</value>
+  </data>
+  <data name="Dialog_CompressHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Dialog_CompressHighDescription" xml:space="preserve">
+    <value>Images at 220 dpi – for good print quality</value>
+  </data>
+  <data name="Dialog_CompressMedium" xml:space="preserve">
+    <value>Medium (recommended)</value>
+  </data>
+  <data name="Dialog_CompressMediumDescription" xml:space="preserve">
+    <value>Images at 150 dpi – easy to read, even when printed</value>
+  </data>
+  <data name="Dialog_CompressMessage" xml:space="preserve">
+    <value>Images in “{0}” are scaled down to the chosen resolution, photos are re-saved as JPEG and unused content is removed. The result is a new file – the original stays unchanged.</value>
+  </data>
+  <data name="Dialog_CompressSmall" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="Dialog_CompressSmallDescription" xml:space="preserve">
+    <value>Images at 100 dpi – for email and viewing on screen</value>
+  </data>
+  <data name="Dialog_CompressTitle" xml:space="preserve">
+    <value>Compress PDF</value>
+  </data>
+  <data name="Dialog_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Dialog_DontSave" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
+  <data name="Dialog_Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Dialog_ImageTitleMarker" xml:space="preserve">
+    <value>image</value>
+  </data>
+  <data name="Dialog_InkBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Dialog_InkBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Dialog_InsertImage" xml:space="preserve">
+    <value>Insert image</value>
+  </data>
+  <data name="Dialog_MoreColorsMessage" xml:space="preserve">
+    <value>Pick a color in the field, adjust the brightness on the left or enter a hex value, e.g. #FF8800.</value>
+  </data>
+  <data name="Dialog_MoreColorsTitle" xml:space="preserve">
+    <value>More colors</value>
+  </data>
+  <data name="Dialog_NewLineHint" xml:space="preserve">
+    <value>Shift+Enter for a new line</value>
+  </data>
+  <data name="Dialog_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Dialog_PasswordProtected" xml:space="preserve">
+    <value>“{0}” is password-protected.</value>
+  </data>
+  <data name="Dialog_PasswordTitle" xml:space="preserve">
+    <value>Password required</value>
+  </data>
+  <data name="Dialog_PasswordWrong" xml:space="preserve">
+    <value>The password was incorrect. Please try again.</value>
+  </data>
+  <data name="Dialog_PdfAndImages" xml:space="preserve">
+    <value>PDF documents and images</value>
+  </data>
+  <data name="Dialog_PdfDocuments" xml:space="preserve">
+    <value>PDF documents</value>
+  </data>
+  <data name="Dialog_SaveAs" xml:space="preserve">
+    <value>Save as</value>
+  </data>
+  <data name="Dialog_SaveChangesMessage" xml:space="preserve">
+    <value>“{0}” has unsaved changes.</value>
+  </data>
+  <data name="Dialog_SaveChangesTitle" xml:space="preserve">
+    <value>Save changes?</value>
+  </data>
+  <data name="Dialog_SignatureMessage" xml:space="preserve">
+    <value>Sign in the field with your mouse, pen or finger. The signature is stored only on this computer.</value>
+  </data>
+  <data name="Dialog_SignatureTitle" xml:space="preserve">
+    <value>Draw signature</value>
+  </data>
+  <data name="Doc_AndMore" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="Doc_AnnotationTitle" xml:space="preserve">
+    <value>{0} · Page {1}</value>
+  </data>
+  <data name="Doc_CantOverwriteOpen" xml:space="preserve">
+    <value>The open file can’t be overwritten. Please choose a different name.</value>
+  </data>
+  <data name="Doc_CompareFailed" xml:space="preserve">
+    <value>Can’t compare</value>
+  </data>
+  <data name="Doc_CompareStatus" xml:space="preserve">
+    <value>Compared with {0}: {1}</value>
+  </data>
+  <data name="Doc_CompareTitle" xml:space="preserve">
+    <value>Choose a PDF to compare with “{0}”</value>
+  </data>
+  <data name="Doc_CompressConfirm" xml:space="preserve">
+    <value>{0} → {1} (−{2}%){3}
+
+The compressed version will be saved as a new file.</value>
+  </data>
+  <data name="Doc_CompressedFileName" xml:space="preserve">
+    <value>{0}-compressed.pdf</value>
+  </data>
+  <data name="Doc_CompressedSaved" xml:space="preserve">
+    <value>Saved compressed: {0} ({1} → {2})</value>
+  </data>
+  <data name="Doc_CompressEncrypted" xml:space="preserve">
+    <value>Encrypted PDFs can’t be compressed.</value>
+  </data>
+  <data name="Doc_CompressFailed" xml:space="preserve">
+    <value>Compression failed</value>
+  </data>
+  <data name="Doc_CompressNotPossible" xml:space="preserve">
+    <value>Can’t compress</value>
+  </data>
+  <data name="Doc_CompressTitle" xml:space="preserve">
+    <value>Compress PDF</value>
+  </data>
+  <data name="Doc_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Doc_DeleteNotPossible" xml:space="preserve">
+    <value>Can’t delete</value>
+  </data>
+  <data name="Doc_EditFailed" xml:space="preserve">
+    <value>Edit failed</value>
+  </data>
+  <data name="Doc_ExportFailed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="Doc_ExtractFileName" xml:space="preserve">
+    <value>{0}_extract.pdf</value>
+  </data>
+  <data name="Doc_ExtractPages" xml:space="preserve">
+    <value>Extract pages</value>
+  </data>
+  <data name="Doc_FileError" xml:space="preserve">
+    <value>“{0}”: {1}</value>
+  </data>
+  <data name="Doc_FilesMerged" xml:space="preserve">
+    <value>{0} files merged ({1} pages) – choose “Save as” to keep them</value>
+  </data>
+  <data name="Doc_FilesSavedIn" xml:space="preserve">
+    <value>{0} files saved in {1}</value>
+  </data>
+  <data name="Doc_HitCountMany" xml:space="preserve">
+    <value>{0} matches</value>
+  </data>
+  <data name="Doc_HitCountOne" xml:space="preserve">
+    <value>1 match</value>
+  </data>
+  <data name="Doc_HitOf" xml:space="preserve">
+    <value>Match {0} of {1}</value>
+  </data>
+  <data name="Doc_ImageInserted" xml:space="preserve">
+    <value>Image inserted – it is now a fixed part of the page (Ctrl+Z to undo)</value>
+  </data>
+  <data name="Doc_ImageInsertFailed" xml:space="preserve">
+    <value>Can’t insert image</value>
+  </data>
+  <data name="Doc_ImageOpenFailed" xml:space="preserve">
+    <value>Can’t open image</value>
+  </data>
+  <data name="Doc_ImageReadFailed" xml:space="preserve">
+    <value>“{0}” could not be read: {1}</value>
+  </data>
+  <data name="Doc_ImagesReducedMany" xml:space="preserve">
+    <value>{0} images were downscaled or re-encoded.</value>
+  </data>
+  <data name="Doc_ImagesReducedOne" xml:space="preserve">
+    <value>1 image was downscaled or re-encoded.</value>
+  </data>
+  <data name="Doc_InsertedPageFromFile" xml:space="preserve">
+    <value>{0} page inserted from {1} file – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_InsertedPageFromFiles" xml:space="preserve">
+    <value>{0} page inserted from {1} files – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_InsertedPagesFromFile" xml:space="preserve">
+    <value>{0} pages inserted from {1} file – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_InsertedPagesFromFiles" xml:space="preserve">
+    <value>{0} pages inserted from {1} files – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_InsertFailed" xml:space="preserve">
+    <value>Not all files could be inserted</value>
+  </data>
+  <data name="Doc_InsertTitle" xml:space="preserve">
+    <value>Insert PDF or images – one new page per image</value>
+  </data>
+  <data name="Doc_InvalidPageRange" xml:space="preserve">
+    <value>Invalid page range</value>
+  </data>
+  <data name="Doc_InvalidTarget" xml:space="preserve">
+    <value>Invalid destination</value>
+  </data>
+  <data name="Doc_KeepOnePage" xml:space="preserve">
+    <value>A PDF must keep at least one page.</value>
+  </data>
+  <data name="Doc_LayoutSingle" xml:space="preserve">
+    <value>Single pages</value>
+  </data>
+  <data name="Doc_LayoutTwoPage" xml:space="preserve">
+    <value>Book view: two pages side by side</value>
+  </data>
+  <data name="Doc_LayoutTwoPageCover" xml:space="preserve">
+    <value>Book view: cover page alone, then two-page spreads</value>
+  </data>
+  <data name="Doc_MergedName" xml:space="preserve">
+    <value>Merged.pdf</value>
+  </data>
+  <data name="Doc_NewFromImage" xml:space="preserve">
+    <value>New document from {0} – choose “Save as” to keep it</value>
+  </data>
+  <data name="Doc_NewTab" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="Doc_NoHits" xml:space="preserve">
+    <value>No matches for “{0}”</value>
+  </data>
+  <data name="Doc_NoReductionStatus" xml:space="preserve">
+    <value>Compress: no size reduction possible</value>
+  </data>
+  <data name="Doc_NoReductionText" xml:space="preserve">
+    <value>“{0}” is already well compressed ({1}). This setting won’t make the file smaller.</value>
+  </data>
+  <data name="Doc_NoReductionTitle" xml:space="preserve">
+    <value>No size reduction possible</value>
+  </data>
+  <data name="Doc_NotEditable" xml:space="preserve">
+    <value>This document can’t be edited (e.g. it is encrypted).</value>
+  </data>
+  <data name="Doc_OcrCanceled" xml:space="preserve">
+    <value>Text recognition canceled – nothing changed</value>
+  </data>
+  <data name="Doc_OcrConfirmButton" xml:space="preserve">
+    <value>Recognize text</value>
+  </data>
+  <data name="Doc_OcrConfirmMany" xml:space="preserve">
+    <value>All {1} pages will be read (language: {0}). Text that isn’t searchable yet – from scans, images or text converted to outlines – is laid invisibly over the pages: afterwards they can be searched, and text can be selected and copied. Existing text is not duplicated, and the appearance doesn’t change.</value>
+  </data>
+  <data name="Doc_OcrConfirmOne" xml:space="preserve">
+    <value>The page will be read (language: {0}). Text that isn’t searchable yet – from scans, images or text converted to outlines – is laid invisibly over the pages: afterwards they can be searched, and text can be selected and copied. Existing text is not duplicated, and the appearance doesn’t change.</value>
+  </data>
+  <data name="Doc_OcrConfirmTitle" xml:space="preserve">
+    <value>Recognize text (OCR)</value>
+  </data>
+  <data name="Doc_OcrDoneWordPage" xml:space="preserve">
+    <value>Text recognition: {0:N0} word added on {1} page – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_OcrDoneWordPages" xml:space="preserve">
+    <value>Text recognition: {0:N0} word added on {1} pages – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_OcrDoneWordsPage" xml:space="preserve">
+    <value>Text recognition: {0:N0} words added on {1} page – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_OcrDoneWordsPages" xml:space="preserve">
+    <value>Text recognition: {0:N0} words added on {1} pages – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_OcrDuration" xml:space="preserve">
+    <value>This takes about {0} minute(s) and can be canceled in the status bar below.</value>
+  </data>
+  <data name="Doc_OcrFailed" xml:space="preserve">
+    <value>Text recognition failed</value>
+  </data>
+  <data name="Doc_OcrMayContainErrors" xml:space="preserve">
+    <value>Recognition may contain errors; Ctrl+Z undoes it.</value>
+  </data>
+  <data name="Doc_OcrNoNewTextStatus" xml:space="preserve">
+    <value>Text recognition: no new text</value>
+  </data>
+  <data name="Doc_OcrNoNewTextText" xml:space="preserve">
+    <value>No text was found on the pages that isn’t already searchable.</value>
+  </data>
+  <data name="Doc_OcrNoNewTextTitle" xml:space="preserve">
+    <value>No new text recognized</value>
+  </data>
+  <data name="Doc_OcrNotPossible" xml:space="preserve">
+    <value>Text recognition not possible</value>
+  </data>
+  <data name="Doc_OcrUnavailable" xml:space="preserve">
+    <value>Text recognition unavailable</value>
+  </data>
+  <data name="Doc_OcrUnavailableText" xml:space="preserve">
+    <value>Windows has no text recognition installed for the languages of your user account.
+
+In Settings → Time &amp; language → Language &amp; region, open “Language options” for the language, add “Optical character recognition”, then restart VelluraPDF.</value>
+  </data>
+  <data name="Doc_Opened" xml:space="preserve">
+    <value>Opened {0}</value>
+  </data>
+  <data name="Doc_OpenInOtherTab" xml:space="preserve">
+    <value>“{0}” is open in another tab. Please choose a different name.</value>
+  </data>
+  <data name="Doc_OpenTitle" xml:space="preserve">
+    <value>Open PDF or images – multiple files will be merged</value>
+  </data>
+  <data name="Doc_OtherTabsHitsTab" xml:space="preserve">
+    <value>Also {0} matches in {1} other tab</value>
+  </data>
+  <data name="Doc_OtherTabsHitsTabs" xml:space="preserve">
+    <value>Also {0} matches in {1} other tabs</value>
+  </data>
+  <data name="Doc_OtherTabsHitTab" xml:space="preserve">
+    <value>Also {0} match in {1} other tab</value>
+  </data>
+  <data name="Doc_OtherTabsNoHits" xml:space="preserve">
+    <value>No matches in the other tabs</value>
+  </data>
+  <data name="Doc_PageDeleted" xml:space="preserve">
+    <value>Page deleted – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_PageN" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Doc_PagesDeleted" xml:space="preserve">
+    <value>{0} pages deleted – Ctrl+Z to undo</value>
+  </data>
+  <data name="Doc_PdfOpenFailed" xml:space="preserve">
+    <value>Can’t open PDF</value>
+  </data>
+  <data name="Doc_PrintCanceled" xml:space="preserve">
+    <value>Printing canceled</value>
+  </data>
+  <data name="Doc_PrintFailed" xml:space="preserve">
+    <value>Printing failed</value>
+  </data>
+  <data name="Doc_PrintSent" xml:space="preserve">
+    <value>Print job sent</value>
+  </data>
+  <data name="Doc_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Doc_RedoTip" xml:space="preserve">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
+  <data name="Doc_RedoTipLabel" xml:space="preserve">
+    <value>Redo: {0} (Ctrl+Y)</value>
+  </data>
+  <data name="Doc_RenderFailed" xml:space="preserve">
+    <value>Page {0} could not be displayed: {1}</value>
+  </data>
+  <data name="Doc_Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Doc_ReplaceFilesText" xml:space="preserve">
+    <value>These files already exist:
+{0}</value>
+  </data>
+  <data name="Doc_ReplaceFilesTitle" xml:space="preserve">
+    <value>Replace files?</value>
+  </data>
+  <data name="Doc_SaveAsButton" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="Doc_SaveCompressedTitle" xml:space="preserve">
+    <value>Save compressed version</value>
+  </data>
+  <data name="Doc_Saved" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="Doc_SaveFailed" xml:space="preserve">
+    <value>Save failed</value>
+  </data>
+  <data name="Doc_SaveFailedFile" xml:space="preserve">
+    <value>“{0}” could not be saved:
+{1}</value>
+  </data>
+  <data name="Doc_SaveFailedHint" xml:space="preserve">
+    <value>Your changes are still in the app. Try “Save as…”.</value>
+  </data>
+  <data name="Doc_SearchFailed" xml:space="preserve">
+    <value>Search failed: {0}</value>
+  </data>
+  <data name="Doc_SearchingOtherTabs" xml:space="preserve">
+    <value>Searching other tabs…</value>
+  </data>
+  <data name="Doc_SearchProgress" xml:space="preserve">
+    <value>Searching… {0} / {1} pages</value>
+  </data>
+  <data name="Doc_SizeBytes" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="Doc_UndoTip" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="Doc_UndoTipLabel" xml:space="preserve">
+    <value>Undo: {0} (Ctrl+Z)</value>
+  </data>
+  <data name="Doc_UnknownError" xml:space="preserve">
+    <value>Unknown error.</value>
+  </data>
+  <data name="Doc_Untitled" xml:space="preserve">
+    <value>(untitled)</value>
+  </data>
+  <data name="Doc_ZoomPage" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="Doc_ZoomPercent" xml:space="preserve">
+    <value>{0:0}%</value>
+  </data>
+  <data name="Doc_ZoomWidth" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="DocView_ApplyRedactions" xml:space="preserve">
+    <value>Apply redaction</value>
+  </data>
+  <data name="DocView_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="DocView_ColorTip" xml:space="preserve">
+    <value>Color and line width</value>
+  </data>
+  <data name="DocView_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="DocView_CustomColors" xml:space="preserve">
+    <value>Custom colors</value>
+  </data>
+  <data name="DocView_CustomStamp" xml:space="preserve">
+    <value>Custom stamp…</value>
+  </data>
+  <data name="DocView_DeleteSignatureTip" xml:space="preserve">
+    <value>Delete signature</value>
+  </data>
+  <data name="DocView_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="DocView_EllipseTip" xml:space="preserve">
+    <value>Ellipse (E)</value>
+  </data>
+  <data name="DocView_Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="DocView_FillTip" xml:space="preserve">
+    <value>Fill color for rectangles and ellipses</value>
+  </data>
+  <data name="DocView_FitPage" xml:space="preserve">
+    <value>Fit page</value>
+  </data>
+  <data name="DocView_FitPageTip" xml:space="preserve">
+    <value>Fit page (Ctrl+2)</value>
+  </data>
+  <data name="DocView_FitWidth" xml:space="preserve">
+    <value>Fit width</value>
+  </data>
+  <data name="DocView_FitWidthTip" xml:space="preserve">
+    <value>Fit width (Ctrl+1)</value>
+  </data>
+  <data name="DocView_FontSize" xml:space="preserve">
+    <value>Font size (text)</value>
+  </data>
+  <data name="DocView_FreeTextTip" xml:space="preserve">
+    <value>Free text (T)</value>
+  </data>
+  <data name="DocView_GoToPageTip" xml:space="preserve">
+    <value>Go to page (Ctrl+G)</value>
+  </data>
+  <data name="DocView_HighlightTip" xml:space="preserve">
+    <value>Highlight text (H)</value>
+  </data>
+  <data name="DocView_ImageTip" xml:space="preserve">
+    <value>Insert image – permanent page content (B)</value>
+  </data>
+  <data name="DocView_InkTip" xml:space="preserve">
+    <value>Freehand drawing (P)</value>
+  </data>
+  <data name="DocView_LayoutTip" xml:space="preserve">
+    <value>Page layout: single pages or book view</value>
+  </data>
+  <data name="DocView_LineWidth" xml:space="preserve">
+    <value>Line width</value>
+  </data>
+  <data name="DocView_MarkForRedaction" xml:space="preserve">
+    <value>Mark for redaction</value>
+  </data>
+  <data name="DocView_MarkTerm" xml:space="preserve">
+    <value>Mark</value>
+  </data>
+  <data name="DocView_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="DocView_MoreColorsTip" xml:space="preserve">
+    <value>More colors…</value>
+  </data>
+  <data name="DocView_NewSignature" xml:space="preserve">
+    <value>New signature…</value>
+  </data>
+  <data name="DocView_NextPageTip" xml:space="preserve">
+    <value>Next page (Ctrl+PgDn)</value>
+  </data>
+  <data name="DocView_NoFill" xml:space="preserve">
+    <value>No fill</value>
+  </data>
+  <data name="DocView_NoSignatures" xml:space="preserve">
+    <value>No signature saved yet.</value>
+  </data>
+  <data name="DocView_NoteTip" xml:space="preserve">
+    <value>Note / comment (N)</value>
+  </data>
+  <data name="DocView_Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="DocView_PrevPageTip" xml:space="preserve">
+    <value>Previous page (Ctrl+PgUp)</value>
+  </data>
+  <data name="DocView_RectangleTip" xml:space="preserve">
+    <value>Rectangle (R)</value>
+  </data>
+  <data name="DocView_Redact" xml:space="preserve">
+    <value>Redact</value>
+  </data>
+  <data name="DocView_RedactionTermPlaceholder" xml:space="preserve">
+    <value>Term in the whole document…</value>
+  </data>
+  <data name="DocView_RedactionTermTip" xml:space="preserve">
+    <value>Mark all occurrences of this term (e.g. a name)</value>
+  </data>
+  <data name="DocView_RedactTip" xml:space="preserve">
+    <value>Redact (X) – mark areas and remove them permanently</value>
+  </data>
+  <data name="DocView_SelectPageText" xml:space="preserve">
+    <value>Select page text</value>
+  </data>
+  <data name="DocView_SelectTip" xml:space="preserve">
+    <value>Select (V) – select and copy text, move annotations</value>
+  </data>
+  <data name="DocView_Sign" xml:space="preserve">
+    <value>Sign</value>
+  </data>
+  <data name="DocView_SignatureHint" xml:space="preserve">
+    <value>Visible signature as a freehand annotation – not a digital (certificate-based) signature.</value>
+  </data>
+  <data name="DocView_SinglePages" xml:space="preserve">
+    <value>Single pages</value>
+  </data>
+  <data name="DocView_Stamp" xml:space="preserve">
+    <value>Stamp</value>
+  </data>
+  <data name="DocView_StampHint" xml:space="preserve">
+    <value>Click to place the stamp; drag a frame to set its size. Double-click to change the text.</value>
+  </data>
+  <data name="DocView_StampWithDate" xml:space="preserve">
+    <value>With today’s date</value>
+  </data>
+  <data name="DocView_StrikeOutTip" xml:space="preserve">
+    <value>Strikethrough (S)</value>
+  </data>
+  <data name="DocView_Stroke" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="DocView_StrokeTip" xml:space="preserve">
+    <value>Color for border, line, highlight and text</value>
+  </data>
+  <data name="DocView_TextTip" xml:space="preserve">
+    <value>Insert text – permanent page content (F)</value>
+  </data>
+  <data name="DocView_Thick" xml:space="preserve">
+    <value>Thick</value>
+  </data>
+  <data name="DocView_Thin" xml:space="preserve">
+    <value>Thin</value>
+  </data>
+  <data name="DocView_TwoPages" xml:space="preserve">
+    <value>Two pages side by side</value>
+  </data>
+  <data name="DocView_TwoPagesCover" xml:space="preserve">
+    <value>Two pages, cover page separate</value>
+  </data>
+  <data name="DocView_UnderlineTip" xml:space="preserve">
+    <value>Underline (U)</value>
+  </data>
+  <data name="DocView_UseSignatureTip" xml:space="preserve">
+    <value>Place this signature</value>
+  </data>
+  <data name="DocView_UseStampTip" xml:space="preserve">
+    <value>Place this stamp</value>
+  </data>
+  <data name="DocView_ZoomInTip" xml:space="preserve">
+    <value>Zoom in (Ctrl++)</value>
+  </data>
+  <data name="DocView_ZoomLevelTip" xml:space="preserve">
+    <value>Choose zoom level</value>
+  </data>
+  <data name="DocView_ZoomOutTip" xml:space="preserve">
+    <value>Zoom out (Ctrl+−)</value>
+  </data>
+  <data name="Error_Message" xml:space="preserve">
+    <value>{0}
+
+VelluraPDF keeps running. To be safe, save any changed documents right away, preferably under a new name.
+
+Details are in “{1}”.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="Image_ResizeFailed" xml:space="preserve">
+    <value>The image could not be scaled down.</value>
+  </data>
+  <data name="Image_TooLarge" xml:space="preserve">
+    <value>“{0}” is too large for this image format at {1} × {2} pixels. Please scale it down first or save it as PNG/JPEG.</value>
+  </data>
+  <data name="Image_Unsupported" xml:space="preserve">
+    <value>“{0}” is not a supported image (PNG, JPEG, BMP, GIF, WebP).</value>
+  </data>
+  <data name="Main_About" xml:space="preserve">
+    <value>About VelluraPDF…</value>
+  </data>
+  <data name="Main_AddBookmark" xml:space="preserve">
+    <value>Add bookmark</value>
+  </data>
+  <data name="Main_AddBookmarkTip" xml:space="preserve">
+    <value>Add a bookmark for the position visible at the top (Ctrl+B)</value>
+  </data>
+  <data name="Main_AppendAtEnd" xml:space="preserve">
+    <value>Append at end…</value>
+  </data>
+  <data name="Main_Bookmark" xml:space="preserve">
+    <value>Bookmark</value>
+  </data>
+  <data name="Main_ChooseFile" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="Main_ClearList" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="Main_CloseTabTip" xml:space="preserve">
+    <value>Close tab (Ctrl+W)</value>
+  </data>
+  <data name="Main_Compare" xml:space="preserve">
+    <value>Compare with another PDF…</value>
+  </data>
+  <data name="Main_Compress" xml:space="preserve">
+    <value>Compress PDF…</value>
+  </data>
+  <data name="Main_DefaultAppTip" xml:space="preserve">
+    <value>Open PDF files in VelluraPDF by double-clicking</value>
+  </data>
+  <data name="Main_DeletePagesTip" xml:space="preserve">
+    <value>Delete page(s) (Del in the sidebar)</value>
+  </data>
+  <data name="Main_DeleteTip" xml:space="preserve">
+    <value>Delete (Del)</value>
+  </data>
+  <data name="Main_DropHint" xml:space="preserve">
+    <value>Drag a file here or choose one</value>
+  </data>
+  <data name="Main_DropImages" xml:space="preserve">
+    <value>Images (JPG, PNG…) become PDF pages</value>
+  </data>
+  <data name="Main_DropMerge" xml:space="preserve">
+    <value>Multiple files are merged into one PDF</value>
+  </data>
+  <data name="Main_EncryptedTip" xml:space="preserve">
+    <value>Encrypted</value>
+  </data>
+  <data name="Main_ExtractAsPdf" xml:space="preserve">
+    <value>Extract as PDF…</value>
+  </data>
+  <data name="Main_ExtractTip" xml:space="preserve">
+    <value>Extract pages / split PDF (Ctrl+E)</value>
+  </data>
+  <data name="Main_FindTip" xml:space="preserve">
+    <value>Search (Ctrl+F)</value>
+  </data>
+  <data name="Main_Indent" xml:space="preserve">
+    <value>Indent</value>
+  </data>
+  <data name="Main_IndentTip" xml:space="preserve">
+    <value>Indent – under the previous bookmark (Alt+→)</value>
+  </data>
+  <data name="Main_InsertAfterCurrent" xml:space="preserve">
+    <value>Insert after current page…</value>
+  </data>
+  <data name="Main_InsertAtStart" xml:space="preserve">
+    <value>Insert at beginning…</value>
+  </data>
+  <data name="Main_InsertPdfOrImageAfter" xml:space="preserve">
+    <value>Insert PDF or image after…</value>
+  </data>
+  <data name="Main_InsertTip" xml:space="preserve">
+    <value>Insert or merge PDF or images</value>
+  </data>
+  <data name="Main_MakeDefaultApp" xml:space="preserve">
+    <value>Set VelluraPDF as the default PDF app</value>
+  </data>
+  <data name="Main_MoreTip" xml:space="preserve">
+    <value>More functions</value>
+  </data>
+  <data name="Main_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Main_MoveDownTip" xml:space="preserve">
+    <value>Move down (Alt+↓)</value>
+  </data>
+  <data name="Main_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Main_MoveUpTip" xml:space="preserve">
+    <value>Move up (Alt+↑)</value>
+  </data>
+  <data name="Main_NewTabTip" xml:space="preserve">
+    <value>New tab (Ctrl+T)</value>
+  </data>
+  <data name="Main_NextHitTip" xml:space="preserve">
+    <value>Next match (F3)</value>
+  </data>
+  <data name="Main_NoAnnotations" xml:space="preserve">
+    <value>No annotations. Tools on the left of the document view: highlight, draw, comment.</value>
+  </data>
+  <data name="Main_Ocr" xml:space="preserve">
+    <value>Recognize text (OCR)…</value>
+  </data>
+  <data name="Main_OpenPdf" xml:space="preserve">
+    <value>Open PDF</value>
+  </data>
+  <data name="Main_OpenShortcut" xml:space="preserve">
+    <value>Ctrl+O</value>
+  </data>
+  <data name="Main_OpenTip" xml:space="preserve">
+    <value>Open (Ctrl+O)</value>
+  </data>
+  <data name="Main_Outdent" xml:space="preserve">
+    <value>Outdent</value>
+  </data>
+  <data name="Main_OutdentTip" xml:space="preserve">
+    <value>Outdent – one level up (Alt+←)</value>
+  </data>
+  <data name="Main_PageCountFormat" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="Main_PresentTip" xml:space="preserve">
+    <value>Full-screen presentation (F5) – arrow keys turn pages, Esc exits</value>
+  </data>
+  <data name="Main_PrevHitTip" xml:space="preserve">
+    <value>Previous match (Shift+F3)</value>
+  </data>
+  <data name="Main_PrintTip" xml:space="preserve">
+    <value>Print (Ctrl+P)</value>
+  </data>
+  <data name="Main_Recent" xml:space="preserve">
+    <value>Recent files</value>
+  </data>
+  <data name="Main_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Main_RenameTip" xml:space="preserve">
+    <value>Rename (F2)</value>
+  </data>
+  <data name="Main_RotateLeft" xml:space="preserve">
+    <value>Rotate counterclockwise</value>
+  </data>
+  <data name="Main_RotateLeftTip" xml:space="preserve">
+    <value>Rotate counterclockwise (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Main_RotateRight" xml:space="preserve">
+    <value>Rotate clockwise</value>
+  </data>
+  <data name="Main_RotateRightTip" xml:space="preserve">
+    <value>Rotate clockwise (Ctrl+R)</value>
+  </data>
+  <data name="Main_SaveAsTip" xml:space="preserve">
+    <value>Save as… (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Main_SaveTip" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="Main_SearchAllTabs" xml:space="preserve">
+    <value>Search in all open tabs</value>
+  </data>
+  <data name="Main_SearchPlaceholder" xml:space="preserve">
+    <value>Search in document…</value>
+  </data>
+  <data name="Main_SetBookmarkTarget" xml:space="preserve">
+    <value>Set target to the position visible at the top</value>
+  </data>
+  <data name="Main_Settings" xml:space="preserve">
+    <value>Settings…</value>
+  </data>
+  <data name="Main_SidebarTip" xml:space="preserve">
+    <value>Sidebar (F9)</value>
+  </data>
+  <data name="Main_TabContents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Main_TabContentsTip" xml:space="preserve">
+    <value>Document bookmarks (outline)</value>
+  </data>
+  <data name="Main_TabNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Main_TabNotesTip" xml:space="preserve">
+    <value>Annotations and comments</value>
+  </data>
+  <data name="Main_TabPages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Main_TabSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Main_ToggleThemeTip" xml:space="preserve">
+    <value>Toggle light/dark</value>
+  </data>
+  <data name="Main_UnsavedTip" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="Main_UpdateDismissTip" xml:space="preserve">
+    <value>Hide this notice for this version</value>
+  </data>
+  <data name="Main_UpdateLinkTip" xml:space="preserve">
+    <value>Open the release page on GitHub (download and changes)</value>
+  </data>
+  <data name="Ocr_ImageTooLarge" xml:space="preserve">
+    <value>The image is too large for text recognition.</value>
+  </data>
+  <data name="Ocr_NoLanguage" xml:space="preserve">
+    <value>No recognition language available.</value>
+  </data>
+  <data name="Ocr_Timeout" xml:space="preserve">
+    <value>Text recognition is not responding.</value>
+  </data>
+  <data name="Present_BadgeHint" xml:space="preserve">
+    <value>{0} / {1}  ·  Esc ends the presentation</value>
+  </data>
+  <data name="Present_Title" xml:space="preserve">
+    <value>Presentation</value>
+  </data>
+  <data name="Print_BlackWhite" xml:space="preserve">
+    <value>Black and white</value>
+  </data>
+  <data name="Print_Collate" xml:space="preserve">
+    <value>Collate</value>
+  </data>
+  <data name="Print_CollateTip" xml:space="preserve">
+    <value>Collated: 1, 2, 3 – 1, 2, 3. Otherwise: 1, 1 – 2, 2 – 3, 3.</value>
+  </data>
+  <data name="Print_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Print_Copies" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="Print_CupsMissing" xml:space="preserve">
+    <value>The CUPS print system was not found (program “lpstat” is missing).
+
+On Linux, install e.g. the “cups-client” package.</value>
+  </data>
+  <data name="Print_CupsTimeout" xml:space="preserve">
+    <value>The print system is not responding (“{0}” was stopped after {1} s).</value>
+  </data>
+  <data name="Print_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Print_DriverNotResponding" xml:space="preserve">
+    <value>The driver of the printer “{0}” is not responding.</value>
+  </data>
+  <data name="Print_Duplex" xml:space="preserve">
+    <value>Two-sided</value>
+  </data>
+  <data name="Print_DuplexLongEdge" xml:space="preserve">
+    <value>Yes – flip on long edge</value>
+  </data>
+  <data name="Print_DuplexOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Print_DuplexShortEdge" xml:space="preserve">
+    <value>Yes – flip on short edge</value>
+  </data>
+  <data name="Print_Failed" xml:space="preserve">
+    <value>Printing failed:
+{0}</value>
+  </data>
+  <data name="Print_JobFinishFailed" xml:space="preserve">
+    <value>The print job could not be completed.</value>
+  </data>
+  <data name="Print_JobRejected" xml:space="preserve">
+    <value>The printer “{0}” rejected the job:
+{1}</value>
+  </data>
+  <data name="Print_JobStartFailed" xml:space="preserve">
+    <value>The print job could not be started (error {0}).</value>
+  </data>
+  <data name="Print_Landscape" xml:space="preserve">
+    <value>Landscape</value>
+  </data>
+  <data name="Print_Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Print_LpMissing" xml:space="preserve">
+    <value>The program “lp” (CUPS) was not found.</value>
+  </data>
+  <data name="Print_MoreSettings" xml:space="preserve">
+    <value>More settings</value>
+  </data>
+  <data name="Print_NextSheetTip" xml:space="preserve">
+    <value>Next sheet (PgDn)</value>
+  </data>
+  <data name="Print_NoPagesError" xml:space="preserve">
+    <value>Please specify at least one page.</value>
+  </data>
+  <data name="Print_NoPagesSelected" xml:space="preserve">
+    <value>No pages selected</value>
+  </data>
+  <data name="Print_NoPrinter" xml:space="preserve">
+    <value>No printer is set up.
+
+Please add a printer in the system settings first.</value>
+  </data>
+  <data name="Print_PageRejected" xml:space="preserve">
+    <value>The printer rejected the page.</value>
+  </data>
+  <data name="Print_Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Print_PagesAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Print_PagesCurrent" xml:space="preserve">
+    <value>Current page ({0})</value>
+  </data>
+  <data name="Print_PagesPerSheet" xml:space="preserve">
+    <value>Pages per sheet</value>
+  </data>
+  <data name="Print_Paper" xml:space="preserve">
+    <value>Paper size</value>
+  </data>
+  <data name="Print_Portrait" xml:space="preserve">
+    <value>Portrait</value>
+  </data>
+  <data name="Print_PreviewPageIndexOf" xml:space="preserve">
+    <value>Page {0}  ·  {1} of {2}</value>
+  </data>
+  <data name="Print_PreviewPageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Print_PreviewSheetOf" xml:space="preserve">
+    <value>Sheet {0} of {1}</value>
+  </data>
+  <data name="Print_PreviousSheetTip" xml:space="preserve">
+    <value>Previous sheet (PgUp)</value>
+  </data>
+  <data name="Print_PrintButton" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Print_Printer" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="Print_PrinterNotResponding" xml:space="preserve">
+    <value>The printer “{0}” is not responding.</value>
+  </data>
+  <data name="Print_PrinterSettings" xml:space="preserve">
+    <value>Printer settings…</value>
+  </data>
+  <data name="Print_PrinterSettingsTip" xml:space="preserve">
+    <value>Printer driver settings, e.g. paper tray, print quality or stapling</value>
+  </data>
+  <data name="Print_PrinterUnreachable" xml:space="preserve">
+    <value>The printer “{0}” cannot be reached.</value>
+  </data>
+  <data name="Print_RangePlaceholder" xml:space="preserve">
+    <value>e.g. 1-3, 5, 8-</value>
+  </data>
+  <data name="Print_Scale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Print_ScaleDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Print_ScaleFit" xml:space="preserve">
+    <value>Fit to paper</value>
+  </data>
+  <data name="Print_ScaleTip" xml:space="preserve">
+    <value>Default: original size, only pages that are too large are shrunk.</value>
+  </data>
+  <data name="Print_SettingsReadFailed" xml:space="preserve">
+    <value>The settings of the printer “{0}” could not be read.</value>
+  </data>
+  <data name="Print_SheetsMany" xml:space="preserve">
+    <value>{0} sheets of paper</value>
+  </data>
+  <data name="Print_SheetsOne" xml:space="preserve">
+    <value>{0} sheet of paper</value>
+  </data>
+  <data name="Print_StatusCreatingPrintCopy" xml:space="preserve">
+    <value>Creating print version…</value>
+  </data>
+  <data name="Print_StatusPreparing" xml:space="preserve">
+    <value>Preparing print preview…</value>
+  </data>
+  <data name="Print_StatusPrinting" xml:space="preserve">
+    <value>Printing…</value>
+  </data>
+  <data name="Print_StatusPrintingSheet" xml:space="preserve">
+    <value>Printing sheet {0} of {1}…</value>
+  </data>
+  <data name="Print_StatusSendingTo" xml:space="preserve">
+    <value>Sending to {0}…</value>
+  </data>
+  <data name="Print_Title" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Recent_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="Recent_FileGone" xml:space="preserve">
+    <value>“{0}” no longer exists:
+{1}
+
+It has been removed from the list.</value>
+  </data>
+  <data name="Recent_FileNotFound" xml:space="preserve">
+    <value>File not found</value>
+  </data>
+  <data name="Recent_ResumeAt" xml:space="preserve">
+    <value>Resuming at page {0}</value>
+  </data>
+  <data name="Recent_Today" xml:space="preserve">
+    <value>today, {0:t}</value>
+  </data>
+  <data name="Recent_Yesterday" xml:space="preserve">
+    <value>yesterday, {0:t}</value>
+  </data>
+  <data name="Redact_AppliedMany" xml:space="preserve">
+    <value>{0} areas redacted – the content is permanently removed from the file when you save</value>
+  </data>
+  <data name="Redact_AppliedOne" xml:space="preserve">
+    <value>Area redacted – the content is permanently removed from the file when you save</value>
+  </data>
+  <data name="Redact_ApplyBody" xml:space="preserve">
+    <value>The content underneath is removed completely. The affected pages become images: text on them can no longer be selected or searched.
+
+You can undo this until you save. Check the result yourself before passing the file on.</value>
+  </data>
+  <data name="Redact_ApplyButton" xml:space="preserve">
+    <value>Redact</value>
+  </data>
+  <data name="Redact_ApplyHeadMany" xml:space="preserve">
+    <value>{0} areas on {1} pages will be redacted.</value>
+  </data>
+  <data name="Redact_ApplyHeadManyOnePage" xml:space="preserve">
+    <value>{0} areas on {1} page will be redacted.</value>
+  </data>
+  <data name="Redact_ApplyHeadOne" xml:space="preserve">
+    <value>{0} area on {1} page will be redacted.</value>
+  </data>
+  <data name="Redact_ApplyTitle" xml:space="preserve">
+    <value>Apply redaction</value>
+  </data>
+  <data name="Redact_Discarded" xml:space="preserve">
+    <value>Marked areas discarded</value>
+  </data>
+  <data name="Redact_MarkedStatus" xml:space="preserve">
+    <value>{0} – “Apply redaction” removes them permanently</value>
+  </data>
+  <data name="Redact_SummaryMany" xml:space="preserve">
+    <value>{0} areas marked</value>
+  </data>
+  <data name="Redact_SummaryOne" xml:space="preserve">
+    <value>1 area marked</value>
+  </data>
+  <data name="Redact_TermMarkedMany" xml:space="preserve">
+    <value>“{0}”: {1} matches on {2} pages marked</value>
+  </data>
+  <data name="Redact_TermMarkedManyOnePage" xml:space="preserve">
+    <value>“{0}”: {1} matches on {2} page marked</value>
+  </data>
+  <data name="Redact_TermMarkedOne" xml:space="preserve">
+    <value>“{0}”: {1} match on {2} page marked</value>
+  </data>
+  <data name="Redact_TermNotFound" xml:space="preserve">
+    <value>“{0}” does not occur in the document.</value>
+  </data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve">
+    <value>Check for new versions on startup (asks GitHub)</value>
+  </data>
+  <data name="Settings_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Settings_ClearRecent" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="Settings_DataLocalOnly" xml:space="preserve">
+    <value>Kept on this computer only.</value>
+  </data>
+  <data name="Settings_Installed" xml:space="preserve">
+    <value>Installed: VelluraPDF {0}</value>
+  </data>
+  <data name="Settings_IsDefaultApp" xml:space="preserve">
+    <value>VelluraPDF is the default PDF app.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve">
+    <value>The language changes the next time VelluraPDF starts.</value>
+  </data>
+  <data name="Settings_LikeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Settings_MakeDefault" xml:space="preserve">
+    <value>Set as default…</value>
+  </data>
+  <data name="Settings_NotDefaultApp" xml:space="preserve">
+    <value>Not yet the default PDF app</value>
+  </data>
+  <data name="Settings_OpenZoom" xml:space="preserve">
+    <value>Open documents at</value>
+  </data>
+  <data name="Settings_ReallyDelete" xml:space="preserve">
+    <value>Really delete?</value>
+  </data>
+  <data name="Settings_RecentMany" xml:space="preserve">
+    <value>{0} recently opened files</value>
+  </data>
+  <data name="Settings_RecentNone" xml:space="preserve">
+    <value>No recently opened files</value>
+  </data>
+  <data name="Settings_RecentOne" xml:space="preserve">
+    <value>1 recently opened file</value>
+  </data>
+  <data name="Settings_RestoreSession" xml:space="preserve">
+    <value>Reopen the last open tabs on startup</value>
+  </data>
+  <data name="Settings_Searching" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Settings_SectionAnnotations" xml:space="preserve">
+    <value>Annotations</value>
+  </data>
+  <data name="Settings_SectionAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_SectionData" xml:space="preserve">
+    <value>Stored data</value>
+  </data>
+  <data name="Settings_SectionStartup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Settings_SectionUpdates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_SignaturesMany" xml:space="preserve">
+    <value>{0} saved signatures</value>
+  </data>
+  <data name="Settings_SignaturesNone" xml:space="preserve">
+    <value>No saved signatures</value>
+  </data>
+  <data name="Settings_SignaturesOne" xml:space="preserve">
+    <value>1 saved signature</value>
+  </data>
+  <data name="Settings_StampWithDate" xml:space="preserve">
+    <value>Add today’s date to stamps</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_ZoomActual" xml:space="preserve">
+    <value>100%</value>
+  </data>
+  <data name="Settings_ZoomPageWidth" xml:space="preserve">
+    <value>Page width</value>
+  </data>
+  <data name="Settings_ZoomWholePage" xml:space="preserve">
+    <value>Whole page</value>
+  </data>
+  <data name="Signature_AnnotationText" xml:space="preserve">
+    <value>Signature</value>
+  </data>
+  <data name="Signature_Placed" xml:space="preserve">
+    <value>Signature inserted – drag to move, Del to delete</value>
+  </data>
+  <data name="Split_BaseName" xml:space="preserve">
+    <value>File names start with</value>
+  </data>
+  <data name="Split_Change" xml:space="preserve">
+    <value>Change…</value>
+  </data>
+  <data name="Split_DocumentPagesMany" xml:space="preserve">
+    <value>The document has {0} pages. The open document stays unchanged.</value>
+  </data>
+  <data name="Split_DocumentPagesOne" xml:space="preserve">
+    <value>The document has {0} page. The open document stays unchanged.</value>
+  </data>
+  <data name="Split_ExtractButton" xml:space="preserve">
+    <value>Extract…</value>
+  </data>
+  <data name="Split_ExtractPreviewMany" xml:space="preserve">
+    <value>{0} pages will be copied to a new file. You choose where to save it in the next step.</value>
+  </data>
+  <data name="Split_ExtractPreviewOne" xml:space="preserve">
+    <value>{0} page will be copied to a new file. You choose where to save it in the next step.</value>
+  </data>
+  <data name="Split_FolderMissing" xml:space="preserve">
+    <value>The destination folder does not exist.</value>
+  </data>
+  <data name="Split_ModeEveryN" xml:space="preserve">
+    <value>A new file every N pages</value>
+  </data>
+  <data name="Split_ModeExtract" xml:space="preserve">
+    <value>Extract pages – into a new file</value>
+  </data>
+  <data name="Split_ModeRanges" xml:space="preserve">
+    <value>Split by ranges – one file per range</value>
+  </data>
+  <data name="Split_ModeSinglePages" xml:space="preserve">
+    <value>Each page as a separate file</value>
+  </data>
+  <data name="Split_Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Split_PagesPerFile" xml:space="preserve">
+    <value>Pages per file</value>
+  </data>
+  <data name="Split_PartPagesMany" xml:space="preserve">
+    <value>{0}  ·  pages {1}</value>
+  </data>
+  <data name="Split_PartPagesOne" xml:space="preserve">
+    <value>{0}  ·  page {1}</value>
+  </data>
+  <data name="Split_PickFolder" xml:space="preserve">
+    <value>Choose destination folder</value>
+  </data>
+  <data name="Split_RangesHintExtract" xml:space="preserve">
+    <value>Pages are copied in the order given.</value>
+  </data>
+  <data name="Split_RangesHintRanges" xml:space="preserve">
+    <value>Each comma-separated range becomes a separate file.</value>
+  </data>
+  <data name="Split_RangesPlaceholder" xml:space="preserve">
+    <value>e.g. 1-3, 5, 8-</value>
+  </data>
+  <data name="Split_ResultFilesMany" xml:space="preserve">
+    <value>Creates {0} files:</value>
+  </data>
+  <data name="Split_ResultFilesOne" xml:space="preserve">
+    <value>Creates {0} file:</value>
+  </data>
+  <data name="Split_SplitButton" xml:space="preserve">
+    <value>Split</value>
+  </data>
+  <data name="Split_TargetFolder" xml:space="preserve">
+    <value>Destination folder</value>
+  </data>
+  <data name="Split_Title" xml:space="preserve">
+    <value>Extract / split</value>
+  </data>
+  <data name="Stamp_Approved" xml:space="preserve">
+    <value>APPROVED</value>
+  </data>
+  <data name="Stamp_Confidential" xml:space="preserve">
+    <value>CONFIDENTIAL</value>
+  </data>
+  <data name="Stamp_Copy" xml:space="preserve">
+    <value>COPY</value>
+  </data>
+  <data name="Stamp_CustomPrompt" xml:space="preserve">
+    <value>Stamp text (one line, e.g. “PAID”):</value>
+  </data>
+  <data name="Stamp_CustomTitle" xml:space="preserve">
+    <value>Custom stamp</value>
+  </data>
+  <data name="Stamp_Done" xml:space="preserve">
+    <value>COMPLETED</value>
+  </data>
+  <data name="Stamp_Draft" xml:space="preserve">
+    <value>DRAFT</value>
+  </data>
+  <data name="Stamp_Placed" xml:space="preserve">
+    <value>Stamp placed – drag to move, double-click to edit the text, Del to delete</value>
+  </data>
+  <data name="Stamp_Received" xml:space="preserve">
+    <value>RECEIVED</value>
+  </data>
+  <data name="Stamp_Rejected" xml:space="preserve">
+    <value>REJECTED</value>
+  </data>
+  <data name="Stamp_Reviewed" xml:space="preserve">
+    <value>REVIEWED</value>
+  </data>
+  <data name="Tabs_AlreadyOpen" xml:space="preserve">
+    <value>{0} is already open</value>
+  </data>
+  <data name="Tabs_SessionRestoredMany" xml:space="preserve">
+    <value>Last session restored: {0} files</value>
+  </data>
+  <data name="Tabs_SessionRestoredOne" xml:space="preserve">
+    <value>Last session restored: {0} file</value>
+  </data>
+  <data name="Tabs_SessionSkipped" xml:space="preserve">
+    <value>({0} not opened – missing or password-protected)</value>
+  </data>
+  <data name="Text_CopiedMany" xml:space="preserve">
+    <value>{0} characters copied</value>
+  </data>
+  <data name="Text_CopiedOne" xml:space="preserve">
+    <value>1 character copied</value>
+  </data>
+  <data name="Text_InsertButton" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Text_Inserted" xml:space="preserve">
+    <value>Text inserted – Ctrl+Z to undo</value>
+  </data>
+  <data name="Text_InsertFixedPrompt" xml:space="preserve">
+    <value>This text becomes a fixed part of the page (like printed text):</value>
+  </data>
+  <data name="Text_InsertTitle" xml:space="preserve">
+    <value>Insert text</value>
+  </data>
+  <data name="Text_NoSelectableText" xml:space="preserve">
+    <value>There is no selectable text on this page (on scanned pages the text is only an image).</value>
+  </data>
+  <data name="Text_PageSelected" xml:space="preserve">
+    <value>Text on page {0} selected – Ctrl+C to copy</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>VelluraPDF {0} is available</value>
+  </data>
+  <data name="Update_AvailableInstalled" xml:space="preserve">
+    <value>VelluraPDF {0} is available (installed: {1}).</value>
+  </data>
+  <data name="Update_CheckUnavailable" xml:space="preserve">
+    <value>Checking for updates is not available.</value>
+  </data>
+  <data name="Update_Unreachable" xml:space="preserve">
+    <value>GitHub can’t be reached right now.</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>VelluraPDF {0} is up to date.</value>
+  </data>
+  <data name="View_NoTextHere" xml:space="preserve">
+    <value>No text found here – drag across text to mark it (use a rectangle on scanned pages).</value>
+  </data>
+  <data name="View_RedactDragHint" xml:space="preserve">
+    <value>Drag an area to mark it for redaction</value>
+  </data>
+  <data name="View_TextSelected" xml:space="preserve">
+    <value>Text selected – Ctrl+C copies</value>
+  </data>
+</root>

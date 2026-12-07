@@ -67,7 +67,7 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
     public IReadOnlyList<RecognizedWord> Recognize(RasterImage image)
     {
         if (image.Width > MaxImageDimension || image.Height > MaxImageDimension)
-            throw new ArgumentException("Das Bild ist zu groß für die Texterkennung.", nameof(image));
+            throw new ArgumentException(Strings.Ocr_ImageTooLarge, nameof(image));
         return Task.Run(() => RecognizeCore(image)).GetAwaiter().GetResult();
     }
 
@@ -75,7 +75,7 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
     {
         EnsureInitialized();
         using var statics = Factory("Windows.Media.Ocr.OcrEngine", IID_IOcrEngineStatics);
-        using var engine = CreateEngine(statics) ?? throw new InvalidOperationException("Keine Erkennungssprache verfügbar.");
+        using var engine = CreateEngine(statics) ?? throw new InvalidOperationException(Strings.Ocr_NoLanguage);
 
         // Pixel lückenlos (Zeilenlänge = Breite × 4) als IBuffer → SoftwareBitmap
         var pixels = image.Pixels;
@@ -112,7 +112,7 @@ public sealed unsafe partial class WindowsOcr : ITextRecognizer
                 {
                     // Erkennung abbrechen, statt sie im Hintergrund weiterlaufen zu lassen (IAsyncInfo.Cancel)
                     _ = ((delegate* unmanaged[Stdcall]<nint, int>)Slot(info, 9))(info.Ptr);
-                    throw new TimeoutException("Die Texterkennung antwortet nicht.");
+                    throw new TimeoutException(Strings.Ocr_Timeout);
                 }
                 Thread.Sleep(5);
             }

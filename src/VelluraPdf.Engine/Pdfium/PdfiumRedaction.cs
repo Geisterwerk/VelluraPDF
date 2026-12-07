@@ -32,7 +32,7 @@ internal sealed unsafe partial class PdfiumDocument
                 {
                     var obj = Native.FPDFPage_GetObject(page, i);
                     if (obj == 0 || Native.FPDFPage_RemoveObject(page, obj) == 0)
-                        throw new PdfEditException("Der Seiteninhalt konnte nicht entfernt werden.");
+                        throw new PdfEditException(Strings.Redact_ContentRemoveFailed);
                     Native.FPDFPageObj_Destroy(obj);
                 }
                 // Anmerkungen und Formularfelder stecken jetzt im Bild. Feldwerte leeren, weil das Formular
@@ -51,7 +51,7 @@ internal sealed unsafe partial class PdfiumDocument
                         Native.FPDFPage_CloseAnnot(annot);
                     }
                     if (Native.FPDFPage_RemoveAnnot(page, i) == 0)
-                        throw new PdfEditException("Eine Anmerkung konnte nicht entfernt werden.");
+                        throw new PdfEditException(Strings.Redact_AnnotRemoveFailed);
                 }
                 Commit(page);
             }

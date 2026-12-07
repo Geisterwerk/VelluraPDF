@@ -43,14 +43,14 @@ public sealed partial class WindowsDefaultApp(string exePath, RegistryKey? root 
     public void Register()
     {
         string command = $"\"{ExePath}\" \"%1\"", icon = $"{ExePath},0";
-        Set(@"Software\Classes\" + ProgId, "", "PDF-Dokument");
+        Set(@"Software\Classes\" + ProgId, "", Strings.DefaultAppSvc_FileTypeName);
         Set(@"Software\Classes\" + ProgId + @"\DefaultIcon", "", icon);
         Set(@"Software\Classes\" + ProgId + @"\shell\open\command", "", command);
         Set(@"Software\Classes\.pdf\OpenWithProgids", ProgId, "");
         Set(@"Software\Classes\Applications\VelluraPDF.exe\shell\open\command", "", command);
         Set(@"Software\Classes\Applications\VelluraPDF.exe\SupportedTypes", ".pdf", "");
         Set(CapabilitiesPath, "ApplicationName", AppName);
-        Set(CapabilitiesPath, "ApplicationDescription", "PDF-Dokumente ansehen, kommentieren und bearbeiten");
+        Set(CapabilitiesPath, "ApplicationDescription", Strings.DefaultAppSvc_Description);
         Set(CapabilitiesPath, "ApplicationIcon", icon);
         Set(CapabilitiesPath + @"\FileAssociations", ".pdf", ProgId);
         Set(@"Software\RegisteredApplications", AppName, CapabilitiesPath);

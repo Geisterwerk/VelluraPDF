@@ -33,7 +33,7 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
         if (doc == 0)
         {
             NativeMemory.Free(data);
-            throw new PdfException("Die Druckfassung konnte nicht erstellt werden.");
+            throw new PdfException(Strings.Print_CopyFailed);
         }
         var copy = new PdfiumPrintCopy(doc, data);
         try
@@ -106,7 +106,7 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
                 fixed (byte* buffer = pixels)
                 {
                     var bmp = Native.FPDFBitmap_CreateEx(pw, ph, Native.FPDFBitmap_BGRA, buffer, stride);
-                    if (bmp == 0) throw new PdfException("Nicht genug Speicher für die Druckvorschau.");
+                    if (bmp == 0) throw new PdfException(Strings.Print_PreviewOutOfMemory);
                     try
                     {
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, pw, ph, 0xFFFFFFFF);
@@ -164,12 +164,12 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
                 return;
             }
             var target = Native.FPDF_CreateNewDocument();
-            if (target == 0) throw new PdfException("Die Druckfassung konnte nicht erstellt werden.");
+            if (target == 0) throw new PdfException(Strings.Print_CopyFailed);
             try
             {
                 fixed (int* indices = list)
                     if (Native.FPDF_ImportPagesByIndex(target, Doc, indices, new CULong((uint)list.Length), 0) == 0)
-                        throw new PdfException("Die Seiten der Druckfassung konnten nicht übernommen werden.");
+                        throw new PdfException(Strings.Print_PagesCopyFailed);
                 PdfStreamWriter.Save(target, fs);
             }
             finally
@@ -182,7 +182,7 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
     private nint LoadPage(int index)
     {
         var page = Native.FPDF_LoadPage(Doc, index);
-        return page != 0 ? page : throw new PdfException($"Seite {index + 1} kann nicht gedruckt werden.");
+        return page != 0 ? page : throw new PdfException(string.Format(Strings.Print_PageFailed, index + 1));
     }
 
     public void Dispose()

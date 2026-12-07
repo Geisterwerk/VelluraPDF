@@ -17,10 +17,10 @@ public sealed class RecentItem(RecentFile file)
         var days = (DateTime.Now.Date - t.Date).Days;
         return days switch
         {
-            0 => $"heute, {t:HH:mm}",
-            1 => $"gestern, {t:HH:mm}",
-            < 7 => $"vor {days} Tagen",
-            _ => t.ToString("dd.MM.yyyy"),
+            0 => string.Format(System.Globalization.CultureInfo.CurrentUICulture, Strings.Recent_Today, t),
+            1 => string.Format(System.Globalization.CultureInfo.CurrentUICulture, Strings.Recent_Yesterday, t),
+            < 7 => string.Format(Strings.Recent_DaysAgo, days),
+            _ => t.ToString("d", System.Globalization.CultureInfo.CurrentUICulture),
         };
     }
 }
@@ -71,7 +71,7 @@ public sealed partial class MainViewModel
         if (last > 0 && last < PageCount)
         {
             Viewport?.GoToPage(last);
-            StatusText = $"Weiter bei Seite {last + 1}";
+            StatusText = string.Format(Strings.Recent_ResumeAt, last + 1);
         }
     }
 
@@ -91,7 +91,7 @@ public sealed partial class MainViewModel
         {
             _recent?.Remove(path);
             RefreshRecent();
-            if (Dialogs is not null) await Dialogs.ShowErrorAsync("Datei nicht gefunden", $"„{System.IO.Path.GetFileName(path)}“ gibt es nicht mehr:\n{path}\n\nSie wurde aus der Liste entfernt.");
+            if (Dialogs is not null) await Dialogs.ShowErrorAsync(Strings.Recent_FileNotFound, string.Format(Strings.Recent_FileGone, System.IO.Path.GetFileName(path), path));
             return;
         }
         if (Host is not null) await Host.OpenAsync([path]);

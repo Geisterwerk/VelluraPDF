@@ -19,7 +19,7 @@ public interface IEditCommand
 public sealed class RotatePagesCommand(IReadOnlyList<int> pages, int delta) : IEditCommand
 {
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
-    public string Label => _pages.Length == 1 ? "Seite drehen" : $"{_pages.Length} Seiten drehen";
+    public string Label => _pages.Length == 1 ? Strings.Commands_RotatePage : string.Format(Strings.Commands_RotatePages, _pages.Length);
     public void Do(IPdfDocument doc) => doc.RotatePages(_pages, delta);
     public void Undo(IPdfDocument doc) => doc.RotatePages(_pages, -delta);
 }
@@ -43,7 +43,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
     private IPageSnapshot? _snapshot;
     private IReadOnlyList<OutlineItem>? _outline;
-    public string Label => _pages.Length == 1 ? "Seite löschen" : $"{_pages.Length} Seiten löschen";
+    public string Label => _pages.Length == 1 ? Strings.Commands_DeletePage : string.Format(Strings.Commands_DeletePages, _pages.Length);
     public bool KeepsPageOrder => false;
 
     public void Do(IPdfDocument doc)
@@ -63,7 +63,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
 
 public sealed class MovePageCommand(int source, int target) : IEditCommand
 {
-    public string Label => "Seite verschieben";
+    public string Label => Strings.Commands_MovePage;
     public bool KeepsPageOrder => false;
     public void Do(IPdfDocument doc) => doc.MovePage(source, target);
     public void Undo(IPdfDocument doc) => doc.MovePage(target, source);
@@ -73,7 +73,7 @@ public sealed class MovePageCommand(int source, int target) : IEditCommand
 public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string sourceName, string? label = null) : IEditCommand
 {
     private int _at = at;
-    public string Label => label ?? $"„{sourceName}“ einfügen";
+    public string Label => label ?? string.Format(Strings.Commands_InsertFile, sourceName);
     public int PageCount => snapshot.PageCount;
     public bool KeepsPageOrder => false;
 
@@ -94,7 +94,7 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
     private IReadOnlyList<OutlineItem>? _outline;
     public IReadOnlyList<int> Pages => _pages;
     public int AreaCount => areas.Values.Sum(a => a.Count);
-    public string Label => AreaCount == 1 ? "Bereich schwärzen" : $"{AreaCount} Bereiche schwärzen";
+    public string Label => AreaCount == 1 ? Strings.Commands_RedactArea : string.Format(Strings.Commands_RedactAreas, AreaCount);
 
     public void Do(IPdfDocument doc)
     {
@@ -174,14 +174,14 @@ public sealed class EditHistory(int limit = 200)
 public sealed class AddAnnotationCommand(int page, Annotation annotation) : IEditCommand
 {
     public Annotation Annotation => annotation;
-    public string Label => $"{AnnotationLabels.Name(annotation.Kind)} hinzufügen";
+    public string Label => string.Format(Strings.Commands_AddAnnotation, AnnotationLabels.Name(annotation.Kind));
     public void Do(IPdfDocument doc) => doc.AddAnnotation(page, annotation);
     public void Undo(IPdfDocument doc) => doc.RemoveAnnotation(page, annotation.Id);
 }
 
 public sealed class RemoveAnnotationCommand(int page, Annotation annotation) : IEditCommand
 {
-    public string Label => $"{AnnotationLabels.Name(annotation.Kind)} löschen";
+    public string Label => string.Format(Strings.Commands_DeleteAnnotation, AnnotationLabels.Name(annotation.Kind));
     public void Do(IPdfDocument doc) => doc.RemoveAnnotation(page, annotation.Id);
     public void Undo(IPdfDocument doc) => doc.AddAnnotation(page, annotation);
 }
@@ -189,7 +189,7 @@ public sealed class RemoveAnnotationCommand(int page, Annotation annotation) : I
 /// <summary>Ändern = ersetzen (verschieben, Text oder Farbe ändern). Beide Fassungen tragen dieselbe Id.</summary>
 public sealed class ReplaceAnnotationCommand(int page, Annotation before, Annotation after, string? label = null) : IEditCommand
 {
-    public string Label => label ?? $"{AnnotationLabels.Name(after.Kind)} ändern";
+    public string Label => label ?? string.Format(Strings.Commands_ChangeAnnotation, AnnotationLabels.Name(after.Kind));
     public void Do(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, after with { Id = before.Id }); }
     public void Undo(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, before); }
 }
@@ -208,16 +208,16 @@ public static class AnnotationLabels
 {
     public static string Name(AnnotationKind kind) => kind switch
     {
-        AnnotationKind.Highlight => "Markierung",
-        AnnotationKind.Underline => "Unterstreichung",
-        AnnotationKind.StrikeOut => "Durchstreichung",
-        AnnotationKind.Rectangle => "Rechteck",
-        AnnotationKind.Ellipse => "Ellipse",
-        AnnotationKind.Ink => "Freihandlinie",
-        AnnotationKind.Note => "Notiz",
-        AnnotationKind.FreeText => "Text",
-        AnnotationKind.Stamp => "Stempel",
-        _ => "Anmerkung",
+        AnnotationKind.Highlight => Strings.Annot_Highlight,
+        AnnotationKind.Underline => Strings.Annot_Underline,
+        AnnotationKind.StrikeOut => Strings.Annot_StrikeOut,
+        AnnotationKind.Rectangle => Strings.Annot_Rectangle,
+        AnnotationKind.Ellipse => Strings.Annot_Ellipse,
+        AnnotationKind.Ink => Strings.Annot_Ink,
+        AnnotationKind.Note => Strings.Annot_Note,
+        AnnotationKind.FreeText => Strings.Annot_FreeText,
+        AnnotationKind.Stamp => Strings.Annot_Stamp,
+        _ => Strings.Annot_Annotation,
     };
 }
 
@@ -225,7 +225,7 @@ public static class AnnotationLabels
 public sealed class InsertImageCommand(int page, RasterImage image, PdfRect target) : IEditCommand
 {
     private PageObjectRange _range;
-    public string Label => "Bild einfügen";
+    public string Label => Strings.Commands_InsertImage;
     public void Do(IPdfDocument doc) => _range = doc.InsertImage(page, image, target);
     public void Undo(IPdfDocument doc) => doc.RemovePageObjects(page, _range);
 }
@@ -234,7 +234,7 @@ public sealed class InsertImageCommand(int page, RasterImage image, PdfRect targ
 public sealed class RecognizeTextCommand(IReadOnlyDictionary<int, IReadOnlyList<RecognizedWord>> words) : IEditCommand
 {
     private readonly List<(int Page, PageObjectRange Range)> _done = [];
-    public string Label => "Texterkennung";
+    public string Label => Strings.Commands_RecognizeText;
     public int Pages => words.Count;
     public void Do(IPdfDocument doc)
     {
@@ -255,7 +255,7 @@ public sealed class RecognizeTextCommand(IReadOnlyDictionary<int, IReadOnlyList<
 public sealed class InsertTextCommand(int page, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font) : IEditCommand
 {
     private PageObjectRange _range;
-    public string Label => "Text einfügen";
+    public string Label => Strings.Commands_InsertText;
     public void Do(IPdfDocument doc) => _range = doc.InsertText(page, text, topLeft, fontSize, color, font);
     public void Undo(IPdfDocument doc) => doc.RemovePageObjects(page, _range);
 }

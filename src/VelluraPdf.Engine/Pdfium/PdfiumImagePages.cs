@@ -8,12 +8,12 @@ public sealed partial class PdfiumEngine
 {
     public IPageSnapshot CreateImagePages(IReadOnlyList<ImagePage> pages)
     {
-        if (pages.Count == 0) throw new PdfEditException("Keine Bilder angegeben.");
+        if (pages.Count == 0) throw new PdfEditException(Strings.Image_NoImages);
         Pdfium.EnsureInitialized();
         lock (Pdfium.Sync)
         {
             var doc = Native.FPDF_CreateNewDocument();
-            if (doc == 0) throw new PdfEditException("Nicht genug Speicher für ein neues Dokument.");
+            if (doc == 0) throw new PdfEditException(Strings.Image_NewDocOutOfMemory);
             try
             {
                 for (int i = 0; i < pages.Count; i++) AddImagePage(doc, i, pages[i]);
@@ -37,13 +37,13 @@ public sealed partial class PdfiumEngine
     private static unsafe void AddImagePage(nint doc, int index, ImagePage source)
     {
         if (source.PageWidth <= 0 || source.PageHeight <= 0 || source.PixelWidth <= 0 || source.PixelHeight <= 0)
-            throw new PdfEditException($"„{source.Name}“ ist leer.");
+            throw new PdfEditException(string.Format(Strings.Image_Empty, source.Name));
         var page = Native.FPDFPage_New(doc, index, source.PageWidth, source.PageHeight);
-        if (page == 0) throw new PdfEditException("Die Seite konnte nicht angelegt werden.");
+        if (page == 0) throw new PdfEditException(Strings.Image_PageCreateFailed);
         try
         {
             var obj = Native.FPDFPageObj_NewImageObj(doc);
-            if (obj == 0) throw new PdfEditException($"„{source.Name}“ konnte nicht übernommen werden.");
+            if (obj == 0) throw new PdfEditException(string.Format(Strings.Image_ImportFailed, source.Name));
             bool inserted = false;
             try
             {
@@ -51,15 +51,15 @@ public sealed partial class PdfiumEngine
                 if (!ok)
                 {
                     if (source.Bitmap is not { } bmpData)
-                        throw new PdfEditException($"„{source.Name}“ konnte nicht übernommen werden.");
+                        throw new PdfEditException(string.Format(Strings.Image_ImportFailed, source.Name));
                     fixed (byte* px = bmpData.Pixels)
                     {
                         var bmp = Native.FPDFBitmap_CreateEx(bmpData.Width, bmpData.Height, Native.FPDFBitmap_BGRA, px, bmpData.Stride);
-                        if (bmp == 0) throw new PdfEditException("Nicht genug Speicher für das Bild.");
+                        if (bmp == 0) throw new PdfEditException(Strings.Content_ImageOutOfMemory);
                         try
                         {
                             if (Native.FPDFImageObj_SetBitmap(&page, 1, obj, bmp) == 0)
-                                throw new PdfEditException($"„{source.Name}“ konnte nicht übernommen werden.");
+                                throw new PdfEditException(string.Format(Strings.Image_ImportFailed, source.Name));
                         }
                         finally
                         {
@@ -77,7 +77,7 @@ public sealed partial class PdfiumEngine
                 if (!inserted) Native.FPDFPageObj_Destroy(obj);
             }
             if (Native.FPDFPage_GenerateContent(page) == 0)
-                throw new PdfEditException("Der Seiteninhalt konnte nicht erzeugt werden.");
+                throw new PdfEditException(Strings.Image_PageContentFailed);
         }
         finally
         {

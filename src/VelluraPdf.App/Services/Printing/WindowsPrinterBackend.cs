@@ -46,7 +46,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
     {
         var current = await Task.Run(() => DevModeFor(settings));
         var hwnd = owner.TryGetPlatformHandle()?.Handle ?? 0;
-        if (!OpenPrinterW(settings.Printer, out var handle, 0)) throw new PrintException($"Der Drucker „{settings.Printer}“ ist nicht erreichbar.");
+        if (!OpenPrinterW(settings.Printer, out var handle, 0)) throw new PrintException(string.Format(Strings.Print_PrinterUnreachable, settings.Printer));
         try
         {
             var result = new byte[Math.Max(current.Length, DocumentPropertiesSize(handle, settings.Printer))];
@@ -79,7 +79,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
             {
                 int err = Marshal.GetLastPInvokeError();
                 if (err == ErrorCancelled) return PrintOutcome.Cancelled;
-                throw new PrintException($"Der Druckauftrag konnte nicht gestartet werden (Fehler {err}).");
+                throw new PrintException(string.Format(Strings.Print_JobStartFailed, err));
             }
             bool ok = false;
             try
@@ -91,8 +91,8 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
                 {
                     for (int n = 0; n < order.Count; n++)
                     {
-                        status.Report($"Drucke Blatt {n + 1} von {order.Count} …");
-                        if (StartPage(dc) <= 0) throw new PrintException("Der Drucker hat die Seite abgelehnt.");
+                        status.Report(string.Format(Strings.Print_StatusPrintingSheet, n + 1, order.Count));
+                        if (StartPage(dc) <= 0) throw new PrintException(Strings.Print_PageRejected);
                         if (order[n] is { } side)
                         {
                             var pages = sheets[side];
@@ -103,11 +103,11 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
                                 copy.RenderToDeviceContext(pages[i], dc, p.X, p.Y, p.Width, p.Height, p.Rotate, s.Monochrome);
                             }
                         }
-                        if (EndPage(dc) <= 0) throw new PrintException("Der Drucker hat die Seite abgelehnt.");
+                        if (EndPage(dc) <= 0) throw new PrintException(Strings.Print_PageRejected);
                     }
                 });
                 ok = EndDoc(dc) > 0;
-                if (!ok) throw new PrintException("Der Druckauftrag konnte nicht abgeschlossen werden.");
+                if (!ok) throw new PrintException(Strings.Print_JobFinishFailed);
                 return PrintOutcome.Printed;
             }
             finally
@@ -172,7 +172,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
 
     private static byte[] DefaultDevMode(string printer)
     {
-        if (!OpenPrinterW(printer, out var handle, 0)) throw new PrintException($"Der Drucker „{printer}“ ist nicht erreichbar.");
+        if (!OpenPrinterW(printer, out var handle, 0)) throw new PrintException(string.Format(Strings.Print_PrinterUnreachable, printer));
         try
         {
             int size = DocumentPropertiesSize(handle, printer);
@@ -181,7 +181,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
             {
                 fixed (byte* output = dm)
                     if (DocumentPropertiesW(0, handle, printer, output, null, DM_OUT_BUFFER) != IDOK)
-                        throw new PrintException($"Die Einstellungen des Druckers „{printer}“ konnten nicht gelesen werden.");
+                        throw new PrintException(string.Format(Strings.Print_SettingsReadFailed, printer));
             }
             return dm;
         }
@@ -194,7 +194,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
     private static unsafe int DocumentPropertiesSize(nint handle, string printer)
     {
         int size = DocumentPropertiesW(0, handle, printer, null, null, 0);
-        return size > 0 ? size : throw new PrintException($"Der Treiber des Druckers „{printer}“ antwortet nicht.");
+        return size > 0 ? size : throw new PrintException(string.Format(Strings.Print_DriverNotResponding, printer));
     }
 
     private static unsafe nint CreateDc(string printer, byte[] devMode, bool infoOnly)
@@ -202,7 +202,7 @@ public sealed partial class WindowsPrinterBackend : IPrinterBackend
         nint dc;
         fixed (byte* dm = devMode)
             dc = infoOnly ? CreateICW(null, printer, null, dm) : CreateDCW(null, printer, null, dm);
-        return dc != 0 ? dc : throw new PrintException($"Der Drucker „{printer}“ ist nicht erreichbar.");
+        return dc != 0 ? dc : throw new PrintException(string.Format(Strings.Print_PrinterUnreachable, printer));
     }
 
     private static PaperMetrics Metrics(nint dc) => new(

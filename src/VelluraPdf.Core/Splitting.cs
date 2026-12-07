@@ -28,8 +28,8 @@ public static class PageRanges
     /// </summary>
     public static IReadOnlyList<PageSpan> Parse(string? text, int pageCount)
     {
-        if (pageCount <= 0) throw new FormatException("Das Dokument hat keine Seiten.");
-        if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Bitte Seiten angeben, z. B. 1-3, 5, 8-");
+        if (pageCount <= 0) throw new FormatException(Strings.Split_NoPages);
+        if (string.IsNullOrWhiteSpace(text)) throw new FormatException(Strings.Split_EnterPages);
 
         var spans = new List<PageSpan>();
         foreach (var raw in text.Split([',', ';'], StringSplitOptions.TrimEntries))
@@ -44,16 +44,16 @@ public static class PageRanges
             }
             else
             {
-                if (part.IndexOf('-', dash + 1) >= 0) throw new FormatException($"„{raw}“ ist kein gültiger Bereich.");
+                if (part.IndexOf('-', dash + 1) >= 0) throw new FormatException(string.Format(Strings.Split_InvalidRange, raw));
                 var left = part[..dash];
                 var right = part[(dash + 1)..];
-                if (left.Length == 0 && right.Length == 0) throw new FormatException($"„{raw}“ ist kein gültiger Bereich.");
+                if (left.Length == 0 && right.Length == 0) throw new FormatException(string.Format(Strings.Split_InvalidRange, raw));
                 start = left.Length == 0 ? 1 : Number(left, raw, pageCount);
                 end = right.Length == 0 ? pageCount : Number(right, raw, pageCount);
             }
             spans.Add(new PageSpan(start - 1, end - 1));
         }
-        if (spans.Count == 0) throw new FormatException("Bitte Seiten angeben, z. B. 1-3, 5, 8-");
+        if (spans.Count == 0) throw new FormatException(Strings.Split_EnterPages);
         return spans;
     }
 
@@ -63,9 +63,9 @@ public static class PageRanges
     private static int Number(string s, string raw, int pageCount)
     {
         if (!int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out int n))
-            throw new FormatException($"„{raw}“ ist keine gültige Seitenangabe.");
+            throw new FormatException(string.Format(Strings.Split_InvalidPage, raw));
         if (n < 1 || n > pageCount)
-            throw new FormatException($"Seite {n} gibt es nicht (das Dokument hat {pageCount} Seiten).");
+            throw new FormatException(string.Format(Strings.Split_PageNotFound, n, pageCount));
         return n;
     }
 
@@ -117,26 +117,26 @@ public static class SplitPlanner
     public static IReadOnlyList<SplitPart> Plan(SplitMode mode, int pageCount, string? ranges, int everyN,
                                                 string folder, string baseName, string? extractPath = null)
     {
-        if (pageCount <= 0) throw new FormatException("Das Dokument hat keine Seiten.");
+        if (pageCount <= 0) throw new FormatException(Strings.Split_NoPages);
         baseName = SanitizeFileName(baseName);
-        if (baseName.Length == 0) baseName = "Dokument";
+        if (baseName.Length == 0) baseName = Strings.Split_DefaultBaseName;
 
         switch (mode)
         {
             case SplitMode.Extract:
             {
                 var pages = PageRanges.ParseFlat(ranges, pageCount);
-                var path = extractPath ?? System.IO.Path.Combine(folder, $"{baseName}_Auszug.pdf");
+                var path = extractPath ?? System.IO.Path.Combine(folder, string.Format(Strings.Split_ExtractFileName, baseName));
                 return [new SplitPart(path, pages)];
             }
             case SplitMode.EveryN:
             {
-                if (everyN < 1) throw new FormatException("Die Seitenzahl pro Datei muss mindestens 1 sein.");
+                if (everyN < 1) throw new FormatException(Strings.Split_MinPagesPerFile);
                 int parts = (pageCount + everyN - 1) / everyN;
                 var width = Math.Max(2, Digits(parts));
                 return Enumerable.Range(0, parts)
                     .Select(k => new SplitPart(
-                        System.IO.Path.Combine(folder, $"{baseName}_Teil{(k + 1).ToString(new string('0', width))}.pdf"),
+                        System.IO.Path.Combine(folder, string.Format(Strings.Split_PartFileName, baseName, (k + 1).ToString(new string('0', width)))),
                         Enumerable.Range(k * everyN, Math.Min(everyN, pageCount - k * everyN)).ToArray()))
                     .ToArray();
             }
@@ -146,7 +146,7 @@ public static class SplitPlanner
                 var width = Math.Max(2, Digits(spans.Count));
                 return spans
                     .Select((s, k) => new SplitPart(
-                        System.IO.Path.Combine(folder, $"{baseName}_Teil{(k + 1).ToString(new string('0', width))}.pdf"),
+                        System.IO.Path.Combine(folder, string.Format(Strings.Split_PartFileName, baseName, (k + 1).ToString(new string('0', width)))),
                         s.Pages().ToArray()))
                     .ToArray();
             }
@@ -155,7 +155,7 @@ public static class SplitPlanner
                 var width = Math.Max(3, Digits(pageCount));
                 return Enumerable.Range(0, pageCount)
                     .Select(i => new SplitPart(
-                        System.IO.Path.Combine(folder, $"{baseName}_Seite{(i + 1).ToString(new string('0', width))}.pdf"),
+                        System.IO.Path.Combine(folder, string.Format(Strings.Split_PageFileName, baseName, (i + 1).ToString(new string('0', width)))),
                         new[] { i }))
                     .ToArray();
             }

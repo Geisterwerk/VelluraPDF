@@ -27,14 +27,14 @@ public sealed partial class MainViewModel
 
     public static IReadOnlyList<StampPreset> StampPresets { get; } =
     [
-        new("ENTWURF", StampRed, date: false),
-        new("GEPRÜFT", StampGreen),
-        new("GENEHMIGT", StampGreen),
-        new("ABGELEHNT", StampRed),
-        new("ERLEDIGT", StampBlue),
-        new("EINGEGANGEN", StampBlue),
-        new("VERTRAULICH", StampRed, date: false),
-        new("KOPIE", StampBlue, date: false),
+        new(Strings.Stamp_Draft, StampRed, date: false),
+        new(Strings.Stamp_Reviewed, StampGreen),
+        new(Strings.Stamp_Approved, StampGreen),
+        new(Strings.Stamp_Rejected, StampRed),
+        new(Strings.Stamp_Done, StampBlue),
+        new(Strings.Stamp_Received, StampBlue),
+        new(Strings.Stamp_Confidential, StampRed, date: false),
+        new(Strings.Stamp_Copy, StampBlue, date: false),
     ];
 
     /// <summary>Heutiges Datum an Stempel anhängen (gilt für alle Tabs, wird in den Einstellungen gemerkt).</summary>
@@ -72,7 +72,7 @@ public sealed partial class MainViewModel
     private async Task CustomStamp()
     {
         if (Dialogs is null || !CanEdit) return;
-        var text = await Dialogs.AskTextAsync("Eigener Stempel", "Text des Stempels (eine Zeile, z. B. „BEZAHLT“):", _lastCustomStamp, "Weiter");
+        var text = await Dialogs.AskTextAsync(Strings.Stamp_CustomTitle, Strings.Stamp_CustomPrompt, _lastCustomStamp, Strings.Doc_Continue);
         text = text?.Replace("\r", " ").Replace("\n", " ").Trim();
         if (string.IsNullOrEmpty(text) || !await CheckStandardFontAsync(text)) return;
         _lastCustomStamp = text;
@@ -80,7 +80,7 @@ public sealed partial class MainViewModel
     }
 
     private string StampText(string text, bool date) =>
-        date && StampWithDate ? $"{text}\n{Today().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}" : text;
+        date && StampWithDate ? $"{text}\n{Today().ToString("d", CultureInfo.CurrentUICulture)}" : text;
 
     private void BeginPlacingStamp(string text, string color)
     {
@@ -116,6 +116,6 @@ public sealed partial class MainViewModel
         if (!CanEdit || StampAnnotation(page, frame, at) is not { } annotation) return;
         Tool = AnnotationTool.Select;
         await AddAnnotation(page, annotation);
-        StatusText = "Stempel gesetzt – ziehen verschiebt, Doppelklick ändert den Text, Entf löscht";
+        StatusText = Strings.Stamp_Placed;
     }
 }

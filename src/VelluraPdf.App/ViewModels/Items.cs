@@ -78,7 +78,7 @@ public sealed partial class OutlineNode(string title, int pageIndex, double? top
     public OutlineNode? Parent { get; set; }
     public ObservableCollection<OutlineNode> Children { get; } = [];
 
-    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "(ohne Titel)" : Title;
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Strings.Doc_Untitled : Title;
     public string PageLabel => PageIndex >= 0 ? (PageIndex + 1).ToString() : "–";
 
     public OutlineItem ToItem() => new(Title, PageIndex, Children.Select(c => c.ToItem()).ToList(), Top);
@@ -94,7 +94,7 @@ public sealed partial class SearchResultItem : ObservableObject
     {
         Page = page;
         Tab = tab;
-        Label = $"Seite {page + 1}";
+        Label = string.Format(Strings.Doc_PageN, page + 1);
         IsGrouped = grouped;
         _count = count;
     }
@@ -123,7 +123,7 @@ public sealed partial class SearchResultItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(CountText))]
     private int _count;
 
-    public string CountText => Count == 1 ? "1 Treffer" : $"{Count} Treffer";
+    public string CountText => Count == 1 ? Strings.Doc_HitCountOne : string.Format(Strings.Doc_HitCountMany, Count);
 }
 
 public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Stamp, Redact }
@@ -141,7 +141,7 @@ public sealed class AnnotationItem(int page, VelluraPdf.Engine.Annotation annota
 {
     public int Page { get; } = page;
     public VelluraPdf.Engine.Annotation Annotation { get; } = annotation;
-    public string Title { get; } = $"{VelluraPdf.Core.AnnotationLabels.Name(annotation.Kind)} · Seite {page + 1}";
+    public string Title { get; } = string.Format(Strings.Doc_AnnotationTitle, VelluraPdf.Core.AnnotationLabels.Name(annotation.Kind), page + 1);
     public string Text { get; } = annotation.Contents.ReplaceLineEndings(" ");
     public bool HasText => Text.Length > 0;
     public Avalonia.Media.IBrush Brush { get; } = new Avalonia.Media.SolidColorBrush(

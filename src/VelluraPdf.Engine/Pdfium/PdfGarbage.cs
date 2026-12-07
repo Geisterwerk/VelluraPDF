@@ -107,5 +107,5 @@ internal static class PdfGarbage
     }
 
     private static PdfSaveException Fail() =>
-        new("Das geschwärzte Dokument konnte nicht sicher bereinigt werden. Es wurde nicht gespeichert.");
+        new(Strings.Redact_CleanupFailed);
 }

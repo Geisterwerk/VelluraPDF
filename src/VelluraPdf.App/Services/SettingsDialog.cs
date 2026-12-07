@@ -19,49 +19,57 @@ public sealed class SettingsDialog
     public SettingsDialog(SettingsViewModel vm)
     {
         _vm = vm;
-        Window = DialogService.CreateDialogWindow("Einstellungen", 520);
+        Window = DialogService.CreateDialogWindow(Strings.Settings_Title, 520);
 
         var body = new StackPanel { Margin = new Thickness(24, 22, 24, 20), Spacing = 10 };
-        body.Children.Add(new TextBlock { Text = "Einstellungen", FontSize = 17, FontWeight = FontWeight.SemiBold });
+        body.Children.Add(new TextBlock { Text = Strings.Settings_Title, FontSize = 17, FontWeight = FontWeight.SemiBold });
 
         // ---------------------------------------------------------------- Darstellung
-        body.Children.Add(Section("Darstellung"));
-        body.Children.Add(Row("Erscheinungsbild", Segments("Theme",
-            [("System", "Wie System", ThemeChoice.System), ("Light", "Hell", ThemeChoice.Light), ("Dark", "Dunkel", ThemeChoice.Dark)],
+        body.Children.Add(Section(Strings.Settings_SectionAppearance));
+        body.Children.Add(Row(Strings.Settings_Theme, Segments("Theme",
+            [("System", Strings.Settings_LikeSystem, ThemeChoice.System), ("Light", Strings.Settings_ThemeLight, ThemeChoice.Light), ("Dark", Strings.Settings_ThemeDark, ThemeChoice.Dark)],
             () => _vm.Theme, v => _vm.Theme = v)));
-        body.Children.Add(Row("Dokumente öffnen mit", Segments("Zoom",
-            [("Width", "Seitenbreite", OpenZoom.PageWidth), ("Page", "Ganze Seite", OpenZoom.WholePage), ("Actual", "100 %", OpenZoom.ActualSize)],
+        body.Children.Add(Row(Strings.Settings_OpenZoom, Segments("Zoom",
+            [("Width", Strings.Settings_ZoomPageWidth, OpenZoom.PageWidth), ("Page", Strings.Settings_ZoomWholePage, OpenZoom.WholePage), ("Actual", Strings.Settings_ZoomActual, OpenZoom.ActualSize)],
             () => _vm.OpenZoom, v => _vm.OpenZoom = v)));
+        // Sprachnamen stehen immer in der eigenen Sprache
+        body.Children.Add(Row(Strings.Settings_Language, Segments("Language",
+            [("System", Strings.Settings_LikeSystem, UiLanguage.System), ("German", "Deutsch", UiLanguage.German), ("English", "English", UiLanguage.English)],
+            () => _vm.Language, v => _vm.Language = v)));
+        var restartHint = Subtle(Strings.Settings_LanguageRestartHint);
+        restartHint.Name = "LanguageRestartHint";
+        _refresh.Add(() => restartHint.IsVisible = _vm.LanguageNeedsRestart);
+        body.Children.Add(restartHint);
 
         // ---------------------------------------------------------------- Start
-        if (vm.CanRestoreSession || vm.CanSetDefaultApp) body.Children.Add(Section("Programmstart"));
+        if (vm.CanRestoreSession || vm.CanSetDefaultApp) body.Children.Add(Section(Strings.Settings_SectionStartup));
         if (vm.CanRestoreSession)
-            body.Children.Add(Check("RestoreSessionBox", "Zuletzt offene Tabs beim Start wieder öffnen",
+            body.Children.Add(Check("RestoreSessionBox", Strings.Settings_RestoreSession,
                 () => _vm.RestoreSessionOnStart, v => _vm.RestoreSessionOnStart = v));
         if (vm.CanSetDefaultApp)
         {
             if (vm.IsDefaultPdfApp)
-                body.Children.Add(new TextBlock { Text = "VelluraPDF ist das Standard-PDF-Programm.", FontSize = 13.5 });
+                body.Children.Add(new TextBlock { Text = Strings.Settings_IsDefaultApp, FontSize = 13.5 });
             else
             {
-                var makeDefault = DataButton("MakeDefaultButton", "Festlegen …");
+                var makeDefault = DataButton("MakeDefaultButton", Strings.Settings_MakeDefault);
                 makeDefault.Click += (_, _) => _vm.MakeDefaultCommand.Execute(null);
-                body.Children.Add(DataRow(() => "Noch nicht das Standard-PDF-Programm", makeDefault, () => { }));
+                body.Children.Add(DataRow(() => Strings.Settings_NotDefaultApp, makeDefault, () => { }));
             }
         }
 
         // ---------------------------------------------------------------- Anmerkungen
-        body.Children.Add(Section("Anmerkungen"));
-        body.Children.Add(Check("StampDateBox", "Stempel mit dem heutigen Datum versehen",
+        body.Children.Add(Section(Strings.Settings_SectionAnnotations));
+        body.Children.Add(Check("StampDateBox", Strings.Settings_StampWithDate,
             () => _vm.StampWithDate, v => _vm.StampWithDate = v));
 
         // ---------------------------------------------------------------- Updates
         if (vm.CanCheckForUpdates)
         {
-            body.Children.Add(Section("Updates"));
-            body.Children.Add(Check("UpdateCheckBox", "Beim Start nach neuen Versionen suchen (fragt GitHub)",
+            body.Children.Add(Section(Strings.Settings_SectionUpdates));
+            body.Children.Add(Check("UpdateCheckBox", Strings.Settings_CheckForUpdates,
                 () => _vm.CheckForUpdates, v => _vm.CheckForUpdates = v));
-            var checkNow = DataButton("CheckUpdateButton", "Jetzt suchen");
+            var checkNow = DataButton("CheckUpdateButton", Strings.Settings_CheckNow);
             checkNow.Click += async (_, _) =>
             {
                 checkNow.IsEnabled = false;
@@ -74,32 +82,32 @@ public sealed class SettingsDialog
         }
 
         // ---------------------------------------------------------------- Daten
-        body.Children.Add(Section("Gespeicherte Daten"));
-        body.Children.Add(Subtle("Liegen nur auf diesem Rechner."));
-        var clearRecent = DataButton("ClearRecentButton", "Liste leeren");
+        body.Children.Add(Section(Strings.Settings_SectionData));
+        body.Children.Add(Subtle(Strings.Settings_DataLocalOnly));
+        var clearRecent = DataButton("ClearRecentButton", Strings.Settings_ClearRecent);
         clearRecent.Click += (_, _) => { _vm.ClearRecentCommand.Execute(null); Refresh(); };
         body.Children.Add(DataRow(() => _vm.RecentCount switch
         {
-            0 => "Keine zuletzt geöffneten Dateien",
-            1 => "1 zuletzt geöffnete Datei",
-            var n => $"{n} zuletzt geöffnete Dateien",
+            0 => Strings.Settings_RecentNone,
+            1 => Strings.Settings_RecentOne,
+            var n => string.Format(Strings.Settings_RecentMany, n),
         }, clearRecent, () => clearRecent.IsEnabled = _vm.RecentCount > 0));
-        var deleteSignatures = DataButton("DeleteSignaturesButton", "Löschen");
+        var deleteSignatures = DataButton("DeleteSignaturesButton", Strings.Common_Delete);
         deleteSignatures.Click += (_, _) => { _vm.DeleteSignaturesCommand.Execute(null); Refresh(); };
         body.Children.Add(DataRow(() => _vm.SignatureCount switch
         {
-            0 => "Keine gespeicherten Unterschriften",
-            1 => "1 gespeicherte Unterschrift",
-            var n => $"{n} gespeicherte Unterschriften",
+            0 => Strings.Settings_SignaturesNone,
+            1 => Strings.Settings_SignaturesOne,
+            var n => string.Format(Strings.Settings_SignaturesMany, n),
         }, deleteSignatures, () =>
         {
             deleteSignatures.IsEnabled = _vm.SignatureCount > 0;
-            deleteSignatures.Content = _vm.DeleteSignaturesArmed ? "Wirklich löschen?" : "Löschen";
+            deleteSignatures.Content = _vm.DeleteSignaturesArmed ? Strings.Settings_ReallyDelete : Strings.Common_Delete;
         }));
 
         var close = new Button
         {
-            Name = "CloseButton", Content = "Schließen", MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8),
+            Name = "CloseButton", Content = Strings.Common_Close, MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8),
             HorizontalContentAlignment = HorizontalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right,
             IsDefault = true, IsCancel = true, Margin = new Thickness(0, 12, 0, 0),
         };

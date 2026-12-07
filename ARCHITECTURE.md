@@ -288,6 +288,19 @@ atomar geschrieben und bei Beschädigung stillschweigend neu angelegt. Die Posit
 Nicht mehr vorhandene Dateien werden beim Anklicken mit Hinweis aus der Liste entfernt. Tests übergeben
 einen eigenen Speicherort; ohne `Recent` merkt sich das ViewModel nichts.
 
+## Sprache der Oberfläche
+
+Alle sichtbaren Texte stehen je Projekt in `Localization/Strings.resx` (Deutsch, neutrale Sprache im
+Hauptassembly) und `Strings.en.resx` (Englisch, als Satellit `en/*.resources.dll`). Die Klasse `Strings`
+erzeugt MSBuild beim Bauen (`StronglyTypedClassName` in der .csproj); in XAML über
+`{x:Static l:Strings.Schlüssel}`. Texte mit Werten sind Formatvorlagen (`{0}`), Einzahl/Mehrzahl eigene Schlüssel.
+
+`Program.Main` setzt die `CurrentUICulture` vor dem ersten Text aus der Einstellung (`UiLanguage`: wie System –
+Deutsch bei deutschem System, sonst Englisch –, Deutsch, Englisch; `--lang=de|en` übersteuert). Ein Wechsel gilt
+erst nach dem Neustart, deshalb lesen Oberfläche und ViewModels die Texte einfach beim Aufbau. Zahlen- und
+Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinitialisierer `TestCulture`);
+`LocalizationTests` prüft, dass jeder deutsche Text eine englische Übersetzung mit denselben Platzhaltern hat.
+
 ## Fehlerbehandlung
 
 | Fall | Behandlung |

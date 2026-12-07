@@ -16,7 +16,7 @@ public sealed class AboutDialog
 
     public AboutDialog(AboutViewModel vm)
     {
-        Window = DialogService.CreateDialogWindow("Über VelluraPDF", 460);
+        Window = DialogService.CreateDialogWindow(Strings.AboutDialog_Title, 460);
 
         var body = new StackPanel { Margin = new Thickness(24, 22, 24, 20), Spacing = 10 };
 
@@ -41,30 +41,28 @@ public sealed class AboutDialog
             body.Children.Add(hint);
         }
 
-        body.Children.Add(Text("Schneller PDF-Viewer und -Editor für den Desktop. Alles läuft lokal – ohne Cloud, ohne Konto."));
-        body.Children.Add(Text($"{vm.Copyright} · Freie Software unter der MIT-Lizenz"));
-        body.Children.Add(Subtle("LicenseText",
-            "Verwendet PDFium, .NET, Avalonia, SkiaSharp und weitere Komponenten. Deren Lizenzen stehen in "
-            + "THIRD-PARTY-NOTICES.md und im Ordner „licenses“ neben dem Programm."));
+        body.Children.Add(Text(Strings.AboutDialog_Tagline));
+        body.Children.Add(Text(string.Format(Strings.AboutDialog_License, vm.Copyright)));
+        body.Children.Add(Subtle("LicenseText", Strings.AboutDialog_ThirdParty));
 
         // ---------------------------------------------------------------- Knöpfe
-        var project = SmallButton("ProjectButton", "Projektseite");
+        var project = SmallButton("ProjectButton", Strings.AboutDialog_ProjectPage);
         project.Click += (_, _) => vm.OpenProjectPageCommand.Execute(null);
         ToolTip.SetTip(project, AboutViewModel.ProjectPage);
-        var licenses = SmallButton("LicensesButton", "Lizenzen");
+        var licenses = SmallButton("LicensesButton", Strings.AboutDialog_Licenses);
         licenses.Click += (_, _) => vm.OpenLicensesCommand.Execute(null);
-        ToolTip.SetTip(licenses, "Programmordner mit den Lizenztexten öffnen");
-        var copy = SmallButton("CopyButton", "Kopieren");
-        ToolTip.SetTip(copy, "Version, Laufzeit und Betriebssystem kopieren – z. B. für eine Fehlermeldung");
+        ToolTip.SetTip(licenses, Strings.AboutDialog_LicensesTip);
+        var copy = SmallButton("CopyButton", Strings.AboutDialog_Copy);
+        ToolTip.SetTip(copy, Strings.AboutDialog_CopyTip);
         copy.Click += async (_, _) =>
         {
             await vm.CopyDetailsCommand.ExecuteAsync(null);
-            copy.Content = "Kopiert";
+            copy.Content = Strings.AboutDialog_Copied;
         };
 
         var close = new Button
         {
-            Name = "CloseButton", Content = "Schließen", MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8),
+            Name = "CloseButton", Content = Strings.Common_Close, MinWidth = 96, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8),
             HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = true, IsCancel = true,
         };
         close.Classes.Add("accent");

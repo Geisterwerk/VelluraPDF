@@ -10,7 +10,7 @@ namespace VelluraPdf.App.Services;
 /// </summary>
 public static class ErrorReporter
 {
-    public const string Title = "Unerwarteter Fehler";
+    public static string Title => Strings.Error_Title;
     private const long MaxLogBytes = 512 * 1024;
     private static bool _showing;
 
@@ -50,8 +50,7 @@ public static class ErrorReporter
     }
 
     public static string Message(Exception e) =>
-        $"{e.Message}\n\nVelluraPDF läuft weiter. Geänderte Dokumente sicherheitshalber gleich speichern, am besten unter " +
-        $"neuem Namen.\n\nDetails stehen in „{LogPath}“.";
+        string.Format(Strings.Error_Message, e.Message, LogPath);
 
     public static void Log(Exception? e, string source)
     {

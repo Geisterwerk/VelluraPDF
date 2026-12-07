@@ -31,7 +31,7 @@ public sealed class SkiaImageCodec : IImageCodec
         using var source = ToBitmap(image);
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         using var scaled = source.Resize(info, new SKSamplingOptions(SKCubicResampler.Mitchell))
-            ?? throw new InvalidOperationException("Bild konnte nicht verkleinert werden.");
+            ?? throw new InvalidOperationException(Strings.Image_ResizeFailed);
         return new RasterImage(width, height, scaled.RowBytes, scaled.Bytes, image.Scale);
     }
 
