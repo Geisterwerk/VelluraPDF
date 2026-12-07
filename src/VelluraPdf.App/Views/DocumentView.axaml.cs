@@ -33,6 +33,7 @@ public partial class DocumentView : UserControl, IViewport
         };
         PageBox.LostFocus += (_, _) => _vm?.CommitPageInputCommand.Execute(null);
         InitAnnotationInput();
+        InitNavBar();
         // Menü schließen, sobald eine Unterschrift gewählt oder neu gezeichnet wird (Löschen lässt es offen).
         // Erst nach dem Klick: Avalonia führt den Befehl nach dem Click-Ereignis aus – ein sofort geschlossenes Menü
         // löst den Knopf aus dem Baum, seine Befehlsbindung wäre dann leer und es passierte nichts.
@@ -93,7 +94,11 @@ public partial class DocumentView : UserControl, IViewport
         Canvas.SetPages(_vm?.Session.Pages ?? []);
         Scroller.Offset = default;
         OnScrolled();
-        if (_vm?.HasDocument == true || _vm?.Session.HasDocument == true) Scroller.Focus();
+        if (_vm?.HasDocument == true || _vm?.Session.HasDocument == true)
+        {
+            Scroller.Focus();
+            ShowNavBar(); // nach dem Öffnen kurz zeigen, dass es die Leiste gibt
+        }
     }
 
     public void UpdatePages(int? keepPage)
@@ -157,6 +162,7 @@ public partial class DocumentView : UserControl, IViewport
     {
         if (_vm is not null) _vm.FitMode = FitMode.None;
         ApplyZoom(zoom, null);
+        ShowNavBar(); // neue Zoomstufe sichtbar machen
     }
 
     public void SetFit(FitMode fit)
@@ -166,6 +172,7 @@ public partial class DocumentView : UserControl, IViewport
         _vm.FitMode = fit;
         ApplyZoom(FitZoom(fit), null);
         GoToPage(page);
+        ShowNavBar();
     }
 
     public void SetLayout(PageLayout layout)
@@ -305,9 +312,11 @@ public partial class DocumentView : UserControl, IViewport
     // ================================================================== Eingabe
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
-        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || _vm is null) return;
+        if (_vm is null) return;
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control)) { HideNavBarForReading(); return; }
         _vm.FitMode = FitMode.None;
         ApplyZoom(_vm.Zoom * Math.Pow(1.15, e.Delta.Y), e.GetPosition(Scroller));
+        ShowNavBar();
         e.Handled = true;
     }
 
@@ -330,6 +339,7 @@ public partial class DocumentView : UserControl, IViewport
             case Key.Left when Scroller.Extent.Width <= Scroller.Viewport.Width + 1: _vm.PreviousPageCommand.Execute(null); break;
             default: return;
         }
+        HideNavBarForReading();
         e.Handled = true;
     }
 }

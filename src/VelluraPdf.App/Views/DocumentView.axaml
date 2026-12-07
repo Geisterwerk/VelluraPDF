@@ -286,9 +286,15 @@
       </StackPanel>
     </Border>
 
-    <!-- Schwebende Navigations- und Zoomleiste -->
-    <Border Classes="floating" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22"
+    <!-- Schwebende Navigations- und Zoomleiste: blendet sich aus, solange die Maus nicht in ihrer Nähe ist
+         (Steuerung in DocumentView.NavBar.cs) -->
+    <Border x:Name="NavBar" Classes="floating" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22"
             IsVisible="{Binding HasDocument}">
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Border.Transitions>
       <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
         <Button Classes="icon" Command="{Binding PreviousPageCommand}" ToolTip.Tip="Vorherige Seite (Strg+Bild↑)">
           <mi:MaterialIcon Kind="ChevronUp" />
@@ -305,7 +311,7 @@
         <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Verkleinern (Strg+−)">
           <mi:MaterialIcon Kind="Minus" />
         </Button>
-        <Button Classes="icon" Width="68" ToolTip.Tip="Zoomstufe wählen">
+        <Button x:Name="ZoomButton" Classes="icon" Width="68" ToolTip.Tip="Zoomstufe wählen">
           <TextBlock Text="{Binding ZoomText}" FontSize="13" FontWeight="Medium" />
           <Button.Flyout>
             <MenuFlyout Placement="Top">

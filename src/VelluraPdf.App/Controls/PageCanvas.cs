@@ -57,6 +57,16 @@ public sealed class PageCanvas : Control
     public double Scale => _zoom * PtToDip;
     public double ContentWidth => Math.Max(_maxPageWidth + 2 * Gap, _viewportWidth);
 
+    private double _bottomSpace;
+
+    /// <summary>Zusätzlicher Freiraum unter der letzten Seite, damit sich ihr unterer Rand unter der
+    /// schwebenden Navigationsleiste hervorscrollen lässt.</summary>
+    public double BottomSpace
+    {
+        get => _bottomSpace;
+        set { if (Math.Abs(_bottomSpace - value) > 0.5) { _bottomSpace = Math.Max(0, value); InvalidateMeasure(); } }
+    }
+
     public void SetPages(IReadOnlyList<PageInfo> pages) { _pages = pages; Relayout(); }
     public void SetZoom(double zoom) { _zoom = zoom; Relayout(); }
     public PageLayout Layout => _layout;
@@ -100,7 +110,8 @@ public sealed class PageCanvas : Control
         InvalidateVisual();
     }
 
-    protected override Size MeasureOverride(Size availableSize) => new(_pages.Count == 0 ? 0 : ContentWidth, _contentHeight);
+    protected override Size MeasureOverride(Size availableSize) =>
+        _pages.Count == 0 ? default : new(ContentWidth, _contentHeight + _bottomSpace);
 
     public Rect PageRect(int i)
     {
