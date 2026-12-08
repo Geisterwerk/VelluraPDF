@@ -80,6 +80,12 @@ The interface is available in English and German.
 
 </details>
 
+## Privacy
+
+- Documents are opened, edited and saved only on your computer – nothing is uploaded, there is no account and no telemetry. Text recognition (OCR) also runs offline.
+- The only connection VelluraPDF makes on its own is the update check on startup, which asks GitHub for the latest version. It can be turned off in the settings.
+- Settings, recent files and saved signatures stay on your computer: in `%LOCALAPPDATA%\VelluraPDF` on Windows (signatures encrypted), `~/.config/VelluraPDF` on Linux and `~/Library/Application Support/VelluraPDF` on macOS.
+
 ## Installation
 
 Ready-made packages are available under [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – they run without installing .NET:
@@ -112,18 +118,12 @@ dotnet publish src/VelluraPdf.App -c Release -r win-x64 --self-contained -o publ
 
 Tests: `dotnet test` (engine, core and headless UI tests).
 
-Creating a release: push a tag `vX.Y.Z` – the workflow [release.yml](.github/workflows/release.yml) tests, builds for
-Windows, Linux and macOS and creates the GitHub release with all packages. To build the Windows installer locally, run
-`ISCC.exe /DAppVersion=X.Y.Z build\installer.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) after a
-`dotnet publish … -o publish/win-x64`. The app icon is generated with `python build/make-icon.py`.
-
-## Translations
-
-All interface texts live in `Localization/Strings.resx` (German) and `Strings.en.resx` (English) in each project
-(App, Core, Engine). A test checks that every German text has an English translation with the same placeholders.
-See [ARCHITECTURE.md](ARCHITECTURE.md) (German) for details.
+How to create a release and build the Windows installer is described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keyboard shortcuts
+
+<details>
+<summary>Show all keyboard shortcuts</summary>
 
 | Action | Shortcut |
 |---|---|
@@ -153,12 +153,16 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) (German) for details.
 | Delete annotation / leave tool or clear text selection | Del / Esc |
 | Form field: next field / finish input | Tab / Esc |
 
+</details>
+
 ## Architecture
 
 Strict separation into Engine (PDFium), Core (session, undo/redo, background worker, render cache) and UI (Avalonia).
 Details (in German): [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Roadmap
+## Milestones
+
+What has been added so far – what changed in each version is listed under [Releases](https://github.com/Geisterwerk/VelluraPDF/releases). Ideas and wishes are welcome as [issues](https://github.com/Geisterwerk/VelluraPDF/issues).
 
 - [x] Merge and split PDFs
 - [x] Annotations: highlight, shapes, comments, free text
@@ -178,6 +182,10 @@ Details (in German): [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Notice about new versions
 - [x] Text recognition (OCR) for scanned pages (Windows)
 - [x] English user interface
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome – in English or German. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test, add translations and create a release. The architecture documentation ([ARCHITECTURE.md](ARCHITECTURE.md)) is currently only available in German.
 
 ## License
 

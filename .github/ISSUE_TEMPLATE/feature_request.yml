@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea or wish for VelluraPDF
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for your idea! English or German is fine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the task or problem – what are you trying to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could VelluraPDF help?
+      description: Your idea for a solution, or how another app does it.

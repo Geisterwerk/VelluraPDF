@@ -80,6 +80,12 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 
 </details>
 
+## Datenschutz
+
+- Dokumente werden nur auf dem eigenen Rechner geöffnet, bearbeitet und gespeichert – nichts wird hochgeladen, es gibt kein Konto und keine Telemetrie. Auch die Texterkennung (OCR) läuft offline.
+- Die einzige Verbindung, die VelluraPDF selbst aufbaut, ist die Versionsabfrage beim Start: Sie fragt bei GitHub nach der neuesten Version und lässt sich in den Einstellungen abschalten.
+- Einstellungen, zuletzt geöffnete Dateien und gespeicherte Unterschriften bleiben auf dem eigenen Rechner: unter Windows in `%LOCALAPPDATA%\VelluraPDF` (Unterschriften verschlüsselt), unter Linux in `~/.config/VelluraPDF` und unter macOS in `~/Library/Application Support/VelluraPDF`.
+
 ## Installation
 
 Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – ohne .NET-Installation lauffähig:
@@ -112,12 +118,12 @@ dotnet publish src/VelluraPdf.App -c Release -r win-x64 --self-contained -o publ
 
 Tests: `dotnet test` (Engine-, Core- und Headless-UI-Tests).
 
-Release erstellen: Tag `vX.Y.Z` pushen – der Workflow [release.yml](.github/workflows/release.yml) testet, baut für
-Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den Windows-Installer baut lokal
-`ISCC.exe /DAppVersion=X.Y.Z build\installer.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) nach einem
-`dotnet publish … -o publish/win-x64`. Das App-Symbol entsteht mit `python build/make-icon.py`.
+Wie man ein Release erstellt und den Windows-Installer baut, steht in [CONTRIBUTING.md](CONTRIBUTING.md) (Englisch).
 
 ## Tastenkürzel
+
+<details>
+<summary>Alle Tastenkürzel anzeigen</summary>
 
 | Aktion | Kürzel |
 |---|---|
@@ -147,12 +153,16 @@ Windows, Linux und macOS und legt das GitHub-Release mit allen Paketen an. Den W
 | Anmerkung löschen / Werkzeug verlassen bzw. Textauswahl aufheben | Entf / Esc |
 | Formularfeld: nächstes Feld / Eingabe beenden | Tab / Esc |
 
+</details>
+
 ## Architektur
 
 Strikte Trennung in Engine (PDFium), Core (Sitzung, Undo/Redo, Hintergrund-Worker, Render-Cache) und UI (Avalonia).
 Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Roadmap
+## Meilensteine
+
+Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Releases](https://github.com/Geisterwerk/VelluraPDF/releases). Ideen und Wünsche gern als [Issue](https://github.com/Geisterwerk/VelluraPDF/issues).
 
 - [x] PDFs zusammenführen und teilen
 - [x] Annotationen: Markieren, Formen, Kommentare, Freitext
@@ -172,6 +182,10 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Hinweis auf neue Versionen
 - [x] Texterkennung (OCR) für gescannte Seiten (Windows)
 - [x] Englische Oberfläche
+
+## Mitmachen
+
+Fehlermeldungen, Ideen und Pull Requests sind willkommen – auf Deutsch oder Englisch. [CONTRIBUTING.md](CONTRIBUTING.md) (Englisch) erklärt Bauen, Testen, Übersetzungen und Releases. Die Architektur ist in [ARCHITECTURE.md](ARCHITECTURE.md) beschrieben.
 
 ## Lizenz
 

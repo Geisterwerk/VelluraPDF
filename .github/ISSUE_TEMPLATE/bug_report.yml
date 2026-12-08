@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! English or German is fine.
+        **Please do not attach confidential or personal documents.**
+  - type: textarea
+    id: version
+    attributes:
+      label: Version and system
+      description: "“About VelluraPDF…” → copy button inserts version, runtime and operating system."
+      placeholder: "VelluraPDF 1.4.0, Windows 11 …"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, sample PDF, other notes
+      description: If the bug only occurs with a certain PDF, a (non-confidential) sample file helps a lot.
