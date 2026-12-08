@@ -1,4 +1,4 @@
-# VelluraPDF
+![VelluraPDF – schneller, moderner PDF-Viewer und -Editor](docs/social-preview.png)
 
 [English](README.md) · **Deutsch**
 
