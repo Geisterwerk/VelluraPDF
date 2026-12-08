@@ -48,3 +48,9 @@ macOS and creates the GitHub release with all packages.
 To build the Windows installer locally, run `ISCC.exe /DAppVersion=X.Y.Z build\installer.iss`
 ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) after a `dotnet publish … -o publish/win-x64`. The app icon is
 generated with `python build/make-icon.py`.
+
+## Screenshots
+
+The screenshots in `docs/` show a demo document with placeholder text only. Create it with
+`python build/make-demo-pdf.py en` (`Demo-Manual.pdf`) or `python build/make-demo-pdf.py de` (`Demo-Handbuch.pdf`);
+the files are written to `artifacts/`, which is not under version control.
