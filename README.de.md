@@ -1,5 +1,13 @@
 ![VelluraPDF – schneller, moderner PDF-Viewer und -Editor](docs/social-preview.png)
 
+[![CI](https://github.com/Geisterwerk/VelluraPDF/actions/workflows/ci.yml/badge.svg)](https://github.com/Geisterwerk/VelluraPDF/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Geisterwerk/VelluraPDF)](https://github.com/Geisterwerk/VelluraPDF/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/Geisterwerk/VelluraPDF/releases/latest)
+[![Linux](https://img.shields.io/badge/Linux-x64-FCC624)](https://github.com/Geisterwerk/VelluraPDF/releases/latest)
+[![macOS](https://img.shields.io/badge/macOS-x64%20%7C%20ARM64-555555)](https://github.com/Geisterwerk/VelluraPDF/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/Geisterwerk/VelluraPDF)](LICENSE)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
+
 [English](README.md) · **Deutsch**
 
 Schneller, moderner PDF-Viewer und -Editor für den Desktop. Alles läuft lokal, ohne Cloud, ohne Konto, ohne Wasserzeichen.
