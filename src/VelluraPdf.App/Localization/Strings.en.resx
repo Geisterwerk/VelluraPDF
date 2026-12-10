@@ -2112,4 +2112,28 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Stamp_AddedMany" xml:space="preserve">
     <value>Added to {0} pages</value>
   </data>
+  <data name="Export_FormatImages" xml:space="preserve">
+    <value>Embedded images – photos and graphics at original resolution</value>
+  </data>
+  <data name="Export_ImagesPreviewOne" xml:space="preserve">
+    <value>All images of 1 page are saved at original resolution (JPEG unchanged, otherwise PNG), e.g. {1}.</value>
+  </data>
+  <data name="Export_ImagesPreviewMany" xml:space="preserve">
+    <value>All images of {0} pages are saved at original resolution (JPEG unchanged, otherwise PNG), e.g. {1}. The same image on several pages is saved only once.</value>
+  </data>
+  <data name="Export_ImagesProgress" xml:space="preserve">
+    <value>Looking for images on page {0} of {1}…</value>
+  </data>
+  <data name="Export_NoImagesTitle" xml:space="preserve">
+    <value>No images found</value>
+  </data>
+  <data name="Export_NoImages" xml:space="preserve">
+    <value>The chosen pages contain no embedded images. Text and vector graphics can be exported as whole pages with “PNG” or “JPEG”.</value>
+  </data>
+  <data name="Export_ImagesSavedOne" xml:space="preserve">
+    <value>1 image saved in {1}</value>
+  </data>
+  <data name="Export_ImagesSavedMany" xml:space="preserve">
+    <value>{0} images saved in {1}</value>
+  </data>
 </root>

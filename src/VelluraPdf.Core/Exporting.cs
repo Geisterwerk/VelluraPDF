@@ -12,6 +12,8 @@ public enum ExportFormat
     Jpeg,
     /// <summary>Text aller gewählten Seiten in einer .txt-Datei.</summary>
     Text,
+    /// <summary>Eingebettete Bilder der Seiten in Originalauflösung (JPEG unverändert, sonst PNG).</summary>
+    Images,
 }
 
 public static class ExportPlanner
@@ -32,6 +34,9 @@ public static class ExportPlanner
         if (baseName.Length == 0) baseName = Strings.Split_DefaultBaseName;
         if (format == ExportFormat.Text)
             return [new SplitPart(Path.Combine(folder, baseName + ".txt"), pages)];
+        // Wie viele Bilder es gibt, zeigt sich erst beim Auslesen: ein Teil mit allen Seiten, Pfad = Ordner.
+        if (format == ExportFormat.Images)
+            return [new SplitPart(folder, pages)];
         var ext = format == ExportFormat.Png ? "png" : "jpg";
         var width = Math.Max(3, pageCount.ToString(CultureInfo.InvariantCulture).Length);
         return pages.Distinct()
@@ -39,6 +44,27 @@ public static class ExportPlanner
                 Path.Combine(folder, string.Format(Strings.Export_PageFileName, baseName, (i + 1).ToString(new string('0', width)), ext)),
                 new[] { i }))
             .ToArray();
+    }
+
+    /// <summary>Dateiname eines eingebetteten Bildes: „{baseName}_SeiteNNN_BildK.jpg/.png“.</summary>
+    public static string ImageFileName(string baseName, int pageCount, int page, int index, string extension)
+    {
+        baseName = SplitPlanner.SanitizeFileName(baseName);
+        if (baseName.Length == 0) baseName = Strings.Split_DefaultBaseName;
+        var width = Math.Max(3, pageCount.ToString(CultureInfo.InvariantCulture).Length);
+        return string.Format(Strings.Export_ImageFileName, baseName, (page + 1).ToString(new string('0', width)), index, extension);
+    }
+
+    /// <summary>Vorhandene Dateien im Ordner, die ein Bild-Export mit diesem Basisnamen überschreiben könnte.</summary>
+    public static IReadOnlyList<string> ExistingImageFiles(string folder, string baseName)
+    {
+        if (!Directory.Exists(folder)) return [];
+        var sample = ImageFileName(baseName, 1, 0, 1, "png");
+        // Aus dem Beispielnamen ein Muster machen: Ziffernfolgen und Endung variabel
+        var pattern = "^" + System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Escape(sample[..^4]), @"\d+", @"\d+") + @"\.(jpg|png)$";
+        var regex = new System.Text.RegularExpressions.Regex(pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return Directory.EnumerateFiles(folder).Select(Path.GetFileName).Where(n => n is not null && regex.IsMatch(n)).Order().ToArray()!;
     }
 
     /// <summary>Pixelmaß einer Seite (Punkte) bei <paramref name="dpi"/>.</summary>

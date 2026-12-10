@@ -301,4 +301,7 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_AddHeaderFooter" xml:space="preserve">
     <value>Kopf-/Fußzeile hinzufügen</value>
   </data>
+  <data name="Export_ImageFileName" xml:space="preserve">
+    <value>{0}_Seite{1}_Bild{2}.{3}</value>
+  </data>
 </root>

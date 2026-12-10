@@ -50,7 +50,7 @@ Einfügen ─► Worker: Quelle öffnen, Seiten-Snapshot, schließen ─► Inse
 Bilder ──► ImagePages (Core: JPEG-Kopf/EXIF lesen, sonst dekodieren, Seitengröße) ─► Engine.CreateImagePages ─► Snapshot
            └► wie „Einfügen“; zum Öffnen: Snapshot in Temp-Datei, öffnen, sofort löschen, als unbenannt markieren
 Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
-Export ─► ExportPlanner (Core) ─► Bilder: je Seite Engine.Render (dpi/72) im Worker, PNG/JPEG per SkiaImageCodec; Text: GetPageText aller Seiten → eine .txt
+Export ─► ExportPlanner (Core) ─► Bilder: je Seite Engine.Render (dpi/72) im Worker, PNG/JPEG per SkiaImageCodec; Text: GetPageText aller Seiten → eine .txt; Bilder: Engine.GetEmbeddedImages (Seitenobjekte inkl. Formular-XObjects; reines DCT-JPEG in RGB/Grau roh, sonst FPDFImageObj_GetBitmap → PNG), doppelte über SHA-256 der Rohdaten
 Wasserzeichen/Kopfzeile ─► StampPlanner (Core: Positionen, Platzhalter, Nummern) ─► AddTextStampsCommand ─► Engine.InsertTextStamps: Helvetica-Textobjekt messen, ausrichten, drehen, Deckkraft über Füllfarben-Alpha; Undo = RemovePageObjects
 Zuschneiden ─► CropPagesCommand ─► Engine.CropPages: Ränder (Anzeige-Ausrichtung) über Geometry in Seitenkoordinaten → FPDFPage_SetCropBox; Undo setzt die alten Boxen; weiße Ränder erkennt CropPlanner (Core) auf der gerenderten Seite
 Leere Seite ─► AddBlankPageCommand ─► Engine.InsertBlankPage (FPDFPage_New, Lesezeichen nachgeführt); rückgängig = Seite löschen

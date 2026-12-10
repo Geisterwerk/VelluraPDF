@@ -182,6 +182,18 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFFormObj_CountObjects(nint form);
     [LibraryImport(Lib)] public static partial nint FPDFFormObj_GetObject(nint form, CULong index);
     [LibraryImport(Lib)] public static partial CULong FPDFImageObj_GetImageDataRaw(nint imageObj, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial nint FPDFImageObj_GetBitmap(nint imageObj);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_GetImageFilterCount(nint imageObj);
+    [LibraryImport(Lib)] public static partial CULong FPDFImageObj_GetImageFilter(nint imageObj, int index, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_GetImageMetadata(nint imageObj, nint page, FPDF_IMAGEOBJ_METADATA* metadata);
+    [LibraryImport(Lib)] public static partial int FPDFImageObj_GetImagePixelSize(nint imageObj, uint* width, uint* height);
+    public const int FPDFBitmap_Gray = 1, FPDFBitmap_BGR = 2;
+    public const int FPDF_COLORSPACE_DEVICEGRAY = 1, FPDF_COLORSPACE_DEVICERGB = 2, FPDF_COLORSPACE_CALGRAY = 4, FPDF_COLORSPACE_CALRGB = 5, FPDF_COLORSPACE_ICCBASED = 7;
+    [LibraryImport(Lib)] public static partial int FPDFBitmap_GetFormat(nint bitmap);
+    [LibraryImport(Lib)] public static partial int FPDFBitmap_GetWidth(nint bitmap);
+    [LibraryImport(Lib)] public static partial int FPDFBitmap_GetHeight(nint bitmap);
+    [LibraryImport(Lib)] public static partial int FPDFBitmap_GetStride(nint bitmap);
+    [LibraryImport(Lib)] public static partial void* FPDFBitmap_GetBuffer(nint bitmap);
 
     // ------------------------------------------------------------------ fpdf_formfill.h
     public const int FORMTYPE_NONE = 0;
@@ -256,6 +268,15 @@ internal struct FS_RECTF { public float Left, Top, Right, Bottom; }
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct FS_MATRIX { public float A, B, C, D, E, F; }
+
+internal struct FPDF_IMAGEOBJ_METADATA
+{
+    public uint Width, Height;
+    public float HorizontalDpi, VerticalDpi;
+    public uint BitsPerPixel;
+    public int Colorspace;
+    public int MarkedContentId;
+}
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct FS_POINTF { public float X, Y; }

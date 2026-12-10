@@ -66,6 +66,12 @@ public interface IImageCodec
 /// <summary>BGRA-Rasterbild (vormultipliziert, deckend).</summary>
 public sealed record RasterImage(int Width, int Height, int Stride, byte[] Pixels, double Scale);
 
+/// <summary>
+/// Ein in eine Seite eingebettetes Bild in Originalauflösung: JPEG-Daten unverändert aus der Datei (<see cref="Jpeg"/>),
+/// sonst dekodierte Pixel (BGRA) zum verlustfreien Speichern. <see cref="Key"/> erkennt dasselbe Bild auf mehreren Seiten.
+/// </summary>
+public sealed record EmbeddedImage(int PageIndex, int Width, int Height, string Key, byte[]? Jpeg, RasterImage? Pixels);
+
 public sealed record PdfOpenResult(IPdfDocument Document, IReadOnlyList<PageInfo> Pages, IReadOnlyList<OutlineItem> Outline, IReadOnlyList<string> Warnings);
 
 /// <summary>Undurchsichtige Kopie von Seiten, z. B. für Undo von „Löschen“. Rein verwaltet, kein natives Handle.</summary>
@@ -198,6 +204,8 @@ public interface IPdfDocument : IDisposable
     PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
     /// <summary>Zeilen (Wasserzeichen, Kopf-/Fußzeile) als festen Inhalt auf eine Seite schreiben; entfernen mit RemovePageObjects.</summary>
     PageObjectRange InsertTextStamps(int pageIndex, IReadOnlyList<TextStamp> stamps);
+    /// <summary>Eingebettete Bilder einer Seite (auch in Formular-XObjects); kleinere als <paramref name="minSide"/> Pixel entfallen.</summary>
+    IReadOnlyList<EmbeddedImage> GetEmbeddedImages(int pageIndex, int minSide = 16);
     /// <summary>
     /// Erkannten Text (OCR) unsichtbar über die Seite legen: je Wort ein Textobjekt, auf die Breite seines Rechtecks
     /// (Anzeige-Koordinaten) gestreckt – so lässt er sich suchen, markieren und kopieren, ohne das Bild zu verändern.

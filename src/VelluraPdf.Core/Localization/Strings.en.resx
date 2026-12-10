@@ -262,4 +262,7 @@ The undo history has been reset.</value>
   <data name="Commands_AddHeaderFooter" xml:space="preserve">
     <value>Add header/footer</value>
   </data>
+  <data name="Export_ImageFileName" xml:space="preserve">
+    <value>{0}_page{1}_image{2}.{3}</value>
+  </data>
 </root>

@@ -399,6 +399,13 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.Render(page, scale) : null);
     }
 
+    /// <summary>Eingebettete Bilder einer Seite für den Export; leer ohne Dokument.</summary>
+    public async Task<IReadOnlyList<EmbeddedImage>> GetEmbeddedImagesAsync(int page, int minSide = 16)
+    {
+        if (Document is not { } doc) return [];
+        return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.GetEmbeddedImages(page, minSide) : []);
+    }
+
     // ------------------------------------------------------------------ Dokumenteigenschaften
     /// <summary>Eigenschaften und PDF-Version (z. B. 17); null ohne Dokument.</summary>
     public async Task<(DocumentInfo Info, int PdfVersion)?> GetInfoAsync()

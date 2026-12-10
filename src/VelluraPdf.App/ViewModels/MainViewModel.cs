@@ -529,13 +529,16 @@ public sealed partial class MainViewModel : ObservableObject
             await Dialogs.ShowErrorAsync(Strings.Doc_InvalidPageRange, e.Message);
             return false;
         }
-        var existing = files.Where(p => File.Exists(p.Path)).Select(p => Path.GetFileName(p.Path)).ToList();
+        var existing = request.Format == ExportFormat.Images
+            ? ExportPlanner.ExistingImageFiles(request.Folder, request.BaseName).ToList()
+            : files.Where(p => File.Exists(p.Path)).Select(p => Path.GetFileName(p.Path)!).ToList();
         if (existing.Count > 0)
         {
             var list = string.Join("\n", existing.Take(5)) + (existing.Count > 5 ? "\n" + string.Format(Strings.Doc_AndMore, existing.Count - 5) : "");
             if (!await Dialogs.ConfirmAsync(Strings.Doc_ReplaceFilesTitle, string.Format(Strings.Doc_ReplaceFilesText, list), Strings.Doc_Replace)) return false;
         }
         await FormKillFocusAsync(); // laufende Feldeingabe übernehmen
+        if (request.Format == ExportFormat.Images) return await ExportImagesAsync(files[0].Pages, request);
 
         try
         {
@@ -575,6 +578,46 @@ public sealed partial class MainViewModel : ObservableObject
         StatusText = files.Count == 1
             ? string.Format(Strings.Doc_Saved, files[0].Path)
             : string.Format(Strings.Doc_FilesSavedIn, files.Count, Path.GetDirectoryName(files[0].Path));
+        return true;
+    }
+
+    /// <summary>Eingebettete Bilder der Seiten speichern; dasselbe Bild auf mehreren Seiten nur einmal.</summary>
+    private async Task<bool> ExportImagesAsync(IReadOnlyList<int> pages, ExportRequest request)
+    {
+        var codec = Services.SkiaImageCodec.Instance;
+        var seen = new HashSet<string>();
+        int written = 0;
+        try
+        {
+            for (int k = 0; k < pages.Count; k++)
+            {
+                StatusText = string.Format(Strings.Export_ImagesProgress, k + 1, pages.Count);
+                int index = 0;
+                foreach (var image in await Session.GetEmbeddedImagesAsync(pages[k]))
+                {
+                    if (!seen.Add(image.Key)) continue;
+                    index++;
+                    var ext = image.Jpeg is not null ? "jpg" : "png";
+                    var path = Path.Combine(request.Folder, ExportPlanner.ImageFileName(request.BaseName, PageCount, pages[k], index, ext));
+                    var bytes = image.Jpeg ?? await Task.Run(() => codec.EncodePng(image.Pixels!));
+                    await File.WriteAllBytesAsync(path, bytes);
+                    written++;
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PdfException)
+        {
+            StatusText = Strings.Doc_Ready;
+            await Dialogs!.ShowErrorAsync(Strings.Doc_ExportFailed, e.Message);
+            return false;
+        }
+        if (written == 0)
+        {
+            StatusText = Strings.Doc_Ready;
+            await Dialogs!.ShowErrorAsync(Strings.Export_NoImagesTitle, Strings.Export_NoImages);
+            return false;
+        }
+        StatusText = string.Format(written == 1 ? Strings.Export_ImagesSavedOne : Strings.Export_ImagesSavedMany, written, request.Folder);
         return true;
     }
 

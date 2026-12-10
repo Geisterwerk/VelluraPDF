@@ -31,6 +31,7 @@ public sealed class ExportDialog
         (ExportFormat.Png, "Png", Strings.Export_FormatPng),
         (ExportFormat.Jpeg, "Jpeg", Strings.Export_FormatJpeg),
         (ExportFormat.Text, "Text", Strings.Export_FormatText),
+        (ExportFormat.Images, "Images", Strings.Export_FormatImages),
     ];
 
     public ExportDialog(ExportDialogOptions options)
@@ -126,7 +127,7 @@ public sealed class ExportDialog
     private void Update()
     {
         var format = _format;
-        _resolutionRow.IsVisible = format != ExportFormat.Text;
+        _resolutionRow.IsVisible = format is ExportFormat.Png or ExportFormat.Jpeg;
         _folderText.Text = _folder;
         ToolTip.SetTip(_folderText, _folder);
 
@@ -136,7 +137,13 @@ public sealed class ExportDialog
             if (!Directory.Exists(_folder)) throw new FormatException(Strings.Split_FolderMissing);
             var r = BuildRequest();
             var files = ExportPlanner.Plan(r.Format, _options.PageCount, r.Ranges, r.Folder, r.BaseName);
-            if (format == ExportFormat.Text)
+            if (format == ExportFormat.Images)
+            {
+                int n = files[0].Pages.Count;
+                var example = ExportPlanner.ImageFileName(r.BaseName, _options.PageCount, files[0].Pages[0], 1, "jpg");
+                text = string.Format(n == 1 ? Strings.Export_ImagesPreviewOne : Strings.Export_ImagesPreviewMany, n, example);
+            }
+            else if (format == ExportFormat.Text)
             {
                 int n = files[0].Pages.Count;
                 text = string.Format(n == 1 ? Strings.Export_TextPreviewOne : Strings.Export_TextPreviewMany, Path.GetFileName(files[0].Path), n);

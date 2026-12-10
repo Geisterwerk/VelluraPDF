@@ -2218,4 +2218,28 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Stamp_AddedMany" xml:space="preserve">
     <value>Auf {0} Seiten hinzugefügt</value>
   </data>
+  <data name="Export_FormatImages" xml:space="preserve">
+    <value>Eingebettete Bilder – Fotos und Grafiken in Originalauflösung</value>
+  </data>
+  <data name="Export_ImagesPreviewOne" xml:space="preserve">
+    <value>Alle Bilder von 1 Seite werden in Originalauflösung gespeichert (JPEG unverändert, sonst PNG), z. B. {1}.</value>
+  </data>
+  <data name="Export_ImagesPreviewMany" xml:space="preserve">
+    <value>Alle Bilder von {0} Seiten werden in Originalauflösung gespeichert (JPEG unverändert, sonst PNG), z. B. {1}. Dasselbe Bild auf mehreren Seiten wird nur einmal gespeichert.</value>
+  </data>
+  <data name="Export_ImagesProgress" xml:space="preserve">
+    <value>Suche Bilder auf Seite {0} von {1} …</value>
+  </data>
+  <data name="Export_NoImagesTitle" xml:space="preserve">
+    <value>Keine Bilder gefunden</value>
+  </data>
+  <data name="Export_NoImages" xml:space="preserve">
+    <value>Die gewählten Seiten enthalten keine eingebetteten Bilder. Text und Vektorgrafiken lassen sich mit „PNG“ oder „JPEG“ als ganze Seite exportieren.</value>
+  </data>
+  <data name="Export_ImagesSavedOne" xml:space="preserve">
+    <value>1 Bild gespeichert in {1}</value>
+  </data>
+  <data name="Export_ImagesSavedMany" xml:space="preserve">
+    <value>{0} Bilder gespeichert in {1}</value>
+  </data>
 </root>
