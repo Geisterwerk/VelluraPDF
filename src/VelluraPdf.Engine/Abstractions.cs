@@ -229,6 +229,20 @@ public interface IPdfDocument : IDisposable
 
     /// <summary>Atomar speichern. Bei Fehler bleibt die Zieldatei unverändert und die Änderungen im Speicher erhalten.</summary>
     void Save(string path);
+    /// <summary>
+    /// Speichern mit neuem Passwortschutz (AES-256); <paramref name="protection"/> null = ungeschützt speichern. Danach ist
+    /// die gespeicherte Datei geöffnet – mit dem neuen Passwort zum Öffnen.
+    /// </summary>
+    void SaveWithProtection(string path, PdfProtection? protection);
+    /// <summary>Was der Ersteller ohne Berechtigungspasswort erlaubt (unverschlüsselt: alles).</summary>
+    PdfPermissions Permissions { get; }
+    /// <summary>
+    /// Darf der Schutz geändert werden? Ja, wenn unverschlüsselt, ohne Einschränkungen oder mit dem Berechtigungspasswort
+    /// geöffnet bzw. entsperrt.
+    /// </summary>
+    bool HasFullAccess { get; }
+    /// <summary>Berechtigungspasswort nachträglich eingeben; true, wenn es stimmt (danach <see cref="HasFullAccess"/>).</summary>
+    bool UnlockWithOwnerPassword(string password);
 
     /// <summary>
     /// Verkleinerte Fassung des aktuellen Stands (inkl. ungespeicherter Änderungen) als Dateiinhalt; das Dokument selbst
@@ -275,6 +289,26 @@ public interface IPrintDocument : IDisposable
     /// <summary>Seiten verkleinert auf Blätter setzen (mehrere Seiten pro Blatt, Broschüre) und als neue PDF-Datei schreiben.</summary>
     void SaveSheets(string path, SheetPlan layout);
 }
+
+/// <summary>Was Programme mit einem geschützten PDF tun dürfen (ohne das Berechtigungspasswort).</summary>
+[Flags]
+public enum PdfPermissions
+{
+    None = 0,
+    /// <summary>Drucken (auch in hoher Qualität).</summary>
+    Print = 1,
+    /// <summary>Text und Bilder kopieren.</summary>
+    Copy = 2,
+    /// <summary>Ändern: Seiten, Anmerkungen, Formulare ausfüllen.</summary>
+    Modify = 4,
+    All = Print | Copy | Modify,
+}
+
+/// <summary>
+/// Passwortschutz. <see cref="OpenPassword"/>: zum Öffnen (null oder leer = öffnet ohne Passwort);
+/// <see cref="OwnerPassword"/>: Berechtigungspasswort, hebt die Einschränkungen auf (null = zufällig, niemand kennt es).
+/// </summary>
+public sealed record PdfProtection(string? OpenPassword, string? OwnerPassword, PdfPermissions Permissions = PdfPermissions.All);
 
 /// <summary>Eine Seite auf einem Blatt: Rechteck in Punkten (Ursprung unten links), in das die Seite – Drehung berücksichtigt – gesetzt wird.</summary>
 public sealed record PlacedPage(int PageIndex, double X, double Y, double Width, double Height);

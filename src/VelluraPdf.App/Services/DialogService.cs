@@ -98,6 +98,7 @@ public sealed class DialogService(Window owner) : IDialogService
     public Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last) => new HeaderFooterDialog(options, last).ShowAsync(owner);
     public Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options) => new HeadingDialog(options).ShowAsync(owner);
     public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) => new NUpDialog(options).ShowAsync(owner);
+    public Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options) => new ProtectDialog(options).ShowAsync(owner);
 
     public Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
         VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit) =>
@@ -215,6 +216,14 @@ public sealed class DialogService(Window owner) : IDialogService
         var box = new TextBox { PasswordChar = '•', PlaceholderText = Strings.Dialog_Password, RevealPassword = false, Classes = { "revealPasswordButton" } };
         var message = wasWrong ? Strings.Dialog_PasswordWrong : string.Format(Strings.Dialog_PasswordProtected, fileName);
         var result = await Show(Strings.Dialog_PasswordTitle, message, [(Strings.Common_Open, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], box);
+        return result is "ok" ? box.Text ?? "" : null;
+    }
+
+    public async Task<string?> AskOwnerPasswordAsync(string fileName, bool wasWrong)
+    {
+        var box = new TextBox { PasswordChar = '•', PlaceholderText = Strings.Protect_OwnerPassword, RevealPassword = false, Classes = { "revealPasswordButton" } };
+        var message = wasWrong ? Strings.Protect_OwnerWrong : string.Format(Strings.Protect_OwnerNeeded, fileName);
+        var result = await Show(Strings.Protect_Title, message, [(Strings.Common_OK, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], box);
         return result is "ok" ? box.Text ?? "" : null;
     }
 

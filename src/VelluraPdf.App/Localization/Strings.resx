@@ -2392,4 +2392,79 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="NUp_Blank" xml:space="preserve">
     <value>leer</value>
   </data>
+  <data name="Main_Protect" xml:space="preserve">
+    <value>Mit Passwort schützen …</value>
+  </data>
+  <data name="Protect_Title" xml:space="preserve">
+    <value>Mit Passwort schützen</value>
+  </data>
+  <data name="Protect_Intro" xml:space="preserve">
+    <value>„{0}“ wird mit AES-256 verschlüsselt und gleich gespeichert.</value>
+  </data>
+  <data name="Protect_IntroChange" xml:space="preserve">
+    <value>„{0}“ ist bereits geschützt. Hier kannst du den Schutz ändern oder entfernen; die Datei wird gleich gespeichert.</value>
+  </data>
+  <data name="Protect_UseOpen" xml:space="preserve">
+    <value>Passwort zum Öffnen verlangen</value>
+  </data>
+  <data name="Protect_OpenHint" xml:space="preserve">
+    <value>Ohne dieses Passwort lässt sich die Datei nicht öffnen. Vergisst du es, gibt es keinen Weg zurück.</value>
+  </data>
+  <data name="Protect_Password" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="Protect_Repeat" xml:space="preserve">
+    <value>Passwort wiederholen</value>
+  </data>
+  <data name="Protect_UseRestrict" xml:space="preserve">
+    <value>Drucken, Kopieren und Ändern einschränken</value>
+  </data>
+  <data name="Protect_RestrictHint" xml:space="preserve">
+    <value>Die meisten PDF-Programme halten sich an diese Einschränkungen, erzwingen lassen sie sich aber nicht. Aufheben lassen sie sich nur mit dem Berechtigungspasswort.</value>
+  </data>
+  <data name="Protect_AllowPrint" xml:space="preserve">
+    <value>Drucken erlauben</value>
+  </data>
+  <data name="Protect_AllowCopy" xml:space="preserve">
+    <value>Text und Bilder kopieren erlauben</value>
+  </data>
+  <data name="Protect_AllowModify" xml:space="preserve">
+    <value>Ändern erlauben (Seiten, Kommentare, Formulare ausfüllen)</value>
+  </data>
+  <data name="Protect_OwnerPassword" xml:space="preserve">
+    <value>Berechtigungspasswort</value>
+  </data>
+  <data name="Protect_Mismatch" xml:space="preserve">
+    <value>Die Passwörter stimmen nicht überein.</value>
+  </data>
+  <data name="Protect_TooLong" xml:space="preserve">
+    <value>Das Passwort ist zu lang (höchstens 127 Bytes, etwa 60–120 Zeichen).</value>
+  </data>
+  <data name="Protect_SamePassword" xml:space="preserve">
+    <value>Das Berechtigungspasswort muss sich vom Passwort zum Öffnen unterscheiden, sonst hätte jeder Leser alle Rechte.</value>
+  </data>
+  <data name="Protect_Button" xml:space="preserve">
+    <value>Schützen</value>
+  </data>
+  <data name="Protect_Remove" xml:space="preserve">
+    <value>Schutz entfernen</value>
+  </data>
+  <data name="Protect_OwnerNeeded" xml:space="preserve">
+    <value>„{0}“ ist mit Einschränkungen geschützt. Gib das Berechtigungspasswort ein, um den Schutz zu ändern.</value>
+  </data>
+  <data name="Protect_OwnerWrong" xml:space="preserve">
+    <value>Das Berechtigungspasswort ist falsch. Bitte noch einmal versuchen.</value>
+  </data>
+  <data name="Protect_Failed" xml:space="preserve">
+    <value>Passwortschutz fehlgeschlagen</value>
+  </data>
+  <data name="Protect_Done" xml:space="preserve">
+    <value>Mit Passwort geschützt und gespeichert.</value>
+  </data>
+  <data name="Protect_DoneRestricted" xml:space="preserve">
+    <value>Einschränkungen festgelegt und gespeichert.</value>
+  </data>
+  <data name="Protect_Removed" xml:space="preserve">
+    <value>Passwortschutz entfernt und gespeichert.</value>
+  </data>
 </root>

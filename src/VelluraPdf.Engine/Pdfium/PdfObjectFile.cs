@@ -272,6 +272,17 @@ internal static partial class PdfSyntax
     public static string DecodeString(string value)
     {
         var v = value.Trim();
+        if (!(v.StartsWith('(') && v.EndsWith(')')) && !(v.StartsWith('<') && v.EndsWith('>'))) return v;
+        var data = StringBytes(v);
+        if (data is [0xFE, 0xFF, ..]) return Encoding.BigEndianUnicode.GetString(data, 2, data.Length - 2);
+        if (data is [0xEF, 0xBB, 0xBF, ..]) return Encoding.UTF8.GetString(data, 3, data.Length - 3);
+        return Encoding.Latin1.GetString(data);
+    }
+
+    /// <summary>Rohe Bytes einer PDF-Zeichenkette („(…)“ mit Escapes oder „&lt;…&gt;“ hex), z. B. zum Verschlüsseln.</summary>
+    public static byte[] StringBytes(string value)
+    {
+        var v = value.Trim();
         var bytes = new List<byte>();
         if (v.StartsWith('(') && v.EndsWith(')'))
         {
@@ -306,11 +317,8 @@ internal static partial class PdfSyntax
             if (hex.Length % 2 == 1) hex += "0";
             bytes.AddRange(Convert.FromHexString(hex));
         }
-        else return v;
-        var data = bytes.ToArray();
-        if (data is [0xFE, 0xFF, ..]) return Encoding.BigEndianUnicode.GetString(data, 2, data.Length - 2);
-        if (data is [0xEF, 0xBB, 0xBF, ..]) return Encoding.UTF8.GetString(data, 3, data.Length - 3);
-        return Encoding.Latin1.GetString(data);
+        else throw new FormatException("Keine Zeichenkette");
+        return bytes.ToArray();
     }
 
     public static string BuildDict(IEnumerable<(string Key, string Value)> entries) =>

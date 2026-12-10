@@ -619,7 +619,27 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public static string SavingInProgress => Strings.Session_SavingInProgress;
 
     /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
-    public async Task<string?> SaveAsync(string? path = null)
+    public Task<string?> SaveAsync(string? path = null) => SaveCoreAsync(path, null);
+
+    /// <summary>
+    /// Mit neuem Passwortschutz speichern (<paramref name="protection"/> null = Schutz entfernen); danach ist die
+    /// gespeicherte Datei offen. Liefert null bei Erfolg, sonst eine Fehlermeldung.
+    /// </summary>
+    public Task<string?> SaveProtectedAsync(string path, PdfProtection? protection) =>
+        SaveCoreAsync(path, new ProtectionChange(protection));
+
+    private sealed record ProtectionChange(PdfProtection? Protection);
+
+    /// <summary>Darf der Schutz geändert werden, und was erlaubt er gerade?</summary>
+    public Task<(bool FullAccess, PdfPermissions Permissions)> GetProtectionAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, () => (doc.HasFullAccess, doc.Permissions))
+            : Task.FromResult((false, PdfPermissions.All));
+
+    /// <summary>Berechtigungspasswort prüfen; true = Schutz darf geändert werden.</summary>
+    public Task<bool> UnlockAsync(string ownerPassword) =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, () => doc.UnlockWithOwnerPassword(ownerPassword)) : Task.FromResult(false);
+
+    private async Task<string?> SaveCoreAsync(string? path, ProtectionChange? change)
     {
         if (Document is not { } doc) return Strings.Session_NoDocument;
         if (IsSaving) return SavingInProgress;
@@ -630,9 +650,22 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         StateChanged?.Invoke();
         try
         {
-            await Worker.Run(WorkPriority.Edit, () => doc.Save(target));
+            bool encrypted = await Worker.Run(WorkPriority.Edit, () =>
+            {
+                if (change is null) doc.Save(target);
+                else doc.SaveWithProtection(target, change.Protection);
+                return doc.IsEncrypted;
+            });
             if (doc == Document)
             {
+                if (change is not null)
+                {
+                    // Die Datei wurde neu geöffnet: Seiten neu zeichnen, Schutzstatus übernehmen.
+                    IsEncrypted = encrypted;
+                    Revision++;
+                    Render.Reset(Document, Revision, keepPlaceholders: true);
+                    PagesChanged?.Invoke();
+                }
                 History.MarkClean();
                 IsUntitled = false;
                 FormDirty = FormFocused = false; // Speichern übernimmt die laufende Feldeingabe

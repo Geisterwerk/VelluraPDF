@@ -219,6 +219,19 @@ Dekodieren/Kodieren von JPEG und das Verkleinern liefert die App (`IImageCodec`,
 Engine bleibt ohne Bildbibliothek. Das ViewModel zeigt die Größen, schreibt die neue Datei atomar (nie die geöffnete)
 und öffnet sie in einem neuen Tab.
 
+**Passwortschutz** (`PdfEncryptor.cs`): PDFium kann Verschlüsselung nur lesen (und eine vorhandene beim Speichern
+beibehalten), aber keine neue anlegen. `SaveWithProtection` schreibt deshalb mit `FPDF_REMOVE_SECURITY` unverschlüsselt
+in den Speicher, wendet die Änderungen wie beim Speichern an (Lesezeichen, Eigenschaften, Bereinigung) und
+verschlüsselt dann selbst nach ISO 32000-2 (V 5 / R 6, AES-256): zufälliger 256-Bit-Dateischlüssel, jede Zeichenkette
+und jeder Stream AES-256-CBC mit eigenem IV, `/U`, `/UE`, `/O`, `/OE` und `/Perms` mit der Hash-Funktion 2.B (SHA-256/384/512
+und AES aus .NET). Zeichenketten werden dabei als Hex geschrieben; Streams, deren Länge sich nicht sicher lesen lässt,
+brechen ab statt geraten zu werden. Danach wird die Datei mit dem neuen Passwort neu geöffnet. Passwörter gehen als
+UTF-8 an PDFium; der Standard kürzt über 127 Bytes, PDFium nicht – längere werden daher abgelehnt. Einschränkungen eines
+fremden Dokuments (`/P`) lassen sich nur ändern, wenn es mit dem Berechtigungspasswort geöffnet wurde oder dieses
+nachträglich bestätigt wird (`UnlockWithOwnerPassword` lädt die Datei dazu ein zweites Mal); `FPDF_GetDocPermissions`
+liefert dann alle Rechte, `FPDF_GetDocUserPermissions` die eingetragenen. Die Tests öffnen die Ergebnisse mit PDFium;
+geprüft wurde außerdem mit einer unabhängigen Umsetzung des Standards in Python.
+
 **Vergleichen** (`PdfComparer`, Core): `IPdfDocument.GetWords` liefert die Wörter einer Seite mit Rechteck. Seiten
 werden zuerst über ihren Text einander zugeordnet (Myers-Diff über die Seitentexte; Seiten ohne Text über einen groben
 Bild-Hash), sodass eingefügte oder gelöschte Seiten den Rest nicht verschieben. Zwischen zwei gleichen Seiten werden

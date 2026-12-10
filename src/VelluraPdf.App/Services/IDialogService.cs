@@ -37,6 +37,12 @@ public sealed record NUpDialogOptions(int PageCount, string Ranges, IReadOnlyLis
 public sealed record NUpRequest(NUpSettings Settings, string Ranges);
 
 /// <summary>Vorbelegung des Dialogs „Lesezeichen aus Überschriften“: Textzeilen aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+/// <summary>Für den Dialog „Mit Passwort schützen“: ist das Dokument schon geschützt, mit welchen Rechten?</summary>
+public sealed record ProtectDialogOptions(string FileName, bool IsEncrypted, VelluraPdf.Engine.PdfPermissions Permissions);
+
+/// <summary>Ergebnis: neuer Schutz; <see cref="Protection"/> null = Schutz entfernen.</summary>
+public sealed record ProtectRequest(VelluraPdf.Engine.PdfProtection? Protection);
+
 public sealed record HeadingDialogOptions(IReadOnlyList<IReadOnlyList<VelluraPdf.Engine.TextLine>> Pages, bool HasOutline, HeadingOptions? Last);
 
 /// <summary>Ergebnis des Dialogs „Lesezeichen aus Überschriften“: neue Gliederung, vorhandene ersetzen (sonst anhängen).</summary>
@@ -95,6 +101,10 @@ public interface IDialogService
     Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
     /// <summary>Dialog „Seiten pro Blatt“; null = abgebrochen.</summary>
     Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options);
+    /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>
+    Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options);
+    /// <summary>Nach dem Berechtigungspasswort fragen (Einschränkungen ändern); null = abgebrochen.</summary>
+    Task<string?> AskOwnerPasswordAsync(string fileName, bool wasWrong);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.

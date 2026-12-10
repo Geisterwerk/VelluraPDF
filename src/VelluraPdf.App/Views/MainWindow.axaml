@@ -195,6 +195,9 @@
               <MenuItem x:Name="NUpMenuItem" Header="{x:Static l:Strings.Main_NUp}" Command="{Binding CreateNUpCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ViewGridOutline" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="ProtectMenuItem" Header="{x:Static l:Strings.Main_Protect}" Command="{Binding ProtectCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="LockOutline" /></MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="CompressMenuItem" Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
               </MenuItem>

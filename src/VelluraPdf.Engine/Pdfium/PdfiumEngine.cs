@@ -78,8 +78,9 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 {
     private nint _doc;
     private StreamSource? _source;
-    private readonly byte[]? _password; // nur im Speicher, für das Wiederöffnen nach dem Speichern
+    private byte[]? _password; // nur im Speicher, für das Wiederöffnen nach dem Speichern
     private string? _backingTemp; // falls Ersetzen beim Speichern scheiterte
+    private bool _ownerUnlocked;  // Berechtigungspasswort nachträglich bestätigt oder Schutz selbst angelegt
     private bool _redacted;       // geschwärzt -> beim Speichern verwaiste Objekte entfernen
     private readonly HashSet<string> _clearedFields = []; // geschwärzte Felder -> beim Speichern im ganzen Feldbaum leeren
 
@@ -120,6 +121,61 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     public bool IsEncrypted
     {
         get { lock (Pdfium.Sync) return Native.FPDF_GetSecurityHandlerRevision(Doc) != -1; }
+    }
+
+    public PdfPermissions Permissions
+    {
+        get
+        {
+            lock (Pdfium.Sync)
+            {
+                if (Native.FPDF_GetSecurityHandlerRevision(Doc) == -1) return PdfPermissions.All;
+                return ToPermissions((uint)Native.FPDF_GetDocUserPermissions(Doc).Value);
+            }
+        }
+    }
+
+    /// <summary>/P-Bits (1-basiert): 3 Drucken, 4 Ändern, 5 Kopieren.</summary>
+    private static PdfPermissions ToPermissions(uint p) =>
+        ((p & (1 << 2)) != 0 ? PdfPermissions.Print : 0)
+        | ((p & (1 << 4)) != 0 ? PdfPermissions.Copy : 0)
+        | ((p & (1 << 3)) != 0 ? PdfPermissions.Modify : 0);
+
+    /// <summary>Rechte, mit denen das Dokument geöffnet ist: mit dem Berechtigungspasswort alle.</summary>
+    private static bool OpenedAsOwner(nint doc) =>
+        ToPermissions((uint)Native.FPDF_GetDocPermissions(doc).Value) == PdfPermissions.All;
+
+    public bool HasFullAccess
+    {
+        get
+        {
+            lock (Pdfium.Sync)
+                return _ownerUnlocked || Native.FPDF_GetSecurityHandlerRevision(Doc) == -1
+                    || OpenedAsOwner(Doc) || Permissions == PdfPermissions.All;
+        }
+    }
+
+    public bool UnlockWithOwnerPassword(string password)
+    {
+        lock (Pdfium.Sync)
+        {
+            if (HasFullAccess) return true;
+            // Die geöffnete Datei ein zweites Mal mit diesem Passwort laden: volle Rechte nur mit dem Berechtigungspasswort.
+            var file = _backingTemp ?? Path;
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.RandomAccess);
+            using var source = new StreamSource(stream);
+            var handle = LoadFrom(source, password, out _);
+            if (handle == 0) return false;
+            try
+            {
+                _ownerUnlocked = OpenedAsOwner(handle);
+                return _ownerUnlocked;
+            }
+            finally
+            {
+                Native.FPDF_CloseDocument(handle);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Lesen
@@ -447,7 +503,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
-    private static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null)
+    private static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
     {
         var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
         var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
@@ -460,13 +516,13 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 using var ms = new MemoryStream();
                 lock (Pdfium.Sync)
                 {
-                    PdfStreamWriter.Save(doc, ms);
+                    PdfStreamWriter.Save(doc, ms, flags);
                     fs.Write(transform(ms.ToArray()));
                 }
             }
             else
             {
-                lock (Pdfium.Sync) PdfStreamWriter.Save(doc, fs);
+                lock (Pdfium.Sync) PdfStreamWriter.Save(doc, fs, flags);
             }
             fs.Flush(flushToDisk: true);
             return temp;
@@ -530,18 +586,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             ReleaseFormPage(); // laufende Feldeingabe übernehmen
             // Geänderte Lesezeichen schreibt PdfOutlineWriter; nach dem Schwärzen bereinigt PdfGarbage die Datei
             // zuletzt (Tag-Struktur, XFA, Vorschaubilder, verwaiste Objekte).
-            var outline = _outline;
-            var info = _info;
-            int pageCount = Native.FPDF_GetPageCount(Doc);
-            bool redacted = _redacted;
-            var clearedFields = _clearedFields.ToHashSet();
-            Func<byte[], byte[]>? transform = outline is null && info is null && !redacted ? null : bytes =>
-            {
-                if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
-                if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
-                return redacted ? PdfGarbage.Collect(bytes, clearedFields) : bytes;
-            };
-            var temp = WriteTemp(Doc, target, transform);
+            var temp = WriteTemp(Doc, target, SaveTransform());
             if (!IsSameFile(target, Path))
             {
                 MoveIntoPlace(temp, target);
@@ -565,6 +610,76 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 if (oldBacking != null) TryDelete(oldBacking);
                 throw new PdfSaveException(ReplaceError(e), e);
             }
+            try
+            {
+                ReopenAfterSave(target);
+            }
+            finally
+            {
+                if (oldBacking != null && oldBacking != _backingTemp) TryDelete(oldBacking);
+            }
+        }
+    }
+
+    /// <summary>Änderungen, die PDFium nicht selbst schreibt (Lesezeichen, Eigenschaften, Bereinigung nach dem Schwärzen).</summary>
+    private Func<byte[], byte[]>? SaveTransform()
+    {
+        var outline = _outline;
+        var info = _info;
+        int pageCount = Native.FPDF_GetPageCount(Doc);
+        bool redacted = _redacted;
+        var clearedFields = _clearedFields.ToHashSet();
+        return outline is null && info is null && !redacted ? null : bytes =>
+        {
+            if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
+            if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
+            return redacted ? PdfGarbage.Collect(bytes, clearedFields) : bytes;
+        };
+    }
+
+    public void SaveWithProtection(string path, PdfProtection? protection)
+    {
+        var target = System.IO.Path.GetFullPath(path);
+        if (protection is not null)
+        {
+            PdfEncryptor.Password(protection.OpenPassword ?? ""); // zu lang -> ArgumentException, bevor etwas geschrieben wird
+            PdfEncryptor.Password(protection.OwnerPassword ?? "");
+        }
+        lock (Pdfium.Sync)
+        {
+            // Einschränkungen des Erstellers nur mit seinem Berechtigungspasswort aufheben
+            if (!HasFullAccess) throw new PdfSaveException(Strings.Pdf_OwnerPasswordRequired);
+            ReleaseFormPage();
+            // Unverschlüsselt schreiben, eigene Änderungen anwenden, dann (neu) verschlüsseln.
+            var transform = SaveTransform();
+            var temp = WriteTemp(Doc, target, bytes =>
+            {
+                if (transform is not null) bytes = transform(bytes);
+                return protection is null ? bytes
+                    : PdfEncryptor.Encrypt(bytes, protection, () => new PdfSaveException(Strings.Pdf_ProtectFailed));
+            }, Native.FPDF_REMOVE_SECURITY);
+
+            // Die gespeicherte Datei mit dem neuen Passwort öffnen – auch unter neuem Namen, damit Anzeige und
+            // weiteres Speichern zum neuen Schutz passen.
+            CloseHandles(deleteBackingTemp: false);
+            _clearedFields.Clear();
+            var oldBacking = _backingTemp;
+            var oldPassword = _password;
+            _password = string.IsNullOrEmpty(protection?.OpenPassword) ? null : Encoding.UTF8.GetBytes(protection.OpenPassword + "\0");
+            if (oldPassword is not null) Array.Clear(oldPassword);
+            try
+            {
+                File.Move(temp, target, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Reopen(temp);
+                _backingTemp = temp;
+                if (oldBacking != null) TryDelete(oldBacking);
+                throw new PdfSaveException(ReplaceError(e), e);
+            }
+            Path = target;
+            _ownerUnlocked = true; // wer den Schutz gerade festgelegt hat, darf ihn auch wieder ändern
             try
             {
                 ReopenAfterSave(target);

@@ -49,6 +49,8 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial void FPDF_CloseDocument(nint doc);
     [LibraryImport(Lib)] public static partial int FPDF_GetPageCount(nint doc);
     [LibraryImport(Lib)] public static partial int FPDF_GetSecurityHandlerRevision(nint doc);
+    [LibraryImport(Lib)] public static partial CULong FPDF_GetDocUserPermissions(nint doc);
+    [LibraryImport(Lib)] public static partial CULong FPDF_GetDocPermissions(nint doc);
     [LibraryImport(Lib, StringMarshalling = StringMarshalling.Utf8)] public static partial CULong FPDF_GetMetaText(nint doc, string tag, void* buffer, CULong length);
     [LibraryImport(Lib)] public static partial int FPDF_GetFileVersion(nint doc, int* version);
 

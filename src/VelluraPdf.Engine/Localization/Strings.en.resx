@@ -188,6 +188,15 @@ Is it perhaps open in another program?</value>
   <data name="Pdf_RotateStep" xml:space="preserve">
     <value>Rotation is only possible in 90° steps.</value>
   </data>
+  <data name="Pdf_OwnerPasswordRequired" xml:space="preserve">
+    <value>This document's restrictions can only be changed with the permissions password.</value>
+  </data>
+  <data name="Pdf_PasswordTooLong" xml:space="preserve">
+    <value>The password is too long.</value>
+  </data>
+  <data name="Pdf_ProtectFailed" xml:space="preserve">
+    <value>Could not add the password protection: the structure of the file is not supported.</value>
+  </data>
   <data name="Pdf_SerializeFailed" xml:space="preserve">
     <value>PDFium could not serialize the document.</value>
   </data>

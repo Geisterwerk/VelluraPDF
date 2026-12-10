@@ -728,6 +728,49 @@ public sealed partial class MainViewModel : ObservableObject
         await CreateNUpAsync(request);
     }
 
+    // ================================================================== Passwortschutz
+    [RelayCommand]
+    private async Task Protect()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        var dialogs = Dialogs;
+        if (Session.IsSaving) { StatusText = DocumentSession<Bitmap>.SavingInProgress; return; }
+        var (fullAccess, permissions) = await Session.GetProtectionAsync();
+        // Einschränkungen des Erstellers nur mit seinem Berechtigungspasswort ändern
+        for (bool wrong = false; !fullAccess; wrong = true)
+        {
+            if (await dialogs.AskOwnerPasswordAsync(Session.DisplayName, wrong) is not { } owner || !HasDocument) return;
+            fullAccess = await Session.UnlockAsync(owner);
+        }
+        var request = await dialogs.ShowProtectDialogAsync(new ProtectDialogOptions(Session.DisplayName, IsEncrypted, permissions));
+        if (request is null || !HasDocument) return;
+        await ProtectAsync(request.Protection);
+    }
+
+    /// <summary>
+    /// Schutz festlegen (<paramref name="protection"/> null = entfernen) und dabei speichern – in die geöffnete Datei,
+    /// bei einem neuen Dokument an einen gewählten Ort (öffentlich für Tests).
+    /// </summary>
+    public async Task<bool> ProtectAsync(PdfProtection? protection)
+    {
+        if (!HasDocument || Dialogs is null) return false;
+        bool untitled = Session.FilePath is null;
+        var path = Session.FilePath ?? await Dialogs.PickSaveFileAsync(Session.DisplayName);
+        if (path is null || !HasDocument) return false;
+        await FormKillFocusAsync();
+        var error = await Session.SaveProtectedAsync(path, protection);
+        FormRepainted?.Invoke();
+        if (error is not null)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Protect_Failed, error);
+            return false;
+        }
+        if (untitled && Session.FilePath is { } saved) OnFileSavedAs(saved);
+        StatusText = protection is null ? Strings.Protect_Removed
+            : string.IsNullOrEmpty(protection.OpenPassword) ? Strings.Protect_DoneRestricted : Strings.Protect_Done;
+        return true;
+    }
+
     /// <summary>Neues PDF mit mehreren Seiten pro Blatt (oder als Broschüre) speichern und öffnen (öffentlich für Tests).</summary>
     public async Task<bool> CreateNUpAsync(NUpRequest request)
     {
