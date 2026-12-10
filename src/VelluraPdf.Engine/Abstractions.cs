@@ -88,6 +88,8 @@ public interface IPdfEngine
     IPageSnapshot CreateImagePages(IReadOnlyList<ImagePage> pages);
     /// <summary>Seiten-Kopie als eigenständige PDF-Datei schreiben (z. B. um sie als neues Dokument zu öffnen).</summary>
     void WriteSnapshot(IPageSnapshot snapshot, string path);
+    /// <summary>Neues PDF nur aus Textzeilen (Seiten Breite × Höhe in Punkten) atomar schreiben, z. B. eine Zusammenfassung.</summary>
+    void WriteTextDocument(string path, double width, double height, IReadOnlyList<IReadOnlyList<TextStamp>> pages);
 }
 
 /// <summary>
@@ -183,6 +185,8 @@ public interface IPdfDocument : IDisposable
     /// <summary>Sichtbare Anmerkungen der Seite (ohne Links, Formularfelder und Popups).</summary>
     IReadOnlyList<Annotation> GetAnnotations(int pageIndex);
     void AddAnnotation(int pageIndex, Annotation annotation);
+    /// <summary>Verfasser (/T) und Änderungsdatum (/M) der Anmerkungen der Seite, nach <see cref="Annotation.Id"/>.</summary>
+    IReadOnlyDictionary<string, AnnotationInfo> GetAnnotationInfo(int pageIndex);
     void RemoveAnnotation(int pageIndex, string id);
     /// <summary>Zeilenrechtecke des Textes zwischen zwei Punkten (für Markierungen); leer, wenn dort kein Text ist.</summary>
     IReadOnlyList<PdfRect> GetTextRects(int pageIndex, PdfPoint from, PdfPoint to);
@@ -451,6 +455,9 @@ public sealed record Annotation(
     private static PdfRect Move(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
 }
 
+/// <summary>Verfasser und letzte Änderung einer Anmerkung (beides kann fehlen).</summary>
+public sealed record AnnotationInfo(string Author, DateTimeOffset? Modified);
+
 /// <summary>Bereich von Seitenobjekten (Index in der Objektliste der Seite).</summary>
 public readonly record struct PageObjectRange(int First, int Count);
 
@@ -462,6 +469,18 @@ public enum StampAlign { Left, Center, Right }
 public static class StandardFontText
 {
     private const string WinAnsiExtra = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+
+    /// <summary>Zeichen, die die Standardschriften nicht darstellen können, durch „?“ ersetzen.</summary>
+    public static string Sanitize(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        foreach (var rune in text.EnumerateRunes()) // Emoji usw. (Ersatzpaare) werden zu einem einzigen „?“
+        {
+            var s = rune.ToString();
+            sb.Append(FirstUnsupported(s) is null ? s : "?");
+        }
+        return sb.ToString();
+    }
 
     /// <summary>Erstes Zeichen, das die Standardschriften nicht darstellen können; null = alles darstellbar.</summary>
     public static char? FirstUnsupported(string text)

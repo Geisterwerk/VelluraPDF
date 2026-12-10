@@ -639,6 +639,32 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public Task<bool> UnlockAsync(string ownerPassword) =>
         Document is { } doc ? Worker.Run(WorkPriority.Edit, () => doc.UnlockWithOwnerPassword(ownerPassword)) : Task.FromResult(false);
 
+    /// <summary>Alle Kommentare (Anmerkungen) des Dokuments für die Zusammenfassung.</summary>
+    public Task<IReadOnlyList<CommentEntry>> CollectCommentsAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, () => CommentSummary.Collect(doc)) : Task.FromResult<IReadOnlyList<CommentEntry>>([]);
+
+    /// <summary>Zusammenfassung schreiben – „.txt“ als UTF-8-Text, sonst als PDF (A4).</summary>
+    public Task WriteCommentSummaryAsync(string path, IReadOnlyList<CommentEntry> entries, DateTimeOffset created)
+    {
+        if (Document is not { } doc) return Task.CompletedTask;
+        var name = DisplayName;
+        return Worker.Run(WorkPriority.Edit, () =>
+        {
+            if (path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            {
+                var temp = path + ".vellura-tmp";
+                File.WriteAllText(temp, CommentSummary.ToText(name, entries, created), new System.Text.UTF8Encoding(true));
+                File.Move(temp, path, overwrite: true);
+            }
+            else
+            {
+                const double w = 595.28, h = 841.89;
+                _engine.WriteTextDocument(path, w, h, CommentSummary.ToPages(name, entries, created, w, h, doc.MeasureText));
+            }
+            return true;
+        });
+    }
+
     private async Task<string?> SaveCoreAsync(string? path, ProtectionChange? change)
     {
         if (Document is not { } doc) return Strings.Session_NoDocument;

@@ -16,7 +16,7 @@ internal sealed unsafe partial class PdfiumDocument
     private const string StampKey = "VelluraStamp";
 
     /// <summary>Umrechnung Seitenraum (PDF, y nach oben, ungedreht) ⇄ Anzeige (Punkte, gedreht, y nach unten).</summary>
-    private readonly struct Geometry(nint page)
+    internal readonly struct Geometry(nint page)
     {
         // FPDF_PageToDevice rundet auf ganze Pixel -> mit Faktor 100 rechnen.
         private readonly int _sx = (int)Math.Round(Native.FPDF_GetPageWidthF(page) * 100);
@@ -76,6 +76,40 @@ internal sealed unsafe partial class PdfiumDocument
                     {
                         // Kaputte Werte in einer fremden Anmerkung: nur diese weglassen, nicht die ganze Seite
                     }
+                    finally
+                    {
+                        Native.FPDFPage_CloseAnnot(annot);
+                    }
+                }
+                return result;
+            }
+            finally
+            {
+                Native.FPDF_ClosePage(page);
+            }
+        }
+    }
+
+    public IReadOnlyDictionary<string, AnnotationInfo> GetAnnotationInfo(int pageIndex)
+    {
+        lock (Pdfium.Sync)
+        {
+            var page = LoadPage(pageIndex);
+            try
+            {
+                var result = new Dictionary<string, AnnotationInfo>();
+                var seen = new Dictionary<string, int>();
+                int n = Native.FPDFPage_GetAnnotCount(page);
+                for (int i = 0; i < n; i++)
+                {
+                    var annot = Native.FPDFPage_GetAnnot(page, i);
+                    if (annot == 0) continue;
+                    try
+                    {
+                        var id = AnnotationId(annot, seen); // gleiche Reihenfolge wie GetAnnotations -> gleiche Ids
+                        result[id] = new AnnotationInfo(GetString(annot, "T").Trim(), PdfDate.Parse(GetString(annot, "M")));
+                    }
+                    catch (Exception e) when (e is FormatException or OverflowException or ArgumentException) { }
                     finally
                     {
                         Native.FPDFPage_CloseAnnot(annot);

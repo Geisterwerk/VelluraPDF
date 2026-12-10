@@ -316,4 +316,16 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_InsertToc" xml:space="preserve">
     <value>Inhaltsverzeichnis einfügen</value>
   </data>
+  <data name="Summary_Title" xml:space="preserve">
+    <value>Kommentare – {0}</value>
+  </data>
+  <data name="Summary_CountOne" xml:space="preserve">
+    <value>1 Kommentar · erstellt am {0}</value>
+  </data>
+  <data name="Summary_CountMany" xml:space="preserve">
+    <value>{0} Kommentare · erstellt am {1}</value>
+  </data>
+  <data name="Summary_Page" xml:space="preserve">
+    <value>Seite {0}</value>
+  </data>
 </root>

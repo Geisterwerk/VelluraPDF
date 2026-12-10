@@ -204,6 +204,9 @@
               <MenuItem x:Name="ExportMenuItem" Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ImageMultipleOutline" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="CommentSummaryMenuItem" Header="{x:Static l:Strings.Comments_Menu}" Command="{Binding ExportCommentsCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextMultipleOutline" /></MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="PropertiesMenuItem" Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}"
                         IsEnabled="{Binding HasDocument}" InputGesture="Ctrl+D">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentOutline" /></MenuItem.Icon>
@@ -466,6 +469,16 @@
             </DockPanel>
           </TabItem>
           <TabItem Header="{x:Static l:Strings.Main_TabNotes}" ToolTip.Tip="{x:Static l:Strings.Main_TabNotesTip}">
+            <DockPanel>
+              <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,4" IsVisible="{Binding !!AnnotationList.Count}">
+                <Button x:Name="CommentSummaryButton" Classes="seg" Command="{Binding ExportCommentsCommand}"
+                        ToolTip.Tip="{x:Static l:Strings.Comments_Tip}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <mi:MaterialIcon Kind="CommentTextMultipleOutline" Width="15" Height="15" />
+                    <TextBlock Text="{x:Static l:Strings.Comments_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
             <Grid>
               <ListBox x:Name="AnnotationList" Classes="plain" ItemsSource="{Binding AnnotationList}" Background="Transparent" Margin="6,0">
                 <ListBox.ItemTemplate>
@@ -485,6 +498,7 @@
                          Classes="subtle" FontSize="13" Margin="16" TextWrapping="Wrap"
                          IsVisible="{Binding !AnnotationList.Count}" />
             </Grid>
+            </DockPanel>
           </TabItem>
         </TabControl>
       </Border>

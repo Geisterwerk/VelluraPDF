@@ -503,7 +503,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
-    private static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
+    internal static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
     {
         var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
         var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
@@ -535,7 +535,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
-    private static void MoveIntoPlace(string temp, string target)
+    internal static void MoveIntoPlace(string temp, string target)
     {
         try
         {

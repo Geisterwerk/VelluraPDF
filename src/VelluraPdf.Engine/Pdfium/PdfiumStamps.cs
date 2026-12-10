@@ -61,11 +61,13 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
-    private nint CreateLine(TextStamp s)
+    private nint CreateLine(TextStamp s) => CreateLine(Doc, s);
+
+    internal static nint CreateLine(nint doc, TextStamp s)
     {
         var fontName = s.Bold ? "Helvetica-Bold\0"u8 : "Helvetica\0"u8;
         nint obj;
-        fixed (byte* f = fontName) obj = Native.FPDFPageObj_NewTextObj(Doc, f, (float)s.FontSize);
+        fixed (byte* f = fontName) obj = Native.FPDFPageObj_NewTextObj(doc, f, (float)s.FontSize);
         if (obj == 0) throw new PdfEditException(Strings.Content_TextCreateFailed);
         fixed (char* t = s.Text + "\0")
         {
@@ -81,7 +83,7 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     /// <summary>Zeile in Schriftgröße messen und dann so transformieren, dass sie ausgerichtet am Anker steht.</summary>
-    private static void Place(nint obj, TextStamp s, Geometry geo)
+    internal static void Place(nint obj, TextStamp s, Geometry geo)
     {
         float l, b, r, t;
         if (Native.FPDFPageObj_GetBounds(obj, &l, &b, &r, &t) == 0) (l, b, r, t) = (0, 0, 0, (float)s.FontSize);

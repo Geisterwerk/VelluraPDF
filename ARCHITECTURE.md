@@ -227,6 +227,13 @@ Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `Pd
 Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
 jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
 
+**Kommentar-Zusammenfassung** (`CommentSummary.cs`, Core): sammelt je Seite die Anmerkungen (von oben nach unten),
+dazu Verfasser (/T) und Änderungsdatum (/M) über `IPdfDocument.GetAnnotationInfo` – dieselben Kennungen wie
+`GetAnnotations`, weil beide die Anmerkungen in gleicher Reihenfolge durchzählen. Bei Markierungen kommt der Text
+der Wörter dazu, deren Mitte in einem markierten Viereck liegt. Ausgabe als UTF-8-Text oder über
+`IPdfEngine.WriteTextDocument` als neues PDF aus Helvetica-Zeilen (umgebrochen nach `MeasureText`, Zeichen außerhalb
+von WinAnsi werden „?“). Das geöffnete Dokument bleibt unverändert.
+
 **Inhaltsverzeichnis** (`Toc.cs`, Core): `TocPlanner` nimmt die Lesezeichen bis zur gewählten Tiefe (ohne Ziel oder
 Text fallen sie weg; Zeichen außerhalb von WinAnsi werden „?“) und verteilt sie nach Zeilenhöhe auf Seiten – das hängt
 nicht von Laufweiten ab, deshalb kann der Dialog die Seitenzahl ohne Engine anzeigen. Erst beim Setzen misst

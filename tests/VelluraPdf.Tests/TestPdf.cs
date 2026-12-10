@@ -176,6 +176,24 @@ internal static class TestPdf
             "<< /Type /Annot /Subtype /Link /Rect [72 500 200 520] /Border [0 0 0] /A << /S /URI /URI (javascript:alert\\(1\\)) >> >>"); // 12
     }
 
+    /// <summary>
+    /// Zweiseitiges PDF mit Kommentaren: Seite 1 „Das ist wichtig hier“ mit Hervorhebung über „wichtig“ (Verfasser Anna,
+    /// geändert am 1.12.2026 10:30 +01:00, Kommentar „Bitte pruefen“); Seite 2 eine Notiz von Bert über zwei Zeilen.
+    /// </summary>
+    public static string CreateComments(string path)
+    {
+        const string content = "BT /F1 14 Tf 72 742 Td (Das ist wichtig hier) Tj ET";
+        return FromObjects(path,
+            "<< /Type /Catalog /Pages 2 0 R >>",                                                                          // 1
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>",                                                             // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>", // 3
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [8 0 R] >>",                                    // 4
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                          // 5
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",                                            // 6
+            "<< /Type /Annot /Subtype /Highlight /Rect [118 738 162 756] /QuadPoints [118 756 162 756 118 738 162 738] /C [1 1 0] /T (Anna) /M (D:20261201103000+01'00') /Contents (Bitte pruefen) >>", // 7
+            "<< /Type /Annot /Subtype /Text /Rect [300 500 320 520] /C [1 0.8 0] /T (Bert) /Contents (Zeile eins\rZeile zwei) >>"); // 8
+    }
+
     /// <summary>Mittelpunkte der Links aus <see cref="CreateLinks"/> (Anzeige-Koordinaten, Seite 842 pt hoch).</summary>
     public static class LinkLayout
     {

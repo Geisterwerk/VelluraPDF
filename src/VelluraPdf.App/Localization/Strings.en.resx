@@ -2457,4 +2457,34 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Toc_DoneMany" xml:space="preserve">
     <value>Table of contents with {0} entries on {1} pages inserted.</value>
   </data>
+  <data name="Comments_Title" xml:space="preserve">
+    <value>Summarize comments</value>
+  </data>
+  <data name="Comments_Menu" xml:space="preserve">
+    <value>Summarize comments …</value>
+  </data>
+  <data name="Comments_Tip" xml:space="preserve">
+    <value>Save all comments with page, author and marked text as a PDF or text file</value>
+  </data>
+  <data name="Comments_Button" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="Comments_TextFiles" xml:space="preserve">
+    <value>Text files</value>
+  </data>
+  <data name="Comments_FileSuffix" xml:space="preserve">
+    <value>{0} – comments</value>
+  </data>
+  <data name="Comments_None" xml:space="preserve">
+    <value>This document contains no comments or markups.</value>
+  </data>
+  <data name="Comments_DoneOne" xml:space="preserve">
+    <value>Saved 1 comment to “{0}”.</value>
+  </data>
+  <data name="Comments_DoneMany" xml:space="preserve">
+    <value>Saved {0} comments to “{1}”.</value>
+  </data>
+  <data name="Comments_Failed" xml:space="preserve">
+    <value>The summary could not be saved: {0}</value>
+  </data>
 </root>

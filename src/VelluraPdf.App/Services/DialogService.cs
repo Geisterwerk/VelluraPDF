@@ -75,6 +75,22 @@ public sealed class DialogService(Window owner) : IDialogService
         return path;
     }
 
+    public async Task<string?> PickCommentSummaryFileAsync(string suggestedName)
+    {
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Strings.Comments_Title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "pdf",
+            FileTypeChoices = [PdfType, new FilePickerFileType(Strings.Comments_TextFiles) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] }],
+            ShowOverwritePrompt = true,
+        });
+        var path = file?.TryGetLocalPath();
+        if (path != null && !path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            path += ".pdf";
+        return path;
+    }
+
     public async Task<string?> PickImageFileAsync()
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

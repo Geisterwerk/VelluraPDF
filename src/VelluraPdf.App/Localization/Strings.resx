@@ -2563,4 +2563,34 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Toc_DoneMany" xml:space="preserve">
     <value>Inhaltsverzeichnis mit {0} Einträgen auf {1} Seiten eingefügt.</value>
   </data>
+  <data name="Comments_Title" xml:space="preserve">
+    <value>Kommentare zusammenfassen</value>
+  </data>
+  <data name="Comments_Menu" xml:space="preserve">
+    <value>Kommentare zusammenfassen …</value>
+  </data>
+  <data name="Comments_Tip" xml:space="preserve">
+    <value>Alle Kommentare mit Seite, Verfasser und markiertem Text als PDF oder Textdatei speichern</value>
+  </data>
+  <data name="Comments_Button" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="Comments_TextFiles" xml:space="preserve">
+    <value>Textdateien</value>
+  </data>
+  <data name="Comments_FileSuffix" xml:space="preserve">
+    <value>{0} – Kommentare</value>
+  </data>
+  <data name="Comments_None" xml:space="preserve">
+    <value>Dieses Dokument enthält keine Kommentare oder Markierungen.</value>
+  </data>
+  <data name="Comments_DoneOne" xml:space="preserve">
+    <value>1 Kommentar in „{0}“ gespeichert.</value>
+  </data>
+  <data name="Comments_DoneMany" xml:space="preserve">
+    <value>{0} Kommentare in „{1}“ gespeichert.</value>
+  </data>
+  <data name="Comments_Failed" xml:space="preserve">
+    <value>Die Zusammenfassung konnte nicht gespeichert werden: {0}</value>
+  </data>
 </root>

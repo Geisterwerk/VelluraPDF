@@ -102,6 +102,9 @@ internal sealed class FakeDialogs : IDialogService
     public TocSettings? TocResult { get; set; }
     public TocDialogOptions? LastTocOptions { get; private set; }
     public Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options) { LastTocOptions = options; return Task.FromResult(TocResult); }
+    public string? CommentSummaryPath { get; set; }
+    public string? LastCommentSummaryName { get; private set; }
+    public Task<string?> PickCommentSummaryFileAsync(string suggestedName) { LastCommentSummaryName = suggestedName; return Task.FromResult(CommentSummaryPath); }
     public Queue<LinkRequest?> LinkResults { get; } = new();
     public LinkDialogOptions? LastLinkOptions { get; private set; }
     public Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options) { LastLinkOptions = options; return Task.FromResult(LinkResults.Count > 0 ? LinkResults.Dequeue() : null); }

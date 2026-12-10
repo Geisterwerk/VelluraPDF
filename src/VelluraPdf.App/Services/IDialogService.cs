@@ -76,6 +76,8 @@ public interface IDialogService
     Task<IReadOnlyList<string>> PickOpenFilesAsync(string title, bool allowMultiple);
     /// <summary>Speicherort wählen; leerer <paramref name="title"/> = „Speichern unter“.</summary>
     Task<string?> PickSaveFileAsync(string suggestedName, string title = "");
+    /// <summary>Ziel für die Kommentar-Zusammenfassung: PDF oder Text (Endung .pdf bzw. .txt).</summary>
+    Task<string?> PickCommentSummaryFileAsync(string suggestedName);
     Task ShowErrorAsync(string title, string message);
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
     Task<SaveChoice> AskSaveChangesAsync(string fileName);
