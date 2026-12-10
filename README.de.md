@@ -194,6 +194,11 @@ Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Rele
 - [x] Klickbare Links mit Zurück/Vor
 - [x] Dokumenteigenschaften bearbeiten und Metadaten entfernen
 - [x] Leere Seiten einfügen, Seiten als Bild oder Text exportieren
+- [x] Seiten zuschneiden
+- [x] Wasserzeichen, Kopf- und Fußzeilen mit Seitenzahlen
+- [x] Eingebettete Bilder exportieren
+- [x] Lesezeichen aus Überschriften erstellen
+- [x] Mehrere Seiten pro Blatt und Broschüre
 
 ## Mitmachen
 

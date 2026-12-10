@@ -194,6 +194,11 @@ What has been added so far – what changed in each version is listed under [Rel
 - [x] Clickable links with back/forward
 - [x] Edit document properties and remove metadata
 - [x] Insert blank pages, export pages as image or text
+- [x] Crop pages
+- [x] Watermark, header and footer with page numbers
+- [x] Export embedded images
+- [x] Create bookmarks from headings
+- [x] Multiple pages per sheet and booklet
 
 ## Contributing
 

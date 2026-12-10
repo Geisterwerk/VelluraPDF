@@ -159,7 +159,7 @@ public sealed class TextStampUiTests : IDisposable
         Pump(50);
         var add = Find<Button>(dialog.Window, "AddStampButton");
         Assert.True(add.IsEnabled);
-        Assert.Empty(dialog.Window.GetVisualDescendants().OfType<TextBox>().Where(t => t.Name == "HeaderText"));
+        Assert.DoesNotContain(dialog.Window.GetVisualDescendants().OfType<TextBox>(), t => t.Name == "HeaderText");
 
         var r = dialog.BuildRequest();
         Assert.Null(r.Header);
@@ -194,7 +194,7 @@ public sealed class TextStampUiTests : IDisposable
         Pump(50);
         var add = Find<Button>(dialog.Window, "AddStampButton");
         Assert.True(add.IsEnabled);
-        Assert.Empty(dialog.Window.GetVisualDescendants().OfType<TextBox>().Where(t => t.Name == "WatermarkText"));
+        Assert.DoesNotContain(dialog.Window.GetVisualDescendants().OfType<TextBox>(), t => t.Name == "WatermarkText");
 
         var r = dialog.BuildRequest();
         Assert.Null(r.Watermark);

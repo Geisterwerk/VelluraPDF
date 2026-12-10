@@ -111,7 +111,7 @@ public sealed class ImageExportUiTests : IDisposable
         var folder = Directory.CreateDirectory(_tmp.File("out")).FullName;
         Assert.True(Run(_vm.ExportPagesAsync(new ExportRequest(ExportFormat.Images, 150, "1-3", folder, "bilder"))));
 
-        var files = Directory.GetFiles(folder).Select(Path.GetFileName).Order().ToArray();
+        var files = Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!).Order().ToArray();
         Assert.Equal(["bilder_Seite001_Bild1.jpg", "bilder_Seite002_Bild1.png"], files);
         Assert.Equal(jpeg, File.ReadAllBytes(Path.Combine(folder, "bilder_Seite001_Bild1.jpg")));
         using var png = SKBitmap.Decode(Path.Combine(folder, "bilder_Seite002_Bild1.png"));
