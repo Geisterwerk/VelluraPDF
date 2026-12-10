@@ -56,6 +56,7 @@ The interface is available in English and German.
 - **Stamps:** ready-made stamps such as “DRAFT”, “REVIEWED”, “APPROVED” or “CONFIDENTIAL” (stamp button in the toolbar), optionally with today’s date as a second line, or your own text. Place with a click or by dragging a frame; inserted as a real PDF stamp annotation that other PDF apps show too – movable, recolorable, text editable by double-click
 - **Insert images & text:** place PNG, JPEG, BMP, GIF or WebP with a click at original size or into a dragged area; text in a standard font as permanent page content – upright even on rotated pages, with undo
 - **Edit pages:** rotate, delete, reorder by drag and drop in the thumbnail bar, insert blank pages (before or after the current page, in the size of the neighboring page) – all with undo/redo
+- **Crop pages** (toolbar or thumbnail context menu): cut off margins in mm, drag the area in the preview, or let “Detect white margins” find the content – for the current, selected or all pages. The cut-off part is only hidden and stays in the file (use redaction to really remove content); “Remove crop” shows the full page again
 
 ### Pages & files
 

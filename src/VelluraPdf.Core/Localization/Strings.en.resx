@@ -247,4 +247,13 @@ The undo history has been reset.</value>
   <data name="Export_TextPageHeader" xml:space="preserve">
     <value>--- Page {0} ---</value>
   </data>
+  <data name="Commands_CropPage" xml:space="preserve">
+    <value>Crop page</value>
+  </data>
+  <data name="Commands_CropPages" xml:space="preserve">
+    <value>Crop {0} pages</value>
+  </data>
+  <data name="Commands_Uncrop" xml:space="preserve">
+    <value>Remove crop</value>
+  </data>
 </root>

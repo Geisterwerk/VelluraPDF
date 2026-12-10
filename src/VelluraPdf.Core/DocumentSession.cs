@@ -407,6 +407,15 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         return await Worker.Run(WorkPriority.Edit, () => (doc.GetInfo(), doc.PdfVersion));
     }
 
+    // ------------------------------------------------------------------ Zuschneiden
+    /// <summary>Welche der Seiten zugeschnitten sind (für „Zuschnitt aufheben“).</summary>
+    public async Task<IReadOnlyList<int>> CroppedPagesAsync(IEnumerable<int> pages)
+    {
+        if (Document is not { } doc) return [];
+        var list = pages.ToArray();
+        return await Worker.Run(WorkPriority.Edit, () => list.Where(p => p >= 0 && p < doc.PageCount && doc.IsCropped(p)).ToArray());
+    }
+
     // ------------------------------------------------------------------ Links
     /// <summary>Links einer Seite; null, wenn sich das Dokument inzwischen geändert hat.</summary>
     public async Task<IReadOnlyList<PdfLink>?> GetLinksAsync(int page)

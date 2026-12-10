@@ -229,6 +229,18 @@ public sealed class SetInfoCommand(DocumentInfo info) : IEditCommand
     public void Undo(IPdfDocument doc) => doc.RestoreInfo(_previous!);
 }
 
+/// <summary>Seiten zuschneiden (Ränder in Punkten, bezogen auf die angezeigte Seite) bzw. mit null den Zuschnitt aufheben.</summary>
+public sealed class CropPagesCommand(IReadOnlyList<int> pages, PageMargins? margins) : IEditCommand
+{
+    private readonly int[] _pages = pages.Distinct().Order().ToArray();
+    private object? _previous;
+    public string Label => margins is null ? Strings.Commands_Uncrop
+        : _pages.Length == 1 ? Strings.Commands_CropPage : string.Format(Strings.Commands_CropPages, _pages.Length);
+    public PageMargins? Margins => margins;
+    public void Do(IPdfDocument doc) => _previous = doc.CropPages(_pages, margins);
+    public void Undo(IPdfDocument doc) => doc.RestoreCrop(_previous!);
+}
+
 public sealed class RemoveMetadataCommand : IEditCommand
 {
     private object? _previous;

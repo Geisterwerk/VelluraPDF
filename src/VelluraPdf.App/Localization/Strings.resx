@@ -1996,4 +1996,91 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Main_BlankPageBeforeCurrent" xml:space="preserve">
     <value>Leere Seite vor aktueller Seite einfügen</value>
   </data>
+  <data name="Crop_Title" xml:space="preserve">
+    <value>Seiten zuschneiden</value>
+  </data>
+  <data name="Main_Crop" xml:space="preserve">
+    <value>Zuschneiden …</value>
+  </data>
+  <data name="Main_CropTip" xml:space="preserve">
+    <value>Seiten zuschneiden</value>
+  </data>
+  <data name="Crop_DragTip" xml:space="preserve">
+    <value>Bereich mit der Maus aufziehen</value>
+  </data>
+  <data name="Crop_PreviewOf" xml:space="preserve">
+    <value>Vorschau: Seite {0}</value>
+  </data>
+  <data name="Crop_Margins" xml:space="preserve">
+    <value>Ränder abschneiden</value>
+  </data>
+  <data name="Crop_Top" xml:space="preserve">
+    <value>Oben</value>
+  </data>
+  <data name="Crop_Bottom" xml:space="preserve">
+    <value>Unten</value>
+  </data>
+  <data name="Crop_Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Crop_Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="Crop_Detect" xml:space="preserve">
+    <value>Weiße Ränder erkennen</value>
+  </data>
+  <data name="Crop_DetectTip" xml:space="preserve">
+    <value>Ränder bis knapp an den Inhalt der Vorschauseite setzen</value>
+  </data>
+  <data name="Crop_ResetMargins" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="Crop_AllPages" xml:space="preserve">
+    <value>Alle Seiten</value>
+  </data>
+  <data name="Crop_ContentKept" xml:space="preserve">
+    <value>Der abgeschnittene Inhalt wird nur ausgeblendet und bleibt in der Datei. Um Inhalte wirklich zu entfernen, „Schwärzen“ verwenden.</value>
+  </data>
+  <data name="Crop_Button" xml:space="preserve">
+    <value>Zuschneiden</value>
+  </data>
+  <data name="Crop_Uncrop" xml:space="preserve">
+    <value>Zuschnitt aufheben</value>
+  </data>
+  <data name="Crop_UncropTip" xml:space="preserve">
+    <value>Die gewählten Seiten wieder in voller Größe zeigen</value>
+  </data>
+  <data name="Crop_NothingDetected" xml:space="preserve">
+    <value>Auf der Seite wurde kein Inhalt gefunden.</value>
+  </data>
+  <data name="Crop_MarginsTooLarge" xml:space="preserve">
+    <value>Die Ränder sind zu groß – von der Seite bliebe zu wenig übrig.</value>
+  </data>
+  <data name="Crop_SummaryOne" xml:space="preserve">
+    <value>Die Seite wird auf {1} zugeschnitten.</value>
+  </data>
+  <data name="Crop_SummaryMany" xml:space="preserve">
+    <value>{0} Seiten werden zugeschnitten; die Vorschauseite misst danach {1}.</value>
+  </data>
+  <data name="Crop_NotPossible" xml:space="preserve">
+    <value>Zuschneiden nicht möglich</value>
+  </data>
+  <data name="Crop_PagesTooSmall" xml:space="preserve">
+    <value>Für diese Seiten sind die Ränder zu groß: {0}</value>
+  </data>
+  <data name="Crop_NothingToUncrop" xml:space="preserve">
+    <value>Die gewählten Seiten sind nicht zugeschnitten.</value>
+  </data>
+  <data name="Crop_CroppedOne" xml:space="preserve">
+    <value>Seite zugeschnitten</value>
+  </data>
+  <data name="Crop_CroppedMany" xml:space="preserve">
+    <value>{0} Seiten zugeschnitten</value>
+  </data>
+  <data name="Crop_UncroppedOne" xml:space="preserve">
+    <value>Zuschnitt von 1 Seite aufgehoben</value>
+  </data>
+  <data name="Crop_UncroppedMany" xml:space="preserve">
+    <value>Zuschnitt von {0} Seiten aufgehoben</value>
+  </data>
 </root>

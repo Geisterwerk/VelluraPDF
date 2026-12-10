@@ -56,6 +56,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Stempel:** fertige Stempel wie „ENTWURF“, „GEPRÜFT“, „GENEHMIGT“ oder „VERTRAULICH“ (Stempel-Knopf in der Werkzeugleiste), auf Wunsch mit dem heutigen Datum als zweiter Zeile, oder ein eigener Text. Setzen per Klick oder aufgezogenem Rahmen; als echte PDF-Stempel-Anmerkung eingefügt, die auch andere PDF-Programme anzeigen – verschiebbar, umfärbbar, Text per Doppelklick änderbar
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren, leere Seiten einfügen (vor oder nach der aktuellen Seite, im Format der Nachbarseite) – alles mit Rückgängig/Wiederholen
+- **Seiten zuschneiden** (Werkzeugleiste oder Kontextmenü der Miniaturen): Ränder in mm abschneiden, den Bereich in der Vorschau aufziehen oder mit „Weiße Ränder erkennen“ automatisch bis an den Inhalt – für die aktuelle, die ausgewählten oder alle Seiten. Der abgeschnittene Teil wird nur ausgeblendet und bleibt in der Datei (zum echten Entfernen: Schwärzen); „Zuschnitt aufheben“ zeigt wieder die ganze Seite
 
 ### Seiten & Dateien
 

@@ -12,6 +12,13 @@ public readonly record struct PdfRect(double X0, double Y0, double X1, double Y1
 /// <summary>Seitenmaße in Punkten, Drehung bereits berücksichtigt.</summary>
 public sealed record PageInfo(int Index, double Width, double Height, int Rotation);
 
+/// <summary>Ränder in Punkten, bezogen auf die angezeigte (gedrehte) Seite.</summary>
+public sealed record PageMargins(double Top, double Right, double Bottom, double Left)
+{
+    public static readonly PageMargins None = new(0, 0, 0, 0);
+    public bool IsEmpty => Top <= 0 && Right <= 0 && Bottom <= 0 && Left <= 0;
+}
+
 /// <summary>
 /// Lesezeichen (Gliederungseintrag). <paramref name="PageIndex"/> -1 = ohne Ziel; <paramref name="Top"/>: Zielposition
 /// in Anzeige-Koordinaten (Punkte ab Seitenoberkante), null = Seitenanfang bzw. unbekannt.
@@ -140,6 +147,15 @@ public interface IPdfDocument : IDisposable
     object RemoveMetadata();
     /// <summary>Stand aus <see cref="SetInfo"/> bzw. <see cref="RemoveMetadata"/> wiederherstellen.</summary>
     void RestoreInfo(object state);
+
+    /// <summary>
+    /// Sichtbaren Bereich der Seiten verkleinern (CropBox): <paramref name="margins"/> in Punkten, bezogen auf die angezeigte
+    /// (gedrehte) Seite; null = Zuschnitt aufheben (ganze MediaBox). Liefert den Zustand für <see cref="RestoreCrop"/>.
+    /// </summary>
+    object CropPages(IReadOnlyList<int> indices, PageMargins? margins);
+    void RestoreCrop(object state);
+    /// <summary>Ist die Seite zugeschnitten (sichtbarer Bereich kleiner als die MediaBox)?</summary>
+    bool IsCropped(int pageIndex);
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
     /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
     RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);

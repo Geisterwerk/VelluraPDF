@@ -16,6 +16,13 @@ public sealed record ExportDialogOptions(int PageCount, string Ranges, string Fo
 /// <summary>Ergebnis des Dialogs „Exportieren“; die Dateien plant anschließend das ViewModel.</summary>
 public sealed record ExportRequest(ExportFormat Format, int Dpi, string Ranges, string Folder, string BaseName);
 
+/// <summary>Vorbelegung des Dialogs „Seiten zuschneiden“: Vorschau und Maße (Punkte) der aktuellen Seite.</summary>
+public sealed record CropDialogOptions(int PageCount, string Ranges, int CurrentPage, double PageWidth, double PageHeight,
+                                       VelluraPdf.Engine.RasterImage Preview, bool AnyCropped);
+
+/// <summary>Ergebnis des Dialogs „Seiten zuschneiden“; Margins = null heißt „Zuschnitt aufheben“.</summary>
+public sealed record CropRequest(VelluraPdf.Engine.PageMargins? Margins, string Ranges);
+
 /// <summary>Voreinstellung im Dialog „PDF komprimieren“.</summary>
 public sealed record CompressionPreset(string Name, string Description, VelluraPdf.Engine.CompressionOptions Options)
 {
@@ -59,6 +66,8 @@ public interface IDialogService
     Task ShowAboutAsync(VelluraPdf.App.ViewModels.AboutViewModel about);
     /// <summary>Dialog „Seiten exportieren“ (Bild oder Text); null = abgebrochen.</summary>
     Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options);
+    /// <summary>Dialog „Seiten zuschneiden“; null = abgebrochen.</summary>
+    Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.

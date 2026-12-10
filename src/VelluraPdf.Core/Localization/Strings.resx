@@ -286,4 +286,13 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Export_TextPageHeader" xml:space="preserve">
     <value>--- Seite {0} ---</value>
   </data>
+  <data name="Commands_CropPage" xml:space="preserve">
+    <value>Seite zuschneiden</value>
+  </data>
+  <data name="Commands_CropPages" xml:space="preserve">
+    <value>{0} Seiten zuschneiden</value>
+  </data>
+  <data name="Commands_Uncrop" xml:space="preserve">
+    <value>Zuschnitt aufheben</value>
+  </data>
 </root>

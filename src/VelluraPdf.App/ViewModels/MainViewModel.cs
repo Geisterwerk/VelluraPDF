@@ -392,6 +392,62 @@ public sealed partial class MainViewModel : ObservableObject
         return true;
     }
 
+    // ================================================================== Zuschneiden
+    [RelayCommand]
+    private async Task CropPages()
+    {
+        if (!CanEdit || Dialogs is null || TargetPages() is not { Count: > 0 } pages) return;
+        int current = Math.Clamp(CurrentPage, 0, PageCount - 1);
+        var size = Session.Pages[current];
+        double scale = Math.Min(300 / size.Width, 380 / size.Height) * 2; // doppelte Auflösung für scharfe Vorschau
+        var preview = await Session.RenderForExportAsync(current, scale);
+        if (preview is null) return;
+        bool anyCropped = (await Session.CroppedPagesAsync(Enumerable.Range(0, PageCount))).Count > 0;
+        var request = await Dialogs.ShowCropDialogAsync(new CropDialogOptions(
+            PageCount, PageRanges.Format(pages), current, size.Width, size.Height, preview, anyCropped));
+        if (request is null) return;
+        await CropPagesAsync(request);
+    }
+
+    /// <summary>Schneidet die Seiten zum Dialogergebnis zu bzw. hebt den Zuschnitt auf (öffentlich für Tests).</summary>
+    public async Task<bool> CropPagesAsync(CropRequest request)
+    {
+        if (!CanEdit || Dialogs is null) return false;
+        IReadOnlyList<int> pages;
+        try { pages = PageRanges.ParseFlat(request.Ranges, PageCount); }
+        catch (FormatException e)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidPageRange, e.Message);
+            return false;
+        }
+        if (request.Margins is { } m)
+        {
+            if (m.IsEmpty) return false;
+            // Vorab prüfen: Ein Fehler im Worker würde den ganzen Verlauf verwerfen.
+            var tooSmall = pages.Where(p => !CropPlanner.Fits(m, Session.Pages[p].Width, Session.Pages[p].Height)).ToList();
+            if (tooSmall.Count > 0)
+            {
+                await Dialogs.ShowErrorAsync(Strings.Crop_NotPossible, string.Format(Strings.Crop_PagesTooSmall, PageRanges.Format(tooSmall)));
+                return false;
+            }
+        }
+        else
+        {
+            pages = await Session.CroppedPagesAsync(pages);
+            if (pages.Count == 0)
+            {
+                StatusText = Strings.Crop_NothingToUncrop;
+                return false;
+            }
+        }
+        await FormKillFocusAsync();
+        await Session.Execute(new CropPagesCommand(pages, request.Margins));
+        StatusText = request.Margins is null
+            ? string.Format(pages.Count == 1 ? Strings.Crop_UncroppedOne : Strings.Crop_UncroppedMany, pages.Count)
+            : string.Format(pages.Count == 1 ? Strings.Crop_CroppedOne : Strings.Crop_CroppedMany, pages.Count);
+        return true;
+    }
+
     // ================================================================== Seiten als Bild oder Text exportieren
     [RelayCommand]
     private async Task ExportPagesAs()

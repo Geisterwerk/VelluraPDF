@@ -1890,4 +1890,91 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Main_BlankPageBeforeCurrent" xml:space="preserve">
     <value>Insert blank page before current page</value>
   </data>
+  <data name="Crop_Title" xml:space="preserve">
+    <value>Crop pages</value>
+  </data>
+  <data name="Main_Crop" xml:space="preserve">
+    <value>Crop…</value>
+  </data>
+  <data name="Main_CropTip" xml:space="preserve">
+    <value>Crop pages</value>
+  </data>
+  <data name="Crop_DragTip" xml:space="preserve">
+    <value>Drag to select the area</value>
+  </data>
+  <data name="Crop_PreviewOf" xml:space="preserve">
+    <value>Preview: page {0}</value>
+  </data>
+  <data name="Crop_Margins" xml:space="preserve">
+    <value>Margins to cut off</value>
+  </data>
+  <data name="Crop_Top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Crop_Bottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Crop_Left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Crop_Right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Crop_Detect" xml:space="preserve">
+    <value>Detect white margins</value>
+  </data>
+  <data name="Crop_DetectTip" xml:space="preserve">
+    <value>Set the margins close to the content of the preview page</value>
+  </data>
+  <data name="Crop_ResetMargins" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Crop_AllPages" xml:space="preserve">
+    <value>All pages</value>
+  </data>
+  <data name="Crop_ContentKept" xml:space="preserve">
+    <value>The cut-off content is only hidden and stays in the file. To really remove content, use “Redact”.</value>
+  </data>
+  <data name="Crop_Button" xml:space="preserve">
+    <value>Crop</value>
+  </data>
+  <data name="Crop_Uncrop" xml:space="preserve">
+    <value>Remove crop</value>
+  </data>
+  <data name="Crop_UncropTip" xml:space="preserve">
+    <value>Show the chosen pages at full size again</value>
+  </data>
+  <data name="Crop_NothingDetected" xml:space="preserve">
+    <value>No content was found on the page.</value>
+  </data>
+  <data name="Crop_MarginsTooLarge" xml:space="preserve">
+    <value>The margins are too large – too little of the page would remain.</value>
+  </data>
+  <data name="Crop_SummaryOne" xml:space="preserve">
+    <value>The page will be cropped to {1}.</value>
+  </data>
+  <data name="Crop_SummaryMany" xml:space="preserve">
+    <value>{0} pages will be cropped; the preview page will then measure {1}.</value>
+  </data>
+  <data name="Crop_NotPossible" xml:space="preserve">
+    <value>Cannot crop</value>
+  </data>
+  <data name="Crop_PagesTooSmall" xml:space="preserve">
+    <value>The margins are too large for these pages: {0}</value>
+  </data>
+  <data name="Crop_NothingToUncrop" xml:space="preserve">
+    <value>The chosen pages are not cropped.</value>
+  </data>
+  <data name="Crop_CroppedOne" xml:space="preserve">
+    <value>Page cropped</value>
+  </data>
+  <data name="Crop_CroppedMany" xml:space="preserve">
+    <value>{0} pages cropped</value>
+  </data>
+  <data name="Crop_UncroppedOne" xml:space="preserve">
+    <value>Crop removed from 1 page</value>
+  </data>
+  <data name="Crop_UncroppedMany" xml:space="preserve">
+    <value>Crop removed from {0} pages</value>
+  </data>
 </root>

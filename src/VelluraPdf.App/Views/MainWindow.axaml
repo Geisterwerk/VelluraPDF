@@ -124,6 +124,9 @@
         <Button Classes="icon" Command="{Binding RotateRightCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_RotateRightTip}">
           <mi:MaterialIcon Kind="RotateRight" />
         </Button>
+        <Button Classes="icon" x:Name="CropButton" Command="{Binding CropPagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_CropTip}">
+          <mi:MaterialIcon Kind="Crop" />
+        </Button>
         <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_DeletePagesTip}">
           <mi:MaterialIcon Kind="TrashCanOutline" />
         </Button>
@@ -263,6 +266,9 @@
                   </MenuItem>
                   <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R">
                     <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static l:Strings.Main_Crop}" Command="{Binding CropPagesCommand}">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="Crop" /></MenuItem.Icon>
                   </MenuItem>
                   <MenuItem Header="{x:Static l:Strings.Common_Delete}" Command="{Binding DeletePagesCommand}" InputGesture="Delete">
                     <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>

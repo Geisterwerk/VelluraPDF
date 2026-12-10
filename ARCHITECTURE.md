@@ -51,6 +51,7 @@ Bilder ──► ImagePages (Core: JPEG-Kopf/EXIF lesen, sonst dekodieren, Seite
            └► wie „Einfügen“; zum Öffnen: Snapshot in Temp-Datei, öffnen, sofort löschen, als unbenannt markieren
 Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
 Export ─► ExportPlanner (Core) ─► Bilder: je Seite Engine.Render (dpi/72) im Worker, PNG/JPEG per SkiaImageCodec; Text: GetPageText aller Seiten → eine .txt
+Zuschneiden ─► CropPagesCommand ─► Engine.CropPages: Ränder (Anzeige-Ausrichtung) über Geometry in Seitenkoordinaten → FPDFPage_SetCropBox; Undo setzt die alten Boxen; weiße Ränder erkennt CropPlanner (Core) auf der gerenderten Seite
 Leere Seite ─► AddBlankPageCommand ─► Engine.InsertBlankPage (FPDFPage_New, Lesezeichen nachgeführt); rückgängig = Seite löschen
 ```
 

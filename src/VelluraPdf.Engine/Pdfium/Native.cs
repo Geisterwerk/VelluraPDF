@@ -58,6 +58,10 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial float FPDF_GetPageHeightF(nint page);
     [LibraryImport(Lib)] public static partial int FPDFPage_GetRotation(nint page);
     [LibraryImport(Lib)] public static partial void FPDFPage_SetRotation(nint page, int rotate);
+    [LibraryImport(Lib)] public static partial int FPDFPage_GetCropBox(nint page, float* left, float* bottom, float* right, float* top);
+    [LibraryImport(Lib)] public static partial void FPDFPage_SetCropBox(nint page, float left, float bottom, float right, float top);
+    [LibraryImport(Lib)] public static partial int FPDFPage_GetMediaBox(nint page, float* left, float* bottom, float* right, float* top);
+    [LibraryImport(Lib)] public static partial int FPDF_GetPageBoundingBox(nint page, FS_RECTF* rect);
 
     [LibraryImport(Lib)] public static partial nint FPDFBitmap_CreateEx(int width, int height, int format, void* firstScan, int stride);
     [LibraryImport(Lib)] public static partial void FPDFBitmap_FillRect(nint bitmap, int left, int top, int width, int height, uint color);

@@ -234,4 +234,7 @@ Is it perhaps open in another program?</value>
   <data name="Info_WriteFailed" xml:space="preserve">
     <value>The document properties could not be written to the file. The document was not saved.</value>
   </data>
+  <data name="Crop_TooSmall" xml:space="preserve">
+    <value>The margins are too large: too little of page {0} would remain.</value>
+  </data>
 </root>

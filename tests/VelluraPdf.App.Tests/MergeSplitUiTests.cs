@@ -85,6 +85,9 @@ internal sealed class FakeDialogs : IDialogService
         PropertiesShown.Add((info, facts, canEdit));
         return Task.FromResult(OnProperties(info));
     }
+    public CropRequest? CropResult { get; set; }
+    public CropDialogOptions? LastCropOptions { get; private set; }
+    public Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options) { LastCropOptions = options; return Task.FromResult(CropResult); }
     public ExportRequest? ExportResult { get; set; }
     public ExportDialogOptions? LastExportOptions { get; private set; }
     public Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options) { LastExportOptions = options; return Task.FromResult(ExportResult); }
