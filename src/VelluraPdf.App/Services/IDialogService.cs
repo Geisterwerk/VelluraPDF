@@ -37,6 +37,9 @@ public sealed record NUpDialogOptions(int PageCount, string Ranges, IReadOnlyLis
 public sealed record NUpRequest(NUpSettings Settings, string Ranges);
 
 /// <summary>Vorbelegung des Dialogs „Lesezeichen aus Überschriften“: Textzeilen aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+/// <summary>Für den Dialog „Inhaltsverzeichnis einfügen“: Lesezeichen, Seitenzahl und -größe, Einstellungen vom letzten Mal.</summary>
+public sealed record TocDialogOptions(IReadOnlyList<VelluraPdf.Engine.OutlineItem> Outline, int PageCount, double Width, double Height, TocSettings? Last);
+
 /// <summary>Für den Link-Dialog: Seitenzahl, Seite des Links, verschlüsselt (nur Adressen) und ggf. der vorhandene Link.</summary>
 public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
 
@@ -107,6 +110,8 @@ public interface IDialogService
     Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
     /// <summary>Dialog „Seiten pro Blatt“; null = abgebrochen.</summary>
     Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options);
+    /// <summary>Dialog „Inhaltsverzeichnis einfügen“; null = abgebrochen.</summary>
+    Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options);
     /// <summary>Ziel eines Links wählen (neu oder ändern); null = abgebrochen.</summary>
     Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>

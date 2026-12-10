@@ -332,6 +332,10 @@
                         ToolTip.Tip="{x:Static l:Strings.Main_HeadingBookmarksTip}">
                   <mi:MaterialIcon Kind="AutoFix" Width="15" Height="15" />
                 </Button>
+                <Button x:Name="TocButton" Classes="seg" Margin="0,0,6,0" Command="{Binding InsertTocCommand}"
+                        ToolTip.Tip="{x:Static l:Strings.Main_TocTip}">
+                  <mi:MaterialIcon Kind="FormatListNumbered" Width="15" Height="15" />
+                </Button>
                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChangeBookmark}">
                   <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_RenameTip}">
                     <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />

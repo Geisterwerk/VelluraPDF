@@ -2415,4 +2415,46 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Link_Removed" xml:space="preserve">
     <value>Link removed.</value>
   </data>
+  <data name="Main_TocTip" xml:space="preserve">
+    <value>Insert a table of contents page from the bookmarks</value>
+  </data>
+  <data name="Toc_Title" xml:space="preserve">
+    <value>Insert table of contents</value>
+  </data>
+  <data name="Toc_Intro" xml:space="preserve">
+    <value>Creates a page listing all chapters with page numbers from the bookmarks; every entry is a link. The page numbers include the new table of contents.</value>
+  </data>
+  <data name="Toc_Heading" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Toc_DefaultTitle" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Toc_Levels" xml:space="preserve">
+    <value>Levels:</value>
+  </data>
+  <data name="Toc_AfterCover" xml:space="preserve">
+    <value>Insert after the first page (cover)</value>
+  </data>
+  <data name="Toc_SummaryOne" xml:space="preserve">
+    <value>{0} entries on one page</value>
+  </data>
+  <data name="Toc_SummaryMany" xml:space="preserve">
+    <value>{0} entries on {1} pages</value>
+  </data>
+  <data name="Toc_SummaryNone" xml:space="preserve">
+    <value>There are no bookmarks with a target on these levels.</value>
+  </data>
+  <data name="Toc_Button" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Toc_NoBookmarks" xml:space="preserve">
+    <value>This document has no bookmarks. Add bookmarks first – for example automatically from the headings (magic wand in the “Contents” tab).</value>
+  </data>
+  <data name="Toc_DoneOne" xml:space="preserve">
+    <value>Table of contents with {0} entries inserted.</value>
+  </data>
+  <data name="Toc_DoneMany" xml:space="preserve">
+    <value>Table of contents with {0} entries on {1} pages inserted.</value>
+  </data>
 </root>

@@ -313,4 +313,7 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_ChangeLink" xml:space="preserve">
     <value>Link ändern</value>
   </data>
+  <data name="Commands_InsertToc" xml:space="preserve">
+    <value>Inhaltsverzeichnis einfügen</value>
+  </data>
 </root>

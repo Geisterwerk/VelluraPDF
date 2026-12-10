@@ -105,6 +105,41 @@ public sealed partial class MainViewModel
         await ApplyHeadingsAsync(request);
     }
 
+    private TocSettings? _lastToc;
+
+    /// <summary>Inhaltsverzeichnis-Seite aus den Lesezeichen einfügen (Dialog).</summary>
+    [RelayCommand]
+    private async Task InsertToc()
+    {
+        if (!CanEditBookmarks || Dialogs is null || !HasDocument) return;
+        if (Session.Outline.Count == 0)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Toc_Title, Strings.Toc_NoBookmarks);
+            return;
+        }
+        var first = Session.Pages[0];
+        var settings = await Dialogs.ShowTocDialogAsync(new TocDialogOptions(Session.Outline, PageCount, first.Width, first.Height, _lastToc));
+        if (settings is null || !CanEditBookmarks) return;
+        _lastToc = settings;
+        await InsertTocAsync(settings);
+    }
+
+    /// <summary>Inhaltsverzeichnis setzen und einfügen – ein Schritt zum Rückgängigmachen (öffentlich für Tests).</summary>
+    public async Task<bool> InsertTocAsync(TocSettings settings)
+    {
+        if (!CanEditBookmarks || Session.Document is not { } doc || Session.Outline.Count == 0) return false;
+        var outline = Session.Outline;
+        var first = Session.Pages[0];
+        int count = PageCount;
+        var plan = await Session.Worker.Run(WorkPriority.Edit,
+            () => TocPlanner.Plan(outline, settings, count, first.Width, first.Height, doc.MeasureText));
+        if (Session.Document != doc || plan.Entries == 0) return false;
+        await Session.Execute(new InsertTocCommand(plan));
+        StatusText = string.Format(plan.Pages.Count == 1 ? Strings.Toc_DoneOne : Strings.Toc_DoneMany, plan.Entries, plan.Pages.Count);
+        JumpTo(plan.At);
+        return true;
+    }
+
     /// <summary>Erzeugte Lesezeichen übernehmen (ersetzen oder anhängen) – ein Schritt zum Rückgängigmachen.</summary>
     public async Task ApplyHeadingsAsync(HeadingRequest request)
     {

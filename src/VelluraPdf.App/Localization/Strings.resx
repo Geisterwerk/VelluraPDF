@@ -2521,4 +2521,46 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Link_Removed" xml:space="preserve">
     <value>Link entfernt.</value>
   </data>
+  <data name="Main_TocTip" xml:space="preserve">
+    <value>Inhaltsverzeichnis-Seite aus den Lesezeichen einfügen</value>
+  </data>
+  <data name="Toc_Title" xml:space="preserve">
+    <value>Inhaltsverzeichnis einfügen</value>
+  </data>
+  <data name="Toc_Intro" xml:space="preserve">
+    <value>Erstellt aus den Lesezeichen eine Seite mit allen Kapiteln und Seitenzahlen; jeder Eintrag ist ein Link. Die Seitenzahlen zählen das neue Verzeichnis mit.</value>
+  </data>
+  <data name="Toc_Heading" xml:space="preserve">
+    <value>Überschrift</value>
+  </data>
+  <data name="Toc_DefaultTitle" xml:space="preserve">
+    <value>Inhaltsverzeichnis</value>
+  </data>
+  <data name="Toc_Levels" xml:space="preserve">
+    <value>Ebenen:</value>
+  </data>
+  <data name="Toc_AfterCover" xml:space="preserve">
+    <value>Nach der ersten Seite einfügen (Deckblatt)</value>
+  </data>
+  <data name="Toc_SummaryOne" xml:space="preserve">
+    <value>{0} Einträge auf einer Seite</value>
+  </data>
+  <data name="Toc_SummaryMany" xml:space="preserve">
+    <value>{0} Einträge auf {1} Seiten</value>
+  </data>
+  <data name="Toc_SummaryNone" xml:space="preserve">
+    <value>Auf diesen Ebenen gibt es keine Lesezeichen mit Ziel.</value>
+  </data>
+  <data name="Toc_Button" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Toc_NoBookmarks" xml:space="preserve">
+    <value>Dieses Dokument hat keine Lesezeichen. Lege zuerst Lesezeichen an – zum Beispiel automatisch aus den Überschriften (Zauberstab im Tab „Inhalt“).</value>
+  </data>
+  <data name="Toc_DoneOne" xml:space="preserve">
+    <value>Inhaltsverzeichnis mit {0} Einträgen eingefügt.</value>
+  </data>
+  <data name="Toc_DoneMany" xml:space="preserve">
+    <value>Inhaltsverzeichnis mit {0} Einträgen auf {1} Seiten eingefügt.</value>
+  </data>
 </root>

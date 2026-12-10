@@ -99,6 +99,9 @@ internal sealed class FakeDialogs : IDialogService
     public NUpRequest? NUpResult { get; set; }
     public NUpDialogOptions? LastNUpOptions { get; private set; }
     public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) { LastNUpOptions = options; return Task.FromResult(NUpResult); }
+    public TocSettings? TocResult { get; set; }
+    public TocDialogOptions? LastTocOptions { get; private set; }
+    public Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options) { LastTocOptions = options; return Task.FromResult(TocResult); }
     public Queue<LinkRequest?> LinkResults { get; } = new();
     public LinkDialogOptions? LastLinkOptions { get; private set; }
     public Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options) { LastLinkOptions = options; return Task.FromResult(LinkResults.Count > 0 ? LinkResults.Dequeue() : null); }

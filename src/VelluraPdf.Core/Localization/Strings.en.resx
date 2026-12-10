@@ -274,4 +274,7 @@ The undo history has been reset.</value>
   <data name="Commands_ChangeLink" xml:space="preserve">
     <value>Change link</value>
   </data>
+  <data name="Commands_InsertToc" xml:space="preserve">
+    <value>Insert table of contents</value>
+  </data>
 </root>

@@ -227,6 +227,15 @@ Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `Pd
 Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
 jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
 
+**Inhaltsverzeichnis** (`Toc.cs`, Core): `TocPlanner` nimmt die Lesezeichen bis zur gewählten Tiefe (ohne Ziel oder
+Text fallen sie weg; Zeichen außerhalb von WinAnsi werden „?“) und verteilt sie nach Zeilenhöhe auf Seiten – das hängt
+nicht von Laufweiten ab, deshalb kann der Dialog die Seitenzahl ohne Engine anzeigen. Erst beim Setzen misst
+`IPdfDocument.MeasureText` (Helvetica/-Bold über PDFium, zwischen zwei „x“ gemessen, damit Leerzeichen und Punkte mit
+voller Laufweite zählen): zu lange Titel werden mit „…“ gekürzt, die Punktreihen stehen rechtsbündig vor der Zahl,
+die Zahl selbst nach Laufweite. Die Seitenzahlen rechnen die eingefügten Seiten schon ein. `InsertTocCommand` fügt
+erst alle leeren Seiten ein (Lesezeichen rücken dabei mit), dann Text (`InsertTextStamps`) und Links (`AddLink`);
+Rückgängig löscht die Seiten wieder. Wie bei den Lesezeichen gibt es das nicht für verschlüsselte Dokumente.
+
 **Passwortschutz** (`PdfEncryptor.cs`): PDFium kann Verschlüsselung nur lesen (und eine vorhandene beim Speichern
 beibehalten), aber keine neue anlegen. `SaveWithProtection` schreibt deshalb mit `FPDF_REMOVE_SECURITY` unverschlüsselt
 in den Speicher, wendet die Änderungen wie beim Speichern an (Lesezeichen, Eigenschaften, Bereinigung) und

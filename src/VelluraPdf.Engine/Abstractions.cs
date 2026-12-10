@@ -213,6 +213,8 @@ public interface IPdfDocument : IDisposable
     PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
     /// <summary>Zeilen (Wasserzeichen, Kopf-/Fußzeile) als festen Inhalt auf eine Seite schreiben; entfernen mit RemovePageObjects.</summary>
     PageObjectRange InsertTextStamps(int pageIndex, IReadOnlyList<TextStamp> stamps);
+    /// <summary>Laufweite einer Zeile in Helvetica bzw. Helvetica-Bold bei Schriftgröße 1 (wie <see cref="InsertTextStamps"/> sie setzt).</summary>
+    double MeasureText(string text, bool bold);
     /// <summary>Eingebettete Bilder einer Seite (auch in Formular-XObjects); kleinere als <paramref name="minSide"/> Pixel entfallen.</summary>
     IReadOnlyList<EmbeddedImage> GetEmbeddedImages(int pageIndex, int minSide = 16);
     /// <summary>
