@@ -1936,4 +1936,64 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Props_Changed" xml:space="preserve">
     <value>Dokumenteigenschaften geändert – wirken beim Speichern</value>
   </data>
+  <data name="Main_BlankPageAfter" xml:space="preserve">
+    <value>Leere Seite danach einfügen</value>
+  </data>
+  <data name="Main_BlankPageBefore" xml:space="preserve">
+    <value>Leere Seite davor einfügen</value>
+  </data>
+  <data name="Doc_BlankPageInserted" xml:space="preserve">
+    <value>Leere Seite {0} eingefügt</value>
+  </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>Seiten exportieren</value>
+  </data>
+  <data name="Main_Export" xml:space="preserve">
+    <value>Als Bild oder Text exportieren …</value>
+  </data>
+  <data name="Export_Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Export_FormatPng" xml:space="preserve">
+    <value>PNG-Bilder – verlustfrei, gut für Text und Grafiken</value>
+  </data>
+  <data name="Export_FormatJpeg" xml:space="preserve">
+    <value>JPEG-Bilder – kleiner, gut für Fotos und Scans</value>
+  </data>
+  <data name="Export_FormatText" xml:space="preserve">
+    <value>Text (.txt) – der Text aller gewählten Seiten in einer Datei</value>
+  </data>
+  <data name="Export_Resolution" xml:space="preserve">
+    <value>Auflösung</value>
+  </data>
+  <data name="Export_Dpi" xml:space="preserve">
+    <value>{0} dpi</value>
+  </data>
+  <data name="Export_Button" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="Export_TextPreviewOne" xml:space="preserve">
+    <value>Es entsteht die Datei {0} mit dem Text von 1 Seite.</value>
+  </data>
+  <data name="Export_TextPreviewMany" xml:space="preserve">
+    <value>Es entsteht die Datei {0} mit dem Text von {1} Seiten.</value>
+  </data>
+  <data name="Export_PixelHint" xml:space="preserve">
+    <value>Erste Seite: {0} × {1} Pixel</value>
+  </data>
+  <data name="Export_Progress" xml:space="preserve">
+    <value>Exportiere Seite {0} von {1} …</value>
+  </data>
+  <data name="Export_NoTextTitle" xml:space="preserve">
+    <value>Kein Text gefunden</value>
+  </data>
+  <data name="Export_NoText" xml:space="preserve">
+    <value>Die gewählten Seiten enthalten keinen auswählbaren Text – vermutlich sind es gescannte Seiten. Mit „Text erkennen (OCR)“ lässt sich der Text zuerst erkennen.</value>
+  </data>
+  <data name="Main_BlankPageAfterCurrent" xml:space="preserve">
+    <value>Leere Seite nach aktueller Seite einfügen</value>
+  </data>
+  <data name="Main_BlankPageBeforeCurrent" xml:space="preserve">
+    <value>Leere Seite vor aktueller Seite einfügen</value>
+  </data>
 </root>

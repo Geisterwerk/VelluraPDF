@@ -238,4 +238,13 @@ The undo history has been reset.</value>
   <data name="Commands_RemoveMetadata" xml:space="preserve">
     <value>Remove metadata</value>
   </data>
+  <data name="Commands_InsertBlankPage" xml:space="preserve">
+    <value>Insert blank page</value>
+  </data>
+  <data name="Export_PageFileName" xml:space="preserve">
+    <value>{0}_page{1}.{2}</value>
+  </data>
+  <data name="Export_TextPageHeader" xml:space="preserve">
+    <value>--- Page {0} ---</value>
+  </data>
 </root>

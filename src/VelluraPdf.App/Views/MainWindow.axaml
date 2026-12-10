@@ -141,6 +141,13 @@
               <MenuItem Header="{x:Static l:Strings.Main_InsertAtStart}" Command="{Binding InsertPdfAtStartCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
               </MenuItem>
+              <Separator />
+              <MenuItem x:Name="BlankAfterMenuItem" Header="{x:Static l:Strings.Main_BlankPageAfterCurrent}" Command="{Binding InsertBlankPageAfterCommand}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusAfter" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="BlankBeforeMenuItem" Header="{x:Static l:Strings.Main_BlankPageBeforeCurrent}" Command="{Binding InsertBlankPageBeforeCommand}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusBefore" /></MenuItem.Icon>
+              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
         </Button>
@@ -178,6 +185,9 @@
               </MenuItem>
               <MenuItem x:Name="CompressMenuItem" Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="ExportMenuItem" Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ImageMultipleOutline" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem x:Name="PropertiesMenuItem" Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}"
                         IsEnabled="{Binding HasDocument}" InputGesture="Ctrl+D">
@@ -261,8 +271,18 @@
                   <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E">
                     <MenuItem.Icon><mi:MaterialIcon Kind="FileExportOutline" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="ImageMultipleOutline" /></MenuItem.Icon>
+                  </MenuItem>
+                  <Separator />
                   <MenuItem Header="{x:Static l:Strings.Main_InsertPdfOrImageAfter}" Command="{Binding InsertPdfAfterCurrentCommand}">
                     <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static l:Strings.Main_BlankPageAfter}" Command="{Binding InsertBlankPageAfterCommand}">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusAfter" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static l:Strings.Main_BlankPageBefore}" Command="{Binding InsertBlankPageBeforeCommand}">
+                    <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusBefore" /></MenuItem.Icon>
                   </MenuItem>
                 </ContextMenu>
               </ListBox.ContextMenu>

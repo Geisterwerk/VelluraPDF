@@ -399,6 +399,20 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
+    public void InsertBlankPage(int at, double width, double height)
+    {
+        if (width < 3 || height < 3 || width > 14400 || height > 14400) throw new ArgumentOutOfRangeException(nameof(width));
+        lock (Pdfium.Sync)
+        {
+            ReleaseFormPage();
+            at = Math.Clamp(at, 0, Native.FPDF_GetPageCount(Doc));
+            var page = Native.FPDFPage_New(Doc, at, width, height);
+            if (page == 0) throw new PdfEditException(Strings.Pdf_InsertPagesFailed);
+            Native.FPDF_ClosePage(page);
+            RemapOutline(p => p >= at ? p + 1 : p);
+        }
+    }
+
     public void ExportPages(IReadOnlyList<int> indices, string path)
     {
         var target = System.IO.Path.GetFullPath(path);

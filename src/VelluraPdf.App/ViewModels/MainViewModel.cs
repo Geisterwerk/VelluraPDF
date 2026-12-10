@@ -262,6 +262,22 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand] private Task InsertPdfAtStart() => PickAndInsertAsync(0);
     [RelayCommand] private Task InsertPdfAfterCurrent() => PickAndInsertAsync(TargetPages() is { Count: > 0 } p ? p[^1] + 1 : PageCount);
 
+    // ================================================================== Leere Seite
+    [RelayCommand] private Task InsertBlankPageAfter() => InsertBlankPageAsync(after: true);
+    [RelayCommand] private Task InsertBlankPageBefore() => InsertBlankPageAsync(after: false);
+
+    /// <summary>Leere Seite neben der aktuellen bzw. den ausgewählten Seiten, im Format der Nachbarseite; danach dorthin springen.</summary>
+    private async Task InsertBlankPageAsync(bool after)
+    {
+        if (!CanEdit || TargetPages() is not { Count: > 0 } pages) return;
+        int reference = after ? pages[^1] : pages[0];
+        int at = after ? reference + 1 : reference;
+        var size = Session.Pages[reference];
+        _keepPageAfterEdit = at;
+        await Session.Execute(new AddBlankPageCommand(at, size.Width, size.Height));
+        StatusText = string.Format(Strings.Doc_BlankPageInserted, at + 1);
+    }
+
     private async Task PickAndInsertAsync(int at)
     {
         if (!CanEdit || Dialogs is null) return;
@@ -373,6 +389,87 @@ public sealed partial class MainViewModel : ObservableObject
         StatusText = parts.Count == 1
             ? string.Format(Strings.Doc_Saved, parts[0].Path)
             : string.Format(Strings.Doc_FilesSavedIn, parts.Count, Path.GetDirectoryName(parts[0].Path));
+        return true;
+    }
+
+    // ================================================================== Seiten als Bild oder Text exportieren
+    [RelayCommand]
+    private async Task ExportPagesAs()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        var sel = SelectedPages?.Invoke() ?? [];
+        var ranges = PageRanges.Format(sel.Count > 1 ? sel : Enumerable.Range(0, PageCount));
+        var baseName = Path.GetFileNameWithoutExtension(Session.DisplayName);
+        var folder = Session.FilePath is { } fp ? Path.GetDirectoryName(fp)! : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var first = Session.Pages[0];
+        var request = await Dialogs.ShowExportDialogAsync(new ExportDialogOptions(PageCount, ranges, folder, baseName, first.Width, first.Height));
+        if (request is null) return;
+        await ExportPagesAsync(request);
+    }
+
+    /// <summary>JPEG-Qualität beim Export (1–100).</summary>
+    public const int ExportJpegQuality = 90;
+
+    /// <summary>Schreibt die Bilder bzw. die Textdatei zum Dialogergebnis (öffentlich für Tests).</summary>
+    public async Task<bool> ExportPagesAsync(ExportRequest request)
+    {
+        if (Dialogs is null || !HasDocument) return false;
+        IReadOnlyList<SplitPart> files;
+        try
+        {
+            files = ExportPlanner.Plan(request.Format, PageCount, request.Ranges, request.Folder, request.BaseName);
+        }
+        catch (FormatException e)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidPageRange, e.Message);
+            return false;
+        }
+        var existing = files.Where(p => File.Exists(p.Path)).Select(p => Path.GetFileName(p.Path)).ToList();
+        if (existing.Count > 0)
+        {
+            var list = string.Join("\n", existing.Take(5)) + (existing.Count > 5 ? "\n" + string.Format(Strings.Doc_AndMore, existing.Count - 5) : "");
+            if (!await Dialogs.ConfirmAsync(Strings.Doc_ReplaceFilesTitle, string.Format(Strings.Doc_ReplaceFilesText, list), Strings.Doc_Replace)) return false;
+        }
+        await FormKillFocusAsync(); // laufende Feldeingabe übernehmen
+
+        try
+        {
+            if (request.Format == ExportFormat.Text)
+            {
+                var texts = new List<(int Page, string Text)>();
+                foreach (int page in files[0].Pages) texts.Add((page, (await Session.GetPageTextAsync(page)).Text));
+                if (texts.All(t => string.IsNullOrWhiteSpace(t.Text)))
+                {
+                    await Dialogs.ShowErrorAsync(Strings.Export_NoTextTitle, Strings.Export_NoText);
+                    return false;
+                }
+                await File.WriteAllTextAsync(files[0].Path, ExportPlanner.JoinText(texts), new System.Text.UTF8Encoding(false));
+            }
+            else
+            {
+                var codec = Services.SkiaImageCodec.Instance;
+                for (int k = 0; k < files.Count; k++)
+                {
+                    int page = files[k].Pages[0];
+                    StatusText = string.Format(Strings.Export_Progress, k + 1, files.Count);
+                    var image = await Session.RenderForExportAsync(page, request.Dpi / 72.0);
+                    if (image is null) return false; // Dokument inzwischen geschlossen
+                    var bytes = await Task.Run(() => request.Format == ExportFormat.Png
+                        ? codec.EncodePng(image)
+                        : codec.EncodeJpeg(image, ExportJpegQuality, grayscale: false));
+                    await File.WriteAllBytesAsync(files[k].Path, bytes);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PdfException)
+        {
+            StatusText = Strings.Doc_Ready;
+            await Dialogs.ShowErrorAsync(Strings.Doc_ExportFailed, e.Message);
+            return false;
+        }
+        StatusText = files.Count == 1
+            ? string.Format(Strings.Doc_Saved, files[0].Path)
+            : string.Format(Strings.Doc_FilesSavedIn, files.Count, Path.GetDirectoryName(files[0].Path));
         return true;
     }
 

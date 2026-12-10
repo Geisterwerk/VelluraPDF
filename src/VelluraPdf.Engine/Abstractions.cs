@@ -150,6 +150,8 @@ public interface IPdfDocument : IDisposable
     void InsertFromSnapshot(IPageSnapshot snapshot, int snapshotIndex, int at);
     /// <summary>Alle Seiten des Snapshots ab Index <paramref name="at"/> einfügen (Zusammenführen).</summary>
     void InsertSnapshot(IPageSnapshot snapshot, int at);
+    /// <summary>Leere Seite (Breite × Höhe in Punkten, ungedreht) ab Index <paramref name="at"/> einfügen.</summary>
+    void InsertBlankPage(int at, double width, double height);
     void DeletePages(IReadOnlyList<int> indices);
     /// <summary>Die angegebenen Seiten (in dieser Reihenfolge) als neues, unverschlüsseltes PDF atomar speichern.</summary>
     void ExportPages(IReadOnlyList<int> indices, string path);

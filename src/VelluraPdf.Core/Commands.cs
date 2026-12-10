@@ -86,6 +86,22 @@ public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string so
     public void Undo(IPdfDocument doc) => doc.DeletePages(Enumerable.Range(_at, snapshot.PageCount).ToArray());
 }
 
+/// <summary>Leere Seite einfügen (Maße in Punkten, wie die angezeigte Nachbarseite).</summary>
+public sealed class AddBlankPageCommand(int at, double width, double height) : IEditCommand
+{
+    private int _at = at;
+    public string Label => Strings.Commands_InsertBlankPage;
+    public bool KeepsPageOrder => false;
+
+    public void Do(IPdfDocument doc)
+    {
+        _at = Math.Clamp(_at, 0, doc.PageCount);
+        doc.InsertBlankPage(_at, width, height);
+    }
+
+    public void Undo(IPdfDocument doc) => doc.DeletePages([_at]);
+}
+
 /// <summary>Bereiche schwärzen (je Seite). Rückgängig stellt die Originalseiten aus einer Kopie im Speicher wieder her.</summary>
 public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> areas) : IEditCommand
 {

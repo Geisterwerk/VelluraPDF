@@ -277,4 +277,13 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_RemoveMetadata" xml:space="preserve">
     <value>Metadaten entfernen</value>
   </data>
+  <data name="Commands_InsertBlankPage" xml:space="preserve">
+    <value>Leere Seite einfügen</value>
+  </data>
+  <data name="Export_PageFileName" xml:space="preserve">
+    <value>{0}_Seite{1}.{2}</value>
+  </data>
+  <data name="Export_TextPageHeader" xml:space="preserve">
+    <value>--- Seite {0} ---</value>
+  </data>
 </root>

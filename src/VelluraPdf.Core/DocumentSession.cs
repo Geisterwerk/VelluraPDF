@@ -391,6 +391,14 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Export
+    /// <summary>Seite für den Export rendern (mit Anmerkungen und Formularfeldern); null ohne Dokument.</summary>
+    public async Task<RasterImage?> RenderForExportAsync(int page, double scale)
+    {
+        if (Document is not { } doc) return null;
+        return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.Render(page, scale) : null);
+    }
+
     // ------------------------------------------------------------------ Dokumenteigenschaften
     /// <summary>Eigenschaften und PDF-Version (z. B. 17); null ohne Dokument.</summary>
     public async Task<(DocumentInfo Info, int PdfVersion)?> GetInfoAsync()

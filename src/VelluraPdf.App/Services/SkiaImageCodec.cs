@@ -55,6 +55,14 @@ public sealed class SkiaImageCodec : IImageCodec
         return grayData.ToArray();
     }
 
+    /// <summary>Als PNG kodieren (verlustfrei, für den Seitenexport).</summary>
+    public byte[] EncodePng(RasterImage image)
+    {
+        using var bitmap = ToBitmap(image);
+        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
     private static SKBitmap ToBitmap(RasterImage image)
     {
         var info = new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);

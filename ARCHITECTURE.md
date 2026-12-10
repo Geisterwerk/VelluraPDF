@@ -50,6 +50,8 @@ Einfügen ─► Worker: Quelle öffnen, Seiten-Snapshot, schließen ─► Inse
 Bilder ──► ImagePages (Core: JPEG-Kopf/EXIF lesen, sonst dekodieren, Seitengröße) ─► Engine.CreateImagePages ─► Snapshot
            └► wie „Einfügen“; zum Öffnen: Snapshot in Temp-Datei, öffnen, sofort löschen, als unbenannt markieren
 Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dokument, Seiten importieren, Temp-Datei, atomar verschieben
+Export ─► ExportPlanner (Core) ─► Bilder: je Seite Engine.Render (dpi/72) im Worker, PNG/JPEG per SkiaImageCodec; Text: GetPageText aller Seiten → eine .txt
+Leere Seite ─► AddBlankPageCommand ─► Engine.InsertBlankPage (FPDFPage_New, Lesezeichen nachgeführt); rückgängig = Seite löschen
 ```
 
 **Anmerkungen** sind echte PDF-Annotationen (Highlight, Underline, StrikeOut, Square, Circle, Ink, Text, FreeText).

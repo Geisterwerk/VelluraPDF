@@ -1830,4 +1830,64 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Props_Changed" xml:space="preserve">
     <value>Document properties changed – take effect when saving</value>
   </data>
+  <data name="Main_BlankPageAfter" xml:space="preserve">
+    <value>Insert blank page after</value>
+  </data>
+  <data name="Main_BlankPageBefore" xml:space="preserve">
+    <value>Insert blank page before</value>
+  </data>
+  <data name="Doc_BlankPageInserted" xml:space="preserve">
+    <value>Blank page {0} inserted</value>
+  </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>Export pages</value>
+  </data>
+  <data name="Main_Export" xml:space="preserve">
+    <value>Export as image or text…</value>
+  </data>
+  <data name="Export_Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Export_FormatPng" xml:space="preserve">
+    <value>PNG images – lossless, good for text and graphics</value>
+  </data>
+  <data name="Export_FormatJpeg" xml:space="preserve">
+    <value>JPEG images – smaller, good for photos and scans</value>
+  </data>
+  <data name="Export_FormatText" xml:space="preserve">
+    <value>Text (.txt) – the text of all chosen pages in one file</value>
+  </data>
+  <data name="Export_Resolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="Export_Dpi" xml:space="preserve">
+    <value>{0} dpi</value>
+  </data>
+  <data name="Export_Button" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export_TextPreviewOne" xml:space="preserve">
+    <value>Creates the file {0} with the text of 1 page.</value>
+  </data>
+  <data name="Export_TextPreviewMany" xml:space="preserve">
+    <value>Creates the file {0} with the text of {1} pages.</value>
+  </data>
+  <data name="Export_PixelHint" xml:space="preserve">
+    <value>First page: {0} × {1} pixels</value>
+  </data>
+  <data name="Export_Progress" xml:space="preserve">
+    <value>Exporting page {0} of {1}…</value>
+  </data>
+  <data name="Export_NoTextTitle" xml:space="preserve">
+    <value>No text found</value>
+  </data>
+  <data name="Export_NoText" xml:space="preserve">
+    <value>The chosen pages contain no selectable text – they are probably scanned. “Recognize text (OCR)” can recognize the text first.</value>
+  </data>
+  <data name="Main_BlankPageAfterCurrent" xml:space="preserve">
+    <value>Insert blank page after current page</value>
+  </data>
+  <data name="Main_BlankPageBeforeCurrent" xml:space="preserve">
+    <value>Insert blank page before current page</value>
+  </data>
 </root>

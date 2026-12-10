@@ -10,6 +10,12 @@ public sealed record SplitDialogOptions(int PageCount, string Ranges, SplitMode 
 /// <summary>Ergebnis des Dialogs „Extrahieren / Teilen“; die Dateien plant anschließend das ViewModel.</summary>
 public sealed record SplitRequest(SplitMode Mode, string Ranges, int EveryN, string Folder, string BaseName);
 
+/// <summary>Voreinstellungen für den Dialog „Exportieren“; Maße der ersten Seite (Punkte) für die Pixelangabe.</summary>
+public sealed record ExportDialogOptions(int PageCount, string Ranges, string Folder, string BaseName, double FirstPageWidth, double FirstPageHeight);
+
+/// <summary>Ergebnis des Dialogs „Exportieren“; die Dateien plant anschließend das ViewModel.</summary>
+public sealed record ExportRequest(ExportFormat Format, int Dpi, string Ranges, string Folder, string BaseName);
+
 /// <summary>Voreinstellung im Dialog „PDF komprimieren“.</summary>
 public sealed record CompressionPreset(string Name, string Description, VelluraPdf.Engine.CompressionOptions Options)
 {
@@ -51,6 +57,8 @@ public interface IDialogService
     Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings);
     /// <summary>Dialog „Über VelluraPDF“ zeigen; kehrt nach dem Schließen zurück.</summary>
     Task ShowAboutAsync(VelluraPdf.App.ViewModels.AboutViewModel about);
+    /// <summary>Dialog „Seiten exportieren“ (Bild oder Text); null = abgebrochen.</summary>
+    Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.

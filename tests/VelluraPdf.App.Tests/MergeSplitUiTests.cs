@@ -85,6 +85,9 @@ internal sealed class FakeDialogs : IDialogService
         PropertiesShown.Add((info, facts, canEdit));
         return Task.FromResult(OnProperties(info));
     }
+    public ExportRequest? ExportResult { get; set; }
+    public ExportDialogOptions? LastExportOptions { get; private set; }
+    public Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options) { LastExportOptions = options; return Task.FromResult(ExportResult); }
     public List<AboutViewModel> AboutShown { get; } = [];
     public Task ShowAboutAsync(AboutViewModel about)
     {
