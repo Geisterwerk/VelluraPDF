@@ -87,7 +87,12 @@ internal sealed class FakeDialogs : IDialogService
     }
     public StampRequest? StampResult { get; set; }
     public StampDialogOptions? LastStampOptions { get; private set; }
-    public Task<StampRequest?> ShowStampDialogAsync(StampDialogOptions options) { LastStampOptions = options; return Task.FromResult(StampResult); }
+    /// <summary>Welcher Dialog zuletzt kam und mit welchen Einstellungen vom letzten Mal.</summary>
+    public (string Kind, object? Last)? LastStampDialog { get; private set; }
+    public Task<StampRequest?> ShowWatermarkDialogAsync(StampDialogOptions options, WatermarkSettings? last)
+    { LastStampOptions = options; LastStampDialog = ("watermark", last); return Task.FromResult(StampResult); }
+    public Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last)
+    { LastStampOptions = options; LastStampDialog = ("header", last); return Task.FromResult(StampResult); }
     public CropRequest? CropResult { get; set; }
     public CropDialogOptions? LastCropOptions { get; private set; }
     public Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options) { LastCropOptions = options; return Task.FromResult(CropResult); }

@@ -449,7 +449,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // ================================================================== Wasserzeichen, Kopf- und Fußzeile
-    private static StampRequest? _lastStamp;   // Einstellungen vom letzten Mal (für diese Sitzung)
+    // Einstellungen vom letzten Mal (für diese Sitzung)
+    private static WatermarkSettings? _lastWatermark;
+    private static HeaderFooterSettings? _lastHeader;
 
     [RelayCommand] private Task AddWatermark() => ShowStampDialogAsync(header: false);
     [RelayCommand] private Task AddHeaderFooter() => ShowStampDialogAsync(header: true);
@@ -457,14 +459,17 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task ShowStampDialogAsync(bool header)
     {
         if (!CanEdit || Dialogs is null) return;
+        var dialogs = Dialogs;
         var sel = SelectedPages?.Invoke() ?? [];
         var ranges = PageRanges.Format(sel.Count > 1 ? sel : Enumerable.Range(0, PageCount));
         int current = Math.Clamp(CurrentPage, 0, PageCount - 1);
         var size = Session.Pages[current];
         var preview = await Session.RenderForExportAsync(current, Math.Min(280 / size.Width, 380 / size.Height) * 2);
         if (preview is null) return;
-        var request = await Dialogs.ShowStampDialogAsync(new StampDialogOptions(
-            PageCount, ranges, current, size.Width, size.Height, preview, Session.DisplayName, header, _lastStamp));
+        var options = new StampDialogOptions(PageCount, ranges, current, size.Width, size.Height, preview, Session.DisplayName);
+        var request = header
+            ? await dialogs.ShowHeaderFooterDialogAsync(options, _lastHeader)
+            : await dialogs.ShowWatermarkDialogAsync(options, _lastWatermark);
         if (request is null) return;
         await AddStampsAsync(request);
     }
@@ -488,10 +493,11 @@ public sealed partial class MainViewModel : ObservableObject
             await Dialogs.ShowErrorAsync(Strings.Stamp_CantAdd, string.Format(Strings.Stamp_UnsupportedChar, bad));
             return false;
         }
-        _lastStamp = request;
+        if (request.Watermark is not null) _lastWatermark = request.Watermark;
+        if (request.Header is not null) _lastHeader = request.Header;
         await FormKillFocusAsync();
         var label = request.Header is null ? Strings.Stamp_LabelWatermark
-            : request.Watermark is null ? Strings.Stamp_LabelHeader : Strings.Stamp_LabelBoth;
+            : request.Watermark is null ? Strings.Stamp_LabelHeader : Strings.Stamp_LabelBoth; // beides zugleich nur direkt über AddStampsAsync
         await Session.Execute(new AddTextStampsCommand(plan, label));
         StatusText = string.Format(plan.Count == 1 ? Strings.Stamp_AddedOne : Strings.Stamp_AddedMany, plan.Count);
         return true;

@@ -116,63 +116,101 @@ public sealed class TextStampUiTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Menu_commands_prefill_all_pages_and_remember_the_last_settings()
+    public void Menu_commands_open_their_own_dialog_and_remember_the_last_settings()
     {
         Open(3);
         _vm.AddHeaderFooterCommand.Execute(null);
-        WaitUntil(() => _dialogs.LastStampOptions is not null);
+        WaitUntil(() => _dialogs.LastStampDialog is not null);
+        Assert.Equal(("header", (object?)null), _dialogs.LastStampDialog);
         var o = _dialogs.LastStampOptions!;
-        Assert.True(o.StartWithHeader);
         Assert.Equal("1-3", o.Ranges);
         Assert.Equal("doc.pdf", o.FileName);
 
-        var request = new StampRequest(null, new HeaderFooterSettings("{datei}", HeaderPosition.TopLeft, 9, 20, 1, Black), "2");
-        Assert.True(Run(_vm.AddStampsAsync(request)));
+        var header = new HeaderFooterSettings("{datei}", HeaderPosition.TopLeft, 9, 20, 1, Black);
+        Assert.True(Run(_vm.AddStampsAsync(new StampRequest(null, header, "2"))));
         Assert.Contains("doc.pdf", PageText(1));
+        var watermark = new WatermarkSettings("KOPIE", WatermarkSize.Small, false, Gray, 0.5);
+        Assert.True(Run(_vm.AddStampsAsync(new StampRequest(watermark, null, "1"))));
 
-        _dialogs.StampResult = null;
         _vm.AddWatermarkCommand.Execute(null);
-        WaitUntil(() => _dialogs.LastStampOptions is { StartWithHeader: false });
-        Assert.Equal(request, _dialogs.LastStampOptions!.Last);
+        WaitUntil(() => _dialogs.LastStampDialog?.Kind == "watermark");
+        Assert.Equal(watermark, _dialogs.LastStampDialog!.Value.Last);
+        _vm.AddHeaderFooterCommand.Execute(null);
+        WaitUntil(() => _dialogs.LastStampDialog?.Kind == "header");
+        Assert.Equal(header, _dialogs.LastStampDialog!.Value.Last);
     }
 
-    [AvaloniaFact]
-    public void Dialog_builds_request_validates_and_previews()
+    private StampDialogOptions OptionsForDialog()
     {
-        Open(2);
         _vm.AddWatermarkCommand.Execute(null);
         WaitUntil(() => _dialogs.LastStampOptions is not null);
-        var dialog = new StampDialog(_dialogs.LastStampOptions! with { Last = null });
+        return _dialogs.LastStampOptions!;
+    }
+
+    private static T Find<T>(Window window, string name) where T : Control =>
+        window.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
+
+    [AvaloniaFact]
+    public void Watermark_dialog_builds_request_and_validates()
+    {
+        Open(2);
+        var dialog = new WatermarkDialog(OptionsForDialog(), null);
         dialog.Window.Show();
         Pump(50);
-        T Find<T>(string name) where T : Control => dialog.Window.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
-
-        var add = Find<Button>("AddStampButton");
+        var add = Find<Button>(dialog.Window, "AddStampButton");
         Assert.True(add.IsEnabled);
+        Assert.Empty(dialog.Window.GetVisualDescendants().OfType<TextBox>().Where(t => t.Name == "HeaderText"));
+
         var r = dialog.BuildRequest();
-        Assert.NotNull(r.Watermark);
         Assert.Null(r.Header);
         Assert.Equal("ENTWURF", r.Watermark!.Text);
         Assert.True(r.Watermark.Diagonal);
         Assert.Equal(0.3, r.Watermark.Opacity, 3);
+        Assert.Equal("1-2", r.Ranges);
 
-        Find<CheckBox>("UseHeader").IsChecked = true;
-        Find<ComboBox>("HeaderPosition").SelectedIndex = 5;
+        Find<ComboBox>(dialog.Window, "WatermarkLayout").SelectedIndex = 1;
+        Find<ComboBox>(dialog.Window, "WatermarkColor").SelectedIndex = 1;
         Pump(20);
-        r = dialog.BuildRequest();
-        Assert.Equal(HeaderPosition.BottomRight, r.Header!.Position);
-        Assert.Equal("Seite {seite} von {seiten}", r.Header.Text);
-        Assert.Equal(CropPlanner.ToPoints(10), r.Header.Margin, 3);
+        Assert.False(dialog.BuildRequest().Watermark!.Diagonal);
+        Assert.Equal(new PdfColor(210, 35, 35), dialog.BuildRequest().Watermark!.Color);
 
-        Find<TextBox>("WatermarkText").Text = "Geheim 機";
+        Find<TextBox>(dialog.Window, "WatermarkText").Text = "Geheim 機";
         Pump(20);
         Assert.False(add.IsEnabled);
-        Assert.Contains("機", Find<TextBlock>("StampSummary").Text);
-
-        Find<CheckBox>("UseWatermark").IsChecked = false;
+        Assert.Contains("機", Find<TextBlock>(dialog.Window, "StampSummary").Text);
+        Find<TextBox>(dialog.Window, "WatermarkText").Text = " ";
         Pump(20);
+        Assert.False(add.IsEnabled);
+        dialog.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Header_dialog_builds_request_and_validates()
+    {
+        Open(2);
+        var last = new HeaderFooterSettings("{seite}", HeaderPosition.TopRight, 12, CropPlanner.ToPoints(15), 3, Black);
+        var dialog = new HeaderFooterDialog(OptionsForDialog(), last);
+        dialog.Window.Show();
+        Pump(50);
+        var add = Find<Button>(dialog.Window, "AddStampButton");
         Assert.True(add.IsEnabled);
-        Find<CheckBox>("UseHeader").IsChecked = false;
+        Assert.Empty(dialog.Window.GetVisualDescendants().OfType<TextBox>().Where(t => t.Name == "WatermarkText"));
+
+        var r = dialog.BuildRequest();
+        Assert.Null(r.Watermark);
+        Assert.Equal(HeaderPosition.TopRight, r.Header!.Position);
+        Assert.Equal(3, r.Header.StartNumber);
+        Assert.Equal(CropPlanner.ToPoints(15), r.Header.Margin, 3);
+
+        Find<ComboBox>(dialog.Window, "HeaderPosition").SelectedIndex = 4;
+        Find<TextBox>(dialog.Window, "RangesBox").Text = "2";
+        Pump(20);
+        r = dialog.BuildRequest();
+        Assert.Equal(HeaderPosition.BottomCenter, r.Header!.Position);
+        Assert.Equal("2", r.Ranges);
+        Assert.Contains(VelluraPdf.App.Strings.Stamp_PreviewPageNotChosen, Find<TextBlock>(dialog.Window, "StampSummary").Text);
+
+        Find<TextBox>(dialog.Window, "HeaderText").Text = "";
         Pump(20);
         Assert.False(add.IsEnabled);
         dialog.Window.Close();

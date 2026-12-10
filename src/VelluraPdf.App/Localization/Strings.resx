@@ -2089,15 +2089,6 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Main_HeaderFooter" xml:space="preserve">
     <value>Kopf-/Fußzeile, Seitenzahlen …</value>
   </data>
-  <data name="Stamp_Title" xml:space="preserve">
-    <value>Wasserzeichen, Kopf- und Fußzeile</value>
-  </data>
-  <data name="Stamp_Watermark" xml:space="preserve">
-    <value>Wasserzeichen</value>
-  </data>
-  <data name="Stamp_HeaderFooter" xml:space="preserve">
-    <value>Kopf- oder Fußzeile</value>
-  </data>
   <data name="Stamp_DefaultWatermark" xml:space="preserve">
     <value>ENTWURF</value>
   </data>
@@ -2179,9 +2170,6 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Stamp_Button" xml:space="preserve">
     <value>Hinzufügen</value>
   </data>
-  <data name="Stamp_NothingChosen" xml:space="preserve">
-    <value>Bitte Wasserzeichen und/oder Kopf-/Fußzeile auswählen.</value>
-  </data>
   <data name="Stamp_WatermarkEmpty" xml:space="preserve">
     <value>Bitte einen Text für das Wasserzeichen eingeben.</value>
   </data>
@@ -2241,5 +2229,14 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   </data>
   <data name="Export_ImagesSavedMany" xml:space="preserve">
     <value>{0} Bilder gespeichert in {1}</value>
+  </data>
+  <data name="Stamp_WatermarkTitle" xml:space="preserve">
+    <value>Wasserzeichen hinzufügen</value>
+  </data>
+  <data name="Stamp_HeaderTitle" xml:space="preserve">
+    <value>Kopf- oder Fußzeile hinzufügen</value>
+  </data>
+  <data name="Stamp_Text" xml:space="preserve">
+    <value>Text</value>
   </data>
 </root>

@@ -1983,15 +1983,6 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Main_HeaderFooter" xml:space="preserve">
     <value>Header/footer, page numbers…</value>
   </data>
-  <data name="Stamp_Title" xml:space="preserve">
-    <value>Watermark, header and footer</value>
-  </data>
-  <data name="Stamp_Watermark" xml:space="preserve">
-    <value>Watermark</value>
-  </data>
-  <data name="Stamp_HeaderFooter" xml:space="preserve">
-    <value>Header or footer</value>
-  </data>
   <data name="Stamp_DefaultWatermark" xml:space="preserve">
     <value>DRAFT</value>
   </data>
@@ -2073,9 +2064,6 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Stamp_Button" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="Stamp_NothingChosen" xml:space="preserve">
-    <value>Please choose a watermark and/or a header/footer.</value>
-  </data>
   <data name="Stamp_WatermarkEmpty" xml:space="preserve">
     <value>Please enter a text for the watermark.</value>
   </data>
@@ -2135,5 +2123,14 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   </data>
   <data name="Export_ImagesSavedMany" xml:space="preserve">
     <value>{0} images saved in {1}</value>
+  </data>
+  <data name="Stamp_WatermarkTitle" xml:space="preserve">
+    <value>Add watermark</value>
+  </data>
+  <data name="Stamp_HeaderTitle" xml:space="preserve">
+    <value>Add header or footer</value>
+  </data>
+  <data name="Stamp_Text" xml:space="preserve">
+    <value>Text</value>
   </data>
 </root>

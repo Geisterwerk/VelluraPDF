@@ -23,11 +23,11 @@ public sealed record CropDialogOptions(int PageCount, string Ranges, int Current
 /// <summary>Ergebnis des Dialogs „Seiten zuschneiden“; Margins = null heißt „Zuschnitt aufheben“.</summary>
 public sealed record CropRequest(VelluraPdf.Engine.PageMargins? Margins, string Ranges);
 
-/// <summary>Vorbelegung des Dialogs „Wasserzeichen / Kopf- und Fußzeile“; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+/// <summary>Vorbelegung der Dialoge „Wasserzeichen“ und „Kopf-/Fußzeile“: Vorschau und Maße (Punkte) der aktuellen Seite.</summary>
 public sealed record StampDialogOptions(int PageCount, string Ranges, int CurrentPage, double PageWidth, double PageHeight,
-                                        VelluraPdf.Engine.RasterImage Preview, string FileName, bool StartWithHeader, StampRequest? Last);
+                                        VelluraPdf.Engine.RasterImage Preview, string FileName);
 
-/// <summary>Ergebnis des Dialogs „Wasserzeichen / Kopf- und Fußzeile“ (je Teil null = nicht hinzufügen).</summary>
+/// <summary>Ergebnis der Dialoge „Wasserzeichen“ bzw. „Kopf-/Fußzeile“ (je Teil null = nicht hinzufügen).</summary>
 public sealed record StampRequest(WatermarkSettings? Watermark, HeaderFooterSettings? Header, string Ranges);
 
 /// <summary>Voreinstellung im Dialog „PDF komprimieren“.</summary>
@@ -75,8 +75,10 @@ public interface IDialogService
     Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options);
     /// <summary>Dialog „Seiten zuschneiden“; null = abgebrochen.</summary>
     Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options);
-    /// <summary>Dialog „Wasserzeichen / Kopf- und Fußzeile“; null = abgebrochen.</summary>
-    Task<StampRequest?> ShowStampDialogAsync(StampDialogOptions options);
+    /// <summary>Dialog „Wasserzeichen hinzufügen“ (<paramref name="last"/> = Einstellungen vom letzten Mal); null = abgebrochen.</summary>
+    Task<StampRequest?> ShowWatermarkDialogAsync(StampDialogOptions options, WatermarkSettings? last);
+    /// <summary>Dialog „Kopf- oder Fußzeile hinzufügen“; null = abgebrochen.</summary>
+    Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.
