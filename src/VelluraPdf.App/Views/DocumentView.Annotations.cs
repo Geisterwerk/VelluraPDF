@@ -336,6 +336,11 @@ public partial class DocumentView
                     case AnnotationTool.Stamp:
                         await _vm.PlaceStampAsync(page, SignatureFrame(bounds), end);
                         break;
+                    case AnnotationTool.Link:
+                        if (bounds.Width > 4 && bounds.Height > 4) await _vm.CreateLinkAsync(page, bounds);
+                        else if (_vm.LinkAt(page, end) is { Id: not null } link) await _vm.EditLinkAsync(page, link);
+                        else _vm.StatusText = Strings.Annot_HintLink;
+                        break;
                     case AnnotationTool.Redact:
                         if (bounds.Width > 2 && bounds.Height > 2) _vm.AddRedaction(page, bounds);
                         else if (!_vm.RemoveRedactionAt(page, end)) _vm.StatusText = Strings.View_RedactDragHint;
@@ -387,6 +392,7 @@ public partial class DocumentView
                 AnnotationTool.Stamp when _vm.StampAnnotation(_gPage, SignatureFrame(bounds), _gLast) is { } st => (_gPage, st),
                 AnnotationTool.Rectangle => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Rectangle, bounds, color, LineWidth: _vm.LineWidth))),
                 AnnotationTool.Redact => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(229, 57, 53), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(0, 0, 0))),
+                AnnotationTool.Link => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(10, 132, 255), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(10, 132, 255))),
                 AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
                 _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
             },
@@ -429,6 +435,7 @@ public partial class DocumentView
             Key.B => AnnotationTool.Image,
             Key.F => AnnotationTool.Text,
             Key.X => AnnotationTool.Redact,
+            Key.L => AnnotationTool.Link,
             _ => null,
         };
         if (tool is { } t) { _vm.Tool = t; return true; }

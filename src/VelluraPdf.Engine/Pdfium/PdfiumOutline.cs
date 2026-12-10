@@ -78,6 +78,7 @@ internal sealed unsafe partial class PdfiumDocument
     /// <summary>Seitenindizes der geänderten Lesezeichen nach Seitenoperationen nachführen (-1 = Seite gelöscht).</summary>
     private void RemapOutline(Func<int, int> map)
     {
+        RemapLinks(map);
         if (_outline is null) return;
         static PdfOutlineWriter.Item Remap(PdfOutlineWriter.Item item, Func<int, int> map) =>
             item with { Page = item.Page < 0 ? -1 : map(item.Page), Children = item.Children.Select(c => Remap(c, map)).ToList() };
@@ -216,6 +217,21 @@ internal static class PdfOutlineWriter
             bodies[nums[i]] = sb.Append(" >>").ToString();
         }
         return (nums[0], nums[^1]);
+    }
+
+    /// <summary>Verweise („n g R“) aller Seiten in Seitenreihenfolge; die Anzahl muss stimmen.</summary>
+    internal static List<string> PageRefs(PdfObjectFile file, int pageCount, Func<Exception> fail)
+    {
+        var trailer = PdfSyntax.ParseDict(file.Trailer);
+        if (trailer.Any(e => e.Key == "Encrypt")) throw fail();
+        if (!PdfSyntax.TryReference(trailer.FirstOrDefault(e => e.Key == "Root").Value ?? "", out int root, out _)) throw fail();
+        var catalog = PdfSyntax.ParseDict(file.Body(root) ?? throw fail());
+        if (!PdfSyntax.TryReference(catalog.FirstOrDefault(e => e.Key == "Pages").Value ?? "", out int pagesRoot, out int pagesGen)) throw fail();
+        var pageRefs = new List<string>();
+        try { CollectPages(file, pagesRoot, pagesGen, pageRefs, [], 0); }
+        catch (PdfSaveException) { throw fail(); }
+        if (pageRefs.Count != pageCount) throw fail();
+        return pageRefs;
     }
 
     private static void CollectPages(PdfObjectFile file, int num, int gen, List<string> pages, HashSet<int> visited, int depth)

@@ -37,6 +37,12 @@ public sealed record NUpDialogOptions(int PageCount, string Ranges, IReadOnlyLis
 public sealed record NUpRequest(NUpSettings Settings, string Ranges);
 
 /// <summary>Vorbelegung des Dialogs „Lesezeichen aus Überschriften“: Textzeilen aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+/// <summary>Für den Link-Dialog: Seitenzahl, Seite des Links, verschlüsselt (nur Adressen) und ggf. der vorhandene Link.</summary>
+public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
+
+/// <summary>Ziel des Links: Adresse oder Seite (0-basiert); <see cref="Remove"/> = Link entfernen.</summary>
+public sealed record LinkRequest(string? Uri, int PageIndex = -1, bool Remove = false);
+
 /// <summary>Für den Dialog „Mit Passwort schützen“: ist das Dokument schon geschützt, mit welchen Rechten?</summary>
 public sealed record ProtectDialogOptions(string FileName, bool IsEncrypted, VelluraPdf.Engine.PdfPermissions Permissions);
 
@@ -101,6 +107,8 @@ public interface IDialogService
     Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
     /// <summary>Dialog „Seiten pro Blatt“; null = abgebrochen.</summary>
     Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options);
+    /// <summary>Ziel eines Links wählen (neu oder ändern); null = abgebrochen.</summary>
+    Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>
     Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options);
     /// <summary>Nach dem Berechtigungspasswort fragen (Einschränkungen ändern); null = abgebrochen.</summary>

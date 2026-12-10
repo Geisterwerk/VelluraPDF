@@ -66,9 +66,16 @@ public partial class DocumentView : UserControl, IViewport
         _vm.TextSelectionChanged += OnTextSelectionChanged;
         _vm.RedactionsChanged += () => { Canvas.Redactions = _vm.RedactionMarks; Canvas.InvalidateVisual(); };
         Canvas.Redactions = _vm.RedactionMarks;
+        _vm.LinksLoaded += Canvas.InvalidateVisual;
         _vm.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MainViewModel.Tool)) { CancelGesture(); UpdateCursor(); }
+            if (args.PropertyName is nameof(MainViewModel.Tool) or nameof(MainViewModel.HasDocument))
+            {
+                // nur Link-Anmerkungen – als Text erkannte Adressen lassen sich nicht bearbeiten
+                Canvas.LinkFrames = _vm.ShowLinkFrames ? p => _vm.LinksOf(p).Where(l => l.Id is not null).ToList() : null;
+                Canvas.InvalidateVisual();
+            }
         };
     }
 

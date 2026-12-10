@@ -246,4 +246,13 @@ Is it perhaps open in another program?</value>
   <data name="Crop_TooSmall" xml:space="preserve">
     <value>The margins are too large: too little of page {0} would remain.</value>
   </data>
+  <data name="Link_EncryptedTarget" xml:space="preserve">
+    <value>Links to pages cannot be added to encrypted documents.</value>
+  </data>
+  <data name="Link_InvalidTarget" xml:space="preserve">
+    <value>The target page does not exist.</value>
+  </data>
+  <data name="Link_WriteFailed" xml:space="preserve">
+    <value>Could not save the links: the structure of the file is not supported.</value>
+  </data>
 </root>

@@ -2467,4 +2467,58 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Protect_Removed" xml:space="preserve">
     <value>Passwortschutz entfernt und gespeichert.</value>
   </data>
+  <data name="DocView_LinkTip" xml:space="preserve">
+    <value>Link (L) – Bereich aufziehen und mit einer Seite oder Webadresse verknüpfen</value>
+  </data>
+  <data name="Annot_HintLink" xml:space="preserve">
+    <value>Bereich für einen Link aufziehen – Klick auf einen Link ändert oder entfernt ihn</value>
+  </data>
+  <data name="Link_Title" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Link_IntroNew" xml:space="preserve">
+    <value>Wohin soll der Link führen?</value>
+  </data>
+  <data name="Link_IntroEdit" xml:space="preserve">
+    <value>Ziel dieses Links ändern oder den Link entfernen.</value>
+  </data>
+  <data name="Link_ToWeb" xml:space="preserve">
+    <value>Webseite oder E-Mail-Adresse</value>
+  </data>
+  <data name="Link_WebPlaceholder" xml:space="preserve">
+    <value>https://beispiel.de oder name@beispiel.de</value>
+  </data>
+  <data name="Link_ToPage" xml:space="preserve">
+    <value>Seite in diesem Dokument</value>
+  </data>
+  <data name="Link_PageOf" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="Link_InvalidUri" xml:space="preserve">
+    <value>Bitte eine Webadresse (https://…) oder E-Mail-Adresse eingeben.</value>
+  </data>
+  <data name="Link_InvalidPage" xml:space="preserve">
+    <value>Bitte eine Seite zwischen 1 und {0} angeben.</value>
+  </data>
+  <data name="Link_EncryptedHint" xml:space="preserve">
+    <value>In verschlüsselten Dokumenten sind nur Links zu Webadressen möglich.</value>
+  </data>
+  <data name="Link_Create" xml:space="preserve">
+    <value>Link anlegen</value>
+  </data>
+  <data name="Link_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Link_Remove" xml:space="preserve">
+    <value>Link entfernen</value>
+  </data>
+  <data name="Link_Added" xml:space="preserve">
+    <value>Link angelegt.</value>
+  </data>
+  <data name="Link_Changed" xml:space="preserve">
+    <value>Link geändert.</value>
+  </data>
+  <data name="Link_Removed" xml:space="preserve">
+    <value>Link entfernt.</value>
+  </data>
 </root>

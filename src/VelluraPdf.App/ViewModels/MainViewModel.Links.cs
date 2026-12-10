@@ -1,3 +1,5 @@
+using VelluraPdf.App.Services;
+using VelluraPdf.Core;
 using VelluraPdf.Engine;
 
 namespace VelluraPdf.App.ViewModels;
@@ -31,6 +33,7 @@ public sealed partial class MainViewModel
         var result = await Session.GetLinksAsync(page);
         if (result is null || _linkRevision != Session.Revision) return;
         _linkCache[page] = result;
+        if (ShowLinkFrames) LinksLoaded?.Invoke();
     }
 
     /// <summary>Link an der Stelle (Anzeige-Koordinaten), sonst null. Nur aus dem Zwischenspeicher.</summary>
@@ -60,6 +63,56 @@ public sealed partial class MainViewModel
         }
         if (link.PageIndex < 0 || link.PageIndex >= PageCount) return;
         JumpTo(link.PageIndex, link.Top);
+    }
+
+    /// <summary>Links einer Seite wurden nachgeladen (die Rahmen im Link-Werkzeug neu zeichnen).</summary>
+    public event Action? LinksLoaded;
+
+    /// <summary>Im Link-Werkzeug: alle Links als Rahmen zeigen.</summary>
+    public bool ShowLinkFrames => HasDocument && Tool == AnnotationTool.Link;
+
+    /// <summary>Aufgezogenen Bereich zum Link machen: Ziel im Dialog wählen (öffentlich für Tests).</summary>
+    public async Task CreateLinkAsync(int page, PdfRect bounds)
+    {
+        if (!CanEdit || Dialogs is null) return;
+        var request = await Dialogs.ShowLinkDialogAsync(new LinkDialogOptions(PageCount, page, IsEncrypted, null));
+        if (request is null || request.Remove || !HasDocument) return;
+        await Session.Execute(new AddLinkCommand(page, ToLink(bounds, request)));
+        StatusText = Strings.Link_Added;
+    }
+
+    /// <summary>Vorhandenen Link ändern oder entfernen (Klick im Link-Werkzeug).</summary>
+    public async Task EditLinkAsync(int page, PdfLink link)
+    {
+        if (!CanEdit || Dialogs is null || link.Id is null) return;
+        var request = await Dialogs.ShowLinkDialogAsync(new LinkDialogOptions(PageCount, page, IsEncrypted, link));
+        if (request is null || !HasDocument) return;
+        if (request.Remove)
+        {
+            await Session.Execute(new RemoveLinkCommand(page, link));
+            StatusText = Strings.Link_Removed;
+            return;
+        }
+        var after = ToLink(link.Bounds, request);
+        if (after.Uri == link.Uri && after.PageIndex == link.PageIndex && (link.Uri is not null || link.Top is null)) return; // unverändert
+        await Session.Execute(new ReplaceLinkCommand(page, link, after));
+        StatusText = Strings.Link_Changed;
+    }
+
+    private static PdfLink ToLink(PdfRect bounds, LinkRequest r) =>
+        r.Uri is { } uri ? new PdfLink(bounds, Uri: uri) { Id = Annotation.NewId() }
+            : new PdfLink(bounds, r.PageIndex) { Id = Annotation.NewId() };
+
+    /// <summary>
+    /// Eingabe als Adresse deuten: „www.…“ → https://, „name@domain“ → mailto:; null, wenn es keine sichere Adresse ist.
+    /// </summary>
+    public static string? NormalizeUri(string text)
+    {
+        var t = text.Trim();
+        if (t.Length == 0 || t.Any(char.IsWhiteSpace)) return null;
+        if (!t.Contains("://", StringComparison.Ordinal) && !t.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+            t = t.Contains('@') && !t.Contains('/') ? "mailto:" + t : "https://" + t;
+        return IsSafeUri(t) && (!t.StartsWith("http", StringComparison.OrdinalIgnoreCase) || new Uri(t).Host.Contains('.') || new Uri(t).IsLoopback) ? t : null;
     }
 
     /// <summary>

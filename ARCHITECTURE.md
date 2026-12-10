@@ -219,6 +219,14 @@ Dekodieren/Kodieren von JPEG und das Verkleinern liefert die App (`IImageCodec`,
 Engine bleibt ohne Bildbibliothek. Das ViewModel zeigt die Größen, schreibt die neue Datei atomar (nie die geöffnete)
 und öffnet sie in einem neuen Tab.
 
+**Links anlegen** (`PdfiumLinks.cs`): `AddLink` legt eine Link-Anmerkung mit `/Border [0 0 0]` und `/NM` an;
+Adressen setzt `FPDFAnnot_SetURI`. Für Sprünge im Dokument hat PDFium keine Funktion – das Ziel steht deshalb vorläufig
+als `/VelluraDest` („Seite y“) an der Anmerkung, `GetLinks` liest es von dort, Seitenoperationen führen es wie die
+Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `PdfLinkWriter` daraus ein echtes
+`/Dest [Seite /XYZ null y null]` (die Seitenverweise liefert `PdfOutlineWriter.PageRefs`). In verschlüsselten
+Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
+jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
+
 **Passwortschutz** (`PdfEncryptor.cs`): PDFium kann Verschlüsselung nur lesen (und eine vorhandene beim Speichern
 beibehalten), aber keine neue anlegen. `SaveWithProtection` schreibt deshalb mit `FPDF_REMOVE_SECURITY` unverschlüsselt
 in den Speicher, wendet die Änderungen wie beim Speichern an (Lesezeichen, Eigenschaften, Bereinigung) und

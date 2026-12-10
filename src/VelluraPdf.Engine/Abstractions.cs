@@ -199,6 +199,13 @@ public interface IPdfDocument : IDisposable
     /// („https://…“, „www.…“, E-Mail). Sprünge in andere Dateien und Programmstarts werden nicht geliefert.
     /// </summary>
     IReadOnlyList<PdfLink> GetLinks(int pageIndex);
+    /// <summary>
+    /// Link-Anmerkung anlegen (unsichtbarer Rahmen): Web-/Mail-Adresse oder Sprung zu einer Seite (Top null = Seitenanfang).
+    /// <see cref="PdfLink.Id"/> muss gesetzt sein; mit ihr entfernt <see cref="RemoveLink"/> den Link wieder.
+    /// </summary>
+    void AddLink(int pageIndex, PdfLink link);
+    /// <summary>Link-Anmerkung entfernen; liefert sie (zum Wiederherstellen) oder null, wenn es sie nicht gibt.</summary>
+    PdfLink? RemoveLink(int pageIndex, string id);
 
     /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
@@ -333,7 +340,11 @@ public sealed record DocumentInfo(
     public bool IsEmpty => this == Empty;
 }
 
-public sealed record PdfLink(PdfRect Bounds, int PageIndex = -1, double? Top = null, string? Uri = null);
+public sealed record PdfLink(PdfRect Bounds, int PageIndex = -1, double? Top = null, string? Uri = null)
+{
+    /// <summary>Kennung einer Link-Anmerkung (zum Entfernen); null bei Adressen, die nur als Text auf der Seite stehen.</summary>
+    public string? Id { get; init; }
+}
 
 public sealed record FormField(string Name, PdfRect Bounds, FormFieldKind Kind, bool ReadOnly, string Value, bool IsChecked);
 

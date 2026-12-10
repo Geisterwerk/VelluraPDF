@@ -57,4 +57,86 @@ public sealed class LinkTests : IDisposable
         var link = Assert.Single(doc.GetLinks(0), l => Contains(l.Bounds, TestPdf.LinkLayout.ToPage3));
         Assert.Equal(1, link.PageIndex);
     }
+
+    [Fact]
+    public void New_links_to_addresses_and_pages_are_saved_as_real_links()
+    {
+        var path = TestPdf.Create(_tmp.File("a.pdf"), pages: 4, outline: false);
+        using (var doc = _engine.Open(path).Document)
+        {
+            doc.AddLink(0, new PdfLink(new PdfRect(72, 100, 200, 120), Uri: "https://example.org/x") { Id = "w1" });
+            doc.AddLink(0, new PdfLink(new PdfRect(72, 200, 200, 220), 2, 300) { Id = "p1" });
+            doc.AddLink(1, new PdfLink(new PdfRect(72, 200, 200, 220), 3) { Id = "p2" });
+            var links = doc.GetLinks(0);
+            Assert.Equal(2, links.Count);
+            var web = Assert.Single(links, l => l.Id == "w1");
+            Assert.Equal(("https://example.org/x", -1), (web.Uri, web.PageIndex));
+            Assert.Equal(100, web.Bounds.Y0, 1);
+            var toPage = Assert.Single(links, l => l.Id == "p1");
+            Assert.Equal((2, 300.0), (toPage.PageIndex, Math.Round(toPage.Top!.Value)));
+            doc.Save(path);
+            // nach dem Speichern: echte Ziele, die PDFium selbst liest
+            var saved = doc.GetLinks(0);
+            Assert.Equal((2, 300.0), (saved.Single(l => l.Id == "p1").PageIndex, Math.Round(saved.Single(l => l.Id == "p1").Top!.Value)));
+        }
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("VelluraDest", text);
+        Assert.Contains("/Border [0 0 0]", text.Replace("[ ", "[").Replace(" ]", "]"));
+        using var reopened = _engine.Open(path).Document;
+        var page1 = Assert.Single(reopened.GetLinks(1));
+        Assert.Equal((3, (double?)null), (page1.PageIndex, page1.Top));
+        Assert.Equal("https://example.org/x", reopened.GetLinks(0).Single(l => l.Uri is not null).Uri);
+    }
+
+    [Fact]
+    public void Link_targets_follow_page_changes_and_links_can_be_removed()
+    {
+        var path = TestPdf.Create(_tmp.File("a.pdf"), pages: 4, outline: false);
+        using var doc = _engine.Open(path).Document;
+        doc.AddLink(0, new PdfLink(new PdfRect(72, 100, 200, 120), 3) { Id = "zu4" });
+        doc.AddLink(0, new PdfLink(new PdfRect(72, 200, 200, 220), 1) { Id = "zu2" });
+        doc.DeletePages([2]);      // Seite 4 wird zu Seite 3
+        doc.MovePage(1, 0);        // Seite 2 nach vorn: Link liegt jetzt auf Seite 1 (Index 1)
+        var links = doc.GetLinks(1);
+        Assert.Equal(2, links.Single(l => l.Id == "zu4").PageIndex);
+        Assert.Equal(0, links.Single(l => l.Id == "zu2").PageIndex);
+        doc.DeletePages([0]);      // Ziel gelöscht: Link ohne Wirkung
+        Assert.DoesNotContain(doc.GetLinks(0), l => l.Id == "zu2");
+
+        var removed = doc.RemoveLink(0, "zu4");
+        Assert.NotNull(removed);
+        Assert.Empty(doc.GetLinks(0).Where(l => l.Id is not null));
+        Assert.Null(doc.RemoveLink(0, "zu4"));
+        doc.AddLink(0, removed!); // Rückgängig
+        Assert.Equal(1, doc.GetLinks(0).Single(l => l.Id == "zu4").PageIndex);
+        doc.Save(path);
+        using var reopened = _engine.Open(path).Document;
+        Assert.Equal(1, reopened.GetLinks(0).Single(l => l.Id == "zu4").PageIndex);
+    }
+
+    [Fact]
+    public void Existing_links_can_be_removed_and_restored()
+    {
+        var path = TestPdf.CreateLinks(_tmp.File("links.pdf"));
+        using var doc = _engine.Open(path).Document;
+        var before = doc.GetLinks(0);
+        var toPage3 = before.Single(l => Contains(l.Bounds, TestPdf.LinkLayout.ToPage3));
+        Assert.NotNull(toPage3.Id);
+        var removed = doc.RemoveLink(0, toPage3.Id!);
+        Assert.Equal(2, removed!.PageIndex);
+        Assert.DoesNotContain(doc.GetLinks(0), l => Contains(l.Bounds, TestPdf.LinkLayout.ToPage3));
+        doc.AddLink(0, removed);
+        var restored = doc.GetLinks(0).Single(l => Contains(l.Bounds, TestPdf.LinkLayout.ToPage3));
+        Assert.Equal((2, 200.0), (restored.PageIndex, Math.Round(restored.Top!.Value)));
+    }
+
+    [Fact]
+    public void Page_links_are_refused_in_encrypted_documents()
+    {
+        var path = TestPdf.Create(_tmp.File("geheim.pdf"), pages: 2, password: "pw");
+        using var doc = _engine.Open(path, "pw").Document;
+        Assert.Throws<PdfEditException>(() => doc.AddLink(0, new PdfLink(new PdfRect(10, 10, 50, 30), 1) { Id = "x" }));
+        doc.AddLink(0, new PdfLink(new PdfRect(10, 10, 50, 30), Uri: "https://example.org") { Id = "y" });
+        Assert.Single(doc.GetLinks(0), l => l.Id == "y");
+    }
 }

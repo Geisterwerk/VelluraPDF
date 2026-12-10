@@ -49,6 +49,10 @@ public sealed class PageCanvas : Control
     public IBrush TextSelectionBrush { get; set; } = new SolidColorBrush(Color.FromArgb(90, 0, 125, 125));
     /// <summary>Zum Schwärzen vorgemerkte Bereiche je Seite.</summary>
     public IReadOnlyDictionary<int, List<PdfRect>>? Redactions { get; set; }
+    /// <summary>Links je Seite als Rahmen zeigen (Link-Werkzeug); null = keine.</summary>
+    public Func<int, IReadOnlyList<PdfLink>>? LinkFrames { get; set; }
+    private static readonly IBrush LinkFill = new SolidColorBrush(Color.FromArgb(40, 10, 132, 255));
+    private static readonly IPen LinkPen = new Pen(new SolidColorBrush(Color.FromRgb(10, 132, 255)), 1.2, new DashStyle([4, 3], 0));
     private static readonly IBrush RedactionFill = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
     private static readonly IPen RedactionPen = new Pen(new SolidColorBrush(Color.FromRgb(229, 57, 53)), 1.5);
 
@@ -259,6 +263,13 @@ public sealed class PageCanvas : Control
                 double s = Scale;
                 foreach (var m in marks)
                     ctx.DrawRectangle(RedactionFill, RedactionPen, new Rect(r.X + m.X0 * s, r.Y + m.Y0 * s, Math.Max(m.Width * s, 1), Math.Max(m.Height * s, 1)));
+            }
+
+            if (LinkFrames is { } frames)
+            {
+                double s = Scale;
+                foreach (var l in frames(i))
+                    ctx.DrawRectangle(LinkFill, LinkPen, new Rect(r.X + l.Bounds.X0 * s, r.Y + l.Bounds.Y0 * s, Math.Max(l.Bounds.Width * s, 1), Math.Max(l.Bounds.Height * s, 1)));
             }
 
             if (TextSelection is { } ts && ts.Page == i)

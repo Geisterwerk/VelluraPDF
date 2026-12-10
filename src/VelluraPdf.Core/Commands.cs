@@ -210,6 +210,29 @@ public sealed class ReplaceAnnotationCommand(int page, Annotation before, Annota
     public void Undo(IPdfDocument doc) { doc.RemoveAnnotation(page, before.Id); doc.AddAnnotation(page, before); }
 }
 
+// ---------------------------------------------------------------------- Links
+public sealed class AddLinkCommand(int page, PdfLink link) : IEditCommand
+{
+    public string Label => Strings.Commands_AddLink;
+    public void Do(IPdfDocument doc) => doc.AddLink(page, link);
+    public void Undo(IPdfDocument doc) => doc.RemoveLink(page, link.Id!);
+}
+
+public sealed class RemoveLinkCommand(int page, PdfLink link) : IEditCommand
+{
+    public string Label => Strings.Commands_RemoveLink;
+    public void Do(IPdfDocument doc) => doc.RemoveLink(page, link.Id!);
+    public void Undo(IPdfDocument doc) => doc.AddLink(page, link);
+}
+
+/// <summary>Ziel eines Links ändern: alten entfernen, neuen (mit eigener Id) anlegen.</summary>
+public sealed class ReplaceLinkCommand(int page, PdfLink before, PdfLink after) : IEditCommand
+{
+    public string Label => Strings.Commands_ChangeLink;
+    public void Do(IPdfDocument doc) { doc.RemoveLink(page, before.Id!); doc.AddLink(page, after); }
+    public void Undo(IPdfDocument doc) { doc.RemoveLink(page, after.Id!); doc.AddLink(page, before); }
+}
+
 /// <summary>Lesezeichen (Gliederung) ersetzen; Rückgängig stellt den vorherigen Stand wieder her.</summary>
 public sealed class SetOutlineCommand(IReadOnlyList<OutlineItem> outline, string label) : IEditCommand
 {

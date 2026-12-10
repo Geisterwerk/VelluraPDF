@@ -155,6 +155,11 @@
             </Flyout>
           </Button.Flyout>
         </Button>
+        <Button x:Name="LinkToolButton" Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Link}"
+                ToolTip.Tip="{x:Static l:Strings.DocView_LinkTip}" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Link}}">
+          <mi:MaterialIcon Kind="LinkVariant" />
+        </Button>
         <Button x:Name="RedactButton" Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Redact}"
                 ToolTip.Tip="{x:Static l:Strings.DocView_RedactTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Redact}}">

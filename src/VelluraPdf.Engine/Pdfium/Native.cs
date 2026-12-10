@@ -98,6 +98,8 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFLink_GetAnnotRect(nint linkAnnot, FS_RECTF* rect);
     [LibraryImport(Lib)] public static partial nint FPDFLink_GetDest(nint doc, nint link);
     [LibraryImport(Lib)] public static partial nint FPDFLink_GetAction(nint link);
+    [LibraryImport(Lib)] public static partial nint FPDFAnnot_GetLink(nint annot);
+    [LibraryImport(Lib, StringMarshalling = StringMarshalling.Utf8)] public static partial int FPDFAnnot_SetURI(nint annot, string uri);
     [LibraryImport(Lib)] public static partial nint FPDFLink_LoadWebLinks(nint textPage);
     [LibraryImport(Lib)] public static partial int FPDFLink_CountWebLinks(nint webLinks);
     [LibraryImport(Lib)] public static partial int FPDFLink_GetURL(nint webLinks, int index, char* buffer, int count);

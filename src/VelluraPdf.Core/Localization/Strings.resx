@@ -304,4 +304,13 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Export_ImageFileName" xml:space="preserve">
     <value>{0}_Seite{1}_Bild{2}.{3}</value>
   </data>
+  <data name="Commands_AddLink" xml:space="preserve">
+    <value>Link anlegen</value>
+  </data>
+  <data name="Commands_RemoveLink" xml:space="preserve">
+    <value>Link entfernen</value>
+  </data>
+  <data name="Commands_ChangeLink" xml:space="preserve">
+    <value>Link ändern</value>
+  </data>
 </root>

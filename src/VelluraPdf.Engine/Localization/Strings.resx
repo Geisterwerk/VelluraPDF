@@ -246,4 +246,13 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Crop_TooSmall" xml:space="preserve">
     <value>Die Ränder sind zu groß: Von Seite {0} bliebe zu wenig übrig.</value>
   </data>
+  <data name="Link_EncryptedTarget" xml:space="preserve">
+    <value>Links zu Seiten lassen sich in verschlüsselten Dokumenten nicht anlegen.</value>
+  </data>
+  <data name="Link_InvalidTarget" xml:space="preserve">
+    <value>Die Zielseite gibt es nicht.</value>
+  </data>
+  <data name="Link_WriteFailed" xml:space="preserve">
+    <value>Die Links konnten nicht gespeichert werden: Der Aufbau der Datei wird nicht unterstützt.</value>
+  </data>
 </root>

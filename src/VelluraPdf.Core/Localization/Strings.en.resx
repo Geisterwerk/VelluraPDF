@@ -265,4 +265,13 @@ The undo history has been reset.</value>
   <data name="Export_ImageFileName" xml:space="preserve">
     <value>{0}_page{1}_image{2}.{3}</value>
   </data>
+  <data name="Commands_AddLink" xml:space="preserve">
+    <value>Add link</value>
+  </data>
+  <data name="Commands_RemoveLink" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Commands_ChangeLink" xml:space="preserve">
+    <value>Change link</value>
+  </data>
 </root>
