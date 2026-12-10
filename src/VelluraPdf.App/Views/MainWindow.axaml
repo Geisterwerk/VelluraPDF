@@ -322,6 +322,10 @@
                     <TextBlock Text="{x:Static l:Strings.Main_Bookmark}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
+                <Button x:Name="HeadingBookmarksButton" Classes="seg" Margin="0,0,6,0" Command="{Binding CreateBookmarksFromHeadingsCommand}"
+                        ToolTip.Tip="{x:Static l:Strings.Main_HeadingBookmarksTip}">
+                  <mi:MaterialIcon Kind="AutoFix" Width="15" Height="15" />
+                </Button>
                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChangeBookmark}">
                   <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_RenameTip}">
                     <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />
@@ -362,6 +366,9 @@
                     <ContextMenu x:Name="BookmarkMenu" IsEnabled="{Binding CanEditBookmarks}">
                       <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B">
                         <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem x:Name="HeadingBookmarksItem" Header="{x:Static l:Strings.Main_HeadingBookmarks}" Command="{Binding CreateBookmarksFromHeadingsCommand}">
+                        <MenuItem.Icon><mi:MaterialIcon Kind="AutoFix" /></MenuItem.Icon>
                       </MenuItem>
                       <Separator />
                       <MenuItem Header="{x:Static l:Strings.Main_Rename}" Command="{Binding RenameBookmarkCommand}" InputGesture="F2" IsEnabled="{Binding CanChangeBookmark}">

@@ -192,6 +192,8 @@ public interface IPdfDocument : IDisposable
     TextSpan GetPageText(int pageIndex);
     /// <summary>Wörter der Seite in Lesereihenfolge mit ihren Rechtecken (für den Vergleich zweier PDFs).</summary>
     IReadOnlyList<TextWord> GetWords(int pageIndex);
+    /// <summary>Textzeilen der Seite in Lesereihenfolge mit Schriftgröße und Fettdruck (für Lesezeichen aus Überschriften).</summary>
+    IReadOnlyList<TextLine> GetTextLines(int pageIndex);
     /// <summary>
     /// Links der Seite: Link-Anmerkungen mit Ziel im Dokument oder Web-Adresse sowie als Text geschriebene Adressen
     /// („https://…“, „www.…“, E-Mail). Sprünge in andere Dateien und Programmstarts werden nicht geliefert.
@@ -323,6 +325,12 @@ public sealed class PdfEditException(string message, Exception? inner = null) : 
 public readonly record struct PdfPoint(double X, double Y);
 
 /// <summary>Ausgewählter Text einer Seite: Zeilenrechtecke (Anzeige-Koordinaten) und der Text selbst.</summary>
+/// <summary>
+/// Eine Textzeile: Text, Rechteck (Anzeige-Koordinaten), häufigste Schriftgröße in Punkt (wie auf der Seite dargestellt,
+/// also samt Skalierung durch die Textmatrix) und ob sie überwiegend fett gesetzt ist.
+/// </summary>
+public sealed record TextLine(string Text, PdfRect Bounds, double FontSize, bool Bold);
+
 public sealed record TextSpan(IReadOnlyList<PdfRect> Rects, string Text)
 {
     public static readonly TextSpan Empty = new([], "");

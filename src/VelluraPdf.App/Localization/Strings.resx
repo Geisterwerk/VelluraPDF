@@ -2239,4 +2239,52 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Stamp_Text" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="Heading_Title" xml:space="preserve">
+    <value>Lesezeichen aus Überschriften</value>
+  </data>
+  <data name="Heading_Intro" xml:space="preserve">
+    <value>Überschriften werden an der Schrift erkannt: größer als der Fließtext oder fett. Jede Schrift ergibt eine Ebene. Fett oder größer gesetzte Absätze sowie wiederkehrende Kopf- und Fußzeilen werden übergangen.</value>
+  </data>
+  <data name="Heading_Levels" xml:space="preserve">
+    <value>Ebenen:</value>
+  </data>
+  <data name="Heading_IncludeBold" xml:space="preserve">
+    <value>Auch fett gedruckte Zeilen in Textgröße oder kleiner (z. B. „Übung 1.2:“)</value>
+  </data>
+  <data name="Heading_Replace" xml:space="preserve">
+    <value>Vorhandene Lesezeichen ersetzen (sonst anhängen)</value>
+  </data>
+  <data name="Heading_Button" xml:space="preserve">
+    <value>Erstellen</value>
+  </data>
+  <data name="Heading_NoneFound" xml:space="preserve">
+    <value>Keine Überschriften gefunden. Versuche es mit mehr Ebenen oder mit fett gedruckten Zeilen.</value>
+  </data>
+  <data name="Heading_SummaryOne" xml:space="preserve">
+    <value>1 Überschrift in {1} Ebene(n) wird als Lesezeichen angelegt.</value>
+  </data>
+  <data name="Heading_SummaryMany" xml:space="preserve">
+    <value>{0} Überschriften in {1} Ebene(n) werden als Lesezeichen angelegt.</value>
+  </data>
+  <data name="Heading_NoText" xml:space="preserve">
+    <value>Das Dokument enthält keinen Text, an dem sich Überschriften erkennen lassen. Bei gescannten Seiten zuerst die Texterkennung ausführen.</value>
+  </data>
+  <data name="Heading_Reading" xml:space="preserve">
+    <value>Überschriften werden gesucht … Seite {0} von {1}</value>
+  </data>
+  <data name="Heading_Undo" xml:space="preserve">
+    <value>Lesezeichen aus Überschriften</value>
+  </data>
+  <data name="Heading_CreatedOne" xml:space="preserve">
+    <value>1 Lesezeichen aus Überschriften erstellt</value>
+  </data>
+  <data name="Heading_CreatedMany" xml:space="preserve">
+    <value>{0} Lesezeichen aus Überschriften erstellt</value>
+  </data>
+  <data name="Main_HeadingBookmarks" xml:space="preserve">
+    <value>Aus Überschriften erstellen …</value>
+  </data>
+  <data name="Main_HeadingBookmarksTip" xml:space="preserve">
+    <value>Lesezeichen aus Überschriften erstellen</value>
+  </data>
 </root>

@@ -2133,4 +2133,52 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Stamp_Text" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="Heading_Title" xml:space="preserve">
+    <value>Bookmarks from headings</value>
+  </data>
+  <data name="Heading_Intro" xml:space="preserve">
+    <value>Headings are recognized by their font: larger than the body text or bold. Each font becomes one level. Paragraphs set in bold or larger type and recurring headers and footers are skipped.</value>
+  </data>
+  <data name="Heading_Levels" xml:space="preserve">
+    <value>Levels:</value>
+  </data>
+  <data name="Heading_IncludeBold" xml:space="preserve">
+    <value>Also bold lines in body text size or smaller (e.g. “Exercise 1.2:”)</value>
+  </data>
+  <data name="Heading_Replace" xml:space="preserve">
+    <value>Replace existing bookmarks (otherwise append)</value>
+  </data>
+  <data name="Heading_Button" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Heading_NoneFound" xml:space="preserve">
+    <value>No headings found. Try more levels or include bold lines.</value>
+  </data>
+  <data name="Heading_SummaryOne" xml:space="preserve">
+    <value>1 heading in {1} level(s) will be added as a bookmark.</value>
+  </data>
+  <data name="Heading_SummaryMany" xml:space="preserve">
+    <value>{0} headings in {1} level(s) will be added as bookmarks.</value>
+  </data>
+  <data name="Heading_NoText" xml:space="preserve">
+    <value>The document contains no text to recognize headings in. For scanned pages, run text recognition first.</value>
+  </data>
+  <data name="Heading_Reading" xml:space="preserve">
+    <value>Looking for headings … page {0} of {1}</value>
+  </data>
+  <data name="Heading_Undo" xml:space="preserve">
+    <value>Bookmarks from headings</value>
+  </data>
+  <data name="Heading_CreatedOne" xml:space="preserve">
+    <value>1 bookmark created from headings</value>
+  </data>
+  <data name="Heading_CreatedMany" xml:space="preserve">
+    <value>{0} bookmarks created from headings</value>
+  </data>
+  <data name="Main_HeadingBookmarks" xml:space="preserve">
+    <value>Create from headings …</value>
+  </data>
+  <data name="Main_HeadingBookmarksTip" xml:space="preserve">
+    <value>Create bookmarks from headings</value>
+  </data>
 </root>

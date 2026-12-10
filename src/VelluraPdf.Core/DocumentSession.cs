@@ -399,6 +399,13 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.Render(page, scale) : null);
     }
 
+    /// <summary>Textzeilen einer Seite mit Schriftgröße und Fettdruck (Lesezeichen aus Überschriften); leer ohne Dokument.</summary>
+    public async Task<IReadOnlyList<TextLine>> GetTextLinesAsync(int page)
+    {
+        if (Document is not { } doc) return [];
+        return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.GetTextLines(page) : []);
+    }
+
     /// <summary>Eingebettete Bilder einer Seite für den Export; leer ohne Dokument.</summary>
     public async Task<IReadOnlyList<EmbeddedImage>> GetEmbeddedImagesAsync(int page, int minSide = 16)
     {

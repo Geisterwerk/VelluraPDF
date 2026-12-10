@@ -113,6 +113,10 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFText_CountChars(nint textPage);
     [LibraryImport(Lib)] public static partial int FPDFText_GetText(nint textPage, int startIndex, int count, char* result);
     [LibraryImport(Lib)] public static partial int FPDFText_GetCharBox(nint textPage, int index, double* left, double* right, double* bottom, double* top);
+    [LibraryImport(Lib)] public static partial double FPDFText_GetFontSize(nint textPage, int index);
+    [LibraryImport(Lib)] public static partial int FPDFText_GetFontWeight(nint textPage, int index);
+    [LibraryImport(Lib)] public static partial CULong FPDFText_GetFontInfo(nint textPage, int index, byte* buffer, CULong length, int* flags);
+    [LibraryImport(Lib)] public static partial int FPDFText_GetMatrix(nint textPage, int index, FS_MATRIX* matrix);
 
     // ------------------------------------------------------------------ fpdf_annot.h
     public const int FPDF_ANNOT_TEXT = 1, FPDF_ANNOT_LINK = 2, FPDF_ANNOT_FREETEXT = 3, FPDF_ANNOT_LINE = 4, FPDF_ANNOT_SQUARE = 5,

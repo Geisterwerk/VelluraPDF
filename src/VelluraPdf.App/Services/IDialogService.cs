@@ -30,6 +30,12 @@ public sealed record StampDialogOptions(int PageCount, string Ranges, int Curren
 /// <summary>Ergebnis der Dialoge „Wasserzeichen“ bzw. „Kopf-/Fußzeile“ (je Teil null = nicht hinzufügen).</summary>
 public sealed record StampRequest(WatermarkSettings? Watermark, HeaderFooterSettings? Header, string Ranges);
 
+/// <summary>Vorbelegung des Dialogs „Lesezeichen aus Überschriften“: Textzeilen aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+public sealed record HeadingDialogOptions(IReadOnlyList<IReadOnlyList<VelluraPdf.Engine.TextLine>> Pages, bool HasOutline, HeadingOptions? Last);
+
+/// <summary>Ergebnis des Dialogs „Lesezeichen aus Überschriften“: neue Gliederung, vorhandene ersetzen (sonst anhängen).</summary>
+public sealed record HeadingRequest(IReadOnlyList<VelluraPdf.Engine.OutlineItem> Outline, bool Replace, HeadingOptions Settings);
+
 /// <summary>Voreinstellung im Dialog „PDF komprimieren“.</summary>
 public sealed record CompressionPreset(string Name, string Description, VelluraPdf.Engine.CompressionOptions Options)
 {
@@ -79,6 +85,8 @@ public interface IDialogService
     Task<StampRequest?> ShowWatermarkDialogAsync(StampDialogOptions options, WatermarkSettings? last);
     /// <summary>Dialog „Kopf- oder Fußzeile hinzufügen“; null = abgebrochen.</summary>
     Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last);
+    /// <summary>Dialog „Lesezeichen aus Überschriften“; null = abgebrochen.</summary>
+    Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.

@@ -77,6 +77,23 @@ internal static class TestPdf
     }
 
     /// <summary>PDF mit frei vorgegebenem Seiteninhalt (je Seite ein Content-Stream, Schrift /F1 = Helvetica, A4).</summary>
+    public static string Body(double y) =>
+        $"BT /F1 11 Tf 72 {y} Td (Dies ist ganz normaler Fliesstext mit vielen Woertern in einer Zeile.) Tj ET ";
+
+    /// <summary>Bericht für „Lesezeichen aus Überschriften“: zwei Kapitel (18 pt fett), Abschnitte (14 pt), fette Zwischenzeile, Kopfzeile und Seitenzahl auf jeder Seite.</summary>
+    public static string CreateReport(string path)
+    {
+        string Page(int n, string content) =>
+            $"BT /F1 9 Tf 72 810 Td (Jahresbericht 2026) Tj ET BT /F1 9 Tf 290 30 Td ({n}) Tj ET " + content;
+        return TestPdf.CreateWithContent(path,
+            Page(1, "BT /F2 1 Tf 18 0 0 18 72 760 Tm (1 Einleitung) Tj ET " + Body(730) + Body(716) + Body(702)
+                    + "BT /F1 14 Tf 72 660 Td (1.1 Ziele) Tj ET " + Body(640) + Body(626)),
+            Page(2, Body(780) + Body(766) + "BT /F1 14 Tf 72 720 Td (1.2 Vorgehen und Methoden fuer) Tj ET "
+                    + "BT /F1 14 Tf 72 703 Td (die Auswertung) Tj ET " + Body(680) + "BT /F2 11 Tf 72 650 Td (Hinweis zur Methode) Tj ET " + Body(630)),
+            Page(3, "BT /F2 18 Tf 72 760 Td (2 Ergebnisse) Tj ET " + Body(730) + Body(716)),
+            Page(4, Body(780) + Body(766) + Body(752)));
+    }
+
     public static string CreateWithContent(string path, params string[] pageContents)
     {
         int pages = pageContents.Length;
@@ -86,13 +103,15 @@ internal static class TestPdf
             $"<< /Type /Pages /Kids [{string.Join(" ", Enumerable.Range(0, pages).Select(i => $"{4 + i * 2} 0 R"))}] /Count {pages} >>",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         };
+        int boldId = 3 + pages * 2 + 1; // /F2 = Helvetica-Bold, als letztes Objekt
         foreach (var content in pageContents)
         {
             int contentId = objects.Count + 2;
-            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents {contentId} 0 R >>");
+            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 {boldId} 0 R >> >> /Contents {contentId} 0 R >>");
             var data = Encoding.Latin1.GetBytes(content);
             objects.Add($"<< /Length {data.Length} >>\nstream\n{content}\nendstream");
         }
+        objects.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
         var ms = new MemoryStream();
         void W(string text) => ms.Write(Encoding.Latin1.GetBytes(text));
         W("%PDF-1.4\n");

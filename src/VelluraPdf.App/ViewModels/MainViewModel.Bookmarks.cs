@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VelluraPdf.Core;
 using VelluraPdf.Engine;
+using VelluraPdf.App.Services;
 
 namespace VelluraPdf.App.ViewModels;
 
@@ -74,6 +75,47 @@ public sealed partial class MainViewModel
         if (text is null) return null;
         var t = string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)).Trim();
         return t.Length == 0 ? null : t;
+    }
+
+    private static HeadingOptions? _lastHeadings; // Einstellungen vom letzten Mal (für diese Sitzung)
+
+    /// <summary>Textzeilen aller Seiten lesen und den Dialog „Lesezeichen aus Überschriften“ zeigen.</summary>
+    [RelayCommand]
+    private async Task CreateBookmarksFromHeadings()
+    {
+        if (!CanEditBookmarks || Dialogs is null || !HasDocument) return;
+        var dialogs = Dialogs;
+        var session = Session.Document;
+        var pages = new List<IReadOnlyList<TextLine>>();
+        for (int i = 0, n = PageCount; i < n; i++)
+        {
+            if (i % 10 == 0) StatusText = string.Format(Strings.Heading_Reading, i + 1, n);
+            pages.Add(await Session.GetTextLinesAsync(i));
+            if (Session.Document != session) return; // inzwischen geschlossen oder ein anderes geöffnet
+        }
+        StatusText = "";
+        if (pages.All(p => p.Count == 0))
+        {
+            await dialogs.ShowErrorAsync(Strings.Heading_Title, Strings.Heading_NoText);
+            return;
+        }
+        var request = await dialogs.ShowHeadingDialogAsync(new HeadingDialogOptions(pages, Session.Outline.Count > 0, _lastHeadings));
+        if (request is null || !CanEditBookmarks || Session.Document != session) return;
+        _lastHeadings = request.Settings;
+        await ApplyHeadingsAsync(request);
+    }
+
+    /// <summary>Erzeugte Lesezeichen übernehmen (ersetzen oder anhängen) – ein Schritt zum Rückgängigmachen.</summary>
+    public async Task ApplyHeadingsAsync(HeadingRequest request)
+    {
+        if (!CanEditBookmarks || request.Outline.Count == 0) return;
+        var outline = request.Replace ? request.Outline : Session.Outline.Concat(request.Outline).ToList();
+        await Session.Execute(new SetOutlineCommand(outline, Strings.Heading_Undo));
+        SidebarTab = 1;
+        int count = Count(request.Outline);
+        StatusText = string.Format(count == 1 ? Strings.Heading_CreatedOne : Strings.Heading_CreatedMany, count);
+
+        static int Count(IReadOnlyList<OutlineItem> items) => items.Sum(i => 1 + Count(i.Children));
     }
 
     [RelayCommand]
