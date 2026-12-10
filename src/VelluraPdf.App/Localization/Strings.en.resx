@@ -1977,4 +1977,139 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Crop_UncroppedMany" xml:space="preserve">
     <value>Crop removed from {0} pages</value>
   </data>
+  <data name="Main_Watermark" xml:space="preserve">
+    <value>Watermark…</value>
+  </data>
+  <data name="Main_HeaderFooter" xml:space="preserve">
+    <value>Header/footer, page numbers…</value>
+  </data>
+  <data name="Stamp_Title" xml:space="preserve">
+    <value>Watermark, header and footer</value>
+  </data>
+  <data name="Stamp_Watermark" xml:space="preserve">
+    <value>Watermark</value>
+  </data>
+  <data name="Stamp_HeaderFooter" xml:space="preserve">
+    <value>Header or footer</value>
+  </data>
+  <data name="Stamp_DefaultWatermark" xml:space="preserve">
+    <value>DRAFT</value>
+  </data>
+  <data name="Stamp_DefaultHeader" xml:space="preserve">
+    <value>Page {page} of {pages}</value>
+  </data>
+  <data name="Stamp_Placeholders" xml:space="preserve">
+    <value>Placeholders: {page}, {pages}, {date}, {file}</value>
+  </data>
+  <data name="Stamp_Layout" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="Stamp_Diagonal" xml:space="preserve">
+    <value>Diagonal</value>
+  </data>
+  <data name="Stamp_Horizontal" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="Stamp_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Stamp_Small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="Stamp_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Stamp_Large" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="Stamp_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Stamp_ColorGray" xml:space="preserve">
+    <value>Gray</value>
+  </data>
+  <data name="Stamp_ColorRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Stamp_ColorBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Stamp_ColorBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Stamp_Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="Stamp_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Stamp_TopLeft" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="Stamp_TopCenter" xml:space="preserve">
+    <value>Top center</value>
+  </data>
+  <data name="Stamp_TopRight" xml:space="preserve">
+    <value>Top right</value>
+  </data>
+  <data name="Stamp_BottomLeft" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="Stamp_BottomCenter" xml:space="preserve">
+    <value>Bottom center</value>
+  </data>
+  <data name="Stamp_BottomRight" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
+  <data name="Stamp_FontSize" xml:space="preserve">
+    <value>Font size</value>
+  </data>
+  <data name="Stamp_Margin" xml:space="preserve">
+    <value>Distance from edge</value>
+  </data>
+  <data name="Stamp_StartNumber" xml:space="preserve">
+    <value>First page number</value>
+  </data>
+  <data name="Stamp_Button" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Stamp_NothingChosen" xml:space="preserve">
+    <value>Please choose a watermark and/or a header/footer.</value>
+  </data>
+  <data name="Stamp_WatermarkEmpty" xml:space="preserve">
+    <value>Please enter a text for the watermark.</value>
+  </data>
+  <data name="Stamp_HeaderEmpty" xml:space="preserve">
+    <value>Please enter a text for the header/footer.</value>
+  </data>
+  <data name="Stamp_UnsupportedChar" xml:space="preserve">
+    <value>The standard font cannot display the character “{0}”. Latin letters with umlauts and accents, digits and common punctuation are possible.</value>
+  </data>
+  <data name="Stamp_SummaryOne" xml:space="preserve">
+    <value>Will be written permanently into the content of 1 page; can be undone until you save.</value>
+  </data>
+  <data name="Stamp_SummaryMany" xml:space="preserve">
+    <value>Will be written permanently into the content of {0} pages; can be undone until you save.</value>
+  </data>
+  <data name="Stamp_PreviewPageNotChosen" xml:space="preserve">
+    <value>The preview page is not part of the selection – the page number in the preview is only an example.</value>
+  </data>
+  <data name="Stamp_CantAdd" xml:space="preserve">
+    <value>Cannot add</value>
+  </data>
+  <data name="Stamp_LabelWatermark" xml:space="preserve">
+    <value>Add watermark</value>
+  </data>
+  <data name="Stamp_LabelHeader" xml:space="preserve">
+    <value>Add header/footer</value>
+  </data>
+  <data name="Stamp_LabelBoth" xml:space="preserve">
+    <value>Add watermark and header/footer</value>
+  </data>
+  <data name="Stamp_AddedOne" xml:space="preserve">
+    <value>Added to 1 page</value>
+  </data>
+  <data name="Stamp_AddedMany" xml:space="preserve">
+    <value>Added to {0} pages</value>
+  </data>
 </root>

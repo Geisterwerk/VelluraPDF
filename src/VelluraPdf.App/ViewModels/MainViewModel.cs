@@ -448,6 +448,55 @@ public sealed partial class MainViewModel : ObservableObject
         return true;
     }
 
+    // ================================================================== Wasserzeichen, Kopf- und Fußzeile
+    private static StampRequest? _lastStamp;   // Einstellungen vom letzten Mal (für diese Sitzung)
+
+    [RelayCommand] private Task AddWatermark() => ShowStampDialogAsync(header: false);
+    [RelayCommand] private Task AddHeaderFooter() => ShowStampDialogAsync(header: true);
+
+    private async Task ShowStampDialogAsync(bool header)
+    {
+        if (!CanEdit || Dialogs is null) return;
+        var sel = SelectedPages?.Invoke() ?? [];
+        var ranges = PageRanges.Format(sel.Count > 1 ? sel : Enumerable.Range(0, PageCount));
+        int current = Math.Clamp(CurrentPage, 0, PageCount - 1);
+        var size = Session.Pages[current];
+        var preview = await Session.RenderForExportAsync(current, Math.Min(280 / size.Width, 380 / size.Height) * 2);
+        if (preview is null) return;
+        var request = await Dialogs.ShowStampDialogAsync(new StampDialogOptions(
+            PageCount, ranges, current, size.Width, size.Height, preview, Session.DisplayName, header, _lastStamp));
+        if (request is null) return;
+        await AddStampsAsync(request);
+    }
+
+    /// <summary>Schreibt Wasserzeichen und/oder Kopf-/Fußzeile auf die gewählten Seiten (öffentlich für Tests).</summary>
+    public async Task<bool> AddStampsAsync(StampRequest request)
+    {
+        if (!CanEdit || Dialogs is null) return false;
+        IReadOnlyList<int> pages;
+        try { pages = PageRanges.ParseFlat(request.Ranges, PageCount); }
+        catch (FormatException e)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidPageRange, e.Message);
+            return false;
+        }
+        var plan = StampPlanner.Plan(pages, Session.Pages, request.Watermark, request.Header, DateTime.Now, Session.DisplayName);
+        if (plan.Count == 0) return false;
+        // Vorab prüfen: Ein Fehler im Worker würde den ganzen Verlauf verwerfen.
+        if (plan.Values.SelectMany(s => s).Select(s => StampPlanner.FirstUnsupported(s.Text)).FirstOrDefault(c => c is not null) is { } bad)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Stamp_CantAdd, string.Format(Strings.Stamp_UnsupportedChar, bad));
+            return false;
+        }
+        _lastStamp = request;
+        await FormKillFocusAsync();
+        var label = request.Header is null ? Strings.Stamp_LabelWatermark
+            : request.Watermark is null ? Strings.Stamp_LabelHeader : Strings.Stamp_LabelBoth;
+        await Session.Execute(new AddTextStampsCommand(plan, label));
+        StatusText = string.Format(plan.Count == 1 ? Strings.Stamp_AddedOne : Strings.Stamp_AddedMany, plan.Count);
+        return true;
+    }
+
     // ================================================================== Seiten als Bild oder Text exportieren
     [RelayCommand]
     private async Task ExportPagesAs()

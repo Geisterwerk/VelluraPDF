@@ -295,4 +295,10 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_Uncrop" xml:space="preserve">
     <value>Zuschnitt aufheben</value>
   </data>
+  <data name="Commands_AddWatermark" xml:space="preserve">
+    <value>Wasserzeichen hinzufügen</value>
+  </data>
+  <data name="Commands_AddHeaderFooter" xml:space="preserve">
+    <value>Kopf-/Fußzeile hinzufügen</value>
+  </data>
 </root>

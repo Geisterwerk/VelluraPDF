@@ -94,6 +94,7 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task<ExportRequest?> ShowExportDialogAsync(ExportDialogOptions options) => new ExportDialog(options).ShowAsync(owner);
     public Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options) => new CropDialog(options).ShowAsync(owner);
+    public Task<StampRequest?> ShowStampDialogAsync(StampDialogOptions options) => new StampDialog(options).ShowAsync(owner);
 
     public Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
         VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit) =>

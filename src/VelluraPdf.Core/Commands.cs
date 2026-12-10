@@ -297,6 +297,32 @@ public sealed class RecognizeTextCommand(IReadOnlyDictionary<int, IReadOnlyList<
     }
 }
 
+/// <summary>Wasserzeichen und/oder Kopf-/Fußzeile auf mehrere Seiten schreiben (ein Schritt für Rückgängig).</summary>
+public sealed class AddTextStampsCommand(IReadOnlyDictionary<int, IReadOnlyList<TextStamp>> stamps, string label) : IEditCommand
+{
+    private readonly List<(int Page, PageObjectRange Range)> _done = [];
+    public string Label => label;
+    public IReadOnlyDictionary<int, IReadOnlyList<TextStamp>> Stamps => stamps;
+    public void Do(IPdfDocument doc)
+    {
+        _done.Clear();
+        try
+        {
+            foreach (var (page, list) in stamps.OrderBy(s => s.Key)) _done.Add((page, doc.InsertTextStamps(page, list)));
+        }
+        catch
+        {
+            Undo(doc); // bereits beschriftete Seiten zurücknehmen
+            throw;
+        }
+    }
+    public void Undo(IPdfDocument doc)
+    {
+        foreach (var (page, range) in Enumerable.Reverse(_done)) doc.RemovePageObjects(page, range);
+        _done.Clear();
+    }
+}
+
 public sealed class InsertTextCommand(int page, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font) : IEditCommand
 {
     private PageObjectRange _range;

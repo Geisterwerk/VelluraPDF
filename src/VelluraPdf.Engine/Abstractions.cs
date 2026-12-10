@@ -196,6 +196,8 @@ public interface IPdfDocument : IDisposable
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
     /// <summary>Text (mehrzeilig) in einer PDF-Standardschrift als festen Seiteninhalt einfügen; <paramref name="topLeft"/> in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertText(int pageIndex, string text, PdfPoint topLeft, double fontSize, PdfColor color, StandardFont font = StandardFont.Helvetica);
+    /// <summary>Zeilen (Wasserzeichen, Kopf-/Fußzeile) als festen Inhalt auf eine Seite schreiben; entfernen mit RemovePageObjects.</summary>
+    PageObjectRange InsertTextStamps(int pageIndex, IReadOnlyList<TextStamp> stamps);
     /// <summary>
     /// Erkannten Text (OCR) unsichtbar über die Seite legen: je Wort ein Textobjekt, auf die Breite seines Rechtecks
     /// (Anzeige-Koordinaten) gestreckt – so lässt er sich suchen, markieren und kopieren, ohne das Bild zu verändern.
@@ -382,3 +384,30 @@ public sealed record Annotation(
 public readonly record struct PageObjectRange(int First, int Count);
 
 public enum StandardFont { Helvetica, TimesRoman, Courier }
+
+public enum StampAlign { Left, Center, Right }
+
+/// <summary>Zeichenvorrat der PDF-Standardschriften (WinAnsi): Latin-1 plus einige Sonderzeichen.</summary>
+public static class StandardFontText
+{
+    private const string WinAnsiExtra = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+
+    /// <summary>Erstes Zeichen, das die Standardschriften nicht darstellen können; null = alles darstellbar.</summary>
+    public static char? FirstUnsupported(string text)
+    {
+        foreach (var c in text)
+            if (c < ' ' || (c > '~' && c < '\u00A0') || (c > '\u00FF' && !WinAnsiExtra.Contains(c)))
+                return c;
+        return null;
+    }
+}
+
+/// <summary>
+/// Eine Zeile Text als festen Seiteninhalt (Wasserzeichen, Kopf-/Fußzeile), in Anzeige-Koordinaten der Seite:
+/// <paramref name="Anchor"/> ist je nach <paramref name="Align"/> der linke, mittlere oder rechte Punkt der Grundlinie –
+/// bei <paramref name="CenterVertically"/> die Mitte der Zeilenhöhe. <paramref name="Angle"/> in Grad gegen den Uhrzeigersinn.
+/// <paramref name="FitWidth"/> &gt; 0 skaliert die Schrift so, dass die Zeile so breit wird (statt <paramref name="FontSize"/>).
+/// </summary>
+public sealed record TextStamp(string Text, PdfPoint Anchor, double FontSize, PdfColor Color,
+                               StampAlign Align = StampAlign.Center, bool CenterVertically = false,
+                               double Angle = 0, double Opacity = 1, bool Bold = false, double FitWidth = 0);

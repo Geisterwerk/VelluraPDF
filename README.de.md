@@ -57,6 +57,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
 - **Seiten bearbeiten:** drehen, löschen, per Drag-and-Drop in der Miniaturleiste umsortieren, leere Seiten einfügen (vor oder nach der aktuellen Seite, im Format der Nachbarseite) – alles mit Rückgängig/Wiederholen
 - **Seiten zuschneiden** (Werkzeugleiste oder Kontextmenü der Miniaturen): Ränder in mm abschneiden, den Bereich in der Vorschau aufziehen oder mit „Weiße Ränder erkennen“ automatisch bis an den Inhalt – für die aktuelle, die ausgewählten oder alle Seiten. Der abgeschnittene Teil wird nur ausgeblendet und bleibt in der Datei (zum echten Entfernen: Schwärzen); „Zuschnitt aufheben“ zeigt wieder die ganze Seite
+- **Wasserzeichen, Kopf- und Fußzeile** (Menü ⋮): ein Wasserzeichen wie „ENTWURF“ – diagonal oder waagerecht, in drei Größen, grau, rot, blau oder schwarz, mit einstellbarer Deckkraft – und/oder eine Kopf- bzw. Fußzeile an einer von sechs Positionen, mit den Platzhaltern `{seite}`, `{seiten}`, `{datum}` und `{datei}` (z. B. „Seite 3 von 12“), Schriftgröße, Abstand zum Rand und erster Seitenzahl. Für die Auswahl oder alle Seiten, mit Vorschau; wird in einem Schritt (rückgängig machbar) in den Seiteninhalt geschrieben. Verwendet die PDF-Standardschrift (lateinische Buchstaben inkl. Umlaute und Akzente)
 
 ### Seiten & Dateien
 

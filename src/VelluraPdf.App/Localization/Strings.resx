@@ -2083,4 +2083,139 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Crop_UncroppedMany" xml:space="preserve">
     <value>Zuschnitt von {0} Seiten aufgehoben</value>
   </data>
+  <data name="Main_Watermark" xml:space="preserve">
+    <value>Wasserzeichen …</value>
+  </data>
+  <data name="Main_HeaderFooter" xml:space="preserve">
+    <value>Kopf-/Fußzeile, Seitenzahlen …</value>
+  </data>
+  <data name="Stamp_Title" xml:space="preserve">
+    <value>Wasserzeichen, Kopf- und Fußzeile</value>
+  </data>
+  <data name="Stamp_Watermark" xml:space="preserve">
+    <value>Wasserzeichen</value>
+  </data>
+  <data name="Stamp_HeaderFooter" xml:space="preserve">
+    <value>Kopf- oder Fußzeile</value>
+  </data>
+  <data name="Stamp_DefaultWatermark" xml:space="preserve">
+    <value>ENTWURF</value>
+  </data>
+  <data name="Stamp_DefaultHeader" xml:space="preserve">
+    <value>Seite {seite} von {seiten}</value>
+  </data>
+  <data name="Stamp_Placeholders" xml:space="preserve">
+    <value>Platzhalter: {seite}, {seiten}, {datum}, {datei}</value>
+  </data>
+  <data name="Stamp_Layout" xml:space="preserve">
+    <value>Ausrichtung</value>
+  </data>
+  <data name="Stamp_Diagonal" xml:space="preserve">
+    <value>Diagonal</value>
+  </data>
+  <data name="Stamp_Horizontal" xml:space="preserve">
+    <value>Waagerecht</value>
+  </data>
+  <data name="Stamp_Size" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="Stamp_Small" xml:space="preserve">
+    <value>Klein</value>
+  </data>
+  <data name="Stamp_Medium" xml:space="preserve">
+    <value>Mittel</value>
+  </data>
+  <data name="Stamp_Large" xml:space="preserve">
+    <value>Groß</value>
+  </data>
+  <data name="Stamp_Color" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="Stamp_ColorGray" xml:space="preserve">
+    <value>Grau</value>
+  </data>
+  <data name="Stamp_ColorRed" xml:space="preserve">
+    <value>Rot</value>
+  </data>
+  <data name="Stamp_ColorBlue" xml:space="preserve">
+    <value>Blau</value>
+  </data>
+  <data name="Stamp_ColorBlack" xml:space="preserve">
+    <value>Schwarz</value>
+  </data>
+  <data name="Stamp_Opacity" xml:space="preserve">
+    <value>Deckkraft</value>
+  </data>
+  <data name="Stamp_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Stamp_TopLeft" xml:space="preserve">
+    <value>Oben links</value>
+  </data>
+  <data name="Stamp_TopCenter" xml:space="preserve">
+    <value>Oben Mitte</value>
+  </data>
+  <data name="Stamp_TopRight" xml:space="preserve">
+    <value>Oben rechts</value>
+  </data>
+  <data name="Stamp_BottomLeft" xml:space="preserve">
+    <value>Unten links</value>
+  </data>
+  <data name="Stamp_BottomCenter" xml:space="preserve">
+    <value>Unten Mitte</value>
+  </data>
+  <data name="Stamp_BottomRight" xml:space="preserve">
+    <value>Unten rechts</value>
+  </data>
+  <data name="Stamp_FontSize" xml:space="preserve">
+    <value>Schriftgröße</value>
+  </data>
+  <data name="Stamp_Margin" xml:space="preserve">
+    <value>Abstand zum Rand</value>
+  </data>
+  <data name="Stamp_StartNumber" xml:space="preserve">
+    <value>Erste Seitenzahl</value>
+  </data>
+  <data name="Stamp_Button" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Stamp_NothingChosen" xml:space="preserve">
+    <value>Bitte Wasserzeichen und/oder Kopf-/Fußzeile auswählen.</value>
+  </data>
+  <data name="Stamp_WatermarkEmpty" xml:space="preserve">
+    <value>Bitte einen Text für das Wasserzeichen eingeben.</value>
+  </data>
+  <data name="Stamp_HeaderEmpty" xml:space="preserve">
+    <value>Bitte einen Text für die Kopf-/Fußzeile eingeben.</value>
+  </data>
+  <data name="Stamp_UnsupportedChar" xml:space="preserve">
+    <value>Das Zeichen „{0}“ kann die Standardschrift nicht darstellen. Möglich sind lateinische Buchstaben mit Umlauten und Akzenten, Ziffern und gängige Satzzeichen.</value>
+  </data>
+  <data name="Stamp_SummaryOne" xml:space="preserve">
+    <value>Wird auf 1 Seite fest in den Seiteninhalt geschrieben; bis zum Speichern rückgängig machbar.</value>
+  </data>
+  <data name="Stamp_SummaryMany" xml:space="preserve">
+    <value>Wird auf {0} Seiten fest in den Seiteninhalt geschrieben; bis zum Speichern rückgängig machbar.</value>
+  </data>
+  <data name="Stamp_PreviewPageNotChosen" xml:space="preserve">
+    <value>Die Vorschauseite gehört nicht zur Auswahl – die Seitenzahl in der Vorschau ist nur ein Beispiel.</value>
+  </data>
+  <data name="Stamp_CantAdd" xml:space="preserve">
+    <value>Hinzufügen nicht möglich</value>
+  </data>
+  <data name="Stamp_LabelWatermark" xml:space="preserve">
+    <value>Wasserzeichen hinzufügen</value>
+  </data>
+  <data name="Stamp_LabelHeader" xml:space="preserve">
+    <value>Kopf-/Fußzeile hinzufügen</value>
+  </data>
+  <data name="Stamp_LabelBoth" xml:space="preserve">
+    <value>Wasserzeichen und Kopf-/Fußzeile hinzufügen</value>
+  </data>
+  <data name="Stamp_AddedOne" xml:space="preserve">
+    <value>Auf 1 Seite hinzugefügt</value>
+  </data>
+  <data name="Stamp_AddedMany" xml:space="preserve">
+    <value>Auf {0} Seiten hinzugefügt</value>
+  </data>
 </root>
