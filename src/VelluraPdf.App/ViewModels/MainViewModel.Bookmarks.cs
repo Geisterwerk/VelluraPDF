@@ -42,8 +42,7 @@ public sealed partial class MainViewModel
     public void OpenBookmark(OutlineNode node)
     {
         if (_selectingBookmark || node.PageIndex < 0) return;
-        if (node.Top is { } top) Viewport?.GoToPosition(node.PageIndex, top);
-        else GoToPage(node.PageIndex);
+        JumpTo(node.PageIndex, node.Top);
     }
 
     private void SelectBookmark(OutlineNode? node)

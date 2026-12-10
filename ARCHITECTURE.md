@@ -83,6 +83,17 @@ Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometr
 gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
 Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
 
+**Links** liest die Engine je Seite (`GetLinks`): Link-Anmerkungen über `FPDFLink_Enumerate` – Ziel aus `/Dest` bzw. einer
+`/GoTo`-Aktion (Seite und Position wie bei Lesezeichen) oder Adresse aus einer `/URI`-Aktion – und zusätzlich als Text
+geschriebene Adressen (`FPDFLink_LoadWebLinks`), sofern dort nicht schon eine Link-Anmerkung liegt. `/GoToR`, `/Launch`
+und JavaScript-Aktionen liefert sie bewusst nicht. Das ViewModel hält die Links je Seite im Zwischenspeicher (wie die
+Formularfelder); die Ansicht zeigt im Auswahl-Werkzeug darüber eine Hand und das Ziel als Tooltip. Ein einfacher Klick
+(ohne Ziehen, sonst bleibt es Textauswahl) springt im Dokument oder öffnet die Adresse – aber nur `http`, `https` und
+`mailto` (`MainViewModel.IsSafeUri`); andere Schemata könnten aus einem PDF heraus Dateien öffnen oder Programme starten.
+Sprünge laufen über `MainViewModel.JumpTo`, das die Stelle davor (`IViewport.CurrentPosition`) für **Zurück/Vor** merkt
+(je Tab, höchstens 50 Stellen; ein neuer Sprung verwirft den Vor-Verlauf). Öffnen, Schließen und Seitenumbauten
+(`!Session.LayoutUnchanged`) leeren den Verlauf, weil die gemerkten Seitenzahlen dann nicht mehr stimmen.
+
 **Text auswählen und kopieren** nutzt dieselbe Zeichensuche wie das Markieren (`FPDFText_GetCharIndexAtPos`, daneben
 das nächstgelegene Zeichen auf etwa gleicher Höhe): Die Engine liefert für zwei Punkte einen `TextSpan` aus
 Zeilenrechtecken (`FPDFText_GetRect`) und Text (`FPDFText_GetText`, Steuerzeichen wie weiche Trennstriche entfernt).

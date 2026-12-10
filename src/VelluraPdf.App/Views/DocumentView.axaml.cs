@@ -297,7 +297,7 @@ public partial class DocumentView : UserControl, IViewport
         if (pf < first) Canvas.Prefetch(pf);
         if (pl > last) Canvas.Prefetch(pl);
         if (_vm is not null)
-            for (int i = first; i <= last; i++) { _vm.AnnotationsOf(i); _vm.FormFieldsOf(i); } // für Auswahl/Trefferprüfung vorladen
+            for (int i = first; i <= last; i++) { _vm.AnnotationsOf(i); _vm.FormFieldsOf(i); _vm.LinksOf(i); } // für Auswahl/Trefferprüfung vorladen
 
         if (_vm is not null)
         {

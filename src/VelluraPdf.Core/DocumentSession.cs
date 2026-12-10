@@ -391,6 +391,23 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Links
+    /// <summary>Links einer Seite; null, wenn sich das Dokument inzwischen geändert hat.</summary>
+    public async Task<IReadOnlyList<PdfLink>?> GetLinksAsync(int page)
+    {
+        if (Document is not { } doc) return null;
+        int revision = Revision;
+        try
+        {
+            var list = await Worker.Run(WorkPriority.View, () => page < doc.PageCount ? doc.GetLinks(page) : []);
+            return doc == Document && revision == Revision ? list : null;
+        }
+        catch (Exception)
+        {
+            return doc == Document && revision == Revision ? [] : null;
+        }
+    }
+
     // ------------------------------------------------------------------ Formulare
     /// <summary>Formularfelder einer Seite; null, wenn sich das Dokument inzwischen geändert hat.</summary>
     public async Task<IReadOnlyList<FormField>?> GetFormFieldsAsync(int page)

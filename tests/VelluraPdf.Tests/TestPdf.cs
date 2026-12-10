@@ -130,6 +130,41 @@ internal static class TestPdf
         return path;
     }
 
+    /// <summary>
+    /// Dreiseitiges PDF mit Links auf Seite 1 (Rechtecke in Anzeige-Koordinaten in <see cref="LinkLayout"/>):
+    /// /Dest auf Seite 3 (Position 200 pt von oben), /URI, /Launch (darf nicht geliefert werden), /GoTo auf Seite 2,
+    /// javascript:-Adresse sowie die nur als Text geschriebene Adresse „www.example.com“. Unter dem /URI-Link steht
+    /// dieselbe Adresse noch einmal als Text (darf nicht doppelt erscheinen).
+    /// </summary>
+    public static string CreateLinks(string path)
+    {
+        const string content = "BT /F1 14 Tf 72 655 Td (https://example.org/a) Tj ET\nBT /F1 14 Tf 72 442 Td (Mehr unter www.example.com heute) Tj ET";
+        return FromObjects(path,
+            "<< /Type /Catalog /Pages 2 0 R >>",                                                                          // 1
+            "<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>",                                                       // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 6 0 R >> >> /Contents 7 0 R /Annots [8 0 R 9 0 R 10 0 R 11 0 R 12 0 R] >>", // 3
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>",                                                     // 4
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>",                                                     // 5
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                          // 6
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",                                            // 7
+            "<< /Type /Annot /Subtype /Link /Rect [72 700 200 720] /Border [0 0 0] /Dest [5 0 R /XYZ 0 642 null] >>",     // 8
+            "<< /Type /Annot /Subtype /Link /Rect [72 650 260 670] /Border [0 0 0] /A << /S /URI /URI (https://example.org/a) >> >>", // 9
+            "<< /Type /Annot /Subtype /Link /Rect [72 600 200 620] /Border [0 0 0] /A << /S /Launch /F (calc.exe) >> >>", // 10
+            "<< /Type /Annot /Subtype /Link /Rect [72 550 200 570] /Border [0 0 0] /A << /S /GoTo /D [4 0 R /Fit] >> >>", // 11
+            "<< /Type /Annot /Subtype /Link /Rect [72 500 200 520] /Border [0 0 0] /A << /S /URI /URI (javascript:alert\\(1\\)) >> >>"); // 12
+    }
+
+    /// <summary>Mittelpunkte der Links aus <see cref="CreateLinks"/> (Anzeige-Koordinaten, Seite 842 pt hoch).</summary>
+    public static class LinkLayout
+    {
+        public static readonly (double X, double Y) ToPage3 = (136, 842 - 710);
+        public static readonly (double X, double Y) Web = (166, 842 - 660);
+        public static readonly (double X, double Y) Launch = (136, 842 - 610);
+        public static readonly (double X, double Y) ToPage2 = (136, 842 - 560);
+        public static readonly (double X, double Y) Script = (136, 842 - 510);
+        public static readonly (double X, double Y) TextUrl = (200, 842 - 446);
+    }
+
     /// <summary>Textzeile für <see cref="CreateWithContent"/>: Grundlinie <paramref name="y"/> von oben (Anzeige-Koordinaten).</summary>
     public static string Line(string text, double y, double x = 72) =>
         FormattableString.Invariant($"BT /F1 14 Tf {x} {842 - y} Td ({text}) Tj ET\n");

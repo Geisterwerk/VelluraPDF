@@ -150,6 +150,11 @@ public interface IPdfDocument : IDisposable
     TextSpan GetPageText(int pageIndex);
     /// <summary>Wörter der Seite in Lesereihenfolge mit ihren Rechtecken (für den Vergleich zweier PDFs).</summary>
     IReadOnlyList<TextWord> GetWords(int pageIndex);
+    /// <summary>
+    /// Links der Seite: Link-Anmerkungen mit Ziel im Dokument oder Web-Adresse sowie als Text geschriebene Adressen
+    /// („https://…“, „www.…“, E-Mail). Sprünge in andere Dateien und Programmstarts werden nicht geliefert.
+    /// </summary>
+    IReadOnlyList<PdfLink> GetLinks(int pageIndex);
 
     /// <summary>Bild als festen Seiteninhalt einfügen. Pixel: BGRA, nicht vormultipliziert. Ziel in Anzeige-Koordinaten.</summary>
     PageObjectRange InsertImage(int pageIndex, RasterImage image, PdfRect target);
@@ -224,6 +229,13 @@ public interface IPrintDocument : IDisposable
 public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox, ListBox, Text, Signature }
 
 /// <summary>Ein Formularfeld-Widget. <see cref="Value"/>: aktueller Wert (Text, Auswahl bzw. Exportwert).</summary>
+/// <summary>
+/// Link auf einer Seite (<paramref name="Bounds"/> in Anzeige-Koordinaten): entweder ein Ziel im Dokument
+/// (<paramref name="PageIndex"/> ≥ 0, <paramref name="Top"/> wie bei <see cref="OutlineItem"/>) oder eine Adresse
+/// (<paramref name="Uri"/>).
+/// </summary>
+public sealed record PdfLink(PdfRect Bounds, int PageIndex = -1, double? Top = null, string? Uri = null);
+
 public sealed record FormField(string Name, PdfRect Bounds, FormFieldKind Kind, bool ReadOnly, string Value, bool IsChecked);
 
 public enum FormMouseAction { Move, Down, Up, DoubleClick }

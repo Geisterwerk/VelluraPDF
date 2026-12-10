@@ -715,15 +715,15 @@ public sealed partial class MainViewModel : ObservableObject
             _ => Strings.Doc_LayoutSingle,
         };
     }
-    [RelayCommand] private void FirstPage() => Viewport?.GoToPage(0);
-    [RelayCommand] private void LastPage() => Viewport?.GoToPage(PageCount - 1);
+    [RelayCommand] private void FirstPage() => JumpTo(0);
+    [RelayCommand] private void LastPage() => JumpTo(PageCount - 1);
     [RelayCommand] private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;
     [RelayCommand] private void DismissWarning() => WarningText = null;
 
     [RelayCommand]
     private void CommitPageInput()
     {
-        if (int.TryParse(PageInput.Trim(), out var n) && n >= 1 && n <= PageCount) Viewport?.GoToPage(n - 1);
+        if (int.TryParse(PageInput.Trim(), out var n) && n >= 1 && n <= PageCount) JumpTo(n - 1);
         else PageInput = (CurrentPage + 1).ToString();
     }
 
@@ -957,6 +957,7 @@ public sealed partial class MainViewModel : ObservableObject
         PageCount = Session.Pages.Count;
         CurrentPage = 0;
         PageInput = "1";
+        ClearHistory();
         Viewport?.ResetDocument();
         switch (Settings.Current.OpenZoom)
         {
@@ -978,6 +979,7 @@ public sealed partial class MainViewModel : ObservableObject
         Outline.Clear();
         HasOutline = false;
         PageCount = 0;
+        ClearHistory();
         Viewport?.ResetDocument();
         StatusText = Strings.Doc_Ready;
     }
@@ -985,7 +987,11 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnPagesChanged()
     {
         ResetSearch();
-        if (!Session.LayoutUnchanged) ClearRedactions(); // Seiten verschoben/gelöscht/gedreht: Vormerkungen passen nicht mehr
+        if (!Session.LayoutUnchanged)
+        {
+            ClearRedactions(); // Seiten verschoben/gelöscht/gedreht: Vormerkungen und gemerkte Stellen passen nicht mehr
+            ClearHistory();
+        }
         ResetAnnotationCacheKeepSelection();
         if (Session.LayoutUnchanged && Thumbnails.Count == Session.Pages.Count)
         {

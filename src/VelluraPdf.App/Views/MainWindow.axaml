@@ -39,8 +39,8 @@
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding FitPageCommand}" />
     <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextPageCommand}" />
     <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousPageCommand}" />
-    <KeyBinding Gesture="Alt+Right" Command="{Binding NextPageCommand}" />
-    <KeyBinding Gesture="Alt+Left" Command="{Binding PreviousPageCommand}" />
+    <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
+    <KeyBinding Gesture="Alt+Right" Command="{Binding GoForwardCommand}" />
     <KeyBinding Gesture="Ctrl+Home" Command="{Binding FirstPageCommand}" />
     <KeyBinding Gesture="Ctrl+End" Command="{Binding LastPageCommand}" />
     <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />

@@ -44,6 +44,8 @@ The interface is available in English and German.
 - **Book view:** two pages side by side – optionally with a separate cover page like a printed book (book button in the zoom bar); paging then moves a whole spread, “Fit page” shows the entire spread
 - **Presentation:** F5 / Ctrl+L or the button next to search shows the document full screen on black, starting at the current page; arrow keys, space, PgUp/PgDn, mouse wheel or click to page, Home/End jump to start/end, Esc ends – the view then stays on the last page shown
 - **Copy text:** with the select tool, drag over the text (the text cursor shows where text is), then Ctrl+C or right-click → “Copy”; Ctrl+A selects the text of the current page. Scanned pages contain only an image and no selectable text
+- **Links:** links in the document can be clicked with the select tool – jumps to another spot in the document as well as web and email addresses, also ones that only appear as text (“https://…”, “www.…”). Hovering shows the target. Web addresses open in your browser, email addresses in your mail app; other kinds of links (other files, programs, scripts) are deliberately not followed. Dragging across a link still selects its text
+- **Back & forward:** after jumping via a link, bookmark, the notes list, the page number or first/last page, Alt+← (or the mouse’s back button, or ← in the navigation bar) returns to the spot you came from, Alt+→ goes forward again – like in a browser
 - **Recent files:** list on the start screen and in the title bar; each file reopens at the page you last read
 
 ### Annotating & editing
@@ -83,7 +85,7 @@ The interface is available in English and German.
 ## Privacy
 
 - Documents are opened, edited and saved only on your computer – nothing is uploaded, there is no account and no telemetry. Text recognition (OCR) also runs offline.
-- The only connection VelluraPDF makes on its own is the update check on startup, which asks GitHub for the latest version. It can be turned off in the settings.
+- The only connection VelluraPDF makes on its own is the update check on startup, which asks GitHub for the latest version. It can be turned off in the settings. Web links in a document open in your browser only when you click them.
 - Settings, recent files and saved signatures stay on your computer: in `%LOCALAPPDATA%\VelluraPDF` on Windows (signatures encrypted), `~/.config/VelluraPDF` on Linux and `~/Library/Application Support/VelluraPDF` on macOS.
 
 ## Installation
@@ -133,7 +135,8 @@ How to create a release and build the Windows installer is described in [CONTRIB
 | Move tab left / right | Ctrl+Shift+PgUp / Ctrl+Shift+PgDn |
 | Print | Ctrl+P |
 | Undo / Redo | Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) |
-| Next / previous page | Ctrl+PgDn / Ctrl+PgUp, Alt+→ / Alt+← |
+| Next / previous page | Ctrl+PgDn / Ctrl+PgUp |
+| Back to the previous spot / forward again (after links, bookmarks …) | Alt+← / Alt+→, mouse side buttons |
 | First / last page | Ctrl+Home / Ctrl+End |
 | Zoom in / Zoom out / 100% | Ctrl++ / Ctrl+− / Ctrl+0 |
 | Fit width / fit page | Ctrl+1 / Ctrl+2 |

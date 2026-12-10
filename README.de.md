@@ -44,6 +44,8 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Buchansicht:** zwei Seiten nebeneinander – wahlweise mit einzelner Titelseite wie in einem gedruckten Buch (Knopf mit dem Buch in der Zoomleiste); Blättern springt dann eine Doppelseite weiter, „Ganze Seite“ zeigt die ganze Doppelseite
 - **Präsentation:** F5 / Strg+L oder der Knopf neben der Suche zeigt das Dokument ab der aktuellen Seite im Vollbild auf Schwarz; Pfeiltasten, Leertaste, Bild auf/ab, Mausrad oder Klick blättern, Pos1/Ende springen an Anfang/Ende, Esc beendet – danach steht die Ansicht auf der zuletzt gezeigten Seite
 - **Text kopieren:** im Auswahl-Werkzeug über den Text ziehen (Textcursor zeigt, wo Text ist), dann Strg+C oder Rechtsklick → „Kopieren“; Strg+A wählt den Text der aktuellen Seite. Gescannte Seiten enthalten nur ein Bild und keinen auswählbaren Text
+- **Links:** Links im Dokument lassen sich im Auswahl-Werkzeug anklicken – Sprünge an eine andere Stelle im Dokument ebenso wie Web- und E-Mail-Adressen, auch solche, die nur als Text dastehen („https://…“, „www.…“). Beim Darüberfahren erscheint das Ziel. Webadressen öffnen sich im Browser, E-Mail-Adressen im Mailprogramm; andere Arten von Links (andere Dateien, Programme, Skripte) werden bewusst nicht ausgeführt. Ziehen über einen Link markiert weiterhin dessen Text
+- **Zurück & vor:** Nach einem Sprung über Link, Lesezeichen, Notizen-Liste, Seitenzahl oder erste/letzte Seite führt Alt+← (oder die Zurück-Taste der Maus bzw. ← in der Navigationsleiste) an die Stelle davor zurück, Alt+→ wieder vor – wie im Browser
 - **Zuletzt geöffnet:** Liste auf dem Startbildschirm und in der Titelleiste; jede Datei öffnet wieder auf der zuletzt gelesenen Seite
 
 ### Kommentieren & Bearbeiten
@@ -83,7 +85,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 ## Datenschutz
 
 - Dokumente werden nur auf dem eigenen Rechner geöffnet, bearbeitet und gespeichert – nichts wird hochgeladen, es gibt kein Konto und keine Telemetrie. Auch die Texterkennung (OCR) läuft offline.
-- Die einzige Verbindung, die VelluraPDF selbst aufbaut, ist die Versionsabfrage beim Start: Sie fragt bei GitHub nach der neuesten Version und lässt sich in den Einstellungen abschalten.
+- Die einzige Verbindung, die VelluraPDF selbst aufbaut, ist die Versionsabfrage beim Start: Sie fragt bei GitHub nach der neuesten Version und lässt sich in den Einstellungen abschalten. Weblinks in einem Dokument öffnen sich nur, wenn Sie sie anklicken, im Browser.
 - Einstellungen, zuletzt geöffnete Dateien und gespeicherte Unterschriften bleiben auf dem eigenen Rechner: unter Windows in `%LOCALAPPDATA%\VelluraPDF` (Unterschriften verschlüsselt), unter Linux in `~/.config/VelluraPDF` und unter macOS in `~/Library/Application Support/VelluraPDF`.
 
 ## Installation
@@ -133,7 +135,8 @@ Wie man ein Release erstellt und den Windows-Installer baut, steht in [CONTRIBUT
 | Tab nach links / rechts verschieben | Strg+Umschalt+Bild↑ / Strg+Umschalt+Bild↓ |
 | Drucken | Strg+P |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y (Strg+Umschalt+Z) |
-| Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑, Alt+→ / Alt+← |
+| Nächste / vorherige Seite | Strg+Bild↓ / Strg+Bild↑ |
+| Zurück zur vorherigen Stelle / wieder vor (nach Links, Lesezeichen …) | Alt+← / Alt+→, Maus-Seitentasten |
 | Erste / letzte Seite | Strg+Pos1 / Strg+Ende |
 | Vergrößern / Verkleinern / 100 % | Strg++ / Strg+− / Strg+0 |
 | Seitenbreite / ganze Seite | Strg+1 / Strg+2 |

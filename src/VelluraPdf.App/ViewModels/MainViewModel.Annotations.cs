@@ -257,7 +257,7 @@ public sealed partial class MainViewModel
 
     public void ShowAnnotation(AnnotationItem item)
     {
-        GoToPage(item.Page);
+        JumpTo(item.Page);
         Tool = AnnotationTool.Select;
         _annotCache.TryAdd(item.Page, AnnotationList.Where(i => i.Page == item.Page).Select(i => i.Annotation).ToList());
         SelectAnnotation((item.Page, item.Annotation.Id));

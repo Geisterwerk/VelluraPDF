@@ -30,9 +30,22 @@ public partial class DocumentView
         Canvas.PointerExited += (_, _) =>
         {
             if (_vm is { Tool: AnnotationTool.Signature or AnnotationTool.Stamp } && _gesture == Gesture.None) { Canvas.Preview = null; Canvas.InvalidateVisual(); }
+            SetLinkTip(null);
         };
         Canvas.DoubleTapped += OnCanvasDoubleTapped;
+        // Seitentasten der Maus: Zurück/Vor wie im Browser
+        AddHandler(PointerPressedEvent, OnHistoryButton, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         InitFormInput();
+    }
+
+    private void OnHistoryButton(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null) return;
+        var props = e.GetCurrentPoint(this).Properties;
+        var command = props.IsXButton1Pressed ? _vm.GoBackCommand : props.IsXButton2Pressed ? _vm.GoForwardCommand : null;
+        if (command is null) return;
+        if (command.CanExecute(null)) command.Execute(null);
+        e.Handled = true;
     }
 
     private void OnAnnotationsChanged()
@@ -90,6 +103,31 @@ public partial class DocumentView
         return HitTest(page, pt) is null && _vm.IsTextAt(page, pt);
     }
 
+    /// <summary>Im Auswahl-Werkzeug über einem Link (ohne Anmerkung darüber): Hand und Ziel als Tooltip. true = Link.</summary>
+    private bool UpdateLinkCursor(Point pos)
+    {
+        PdfLink? link = null;
+        if (_vm is { Tool: AnnotationTool.Select } && PageUnder(pos) is { } page)
+        {
+            var pt = ToPagePoint(page, pos);
+            if (HitTest(page, pt) is null) link = _vm.LinkAt(page, pt);
+        }
+        SetLinkTip(link is null ? null : MainViewModel.LinkTip(link));
+        if (link is null) return false;
+        if (Canvas.Cursor != HandCursor) Canvas.Cursor = HandCursor;
+        return true;
+    }
+
+    private string? _linkTip;
+
+    private void SetLinkTip(string? tip)
+    {
+        if (tip == _linkTip) return;
+        _linkTip = tip;
+        ToolTip.SetTip(Canvas, tip);
+        if (tip is null) ToolTip.SetIsOpen(Canvas, false);
+    }
+
     /// <summary>Canvas-Punkt → (Seite, Anzeige-Koordinaten in Punkten), auf die Seite begrenzt.</summary>
     private PdfPoint ToPagePoint(int page, Point p)
     {
@@ -121,6 +159,7 @@ public partial class DocumentView
     {
         if (_vm is null || !e.GetCurrentPoint(Canvas).Properties.IsLeftButtonPressed) return;
         var pos = e.GetPosition(Canvas);
+        SetLinkTip(null);
         if (PageUnder(pos) is not { } page) { _vm.SelectAnnotation(null); return; }
         Scroller.Focus();
         var pt = ToPagePoint(page, pos);
@@ -167,7 +206,8 @@ public partial class DocumentView
     private void OnCanvasMoved(object? sender, PointerEventArgs e)
     {
         if (ContinueFormGesture(e)) return;
-        if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas))) UpdateCursor(e.GetPosition(Canvas));
+        if (_gesture == Gesture.None && !UpdateFormCursor(e.GetPosition(Canvas)) && !UpdateLinkCursor(e.GetPosition(Canvas)))
+            UpdateCursor(e.GetPosition(Canvas));
         UpdateSignatureHover(e.GetPosition(Canvas));
         if (_gesture == Gesture.None || _vm is null) return;
         var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
@@ -212,7 +252,14 @@ public partial class DocumentView
             CancelGesture();
             e.Pointer.Capture(null);
             e.Handled = true;
-            if (Distance(from, to) < 1.5) { _selectRequest++; _vm.ClearTextSelection(); return; } // einfacher Klick hebt auf
+            if (Distance(from, to) < 1.5)
+            {
+                // einfacher Klick: Link folgen bzw. Auswahl aufheben (Ziehen über einen Link markiert weiterhin Text)
+                _selectRequest++;
+                _vm.ClearTextSelection();
+                if (_vm.LinkAt(tp, from) is { } link) _vm.OpenLink(link);
+                return;
+            }
             await RequestTextSelection(tp, from, to);
             if (_vm.HasTextSelection) _vm.StatusText = Strings.View_TextSelected;
             return;

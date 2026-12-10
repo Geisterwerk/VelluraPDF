@@ -297,6 +297,16 @@
         </Transitions>
       </Border.Transitions>
       <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <!-- Zurück/Vor nach Sprüngen (Links, Lesezeichen …); nur sichtbar, wenn es einen Verlauf gibt -->
+        <Button x:Name="BackButton" Classes="icon" Command="{Binding GoBackCommand}" IsVisible="{Binding HasHistory}"
+                ToolTip.Tip="{x:Static l:Strings.DocView_BackTip}">
+          <mi:MaterialIcon Kind="ArrowLeft" />
+        </Button>
+        <Button x:Name="ForwardButton" Classes="icon" Command="{Binding GoForwardCommand}" IsVisible="{Binding HasHistory}"
+                ToolTip.Tip="{x:Static l:Strings.DocView_ForwardTip}">
+          <mi:MaterialIcon Kind="ArrowRight" />
+        </Button>
+        <Separator Classes="vertical" IsVisible="{Binding HasHistory}" />
         <Button Classes="icon" Command="{Binding PreviousPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_PrevPageTip}">
           <mi:MaterialIcon Kind="ChevronUp" />
         </Button>

@@ -1826,4 +1826,16 @@ Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weiterg
   <data name="View_TextSelected" xml:space="preserve">
     <value>Text ausgewählt – Strg+C kopiert</value>
   </data>
+  <data name="Link_GoToPage" xml:space="preserve">
+    <value>Gehe zu Seite {0}</value>
+  </data>
+  <data name="Link_Blocked" xml:space="preserve">
+    <value>Link nicht geöffnet – nur Web- und E-Mail-Adressen werden geöffnet: {0}</value>
+  </data>
+  <data name="DocView_BackTip" xml:space="preserve">
+    <value>Zurück zur vorherigen Stelle (Alt+←)</value>
+  </data>
+  <data name="DocView_ForwardTip" xml:space="preserve">
+    <value>Wieder vor (Alt+→)</value>
+  </data>
 </root>

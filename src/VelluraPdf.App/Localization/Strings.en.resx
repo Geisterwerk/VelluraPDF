@@ -1720,4 +1720,16 @@ You can undo this until you save. Check the result yourself before passing the f
   <data name="View_TextSelected" xml:space="preserve">
     <value>Text selected – Ctrl+C copies</value>
   </data>
+  <data name="Link_GoToPage" xml:space="preserve">
+    <value>Go to page {0}</value>
+  </data>
+  <data name="Link_Blocked" xml:space="preserve">
+    <value>Link not opened – only web and email addresses are opened: {0}</value>
+  </data>
+  <data name="DocView_BackTip" xml:space="preserve">
+    <value>Back to previous spot (Alt+←)</value>
+  </data>
+  <data name="DocView_ForwardTip" xml:space="preserve">
+    <value>Forward again (Alt+→)</value>
+  </data>
 </root>

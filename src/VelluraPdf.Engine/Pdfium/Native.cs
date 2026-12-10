@@ -83,6 +83,19 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetAction(nint bookmark);
     [LibraryImport(Lib)] public static partial nint FPDFAction_GetDest(nint doc, nint action);
     [LibraryImport(Lib)] public static partial int FPDFDest_GetDestPageIndex(nint doc, nint dest);
+    public const uint PDFACTION_GOTO = 1, PDFACTION_URI = 3;
+    [LibraryImport(Lib)] public static partial CULong FPDFAction_GetType(nint action);
+    [LibraryImport(Lib)] public static partial CULong FPDFAction_GetURIPath(nint doc, nint action, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFLink_Enumerate(nint page, int* startPos, nint* linkAnnot);
+    [LibraryImport(Lib)] public static partial int FPDFLink_GetAnnotRect(nint linkAnnot, FS_RECTF* rect);
+    [LibraryImport(Lib)] public static partial nint FPDFLink_GetDest(nint doc, nint link);
+    [LibraryImport(Lib)] public static partial nint FPDFLink_GetAction(nint link);
+    [LibraryImport(Lib)] public static partial nint FPDFLink_LoadWebLinks(nint textPage);
+    [LibraryImport(Lib)] public static partial int FPDFLink_CountWebLinks(nint webLinks);
+    [LibraryImport(Lib)] public static partial int FPDFLink_GetURL(nint webLinks, int index, char* buffer, int count);
+    [LibraryImport(Lib)] public static partial int FPDFLink_CountRects(nint webLinks, int index);
+    [LibraryImport(Lib)] public static partial int FPDFLink_GetRect(nint webLinks, int index, int rect, double* left, double* top, double* right, double* bottom);
+    [LibraryImport(Lib)] public static partial void FPDFLink_CloseWebLinks(nint webLinks);
     [LibraryImport(Lib)] public static partial int FPDFDest_GetLocationInPage(nint dest, int* hasX, int* hasY, int* hasZoom, float* x, float* y, float* zoom);
 
     [LibraryImport(Lib)] public static partial void FPDFPage_Delete(nint doc, int index);
