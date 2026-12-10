@@ -2287,4 +2287,109 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Main_HeadingBookmarksTip" xml:space="preserve">
     <value>Lesezeichen aus Überschriften erstellen</value>
   </data>
+  <data name="Main_NUp" xml:space="preserve">
+    <value>Seiten pro Blatt …</value>
+  </data>
+  <data name="NUp_Title" xml:space="preserve">
+    <value>Mehrere Seiten pro Blatt</value>
+  </data>
+  <data name="NUp_Intro" xml:space="preserve">
+    <value>Erstellt ein neues PDF, in dem mehrere Seiten verkleinert auf einem Blatt stehen – zum Papiersparen, für Handouts oder als Broschüre zum Falten. Text bleibt scharf und auswählbar, das Original bleibt unverändert.</value>
+  </data>
+  <data name="NUp_Layout" xml:space="preserve">
+    <value>Anordnung:</value>
+  </data>
+  <data name="NUp_PerSheet" xml:space="preserve">
+    <value>{0} Seiten pro Blatt</value>
+  </data>
+  <data name="NUp_Booklet" xml:space="preserve">
+    <value>Broschüre (zum Falten)</value>
+  </data>
+  <data name="NUp_Size" xml:space="preserve">
+    <value>Blattgröße:</value>
+  </data>
+  <data name="NUp_SizeA4" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="NUp_SizeA3" xml:space="preserve">
+    <value>A3</value>
+  </data>
+  <data name="NUp_SizeLetter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="NUp_SizeOriginal" xml:space="preserve">
+    <value>Wie die Originalseite</value>
+  </data>
+  <data name="NUp_Order" xml:space="preserve">
+    <value>Reihenfolge:</value>
+  </data>
+  <data name="NUp_OrderRows" xml:space="preserve">
+    <value>Zeilenweise (wie gelesen)</value>
+  </data>
+  <data name="NUp_OrderColumns" xml:space="preserve">
+    <value>Spaltenweise (erst nach unten)</value>
+  </data>
+  <data name="NUp_Margin" xml:space="preserve">
+    <value>Rand und Abstand:</value>
+  </data>
+  <data name="NUp_Frames" xml:space="preserve">
+    <value>Rahmen um jede Seite</value>
+  </data>
+  <data name="NUp_Button" xml:space="preserve">
+    <value>Erstellen …</value>
+  </data>
+  <data name="NUp_NoPages" xml:space="preserve">
+    <value>Keine Seiten ausgewählt.</value>
+  </data>
+  <data name="NUp_SheetLabel" xml:space="preserve">
+    <value>Blatt {0}</value>
+  </data>
+  <data name="NUp_BookletFront" xml:space="preserve">
+    <value>Bogen {0} vorne</value>
+  </data>
+  <data name="NUp_BookletBack" xml:space="preserve">
+    <value>Bogen {0} hinten</value>
+  </data>
+  <data name="NUp_Portrait" xml:space="preserve">
+    <value>{0} hoch</value>
+  </data>
+  <data name="NUp_Landscape" xml:space="preserve">
+    <value>{0} quer</value>
+  </data>
+  <data name="NUp_SummaryOne" xml:space="preserve">
+    <value>{0} Seite(n) auf 1 Blatt ({2}).</value>
+  </data>
+  <data name="NUp_SummaryMany" xml:space="preserve">
+    <value>{0} Seiten auf {1} Blättern ({2}).</value>
+  </data>
+  <data name="NUp_SummaryBooklet" xml:space="preserve">
+    <value>{0} Seiten auf {1} Bögen ({2}). Beidseitig drucken und an der kurzen Kante wenden, dann die Bögen aufeinanderlegen, in der Mitte falten und heften.</value>
+  </data>
+  <data name="NUp_BlankPages" xml:space="preserve">
+    <value>Am Ende kommen {0} leere Seite(n) dazu, weil ein Bogen immer vier Seiten fasst.</value>
+  </data>
+  <data name="NUp_Encrypted" xml:space="preserve">
+    <value>Bei verschlüsselten PDFs ist das nicht möglich, weil das neue PDF ungeschützt wäre.</value>
+  </data>
+  <data name="NUp_FileName" xml:space="preserve">
+    <value>{0}_{1}-pro-Blatt.pdf</value>
+  </data>
+  <data name="NUp_BookletFileName" xml:space="preserve">
+    <value>{0}_Broschüre.pdf</value>
+  </data>
+  <data name="NUp_Progress" xml:space="preserve">
+    <value>Blätter werden erstellt …</value>
+  </data>
+  <data name="NUp_SavedOne" xml:space="preserve">
+    <value>„{0}“ mit 1 Blatt gespeichert</value>
+  </data>
+  <data name="NUp_SavedMany" xml:space="preserve">
+    <value>„{0}“ mit {1} Blättern gespeichert</value>
+  </data>
+  <data name="NUp_SavedBooklet" xml:space="preserve">
+    <value>Broschüre „{0}“ mit {1} Bögen gespeichert – beidseitig drucken, an der kurzen Kante wenden</value>
+  </data>
+  <data name="NUp_Blank" xml:space="preserve">
+    <value>leer</value>
+  </data>
 </root>

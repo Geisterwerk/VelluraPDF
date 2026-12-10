@@ -272,7 +272,15 @@ public interface IPrintDocument : IDisposable
     RasterImage Render(int index, double scale, bool rotate = false, bool grayscale = false);
     /// <summary>Als PDF-Datei schreiben (z. B. für das Drucksystem unter Linux/macOS), wahlweise nur ausgewählte Seiten.</summary>
     void SaveAs(string path, IReadOnlyList<int>? pages = null);
+    /// <summary>Seiten verkleinert auf Blätter setzen (mehrere Seiten pro Blatt, Broschüre) und als neue PDF-Datei schreiben.</summary>
+    void SaveSheets(string path, SheetPlan layout);
 }
+
+/// <summary>Eine Seite auf einem Blatt: Rechteck in Punkten (Ursprung unten links), in das die Seite – Drehung berücksichtigt – gesetzt wird.</summary>
+public sealed record PlacedPage(int PageIndex, double X, double Y, double Width, double Height);
+
+/// <summary>Blätter gleicher Größe (Punkte), je Blatt die gesetzten Seiten; <see cref="Frames"/> = dünner Rahmen um jede Seite.</summary>
+public sealed record SheetPlan(double Width, double Height, IReadOnlyList<IReadOnlyList<PlacedPage>> Sheets, bool Frames);
 
 public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox, ListBox, Text, Signature }
 

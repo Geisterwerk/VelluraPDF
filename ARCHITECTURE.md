@@ -53,6 +53,8 @@ Teilen ──► SplitPlanner (Core, rein rechnerisch) ─► je Teil: neues Dok
 Export ─► ExportPlanner (Core) ─► Bilder: je Seite Engine.Render (dpi/72) im Worker, PNG/JPEG per SkiaImageCodec; Text: GetPageText aller Seiten → eine .txt; Bilder: Engine.GetEmbeddedImages (Seitenobjekte inkl. Formular-XObjects; reines DCT-JPEG in RGB/Grau roh, sonst FPDFImageObj_GetBitmap → PNG), doppelte über SHA-256 der Rohdaten
 Wasserzeichen/Kopfzeile (WatermarkDialog, HeaderFooterDialog auf StampDialogBase) ─► StampPlanner (Core: Positionen, Platzhalter, Nummern) ─► AddTextStampsCommand ─► Engine.InsertTextStamps: Helvetica-Textobjekt messen, ausrichten, drehen, Deckkraft über Füllfarben-Alpha; Undo = RemovePageObjects
 Zuschneiden ─► CropPagesCommand ─► Engine.CropPages: Ränder (Anzeige-Ausrichtung) über Geometry in Seitenkoordinaten → FPDFPage_SetCropBox; Undo setzt die alten Boxen; weiße Ränder erkennt CropPlanner (Core) auf der gerenderten Seite
+Seiten pro Blatt ─► SheetPlanner.Plan (Raster, Blattausrichtung, Broschüren-Reihenfolge) ─► Druckfassung.SaveSheets
+    (je Quellseite FPDF_NewXObjectFromPage, Form-Objekt skaliert/verschoben, optional Rahmen) ─► neue Datei, neuer Tab
 Lesezeichen aus Überschriften ─► Engine.GetTextLines (Zeilen mit wirksamer Schriftgröße = FPDFText_GetFontSize × Skalierung
     der Zeichenmatrix, fett über Gewicht/ForceBold/Schriftname) ─► HeadingPlanner.Detect/BuildOutline ─► SetOutlineCommand
 Leere Seite ─► AddBlankPageCommand ─► Engine.InsertBlankPage (FPDFPage_New, Lesezeichen nachgeführt); rückgängig = Seite löschen

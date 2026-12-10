@@ -27,6 +27,16 @@ public sealed class HeadingTests : IDisposable
         Assert.True(lines[1].Bounds.Y0 > lines[0].Bounds.Y1);
     }
 
+    [Fact]
+    public void Text_lines_split_at_column_gaps_but_not_after_numbers()
+    {
+        var path = TestPdf.CreateWithContent(_tmp.File("spalten.pdf"),
+            "BT /F2 14 Tf 72 760 Td (2) Tj 40 0 Td (Ergebnisse) Tj ET "
+            + "BT /F1 10 Tf 72 700 Td (Linke Spalte Text) Tj 240 0 Td (Rechte Spalte Text) Tj ET");
+        using var doc = _engine.Open(path).Document;
+        Assert.Equal(["2 Ergebnisse", "Linke Spalte Text", "Rechte Spalte Text"], doc.GetTextLines(0).Select(l => l.Text));
+    }
+
     private IReadOnlyList<IReadOnlyList<TextLine>> Lines(string path)
     {
         using var doc = _engine.Open(path).Document;

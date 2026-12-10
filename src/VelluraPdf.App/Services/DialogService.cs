@@ -97,6 +97,7 @@ public sealed class DialogService(Window owner) : IDialogService
     public Task<StampRequest?> ShowWatermarkDialogAsync(StampDialogOptions options, WatermarkSettings? last) => new WatermarkDialog(options, last).ShowAsync(owner);
     public Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last) => new HeaderFooterDialog(options, last).ShowAsync(owner);
     public Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options) => new HeadingDialog(options).ShowAsync(owner);
+    public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) => new NUpDialog(options).ShowAsync(owner);
 
     public Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
         VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit) =>

@@ -30,6 +30,12 @@ public sealed record StampDialogOptions(int PageCount, string Ranges, int Curren
 /// <summary>Ergebnis der Dialoge „Wasserzeichen“ bzw. „Kopf-/Fußzeile“ (je Teil null = nicht hinzufügen).</summary>
 public sealed record StampRequest(WatermarkSettings? Watermark, HeaderFooterSettings? Header, string Ranges);
 
+/// <summary>Vorbelegung des Dialogs „Seiten pro Blatt“: Seitengrößen (Punkte, gedreht) aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
+public sealed record NUpDialogOptions(int PageCount, string Ranges, IReadOnlyList<(double W, double H)> Sizes, NUpSettings? Last);
+
+/// <summary>Ergebnis des Dialogs „Seiten pro Blatt“.</summary>
+public sealed record NUpRequest(NUpSettings Settings, string Ranges);
+
 /// <summary>Vorbelegung des Dialogs „Lesezeichen aus Überschriften“: Textzeilen aller Seiten; <c>Last</c> = Einstellungen vom letzten Mal.</summary>
 public sealed record HeadingDialogOptions(IReadOnlyList<IReadOnlyList<VelluraPdf.Engine.TextLine>> Pages, bool HasOutline, HeadingOptions? Last);
 
@@ -87,6 +93,8 @@ public interface IDialogService
     Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last);
     /// <summary>Dialog „Lesezeichen aus Überschriften“; null = abgebrochen.</summary>
     Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
+    /// <summary>Dialog „Seiten pro Blatt“; null = abgebrochen.</summary>
+    Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options);
     /// <summary>
     /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
     /// null = abgebrochen bzw. geschlossen.

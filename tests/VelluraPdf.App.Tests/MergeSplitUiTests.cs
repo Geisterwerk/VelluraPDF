@@ -96,6 +96,9 @@ internal sealed class FakeDialogs : IDialogService
     public HeadingRequest? HeadingResult { get; set; }
     public HeadingDialogOptions? LastHeadingOptions { get; private set; }
     public Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options) { LastHeadingOptions = options; return Task.FromResult(HeadingResult); }
+    public NUpRequest? NUpResult { get; set; }
+    public NUpDialogOptions? LastNUpOptions { get; private set; }
+    public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) { LastNUpOptions = options; return Task.FromResult(NUpResult); }
     public CropRequest? CropResult { get; set; }
     public CropDialogOptions? LastCropOptions { get; private set; }
     public Task<CropRequest?> ShowCropDialogAsync(CropDialogOptions options) { LastCropOptions = options; return Task.FromResult(CropResult); }

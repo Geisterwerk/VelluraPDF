@@ -2181,4 +2181,109 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Main_HeadingBookmarksTip" xml:space="preserve">
     <value>Create bookmarks from headings</value>
   </data>
+  <data name="Main_NUp" xml:space="preserve">
+    <value>Pages per sheet…</value>
+  </data>
+  <data name="NUp_Title" xml:space="preserve">
+    <value>Multiple pages per sheet</value>
+  </data>
+  <data name="NUp_Intro" xml:space="preserve">
+    <value>Creates a new PDF with several pages scaled down onto one sheet – to save paper, for handouts or as a booklet to fold. Text stays sharp and selectable, the original is not changed.</value>
+  </data>
+  <data name="NUp_Layout" xml:space="preserve">
+    <value>Layout:</value>
+  </data>
+  <data name="NUp_PerSheet" xml:space="preserve">
+    <value>{0} pages per sheet</value>
+  </data>
+  <data name="NUp_Booklet" xml:space="preserve">
+    <value>Booklet (to fold)</value>
+  </data>
+  <data name="NUp_Size" xml:space="preserve">
+    <value>Sheet size:</value>
+  </data>
+  <data name="NUp_SizeA4" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="NUp_SizeA3" xml:space="preserve">
+    <value>A3</value>
+  </data>
+  <data name="NUp_SizeLetter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="NUp_SizeOriginal" xml:space="preserve">
+    <value>Same as the original page</value>
+  </data>
+  <data name="NUp_Order" xml:space="preserve">
+    <value>Order:</value>
+  </data>
+  <data name="NUp_OrderRows" xml:space="preserve">
+    <value>By rows (reading order)</value>
+  </data>
+  <data name="NUp_OrderColumns" xml:space="preserve">
+    <value>By columns (down first)</value>
+  </data>
+  <data name="NUp_Margin" xml:space="preserve">
+    <value>Margin and spacing:</value>
+  </data>
+  <data name="NUp_Frames" xml:space="preserve">
+    <value>Frame around each page</value>
+  </data>
+  <data name="NUp_Button" xml:space="preserve">
+    <value>Create…</value>
+  </data>
+  <data name="NUp_NoPages" xml:space="preserve">
+    <value>No pages selected.</value>
+  </data>
+  <data name="NUp_SheetLabel" xml:space="preserve">
+    <value>Sheet {0}</value>
+  </data>
+  <data name="NUp_BookletFront" xml:space="preserve">
+    <value>Sheet {0} front</value>
+  </data>
+  <data name="NUp_BookletBack" xml:space="preserve">
+    <value>Sheet {0} back</value>
+  </data>
+  <data name="NUp_Portrait" xml:space="preserve">
+    <value>{0} portrait</value>
+  </data>
+  <data name="NUp_Landscape" xml:space="preserve">
+    <value>{0} landscape</value>
+  </data>
+  <data name="NUp_SummaryOne" xml:space="preserve">
+    <value>{0} page(s) on 1 sheet ({2}).</value>
+  </data>
+  <data name="NUp_SummaryMany" xml:space="preserve">
+    <value>{0} pages on {1} sheets ({2}).</value>
+  </data>
+  <data name="NUp_SummaryBooklet" xml:space="preserve">
+    <value>{0} pages on {1} sheets ({2}). Print double-sided, flipping on the short edge, then stack the sheets, fold them in the middle and staple.</value>
+  </data>
+  <data name="NUp_BlankPages" xml:space="preserve">
+    <value>{0} blank page(s) are added at the end, because each sheet always holds four pages.</value>
+  </data>
+  <data name="NUp_Encrypted" xml:space="preserve">
+    <value>Not possible for encrypted PDFs, because the new PDF would be unprotected.</value>
+  </data>
+  <data name="NUp_FileName" xml:space="preserve">
+    <value>{0}_{1}-per-sheet.pdf</value>
+  </data>
+  <data name="NUp_BookletFileName" xml:space="preserve">
+    <value>{0}_booklet.pdf</value>
+  </data>
+  <data name="NUp_Progress" xml:space="preserve">
+    <value>Creating sheets…</value>
+  </data>
+  <data name="NUp_SavedOne" xml:space="preserve">
+    <value>Saved “{0}” with 1 sheet</value>
+  </data>
+  <data name="NUp_SavedMany" xml:space="preserve">
+    <value>Saved “{0}” with {1} sheets</value>
+  </data>
+  <data name="NUp_SavedBooklet" xml:space="preserve">
+    <value>Saved booklet “{0}” with {1} sheets – print double-sided, flip on the short edge</value>
+  </data>
+  <data name="NUp_Blank" xml:space="preserve">
+    <value>blank</value>
+  </data>
 </root>

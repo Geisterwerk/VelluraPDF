@@ -46,8 +46,10 @@ internal sealed unsafe partial class PdfiumDocument
                 double l, r, bo, t;
                 if (Native.FPDFText_GetCharBox(text, i, &l, &r, &bo, &t) == 0) continue;
                 var box = geo.ToDisplay((float)l, (float)t, (float)r, (float)bo);
-                // Ohne erzeugten Zeilenumbruch: senkrechter Sprung beginnt trotzdem eine neue Zeile.
-                if (chars > 0 && ((box.Y0 + box.Y1) / 2 > y1 || (box.Y0 + box.Y1) / 2 < y0)) Flush();
+                // Ohne erzeugten Zeilenumbruch: senkrechter Sprung oder große Lücke (nächste Spalte) beginnt trotzdem eine neue Zeile –
+                // außer nach einer kurzen Nummer („1“, „2.3“, „A.“), auf die oft ein Tabulator folgt.
+                bool gap = box.X0 - x1 > Math.Max(6, (y1 - y0) * 2.5) && !IsNumbering(sb);
+                if (chars > 0 && ((box.Y0 + box.Y1) / 2 > y1 || (box.Y0 + box.Y1) / 2 < y0 || gap)) Flush();
                 if (chars == 0) { x0 = box.X0; y0 = box.Y0; x1 = box.X1; y1 = box.Y1; }
                 else { x0 = Math.Min(x0, box.X0); y0 = Math.Min(y0, box.Y0); x1 = Math.Max(x1, box.X1); y1 = Math.Max(y1, box.Y1); }
                 sb.Append(c);
@@ -60,6 +62,12 @@ internal sealed unsafe partial class PdfiumDocument
             Flush();
             return lines.Where(l => l.FontSize > 0).ToList();
         });
+
+    private static bool IsNumbering(StringBuilder sb)
+    {
+        var t = sb.ToString().Trim();
+        return t.Length is > 0 and <= 6 && !t.Contains(' ');
+    }
 
     /// <summary>Schriftgröße wie dargestellt: Größe aus dem Textzustand × Skalierung der Zeichenmatrix.</summary>
     private static double EffectiveFontSize(nint text, int index)

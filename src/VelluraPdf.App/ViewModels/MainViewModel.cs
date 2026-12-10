@@ -708,6 +708,86 @@ public sealed partial class MainViewModel : ObservableObject
         return result.Words;
     }
 
+    // ================================================================== Seiten pro Blatt
+    private static NUpSettings? _lastNUp; // Einstellungen vom letzten Mal (für diese Sitzung)
+
+    [RelayCommand]
+    private async Task CreateNUp()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        var dialogs = Dialogs;
+        if (IsEncrypted)
+        {
+            await dialogs.ShowErrorAsync(Strings.NUp_Title, Strings.NUp_Encrypted);
+            return;
+        }
+        var sizes = Session.Pages.Select(p => (p.Width, p.Height)).ToList();
+        var request = await dialogs.ShowNUpDialogAsync(new NUpDialogOptions(PageCount, PageCount == 1 ? "1" : $"1-{PageCount}", sizes, _lastNUp));
+        if (request is null || !HasDocument) return;
+        _lastNUp = request.Settings;
+        await CreateNUpAsync(request);
+    }
+
+    /// <summary>Neues PDF mit mehreren Seiten pro Blatt (oder als Broschüre) speichern und öffnen (öffentlich für Tests).</summary>
+    public async Task<bool> CreateNUpAsync(NUpRequest request)
+    {
+        if (!HasDocument || Dialogs is null) return false;
+        int[] pages;
+        try { pages = PageRanges.ParseFlat(request.Ranges, PageCount); }
+        catch (FormatException e)
+        {
+            await Dialogs.ShowErrorAsync(Strings.NUp_Title, e.Message);
+            return false;
+        }
+        if (pages.Length == 0) return false;
+
+        var s = request.Settings;
+        var baseName = Path.GetFileNameWithoutExtension(Session.DisplayName);
+        var suggested = s.Booklet ? string.Format(Strings.NUp_BookletFileName, baseName) : string.Format(Strings.NUp_FileName, baseName, s.PerSheet);
+        var path = await Dialogs.PickSaveFileAsync(suggested, Strings.NUp_Title);
+        if (path is null) return false;
+        path = Path.GetFullPath(path);
+        if (Session.FilePath is { } open && string.Equals(Path.GetFullPath(open), path, StringComparison.OrdinalIgnoreCase))
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, Strings.Doc_CantOverwriteOpen);
+            return false;
+        }
+        if (Host?.FindOpen(path) is not null)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, string.Format(Strings.Doc_OpenInOtherTab, Path.GetFileName(path)));
+            return false;
+        }
+
+        StatusText = Strings.NUp_Progress;
+        await FormKillFocusAsync();
+        var temp = Path.Combine(Path.GetDirectoryName(path)!, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
+        int sheets;
+        try
+        {
+            using var copy = await Session.CreatePrintCopyAsync();
+            var plan = await Task.Run(() =>
+            {
+                var sizes = Enumerable.Range(0, copy.PageCount).Select(copy.PageSize).ToList();
+                var p = SheetPlanner.Plan(sizes, pages, s);
+                copy.SaveSheets(temp, p);
+                return p;
+            });
+            sheets = plan.Sheets.Count;
+            File.Move(temp, path, overwrite: true);
+        }
+        catch (Exception e)
+        {
+            try { File.Delete(temp); } catch { /* bestmöglich: keine versteckte Temp-Datei zurücklassen */ }
+            StatusText = "";
+            await Dialogs.ShowErrorAsync(Strings.Doc_SaveFailed, string.Format(Strings.Doc_SaveFailedFile, Path.GetFileName(path), e.Message));
+            return false;
+        }
+        StatusText = string.Format(s.Booklet ? Strings.NUp_SavedBooklet : sheets == 1 ? Strings.NUp_SavedOne : Strings.NUp_SavedMany,
+                                   Path.GetFileName(path), s.Booklet ? sheets / 2 : sheets);
+        if (Host is { } host) await host.OpenAsync([path]);
+        return true;
+    }
+
     // ================================================================== Komprimieren
     /// <summary>Bild-Codec für das Komprimieren (Tests können einen eigenen setzen).</summary>
     public static IImageCodec ImageCodec { get; set; } = SkiaImageCodec.Instance;

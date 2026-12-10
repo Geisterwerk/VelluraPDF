@@ -192,6 +192,9 @@
               <MenuItem x:Name="HeaderFooterMenuItem" Header="{x:Static l:Strings.Main_HeaderFooter}" Command="{Binding AddHeaderFooterCommand}" IsEnabled="{Binding CanEdit}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="PageLayoutHeaderFooter" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="NUpMenuItem" Header="{x:Static l:Strings.Main_NUp}" Command="{Binding CreateNUpCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="ViewGridOutline" /></MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="CompressMenuItem" Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
               </MenuItem>

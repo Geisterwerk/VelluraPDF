@@ -179,6 +179,80 @@ internal sealed unsafe class PdfiumPrintCopy : IPrintDocument
         }
     }
 
+    public void SaveSheets(string path, SheetPlan layout)
+    {
+        if (layout.Sheets.Count == 0) throw new ArgumentException("Keine Blätter.", nameof(layout));
+        lock (Pdfium.Sync)
+        {
+            int n = Native.FPDF_GetPageCount(Doc);
+            var used = layout.Sheets.SelectMany(s => s).Select(p => p.PageIndex).Distinct().ToArray();
+            if (used.Any(i => (uint)i >= (uint)n)) throw new ArgumentOutOfRangeException(nameof(layout));
+            foreach (int i in used) EnsureFlat(i);
+
+            var target = Native.FPDF_CreateNewDocument();
+            if (target == 0) throw new PdfException(Strings.Print_CopyFailed);
+            var xobjects = new Dictionary<int, nint>(); // je Quellseite ein XObject, auch wenn sie mehrfach vorkommt
+            try
+            {
+                for (int s = 0; s < layout.Sheets.Count; s++)
+                {
+                    var sheet = Native.FPDFPage_New(target, s, layout.Width, layout.Height);
+                    if (sheet == 0) throw new PdfException(Strings.Print_PagesCopyFailed);
+                    try
+                    {
+                        foreach (var place in layout.Sheets[s]) PlacePage(target, sheet, place, xobjects, layout.Frames);
+                        if (Native.FPDFPage_GenerateContent(sheet) == 0) throw new PdfException(Strings.Print_PagesCopyFailed);
+                    }
+                    finally
+                    {
+                        Native.FPDF_ClosePage(sheet);
+                    }
+                }
+                using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+                PdfStreamWriter.Save(target, fs);
+            }
+            finally
+            {
+                foreach (var x in xobjects.Values) Native.FPDF_CloseXObject(x);
+                Native.FPDF_CloseDocument(target);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Seite als Form-XObject einsetzen. Das XObject zeigt die sichtbare Seite (CropBox, Drehung schon angewandt) im Rechteck
+    /// (0, 0, Breite, Höhe); hier nur noch verkleinern und mittig in den Platz schieben.
+    /// </summary>
+    private void PlacePage(nint target, nint sheet, PlacedPage place, Dictionary<int, nint> xobjects, bool frame)
+    {
+        double w, h;
+        var src = LoadPage(place.PageIndex);
+        try { (w, h) = (Native.FPDF_GetPageWidthF(src), Native.FPDF_GetPageHeightF(src)); }
+        finally { Native.FPDF_ClosePage(src); }
+        if (w <= 0 || h <= 0) return;
+
+        if (!xobjects.TryGetValue(place.PageIndex, out var xobject))
+        {
+            xobject = Native.FPDF_NewXObjectFromPage(target, Doc, place.PageIndex);
+            if (xobject == 0) throw new PdfException(Strings.Print_PagesCopyFailed);
+            xobjects[place.PageIndex] = xobject;
+        }
+        var form = Native.FPDF_NewFormObjectFromXObject(xobject);
+        if (form == 0) throw new PdfException(Strings.Print_PagesCopyFailed);
+        double scale = Math.Min(place.Width / w, place.Height / h);
+        double x = place.X + (place.Width - w * scale) / 2, y = place.Y + (place.Height - h * scale) / 2;
+        Native.FPDFPageObj_Transform(form, scale, 0, 0, scale, x, y);
+        Native.FPDFPage_InsertObject(sheet, form);
+
+        if (!frame) return;
+        var rect = Native.FPDFPageObj_CreateNewRect((float)x, (float)y, (float)(w * scale), (float)(h * scale));
+        if (rect == 0) return;
+        Native.FPDFPageObj_SetStrokeColor(rect, 150, 150, 150, 255);
+        Native.FPDFPageObj_SetStrokeWidth(rect, 0.5f);
+        Native.FPDFPath_SetDrawMode(rect, 0, 1);
+        Native.FPDFPage_InsertObject(sheet, rect);
+    }
+
     private nint LoadPage(int index)
     {
         var page = Native.FPDF_LoadPage(Doc, index);
