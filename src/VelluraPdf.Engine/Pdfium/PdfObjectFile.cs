@@ -112,13 +112,14 @@ internal sealed partial class PdfObjectFile
 
     /// <summary>
     /// Datei neu schreiben: <paramref name="bodies"/> ersetzt vorhandene bzw. ergänzt neue Objekte (Nummer → Inhalt).
-    /// Nur vom Trailer aus erreichbare Objekte kommen in die neue Datei.
+    /// Nur vom Trailer aus erreichbare Objekte kommen in die neue Datei. <paramref name="trailer"/> ersetzt das
+    /// Trailer-Wörterbuch (z. B. anderes /Info); /Size wird in jedem Fall angepasst.
     /// </summary>
-    public byte[] Write(IReadOnlyDictionary<int, string>? bodies = null)
+    public byte[] Write(IReadOnlyDictionary<int, string>? bodies = null, string? trailer = null)
     {
         bodies ??= new Dictionary<int, string>();
         int size = Math.Max(Size, bodies.Count == 0 ? 0 : bodies.Keys.Max() + 1);
-        var trailer = SizeEntry().Replace(Trailer, $"/Size {size}", 1);
+        trailer = SizeEntry().Replace(trailer ?? Trailer, $"/Size {size}", 1);
 
         var reachable = new HashSet<int>();
         var todo = new Stack<int>(References(trailer));

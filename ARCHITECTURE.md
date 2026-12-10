@@ -83,6 +83,15 @@ Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometr
 gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
 Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
 
+**Dokumenteigenschaften** (/Info) liest PDFium (`FPDF_GetMetaText`, `FPDF_GetFileVersion`), schreiben kann es sie
+nicht. Wie bei den Lesezeichen hält das Dokument Änderungen selbst (`_info`: neue Werte, dazu `Strip` = alles entfernen)
+und `PdfInfoWriter` setzt sie beim Speichern (und beim Komprimieren) in die von PDFium geschriebene Datei: neues
+/Info im Trailer – eigene Einträge anderer Programme bleiben, außer beim Entfernen –, die XMP-Metadaten des Katalogs
+entfallen immer, weil Acrobat & Co. sonst die alten Angaben aus dem XMP zeigen. „Metadaten entfernen“ streicht
+zusätzlich /Metadata und /PieceInfo aus allen Objekten; nicht mehr erreichbare Objekte schreibt `PdfObjectFile` nicht.
+Rückgängig über `SetInfoCommand`/`RemoveMetadataCommand` (Stand wie bei `RestoreOutline`). Verschlüsselte Dokumente:
+nur Anzeige, weil /Info dort mitverschlüsselt ist.
+
 **Links** liest die Engine je Seite (`GetLinks`): Link-Anmerkungen über `FPDFLink_Enumerate` – Ziel aus `/Dest` bzw. einer
 `/GoTo`-Aktion (Seite und Position wie bei Lesezeichen) oder Adresse aus einer `/URI`-Aktion – und zusätzlich als Text
 geschriebene Adressen (`FPDFLink_LoadWebLinks`), sofern dort nicht schon eine Link-Anmerkung liegt. `/GoToR`, `/Launch`

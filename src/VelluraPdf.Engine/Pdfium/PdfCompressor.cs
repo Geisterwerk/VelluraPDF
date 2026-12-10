@@ -316,6 +316,7 @@ internal sealed unsafe partial class PdfiumDocument
             PdfStreamWriter.Save(Doc, ms);
             bytes = ms.ToArray();
             if (_outline is { } outline) bytes = PdfOutlineWriter.Apply(bytes, outline, Native.FPDF_GetPageCount(Doc));
+            if (_info is { } info) bytes = PdfInfoWriter.Apply(bytes, info);
         }
         // Bilder umrechnen braucht PDFium nicht mehr – andere Arbeit (Anzeige) läuft solange weiter.
         return PdfCompressor.Compress(bytes, usage, options, codec);

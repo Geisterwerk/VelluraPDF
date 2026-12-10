@@ -228,4 +228,10 @@ Is it perhaps open in another program?</value>
   <data name="Redact_ContentRemoveFailed" xml:space="preserve">
     <value>The page content could not be removed.</value>
   </data>
+  <data name="Info_Encrypted" xml:space="preserve">
+    <value>Document properties cannot be changed in encrypted PDFs.</value>
+  </data>
+  <data name="Info_WriteFailed" xml:space="preserve">
+    <value>The document properties could not be written to the file. The document was not saved.</value>
+  </data>
 </root>

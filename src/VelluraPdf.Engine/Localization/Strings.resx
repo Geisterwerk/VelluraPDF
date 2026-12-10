@@ -228,4 +228,10 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Redact_ContentRemoveFailed" xml:space="preserve">
     <value>Der Seiteninhalt konnte nicht entfernt werden.</value>
   </data>
+  <data name="Info_Encrypted" xml:space="preserve">
+    <value>Dokumenteigenschaften lassen sich in verschlüsselten PDFs nicht ändern.</value>
+  </data>
+  <data name="Info_WriteFailed" xml:space="preserve">
+    <value>Die Dokumenteigenschaften konnten nicht in die Datei geschrieben werden. Das Dokument wurde nicht gespeichert.</value>
+  </data>
 </root>

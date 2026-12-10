@@ -122,6 +122,24 @@ public interface IPdfDocument : IDisposable
     object SetOutline(IReadOnlyList<OutlineItem> outline);
     /// <summary>Stand aus <see cref="SetOutline"/> wiederherstellen.</summary>
     void RestoreOutline(object state);
+
+    /// <summary>Dokumenteigenschaften (/Info) – geänderte, sobald <see cref="SetInfo"/> oder <see cref="RemoveMetadata"/> lief.</summary>
+    DocumentInfo GetInfo();
+    /// <summary>PDF-Version der Datei, z. B. 17 für 1.7; 0 = unbekannt.</summary>
+    int PdfVersion { get; }
+    /// <summary>
+    /// Eigenschaften ersetzen (wird beim Speichern als /Info geschrieben; XMP-Metadaten des Dokuments entfallen dabei,
+    /// weil andere Programme sonst die alten Angaben zeigen). Liefert den bisherigen Stand für <see cref="RestoreInfo"/>.
+    /// Nicht bei verschlüsselten Dokumenten.
+    /// </summary>
+    object SetInfo(DocumentInfo info);
+    /// <summary>
+    /// Alle Metadaten entfernen: /Info, XMP-Metadaten (/Metadata) aller Objekte und Programmdaten (/PieceInfo).
+    /// Wirkt beim Speichern. Liefert den bisherigen Stand für <see cref="RestoreInfo"/>. Nicht bei verschlüsselten Dokumenten.
+    /// </summary>
+    object RemoveMetadata();
+    /// <summary>Stand aus <see cref="SetInfo"/> bzw. <see cref="RemoveMetadata"/> wiederherstellen.</summary>
+    void RestoreInfo(object state);
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
     /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
     RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);
@@ -234,6 +252,15 @@ public enum FormFieldKind { Unknown, PushButton, CheckBox, RadioButton, ComboBox
 /// (<paramref name="PageIndex"/> ≥ 0, <paramref name="Top"/> wie bei <see cref="OutlineItem"/>) oder eine Adresse
 /// (<paramref name="Uri"/>).
 /// </summary>
+/// <summary>Dokumenteigenschaften (Informationsverzeichnis /Info). Leere Texte bzw. null = nicht angegeben.</summary>
+public sealed record DocumentInfo(
+    string Title = "", string Author = "", string Subject = "", string Keywords = "",
+    string Creator = "", string Producer = "", DateTimeOffset? Created = null, DateTimeOffset? Modified = null)
+{
+    public static DocumentInfo Empty { get; } = new();
+    public bool IsEmpty => this == Empty;
+}
+
 public sealed record PdfLink(PdfRect Bounds, int PageIndex = -1, double? Top = null, string? Uri = null);
 
 public sealed record FormField(string Name, PdfRect Bounds, FormFieldKind Kind, bool ReadOnly, string Value, bool IsChecked);

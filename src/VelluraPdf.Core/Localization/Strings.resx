@@ -271,4 +271,10 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
     <value>{0}_Teil{1}.pdf</value>
     <comment>Output file name; {0} = base name, {1} = zero-padded number</comment>
   </data>
+  <data name="Commands_EditProperties" xml:space="preserve">
+    <value>Dokumenteigenschaften ändern</value>
+  </data>
+  <data name="Commands_RemoveMetadata" xml:space="preserve">
+    <value>Metadaten entfernen</value>
+  </data>
 </root>

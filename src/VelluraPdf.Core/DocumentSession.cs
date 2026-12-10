@@ -391,6 +391,14 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         }
     }
 
+    // ------------------------------------------------------------------ Dokumenteigenschaften
+    /// <summary>Eigenschaften und PDF-Version (z. B. 17); null ohne Dokument.</summary>
+    public async Task<(DocumentInfo Info, int PdfVersion)?> GetInfoAsync()
+    {
+        if (Document is not { } doc) return null;
+        return await Worker.Run(WorkPriority.Edit, () => (doc.GetInfo(), doc.PdfVersion));
+    }
+
     // ------------------------------------------------------------------ Links
     /// <summary>Links einer Seite; null, wenn sich das Dokument inzwischen geändert hat.</summary>
     public async Task<IReadOnlyList<PdfLink>?> GetLinksAsync(int page)

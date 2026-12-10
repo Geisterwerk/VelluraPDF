@@ -517,12 +517,14 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             // Geänderte Lesezeichen schreibt PdfOutlineWriter; nach dem Schwärzen bereinigt PdfGarbage die Datei
             // zuletzt (Tag-Struktur, XFA, Vorschaubilder, verwaiste Objekte).
             var outline = _outline;
+            var info = _info;
             int pageCount = Native.FPDF_GetPageCount(Doc);
             bool redacted = _redacted;
             var clearedFields = _clearedFields.ToHashSet();
-            Func<byte[], byte[]>? transform = outline is null && !redacted ? null : bytes =>
+            Func<byte[], byte[]>? transform = outline is null && info is null && !redacted ? null : bytes =>
             {
                 if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
+                if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
                 return redacted ? PdfGarbage.Collect(bytes, clearedFields) : bytes;
             };
             var temp = WriteTemp(Doc, target, transform);
@@ -614,7 +616,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
         _doc = handle;
         _source = source;
-        _outline = null; // die gespeicherte Datei enthält die Lesezeichen jetzt selbst
+        _outline = null; // die gespeicherte Datei enthält Lesezeichen und Eigenschaften jetzt selbst
+        _info = null;
         _fileVersion++;
         InitForm();
     }

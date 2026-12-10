@@ -204,6 +204,23 @@ public sealed class SetOutlineCommand(IReadOnlyList<OutlineItem> outline, string
     public void Undo(IPdfDocument doc) => doc.RestoreOutline(_previous!);
 }
 
+public sealed class SetInfoCommand(DocumentInfo info) : IEditCommand
+{
+    private object? _previous;
+    public string Label => Strings.Commands_EditProperties;
+    public DocumentInfo Info => info;
+    public void Do(IPdfDocument doc) => _previous = doc.SetInfo(info);
+    public void Undo(IPdfDocument doc) => doc.RestoreInfo(_previous!);
+}
+
+public sealed class RemoveMetadataCommand : IEditCommand
+{
+    private object? _previous;
+    public string Label => Strings.Commands_RemoveMetadata;
+    public void Do(IPdfDocument doc) => _previous = doc.RemoveMetadata();
+    public void Undo(IPdfDocument doc) => doc.RestoreInfo(_previous!);
+}
+
 public static class AnnotationLabels
 {
     public static string Name(AnnotationKind kind) => kind switch

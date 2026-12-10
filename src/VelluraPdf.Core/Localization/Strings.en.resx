@@ -232,4 +232,10 @@ The undo history has been reset.</value>
   <data name="Split_PartFileName" xml:space="preserve">
     <value>{0}_part{1}.pdf</value>
   </data>
+  <data name="Commands_EditProperties" xml:space="preserve">
+    <value>Change document properties</value>
+  </data>
+  <data name="Commands_RemoveMetadata" xml:space="preserve">
+    <value>Remove metadata</value>
+  </data>
 </root>

@@ -92,6 +92,10 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task ShowAboutAsync(VelluraPdf.App.ViewModels.AboutViewModel about) => new AboutDialog(about).Window.ShowDialog(owner);
 
+    public Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
+        VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit) =>
+        new PropertiesDialog(info, facts, canEdit).ShowAsync(owner);
+
     public async Task<CompressionPreset?> AskCompressionAsync(string fileName)
     {
         var choice = CompressionPreset.All[CompressionPreset.Default];

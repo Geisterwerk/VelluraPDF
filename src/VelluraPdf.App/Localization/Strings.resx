@@ -1838,4 +1838,102 @@ Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weiterg
   <data name="DocView_ForwardTip" xml:space="preserve">
     <value>Wieder vor (Alt+→)</value>
   </data>
+  <data name="Props_Title" xml:space="preserve">
+    <value>Dokumenteigenschaften</value>
+  </data>
+  <data name="Props_Menu" xml:space="preserve">
+    <value>Dokumenteigenschaften …</value>
+  </data>
+  <data name="Props_SectionDescription" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="Props_SectionOrigin" xml:space="preserve">
+    <value>Herkunft</value>
+  </data>
+  <data name="Props_SectionFile" xml:space="preserve">
+    <value>Datei</value>
+  </data>
+  <data name="Props_DocTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Props_Author" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="Props_Subject" xml:space="preserve">
+    <value>Betreff</value>
+  </data>
+  <data name="Props_Keywords" xml:space="preserve">
+    <value>Stichwörter</value>
+  </data>
+  <data name="Props_Creator" xml:space="preserve">
+    <value>Erstellt mit</value>
+  </data>
+  <data name="Props_Producer" xml:space="preserve">
+    <value>PDF-Erzeuger</value>
+  </data>
+  <data name="Props_Created" xml:space="preserve">
+    <value>Erstellt am</value>
+  </data>
+  <data name="Props_Modified" xml:space="preserve">
+    <value>Geändert am</value>
+  </data>
+  <data name="Props_Folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Props_FileSize" xml:space="preserve">
+    <value>Dateigröße</value>
+  </data>
+  <data name="Props_Pages" xml:space="preserve">
+    <value>Seiten</value>
+  </data>
+  <data name="Props_PageSize" xml:space="preserve">
+    <value>Seitenformat</value>
+  </data>
+  <data name="Props_PdfVersion" xml:space="preserve">
+    <value>PDF-Version</value>
+  </data>
+  <data name="Props_Security" xml:space="preserve">
+    <value>Sicherheit</value>
+  </data>
+  <data name="Props_Encrypted" xml:space="preserve">
+    <value>Verschlüsselt (Kennwort)</value>
+  </data>
+  <data name="Props_NotEncrypted" xml:space="preserve">
+    <value>Nicht verschlüsselt</value>
+  </data>
+  <data name="Props_Portrait" xml:space="preserve">
+    <value>hoch</value>
+  </data>
+  <data name="Props_Landscape" xml:space="preserve">
+    <value>quer</value>
+  </data>
+  <data name="Props_ReadOnly" xml:space="preserve">
+    <value>Dieses Dokument lässt sich gerade nicht bearbeiten.</value>
+  </data>
+  <data name="Props_ReadOnlyEncrypted" xml:space="preserve">
+    <value>In verschlüsselten PDFs lassen sich die Eigenschaften nicht ändern.</value>
+  </data>
+  <data name="Props_RemoveEllipsis" xml:space="preserve">
+    <value>Metadaten entfernen …</value>
+  </data>
+  <data name="Props_RemoveTip" xml:space="preserve">
+    <value>Entfernt Titel, Autor, Programme, Daten und weitere versteckte Angaben (XMP) aus der Datei</value>
+  </data>
+  <data name="Props_RemoveTitle" xml:space="preserve">
+    <value>Metadaten entfernen?</value>
+  </data>
+  <data name="Props_RemoveConfirm" xml:space="preserve">
+    <value>Titel, Autor, Betreff, Stichwörter, Ersteller, PDF-Erzeuger und Datumsangaben werden entfernt, ebenso eingebettete XMP-Metadaten und Programmdaten (z. B. aus Office oder Adobe-Programmen). Das wirkt beim Speichern und lässt sich bis dahin rückgängig machen.
+
+Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und eingebettete Dateien.</value>
+  </data>
+  <data name="Props_RemoveButton" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Props_Removed" xml:space="preserve">
+    <value>Metadaten entfernt – wirkt beim Speichern</value>
+  </data>
+  <data name="Props_Changed" xml:space="preserve">
+    <value>Dokumenteigenschaften geändert – wirken beim Speichern</value>
+  </data>
 </root>

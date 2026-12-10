@@ -232,7 +232,7 @@ internal static class PdfOutlineWriter
         foreach (var (kid, kidGen) in PdfObjectFile.ReferencesWithGen(kids)) CollectPages(file, kid, kidGen, pages, visited, depth + 1);
     }
 
-    private static string Utf16Hex(string s)
+    internal static string Utf16Hex(string s)
     {
         var sb = new StringBuilder("<FEFF");
         foreach (var b in Encoding.BigEndianUnicode.GetBytes(s)) sb.Append(b.ToString("X2", CultureInfo.InvariantCulture));

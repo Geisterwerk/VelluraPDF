@@ -51,6 +51,12 @@ public interface IDialogService
     Task ShowSettingsAsync(VelluraPdf.App.ViewModels.SettingsViewModel settings);
     /// <summary>Dialog „Über VelluraPDF“ zeigen; kehrt nach dem Schließen zurück.</summary>
     Task ShowAboutAsync(VelluraPdf.App.ViewModels.AboutViewModel about);
+    /// <summary>
+    /// Dokumenteigenschaften zeigen; mit <paramref name="canEdit"/> sind Titel, Autor, Betreff und Stichwörter änderbar.
+    /// null = abgebrochen bzw. geschlossen.
+    /// </summary>
+    Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
+        VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit);
     /// <summary>Stärke der Komprimierung wählen; null = abgebrochen.</summary>
     Task<CompressionPreset?> AskCompressionAsync(string fileName);
 }

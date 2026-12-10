@@ -111,7 +111,10 @@ internal static class TestPdf
     }
 
     /// <summary>Einfaches PDF aus frei vorgegebenen Objekten (Nummer = Position + 1, Objekt 1 ist der Katalog).</summary>
-    public static string FromObjects(string path, params string[] objects)
+    public static string FromObjects(string path, params string[] objects) => FromObjectsWithTrailer(path, "", objects);
+
+    /// <summary>Wie <see cref="FromObjects"/>, mit zusätzlichen Trailer-Einträgen (z. B. „/Info 4 0 R“).</summary>
+    public static string FromObjectsWithTrailer(string path, string trailerExtra, params string[] objects)
     {
         var ms = new MemoryStream();
         void W(string s) => ms.Write(Encoding.Latin1.GetBytes(s));
@@ -125,7 +128,7 @@ internal static class TestPdf
         long xref = ms.Position;
         W($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
         foreach (var o in offsets) W($"{o:D10} 00000 n \n");
-        W($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        W($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R {trailerExtra}>>\nstartxref\n{xref}\n%%EOF\n");
         File.WriteAllBytes(path, ms.ToArray());
         return path;
     }
@@ -291,7 +294,7 @@ internal static class PdfAssert
     /// Prüft die Querverweistabelle streng: Jeder Eintrag zeigt genau auf „n g obj“. PDFium repariert defekte Tabellen
     /// stillschweigend – andere Programme nicht unbedingt.
     /// </summary>
-    public static void ValidXref(string path)
+    public static void ValidXref(string path, int minObjects = 6)
     {
         var bytes = File.ReadAllBytes(path);
         var text = Encoding.Latin1.GetString(bytes);
@@ -312,7 +315,7 @@ internal static class PdfAssert
             }
             num++;
         }
-        Assert.True(checkedObjects > 5);
+        Assert.True(checkedObjects >= minObjects);
         Assert.Contains("/Root", text[text.LastIndexOf("trailer", StringComparison.Ordinal)..]);
     }
 }

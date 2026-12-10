@@ -7,6 +7,7 @@ using VelluraPdf.App.Services;
 using VelluraPdf.App.ViewModels;
 using VelluraPdf.App.Views;
 using VelluraPdf.Core;
+using VelluraPdf.Engine;
 using VelluraPdf.Engine.Pdfium;
 using VelluraPdf.Tests;
 
@@ -76,6 +77,13 @@ internal sealed class FakeDialogs : IDialogService
     {
         SettingsShown.Add(settings);
         return OnSettings?.Invoke(settings) ?? Task.CompletedTask;
+    }
+    public List<(DocumentInfo Info, DocumentFacts Facts, bool CanEdit)> PropertiesShown { get; } = [];
+    public Func<DocumentInfo, PropertiesChoice?> OnProperties { get; set; } = _ => null;
+    public Task<PropertiesChoice?> ShowPropertiesAsync(DocumentInfo info, DocumentFacts facts, bool canEdit)
+    {
+        PropertiesShown.Add((info, facts, canEdit));
+        return Task.FromResult(OnProperties(info));
     }
     public List<AboutViewModel> AboutShown { get; } = [];
     public Task ShowAboutAsync(AboutViewModel about)
