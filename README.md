@@ -188,6 +188,9 @@ What has been added so far – what changed in each version is listed under [Rel
 - [x] Notice about new versions
 - [x] Text recognition (OCR) for scanned pages (Windows)
 - [x] English user interface
+- [x] Clickable links with back/forward
+- [x] Edit document properties and remove metadata
+- [x] Insert blank pages, export pages as image or text
 
 ## Contributing
 

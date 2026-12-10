@@ -188,6 +188,9 @@ Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Rele
 - [x] Hinweis auf neue Versionen
 - [x] Texterkennung (OCR) für gescannte Seiten (Windows)
 - [x] Englische Oberfläche
+- [x] Klickbare Links mit Zurück/Vor
+- [x] Dokumenteigenschaften bearbeiten und Metadaten entfernen
+- [x] Leere Seiten einfügen, Seiten als Bild oder Text exportieren
 
 ## Mitmachen
 
