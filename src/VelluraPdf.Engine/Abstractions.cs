@@ -254,6 +254,10 @@ public interface IPdfDocument : IDisposable
     /// geöffnet bzw. entsperrt.
     /// </summary>
     bool HasFullAccess { get; }
+    /// <summary>Versteckte Daten im aktuellen Stand (mit ungespeicherten Änderungen) zählen. Nicht für verschlüsselte Dokumente.</summary>
+    HiddenDataReport InspectHiddenData();
+    /// <summary>Speichern ohne die gewählten versteckten Daten und die gespeicherte Datei weiter bearbeiten (wie Speichern unter).</summary>
+    void SaveSanitized(string path, HiddenData remove);
     /// <summary>Berechtigungspasswort nachträglich eingeben; true, wenn es stimmt (danach <see cref="HasFullAccess"/>).</summary>
     bool UnlockWithOwnerPassword(string password);
 
@@ -453,6 +457,35 @@ public sealed record Annotation(
     };
 
     private static PdfRect Move(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
+}
+
+/// <summary>Arten versteckter Daten, die sich vor dem Weitergeben entfernen lassen.</summary>
+[Flags]
+public enum HiddenData
+{
+    None = 0,
+    /// <summary>Dokumenteigenschaften, XMP-Metadaten, Programmdaten, Vorschaubilder.</summary>
+    Metadata = 1,
+    /// <summary>Kommentare und Markierungen (nicht Links und Formularfelder).</summary>
+    Comments = 2,
+    /// <summary>Eingebettete Dateien und Dateianhang-Kommentare.</summary>
+    Attachments = 4,
+    /// <summary>JavaScript, Zusatzaktionen und Aktionen, die Programme starten oder Daten senden.</summary>
+    Scripts = 8,
+    All = Metadata | Comments | Attachments | Scripts,
+}
+
+/// <summary>Gefundene versteckte Daten (Anzahl der Einträge je Art).</summary>
+public sealed record HiddenDataReport(int Metadata, int Comments, int Attachments, int Scripts)
+{
+    public int Count(HiddenData kind) => kind switch
+    {
+        HiddenData.Metadata => Metadata,
+        HiddenData.Comments => Comments,
+        HiddenData.Attachments => Attachments,
+        HiddenData.Scripts => Scripts,
+        _ => 0,
+    };
 }
 
 /// <summary>Verfasser und letzte Änderung einer Anmerkung (beides kann fehlen).</summary>

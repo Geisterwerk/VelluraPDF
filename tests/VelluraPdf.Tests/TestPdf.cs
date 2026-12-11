@@ -194,6 +194,36 @@ internal static class TestPdf
             "<< /Type /Annot /Subtype /Text /Rect [300 500 320 520] /C [1 0.8 0] /T (Bert) /Contents (Zeile eins\rZeile zwei) >>"); // 8
     }
 
+    /// <summary>
+    /// Einseitiges PDF voller versteckter Daten: Dokumentinfo (Titel, Autor), XMP-Metadaten, Programmdaten der Seite,
+    /// ein eingebetteter Anhang „geheim.txt“ (auch als Dateianhang-Kommentar), Dokument-JavaScript, ein Skript beim
+    /// Öffnen und als Seitenaktion, eine Markierung mit Kommentar, ein Web-Link und ein Link, der ein Skript startet.
+    /// </summary>
+    public static string CreateHidden(string path)
+    {
+        const string content = "BT /F1 14 Tf 72 742 Td (Sichtbarer Text) Tj ET";
+        const string xmp = "<x:xmpmeta><dc:creator>Geheimer Autor</dc:creator></x:xmpmeta>";
+        const string attachment = "Vertraulicher Anhang";
+        return FromObjectsWithTrailer(path, "/Info 17 0 R ",
+            "<< /Type /Catalog /Pages 2 0 R /Metadata 9 0 R /Names << /EmbeddedFiles 10 0 R /JavaScript 13 0 R >> /OpenAction 15 0 R /AA << /WC 15 0 R >> >>", // 1
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",                                                                  // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R 8 0 R 16 0 R] /AA << /O 15 0 R >> /PieceInfo << /App << /Private (Programmdaten) >> >> >>", // 3
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",                          // 4
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",                                            // 5
+            "<< /Type /Annot /Subtype /Highlight /Rect [70 738 180 756] /QuadPoints [70 756 180 756 70 738 180 738] /C [1 1 0] /T (Anna) /Contents (Interner Kommentar) >>", // 6
+            "<< /Type /Annot /Subtype /Link /Rect [72 600 200 620] /Border [0 0 0] /A << /S /URI /URI (https://example.org/) >> >>", // 7
+            "<< /Type /Annot /Subtype /Link /Rect [72 550 200 570] /Border [0 0 0] /A 15 0 R >>",                         // 8
+            $"<< /Type /Metadata /Subtype /XML /Length {xmp.Length} >>\nstream\n{xmp}\nendstream",                       // 9
+            "<< /Names [(geheim.txt) 11 0 R] >>",                                                                          // 10
+            "<< /Type /Filespec /F (geheim.txt) /UF (geheim.txt) /EF << /F 12 0 R >> >>",                                // 11
+            $"<< /Type /EmbeddedFile /Length {attachment.Length} >>\nstream\n{attachment}\nendstream",                   // 12
+            "<< /Names [(init) 14 0 R] >>",                                                                                // 13
+            "<< /S /JavaScript /JS (app.alert\\(1\\)) >>",                                                                // 14
+            "<< /S /JavaScript /JS (app.alert\\(2\\)) >>",                                                                // 15
+            "<< /Type /Annot /Subtype /FileAttachment /Rect [300 500 320 520] /FS 11 0 R /Contents (Anhang) >>",         // 16
+            "<< /Title (Geheimer Titel) /Author (Max Mustermann) >>");                                                    // 17
+    }
+
     /// <summary>Mittelpunkte der Links aus <see cref="CreateLinks"/> (Anzeige-Koordinaten, Seite 842 pt hoch).</summary>
     public static class LinkLayout
     {

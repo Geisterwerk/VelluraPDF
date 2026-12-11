@@ -114,6 +114,7 @@ public sealed class DialogService(Window owner) : IDialogService
     public Task<StampRequest?> ShowHeaderFooterDialogAsync(StampDialogOptions options, HeaderFooterSettings? last) => new HeaderFooterDialog(options, last).ShowAsync(owner);
     public Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options) => new HeadingDialog(options).ShowAsync(owner);
     public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) => new NUpDialog(options).ShowAsync(owner);
+    public Task<VelluraPdf.Engine.HiddenData?> ShowSanitizeDialogAsync(VelluraPdf.Engine.HiddenDataReport report) => new SanitizeDialog(report).ShowAsync(owner);
     public Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options) => new TocDialog(options).ShowAsync(owner);
     public Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options) => new LinkDialog(options).ShowAsync(owner);
     public Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options) => new ProtectDialog(options).ShowAsync(owner);

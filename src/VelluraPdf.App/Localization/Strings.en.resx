@@ -2487,4 +2487,61 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Comments_Failed" xml:space="preserve">
     <value>The summary could not be saved: {0}</value>
   </data>
+  <data name="Sanitize_Menu" xml:space="preserve">
+    <value>Remove hidden data …</value>
+  </data>
+  <data name="Sanitize_Title" xml:space="preserve">
+    <value>Remove hidden data</value>
+  </data>
+  <data name="Sanitize_Intro" xml:space="preserve">
+    <value>Before sharing: this data is not visible on the pages but is stored in the file. The result is saved as a new file; the original stays unchanged.</value>
+  </data>
+  <data name="Sanitize_Metadata" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="Sanitize_MetadataHint" xml:space="preserve">
+    <value>Title, author, application, dates, XMP metadata, thumbnails and application data</value>
+  </data>
+  <data name="Sanitize_Comments" xml:space="preserve">
+    <value>Comments and markups</value>
+  </data>
+  <data name="Sanitize_CommentsHint" xml:space="preserve">
+    <value>Notes, highlights, shapes, ink and stamps – links and form fields are kept</value>
+  </data>
+  <data name="Sanitize_Attachments" xml:space="preserve">
+    <value>File attachments</value>
+  </data>
+  <data name="Sanitize_AttachmentsHint" xml:space="preserve">
+    <value>Files embedded in the PDF</value>
+  </data>
+  <data name="Sanitize_Scripts" xml:space="preserve">
+    <value>Scripts and actions</value>
+  </data>
+  <data name="Sanitize_ScriptsHint" xml:space="preserve">
+    <value>JavaScript and actions that launch programs, submit data or open other files</value>
+  </data>
+  <data name="Sanitize_Found" xml:space="preserve">
+    <value>{0} found</value>
+  </data>
+  <data name="Sanitize_NotFound" xml:space="preserve">
+    <value>nothing found</value>
+  </data>
+  <data name="Sanitize_Always" xml:space="preserve">
+    <value>Always: old revisions and unused objects are not saved.</value>
+  </data>
+  <data name="Sanitize_Button" xml:space="preserve">
+    <value>Remove and save …</value>
+  </data>
+  <data name="Sanitize_SaveTitle" xml:space="preserve">
+    <value>Save cleaned PDF</value>
+  </data>
+  <data name="Sanitize_FileName" xml:space="preserve">
+    <value>{0} (cleaned)</value>
+  </data>
+  <data name="Sanitize_Done" xml:space="preserve">
+    <value>Hidden data removed and saved as “{0}”.</value>
+  </data>
+  <data name="Sanitize_Encrypted" xml:space="preserve">
+    <value>This is not possible for password-protected documents. Remove the password protection first (⋮ menu → Protect with password).</value>
+  </data>
 </root>

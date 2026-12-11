@@ -728,6 +728,52 @@ public sealed partial class MainViewModel : ObservableObject
         await CreateNUpAsync(request);
     }
 
+    // ================================================================== Versteckte Daten
+    [RelayCommand]
+    private async Task Sanitize()
+    {
+        if (!HasDocument || Dialogs is null) return;
+        if (Session.IsSaving) { StatusText = DocumentSession<Bitmap>.SavingInProgress; return; }
+        if (IsEncrypted)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Sanitize_Title, Strings.Sanitize_Encrypted);
+            return;
+        }
+        await FormKillFocusAsync();
+        HiddenDataReport? report;
+        try { report = await Session.InspectHiddenDataAsync(); }
+        catch (PdfException e)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Sanitize_Title, e.Message);
+            return;
+        }
+        if (report is null || !HasDocument) return;
+        var remove = await Dialogs.ShowSanitizeDialogAsync(report);
+        if (remove is not { } kinds || !HasDocument) return;
+        var name = System.IO.Path.GetFileNameWithoutExtension(Session.DisplayName);
+        var path = await Dialogs.PickSaveFileAsync(string.Format(Strings.Sanitize_FileName, name) + ".pdf", Strings.Sanitize_SaveTitle);
+        if (path is null || !HasDocument) return;
+        await SanitizeAsync(path, kinds);
+    }
+
+    /// <summary>Gewählte versteckte Daten entfernen und als <paramref name="path"/> speichern; danach wird diese Datei bearbeitet (öffentlich für Tests).</summary>
+    public async Task<bool> SanitizeAsync(string path, HiddenData remove)
+    {
+        if (!HasDocument || Dialogs is null) return false;
+        await FormKillFocusAsync();
+        var error = await Session.SaveSanitizedAsync(path, remove);
+        FormRepainted?.Invoke();
+        if (error is not null)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Sanitize_Title, error);
+            return false;
+        }
+        if (Session.FilePath is { } saved) OnFileSavedAs(saved);
+        ResetAnnotations();
+        StatusText = string.Format(Strings.Sanitize_Done, System.IO.Path.GetFileName(path));
+        return true;
+    }
+
     // ================================================================== Passwortschutz
     [RelayCommand]
     private async Task Protect()

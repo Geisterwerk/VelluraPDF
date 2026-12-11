@@ -255,4 +255,10 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Link_WriteFailed" xml:space="preserve">
     <value>Die Links konnten nicht gespeichert werden: Der Aufbau der Datei wird nicht unterstützt.</value>
   </data>
+  <data name="Sanitize_Failed" xml:space="preserve">
+    <value>Die versteckten Daten konnten nicht entfernt werden – der Aufbau der Datei ist unerwartet. Es wurde nichts gespeichert.</value>
+  </data>
+  <data name="Sanitize_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten geht das nicht. Entferne zuerst den Passwortschutz (Menü ⋮ → Mit Passwort schützen).</value>
+  </data>
 </root>

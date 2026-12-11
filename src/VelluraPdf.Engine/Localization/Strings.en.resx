@@ -255,4 +255,10 @@ Is it perhaps open in another program?</value>
   <data name="Link_WriteFailed" xml:space="preserve">
     <value>Could not save the links: the structure of the file is not supported.</value>
   </data>
+  <data name="Sanitize_Failed" xml:space="preserve">
+    <value>The hidden data could not be removed – the file has an unexpected structure. Nothing was saved.</value>
+  </data>
+  <data name="Sanitize_Encrypted" xml:space="preserve">
+    <value>This is not possible for password-protected documents. Remove the password protection first (⋮ menu → Protect with password).</value>
+  </data>
 </root>

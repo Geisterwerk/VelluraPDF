@@ -112,6 +112,8 @@ public interface IDialogService
     Task<HeadingRequest?> ShowHeadingDialogAsync(HeadingDialogOptions options);
     /// <summary>Dialog „Seiten pro Blatt“; null = abgebrochen.</summary>
     Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options);
+    /// <summary>Dialog „Versteckte Daten entfernen“: gewählte Arten; null = abgebrochen.</summary>
+    Task<VelluraPdf.Engine.HiddenData?> ShowSanitizeDialogAsync(VelluraPdf.Engine.HiddenDataReport report);
     /// <summary>Dialog „Inhaltsverzeichnis einfügen“; null = abgebrochen.</summary>
     Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options);
     /// <summary>Ziel eines Links wählen (neu oder ändern); null = abgebrochen.</summary>

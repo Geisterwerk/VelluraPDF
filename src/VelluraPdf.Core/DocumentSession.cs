@@ -628,7 +628,18 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public Task<string?> SaveProtectedAsync(string path, PdfProtection? protection) =>
         SaveCoreAsync(path, new ProtectionChange(protection));
 
-    private sealed record ProtectionChange(PdfProtection? Protection);
+    /// <summary>Speichern ohne die gewählten versteckten Daten; danach wird die gespeicherte Datei bearbeitet.</summary>
+    public Task<string?> SaveSanitizedAsync(string path, HiddenData remove) =>
+        SaveCoreAsync(path, new SanitizeChange(remove));
+
+    /// <summary>Versteckte Daten im aktuellen Stand zählen; null bei verschlüsselten Dokumenten.</summary>
+    public Task<HiddenDataReport?> InspectHiddenDataAsync() =>
+        Document is { IsEncrypted: false } doc ? Worker.Run<HiddenDataReport?>(WorkPriority.Edit, doc.InspectHiddenData) : Task.FromResult<HiddenDataReport?>(null);
+
+    /// <summary>Speichern, nach dem die Datei neu geöffnet wird (Schutz geändert bzw. Daten entfernt).</summary>
+    private abstract record SaveChange;
+    private sealed record ProtectionChange(PdfProtection? Protection) : SaveChange;
+    private sealed record SanitizeChange(HiddenData Remove) : SaveChange;
 
     /// <summary>Darf der Schutz geändert werden, und was erlaubt er gerade?</summary>
     public Task<(bool FullAccess, PdfPermissions Permissions)> GetProtectionAsync() =>
@@ -665,7 +676,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         });
     }
 
-    private async Task<string?> SaveCoreAsync(string? path, ProtectionChange? change)
+    private async Task<string?> SaveCoreAsync(string? path, SaveChange? change)
     {
         if (Document is not { } doc) return Strings.Session_NoDocument;
         if (IsSaving) return SavingInProgress;
@@ -678,8 +689,12 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         {
             bool encrypted = await Worker.Run(WorkPriority.Edit, () =>
             {
-                if (change is null) doc.Save(target);
-                else doc.SaveWithProtection(target, change.Protection);
+                switch (change)
+                {
+                    case ProtectionChange p: doc.SaveWithProtection(target, p.Protection); break;
+                    case SanitizeChange s: doc.SaveSanitized(target, s.Remove); break;
+                    default: doc.Save(target); break;
+                }
                 return doc.IsEncrypted;
             });
             if (doc == Document)
@@ -692,6 +707,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
                     Render.Reset(Document, Revision, keepPlaceholders: true);
                     PagesChanged?.Invoke();
                 }
+                // Entfernte Kommentare usw. lassen sich nicht zurückholen – ältere Schritte passen nicht mehr zur Datei.
+                if (change is SanitizeChange) History.Clear();
                 History.MarkClean();
                 IsUntitled = false;
                 FormDirty = FormFocused = false; // Speichern übernimmt die laufende Feldeingabe

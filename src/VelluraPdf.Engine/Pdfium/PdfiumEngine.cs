@@ -663,33 +663,70 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 
             // Die gespeicherte Datei mit dem neuen Passwort öffnen – auch unter neuem Namen, damit Anzeige und
             // weiteres Speichern zum neuen Schutz passen.
-            CloseHandles(deleteBackingTemp: false);
-            _clearedFields.Clear();
-            var oldBacking = _backingTemp;
             var oldPassword = _password;
             _password = string.IsNullOrEmpty(protection?.OpenPassword) ? null : Encoding.UTF8.GetBytes(protection.OpenPassword + "\0");
             if (oldPassword is not null) Array.Clear(oldPassword);
-            try
-            {
-                File.Move(temp, target, overwrite: true);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Reopen(temp);
-                _backingTemp = temp;
-                if (oldBacking != null) TryDelete(oldBacking);
-                throw new PdfSaveException(ReplaceError(e), e);
-            }
-            Path = target;
+            ReplaceAndReopen(temp, target);
             _ownerUnlocked = true; // wer den Schutz gerade festgelegt hat, darf ihn auch wieder ändern
-            try
+        }
+    }
+
+    public HiddenDataReport InspectHiddenData()
+    {
+        lock (Pdfium.Sync)
+        {
+            if (IsEncrypted) throw new PdfEditException(Strings.Sanitize_Encrypted);
+            ReleaseFormPage();
+            using var ms = new MemoryStream();
+            PdfStreamWriter.Save(Doc, ms, Native.FPDF_NO_INCREMENTAL);
+            var bytes = ms.ToArray();
+            if (SaveTransform() is { } transform) bytes = transform(bytes);
+            return PdfSanitizer.Inspect(bytes);
+        }
+    }
+
+    public void SaveSanitized(string path, HiddenData remove)
+    {
+        var target = System.IO.Path.GetFullPath(path);
+        lock (Pdfium.Sync)
+        {
+            if (IsEncrypted) throw new PdfSaveException(Strings.Sanitize_Encrypted);
+            ReleaseFormPage();
+            var transform = SaveTransform();
+            var temp = WriteTemp(Doc, target, bytes =>
             {
-                ReopenAfterSave(target);
-            }
-            finally
-            {
-                if (oldBacking != null && oldBacking != _backingTemp) TryDelete(oldBacking);
-            }
+                if (transform is not null) bytes = transform(bytes);
+                return PdfSanitizer.Apply(bytes, remove);
+            });
+            ReplaceAndReopen(temp, target);
+        }
+    }
+
+    /// <summary>Geschriebene Temp-Datei an die Stelle von <paramref name="target"/> setzen und als aktuelles Dokument öffnen.</summary>
+    private void ReplaceAndReopen(string temp, string target)
+    {
+        CloseHandles(deleteBackingTemp: false);
+        _clearedFields.Clear();
+        var oldBacking = _backingTemp;
+        try
+        {
+            File.Move(temp, target, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Reopen(temp);
+            _backingTemp = temp;
+            if (oldBacking != null) TryDelete(oldBacking);
+            throw new PdfSaveException(ReplaceError(e), e);
+        }
+        Path = target;
+        try
+        {
+            ReopenAfterSave(target);
+        }
+        finally
+        {
+            if (oldBacking != null && oldBacking != _backingTemp) TryDelete(oldBacking);
         }
     }
 

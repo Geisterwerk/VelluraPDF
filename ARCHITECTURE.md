@@ -227,6 +227,16 @@ Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `Pd
 Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
 jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
 
+**Versteckte Daten entfernen** (`PdfSanitizer.cs`): arbeitet wie `PdfGarbage` auf der von PDFium geschriebenen Datei
+(`PdfObjectFile`), nach den übrigen Speicher-Transformationen. `Inspect` zählt, `Apply` entfernt je gewählter Art:
+Metadaten (Trailer-`/Info`, `/Metadata`, `/PieceInfo`, `/LastModified`, `/Thumb` in allen Objekten, auch in
+Stream-Wörterbüchern), Kommentare (alle Anmerkungen außer Link und Widget, aus den `/Annots`-Arrays gestrichen),
+Anhänge (`/Names /EmbeddedFiles`, Dateianhang-Anmerkungen, `/AF`) und Skripte (`/Names /JavaScript`, `/AA`, `/XFA` und
+`/A`, `/OpenAction`, `/Next`, wenn die Aktion – auch über `/Next`-Ketten – Code ausführt, Programme startet, Daten
+sendet oder fremde Dateien öffnet). `PdfObjectFile.Write` schreibt nur noch Erreichbares, damit verschwinden auch die
+entfernten Objekte und alte Fassungen. `SaveSanitized` speichert wie „Speichern unter“ und öffnet das Ergebnis; der
+Rückgängig-Verlauf wird geleert. Verschlüsselte Dokumente werden abgelehnt.
+
 **Kommentar-Zusammenfassung** (`CommentSummary.cs`, Core): sammelt je Seite die Anmerkungen (von oben nach unten),
 dazu Verfasser (/T) und Änderungsdatum (/M) über `IPdfDocument.GetAnnotationInfo` – dieselben Kennungen wie
 `GetAnnotations`, weil beide die Anmerkungen in gleicher Reihenfolge durchzählen. Bei Markierungen kommt der Text
