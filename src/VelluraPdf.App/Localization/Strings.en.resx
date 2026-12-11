@@ -2970,4 +2970,7 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="MergeTabs_Appended" xml:space="preserve">
     <value>Appended {0} pages from {1} tab(s).</value>
   </data>
+  <data name="Read_NoAudio" xml:space="preserve">
+    <value>No audio output device was found. Please connect speakers or headphones, or choose an output device in the Windows sound settings.</value>
+  </data>
 </root>

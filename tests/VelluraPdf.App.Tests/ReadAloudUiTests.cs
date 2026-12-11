@@ -154,7 +154,7 @@ public sealed class ReadAloudUiTests : IDisposable
         var speech = SystemSpeech.TryCreate();
         if (speech is null) return; // Rechner ohne SAPI-Stimme
         Assert.False(string.IsNullOrWhiteSpace(speech.Name));
-        Run(speech.SpeakAsync("", CancellationToken.None)); // leerer Text: stumm
+        // Nicht sprechen: Build-Rechner haben oft eine Stimme, aber kein Audiogerät.
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
         Assert.ThrowsAny<OperationCanceledException>(() => Run(speech.SpeakAsync("Hallo", cancel.Token)));

@@ -64,6 +64,7 @@ public static class SystemSpeech
     private sealed class SapiSpeech(string name) : ISpeechOutput
     {
         private const int SpeakAsync_ = 1, PurgeBeforeSpeak = 2, IsNotXml = 16;
+        private const int SPERR_NOT_FOUND = unchecked((int)0x8004503A);   // u. a.: kein Audioausgabegerät
 
         public string Name { get; } = name;
 
@@ -89,7 +90,11 @@ public static class SystemSpeech
             dynamic voice = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpVoice")!)!;
             try
             {
-                voice.Speak(text, SpeakAsync_ | IsNotXml);
+                try { voice.Speak(text, SpeakAsync_ | IsNotXml); }
+                catch (System.Runtime.InteropServices.COMException e) when (e.HResult == SPERR_NOT_FOUND)
+                {
+                    throw new InvalidOperationException(Strings.Read_NoAudio, e);
+                }
                 while (!(bool)voice.WaitUntilDone(100))
                 {
                     if (!cancel.IsCancellationRequested) continue;

@@ -3076,4 +3076,7 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="MergeTabs_Appended" xml:space="preserve">
     <value>{0} Seiten aus {1} Tab(s) angehängt.</value>
   </data>
+  <data name="Read_NoAudio" xml:space="preserve">
+    <value>Es wurde kein Audioausgabegerät gefunden. Bitte Lautsprecher oder Kopfhörer anschließen bzw. in den Windows-Soundeinstellungen ein Ausgabegerät wählen.</value>
+  </data>
 </root>
