@@ -125,6 +125,13 @@ internal sealed class FakeDialogs : IDialogService
         LastPageLabelOptions = options;
         return Task.FromResult(PageLabelResults.TryDequeue(out var r) ? r : null);
     }
+    public Queue<Func<MergeTabsDialogOptions, MergeTabsRequest?>> MergeTabsResults { get; } = new();
+    public MergeTabsDialogOptions? LastMergeTabsOptions { get; private set; }
+    public Task<MergeTabsRequest?> ShowMergeTabsDialogAsync(MergeTabsDialogOptions options)
+    {
+        LastMergeTabsOptions = options;
+        return Task.FromResult(MergeTabsResults.TryDequeue(out var f) ? f(options) : null);
+    }
     public Queue<Func<BatchDialogOptions, BatchRequest?>> BatchResults { get; } = new();
     public BatchDialogOptions? LastBatchOptions { get; private set; }
     public Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options)

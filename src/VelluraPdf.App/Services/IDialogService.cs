@@ -44,6 +44,15 @@ public sealed record TocDialogOptions(IReadOnlyList<VelluraPdf.Engine.OutlineIte
 public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
 
 /// <summary>Ziel des Links: Adresse oder Seite (0-basiert); <see cref="Remove"/> = Link entfernen.</summary>
+/// <summary>Ein offener Tab im Dialog „Tabs zusammenführen“.</summary>
+public sealed record MergeTabEntry(string Name, int Pages, bool IsCurrent);
+
+/// <summary>Für „Tabs zusammenführen“: Tabs in Tab-Reihenfolge; <see cref="Append"/> = Vorauswahl „an dieses Dokument anhängen“.</summary>
+public sealed record MergeTabsDialogOptions(IReadOnlyList<MergeTabEntry> Tabs, bool Append);
+
+/// <summary>Gewählte Tabs (Indizes in <see cref="MergeTabsDialogOptions.Tabs"/>, in der gewünschten Reihenfolge) und Ziel.</summary>
+public sealed record MergeTabsRequest(IReadOnlyList<int> Order, bool Append);
+
 /// <summary>Für den Seitennummern-Dialog: Seitenzahl, aktuelle Seite und die bisherigen Bereiche.</summary>
 public sealed record PageLabelsDialogOptions(int PageCount, int CurrentPage, IReadOnlyList<VelluraPdf.Engine.PageLabelRange> Ranges);
 
@@ -141,6 +150,8 @@ public interface IDialogService
     Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options);
     /// <summary>Stapelverarbeitung einrichten; null = abgebrochen.</summary>
     Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options);
+    /// <summary>Offene Tabs zusammenführen; null = abgebrochen.</summary>
+    Task<MergeTabsRequest?> ShowMergeTabsDialogAsync(MergeTabsDialogOptions options);
     /// <summary>Eigene Seitennummern bearbeiten; null = abgebrochen, leer = entfernen.</summary>
     Task<IReadOnlyList<VelluraPdf.Engine.PageLabelRange>?> ShowPageLabelsDialogAsync(PageLabelsDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>

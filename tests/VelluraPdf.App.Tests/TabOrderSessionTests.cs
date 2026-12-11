@@ -192,7 +192,7 @@ public sealed class TabOrderSessionTests : IDisposable
         // Standard-PDF-Programm und der Tab-Schalter stehen nicht (mehr) im Menü ⋮, sondern in den Einstellungen
         var menu = (MenuFlyout)more.Flyout;
         Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Standard") == true);
-        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Header?.ToString()?.Contains("Tabs") == true);
+        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), m => m.Name != "MergeTabsMenuItem" && m.Header?.ToString()?.Contains("Tabs") == true);
         item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         Pump(50);
         var settings = Assert.Single(_dialogs.SettingsShown);

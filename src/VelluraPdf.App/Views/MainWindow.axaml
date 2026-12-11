@@ -145,6 +145,9 @@
               <MenuItem Header="{x:Static l:Strings.Main_InsertAtStart}" Command="{Binding InsertPdfAtStartCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="InsertFromTabsMenuItem" Header="{x:Static l:Strings.MergeTabs_InsertMenu}" Command="{Binding InsertFromTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TabPlus" /></MenuItem.Icon>
+              </MenuItem>
               <Separator />
               <MenuItem x:Name="BlankAfterMenuItem" Header="{x:Static l:Strings.Main_BlankPageAfterCurrent}" Command="{Binding InsertBlankPageAfterCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusAfter" /></MenuItem.Icon>
@@ -208,6 +211,9 @@
               </MenuItem>
               <MenuItem x:Name="PageLabelsMenuItem" Header="{x:Static l:Strings.Labels_Menu}" Command="{Binding EditPageLabelsCommand}" IsEnabled="{Binding CanEdit}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="Numeric" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="MergeTabsMenuItem" Header="{x:Static l:Strings.MergeTabs_Menu}" Command="{Binding MergeTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="TableMergeCells" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem x:Name="BatchMenuItem" Header="{x:Static l:Strings.Batch_Menu}" Command="{Binding BatchProcessCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentMultipleOutline" /></MenuItem.Icon>

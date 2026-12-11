@@ -1316,6 +1316,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanSearchAllTabs));
         OnPropertyChanged(nameof(SearchAllTabs));
+        OnPropertyChanged(nameof(CanMergeTabs));
     }
 
     /// <summary>Begriff in diesem Tab suchen (Seitenleiste „Suche“ zeigen), optional gleich zu einer Seite springen.</summary>

@@ -3025,4 +3025,55 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Read_NoText" xml:space="preserve">
     <value>Hier gibt es keinen Text zum Vorlesen. Bei gescannten Seiten hilft zuerst die Texterkennung.</value>
   </data>
+  <data name="MergeTabs_Menu" xml:space="preserve">
+    <value>Tabs zusammenführen …</value>
+  </data>
+  <data name="MergeTabs_InsertMenu" xml:space="preserve">
+    <value>Aus offenen Tabs …</value>
+  </data>
+  <data name="MergeTabs_Title" xml:space="preserve">
+    <value>Tabs zusammenführen</value>
+  </data>
+  <data name="MergeTabs_Intro" xml:space="preserve">
+    <value>Die angekreuzten Dokumente werden in dieser Reihenfolge zusammengefügt – jeweils im aktuellen Stand, auch mit noch nicht gespeicherten Änderungen. Die Tabs selbst bleiben unverändert.</value>
+  </data>
+  <data name="MergeTabs_EntryOne" xml:space="preserve">
+    <value>{0} (1 Seite)</value>
+  </data>
+  <data name="MergeTabs_EntryMany" xml:space="preserve">
+    <value>{0} ({1} Seiten)</value>
+  </data>
+  <data name="MergeTabs_Up" xml:space="preserve">
+    <value>Nach oben</value>
+  </data>
+  <data name="MergeTabs_Down" xml:space="preserve">
+    <value>Nach unten</value>
+  </data>
+  <data name="MergeTabs_Target" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="MergeTabs_ToNew" xml:space="preserve">
+    <value>Neues Dokument in einem neuen Tab</value>
+  </data>
+  <data name="MergeTabs_ToCurrent" xml:space="preserve">
+    <value>An „{0}“ anhängen</value>
+  </data>
+  <data name="MergeTabs_Merge" xml:space="preserve">
+    <value>Zusammenführen</value>
+  </data>
+  <data name="MergeTabs_ErrTwo" xml:space="preserve">
+    <value>Bitte wähle mindestens zwei Tabs.</value>
+  </data>
+  <data name="MergeTabs_ErrAppend" xml:space="preserve">
+    <value>Bitte wähle mindestens einen anderen Tab.</value>
+  </data>
+  <data name="MergeTabs_NoOthers" xml:space="preserve">
+    <value>Es sind keine weiteren PDF-Dokumente in Tabs geöffnet.</value>
+  </data>
+  <data name="MergeTabs_Done" xml:space="preserve">
+    <value>{0} Tabs zu einem Dokument mit {1} Seiten zusammengeführt.</value>
+  </data>
+  <data name="MergeTabs_Appended" xml:space="preserve">
+    <value>{0} Seiten aus {1} Tab(s) angehängt.</value>
+  </data>
 </root>

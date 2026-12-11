@@ -183,6 +183,42 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         return new OpenResult(OpenOutcome.Opened);
     }
 
+    /// <summary>Alle Seiten im aktuellen Stand (auch ungespeicherte Änderungen) als Kopie, z. B. zum Zusammenführen von Tabs.</summary>
+    public async Task<IPageSnapshot?> SnapshotAllPagesAsync()
+    {
+        if (Document is not { } doc) return null;
+        return await Worker.Run(WorkPriority.Edit, () => doc.SnapshotPages(Enumerable.Range(0, doc.PageCount).ToArray()));
+    }
+
+    /// <summary>Seiten-Kopie (z. B. aus einem anderen Tab) ab Position <paramref name="at"/> einfügen – ein Schritt im Verlauf.</summary>
+    public async Task<OpenResult> InsertSnapshotAsync(IPageSnapshot snapshot, int at, string sourceName)
+    {
+        if (!CanEdit) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoEditableDocument);
+        await Execute(new InsertPagesCommand(snapshot, at, sourceName));
+        return new OpenResult(OpenOutcome.Opened);
+    }
+
+    /// <summary>Neues, unbenanntes Dokument aus mehreren Seiten-Kopien (in dieser Reihenfolge).</summary>
+    public async Task<OpenResult> OpenSnapshotsAsync(IReadOnlyList<IPageSnapshot> parts, string untitledName)
+    {
+        if (parts.Count == 0) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoEditableDocument);
+        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"VelluraPDF-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            await Worker.Run(WorkPriority.Edit, () => _engine.WriteSnapshot(parts[0], temp));
+        }
+        catch (Exception e)
+        {
+            return new OpenResult(OpenOutcome.Failed, string.Format(Strings.Session_NewDocumentFailed, e.Message));
+        }
+        var result = await OpenAsync(temp, null, untitledName);
+        try { File.Delete(temp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (result.Outcome != OpenOutcome.Opened) return result;
+        foreach (var part in parts.Skip(1)) await Execute(new InsertPagesCommand(part, Pages.Count, untitledName));
+        MarkUntitled(untitledName); // Ausgangsstand des neuen Dokuments (leert den Verlauf)
+        return result;
+    }
+
     /// <summary>
     /// Fügt je Bild eine neue Seite ab Position <paramref name="at"/> ein – ein Schritt im Verlauf.
     /// <paramref name="decode"/> wandelt Nicht-JPEG-Bilder in Pixel um (läuft im Worker-Thread).

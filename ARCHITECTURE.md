@@ -468,6 +468,9 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
 * Drucken: Der CUPS-Weg (Linux/macOS) ist nur mit Attrappen getestet, nicht an einem echten Linux- oder
   Mac-Drucker; dort kennt die Vorschau den genauen Druckrand nicht (angenommen: 12 pt).
 * Kontrollkästchen und Auswahlfelder werden sofort übernommen; Rückgängig gilt dort nicht (nur bei Texteingaben im Feld).
+* „Tabs zusammenführen“ nimmt je Tab `DocumentSession.SnapshotAllPagesAsync` (aktueller Stand inkl. ungespeicherter
+  Änderungen) und fügt die Kopien entweder per `InsertSnapshotAsync` an das eigene Dokument an (je Tab ein Schritt im
+  Verlauf) oder baut daraus mit `OpenSnapshotsAsync` ein neues, unbenanntes Dokument in einem neuen Tab.
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
   exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.
 
