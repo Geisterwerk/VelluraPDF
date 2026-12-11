@@ -646,6 +646,13 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         SaveCoreAsync(path, new SanitizeChange(remove));
 
     /// <summary>Versteckte Daten im aktuellen Stand zählen; null bei verschlüsselten Dokumenten.</summary>
+    /// <summary>Beschriftung je Seite (null = keine eigenen Seitennummern).</summary>
+    public Task<IReadOnlyList<string>?> GetPageLabelsAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, doc.GetPageLabels) : Task.FromResult<IReadOnlyList<string>?>(null);
+
+    public Task<IReadOnlyList<PageLabelRange>> GetPageLabelRangesAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, doc.GetPageLabelRanges) : Task.FromResult<IReadOnlyList<PageLabelRange>>([]);
+
     public Task<HiddenDataReport?> InspectHiddenDataAsync() =>
         Document is { IsEncrypted: false } doc ? Worker.Run<HiddenDataReport?>(WorkPriority.Edit, doc.InspectHiddenData) : Task.FromResult<HiddenDataReport?>(null);
 

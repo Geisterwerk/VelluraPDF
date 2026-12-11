@@ -294,4 +294,10 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Field_NoOptions" xml:space="preserve">
     <value>Eine Auswahlliste braucht mindestens eine Option.</value>
   </data>
+  <data name="Labels_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich die Seitennummern nicht ändern.</value>
+  </data>
+  <data name="Labels_Failed" xml:space="preserve">
+    <value>Die Seitennummern konnten nicht geschrieben werden.</value>
+  </data>
 </root>

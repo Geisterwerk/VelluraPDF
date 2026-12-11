@@ -236,6 +236,15 @@ den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der 
 skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
 `PdfAttachment.SafeFileName` ins Dateisystem.
 
+**Eigene Seitennummern** (`Engine/PageLabels.cs`, `PdfiumPageLabels.cs`): Bereiche (`PageLabelRange`: Startseite,
+Format, Präfix, Startzahl) entsprechen dem Zahlenbaum `/PageLabels` im Katalog. PDFium liest Beschriftungen nur
+seitenweise (`FPDF_GetPageLabel`, genutzt bei verschlüsselten Dokumenten) und schreibt sie nicht; deshalb liest
+`PdfPageLabelWriter.Read` die Bereiche aus den Bytes (auch Bäume mit `/Kids`), geänderte Bereiche hält das Dokument
+wie Lesezeichen selbst und schreibt sie im `SaveTransform` als `/Nums`-Array. Seitenoperationen führen die Startseiten
+über `RemapOutline` nach (gelöschte Startseite → nächste erhaltene); sobald das passiert, gelten auch Bereiche der
+Datei als geändert. `PageLabels.Find` löst Eingaben im Seitenfeld auf (erst Beschriftung, dann Seitenzahl), der
+TOC-Planer verschiebt die Bereiche um die eingefügten Verzeichnisseiten.
+
 **Stapelverarbeitung** (`Core/Batch.cs`, `BatchProcessor`): öffnet jede Datei mit einer eigenen Engine-Instanz außerhalb
 der Sitzungen (PDFium ist über `Pdfium.Sync` ohnehin serialisiert) und wendet dieselben Bausteine an wie die
 Einzelfunktionen – `RecognizeTextCommand`, `AddTextStampsCommand` (über `StampPlanner`), `CreateCompressedCopy`,

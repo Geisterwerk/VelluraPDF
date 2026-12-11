@@ -233,6 +233,14 @@ public sealed class ReplaceLinkCommand(int page, PdfLink before, PdfLink after) 
     public void Undo(IPdfDocument doc) { doc.RemoveLink(page, after.Id!); doc.AddLink(page, before); }
 }
 
+/// <summary>Eigene Seitennummern festlegen; Rückgängig stellt die vorherigen Bereiche wieder her.</summary>
+public sealed class SetPageLabelsCommand(IReadOnlyList<PageLabelRange> before, IReadOnlyList<PageLabelRange> after) : IEditCommand
+{
+    public string Label => after.Count == 0 ? Strings.Commands_RemovePageLabels : Strings.Commands_SetPageLabels;
+    public void Do(IPdfDocument doc) => doc.SetPageLabelRanges(after);
+    public void Undo(IPdfDocument doc) => doc.SetPageLabelRanges(before);
+}
+
 /// <summary>Formularfeld anlegen; Rückgängig entfernt es wieder.</summary>
 public sealed class AddFormFieldCommand(FormFieldDefinition field) : IEditCommand
 {

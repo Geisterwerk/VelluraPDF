@@ -2923,4 +2923,76 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Batch_Status" xml:space="preserve">
     <value>Stapelverarbeitung: {0} von {1} Dateien gespeichert.</value>
   </data>
+  <data name="Labels_Menu" xml:space="preserve">
+    <value>Seitennummern …</value>
+  </data>
+  <data name="Labels_Title" xml:space="preserve">
+    <value>Seitennummern</value>
+  </data>
+  <data name="Labels_Intro" xml:space="preserve">
+    <value>Eigene Nummern für Bereiche des Dokuments, z. B. römische Zahlen für das Vorwort und danach 1, 2, 3 … Sie erscheinen im Seitenfeld, unter den Miniaturen, im Inhaltsverzeichnis und in anderen PDF-Programmen; der Seiteninhalt bleibt unverändert.</value>
+  </data>
+  <data name="Labels_FromPage" xml:space="preserve">
+    <value>Ab Seite</value>
+  </data>
+  <data name="Labels_Style" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Labels_Prefix" xml:space="preserve">
+    <value>Präfix</value>
+  </data>
+  <data name="Labels_StartAt" xml:space="preserve">
+    <value>Beginnt bei</value>
+  </data>
+  <data name="Labels_StyleDecimal" xml:space="preserve">
+    <value>1, 2, 3</value>
+  </data>
+  <data name="Labels_StyleLowerRoman" xml:space="preserve">
+    <value>i, ii, iii</value>
+  </data>
+  <data name="Labels_StyleUpperRoman" xml:space="preserve">
+    <value>I, II, III</value>
+  </data>
+  <data name="Labels_StyleLowerLetters" xml:space="preserve">
+    <value>a, b, c</value>
+  </data>
+  <data name="Labels_StyleUpperLetters" xml:space="preserve">
+    <value>A, B, C</value>
+  </data>
+  <data name="Labels_StyleNone" xml:space="preserve">
+    <value>keine Zahl (nur Präfix)</value>
+  </data>
+  <data name="Labels_AddRange" xml:space="preserve">
+    <value>Bereich hinzufügen</value>
+  </data>
+  <data name="Labels_RemoveRange" xml:space="preserve">
+    <value>Bereich entfernen</value>
+  </data>
+  <data name="Labels_RemoveAll" xml:space="preserve">
+    <value>Alle entfernen</value>
+  </data>
+  <data name="Labels_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Labels_Preview" xml:space="preserve">
+    <value>Vorschau: {0}</value>
+  </data>
+  <data name="Labels_ErrPage" xml:space="preserve">
+    <value>Die Startseite muss zwischen 1 und {0} liegen.</value>
+  </data>
+  <data name="Labels_ErrStart" xml:space="preserve">
+    <value>Die Startzahl muss eine ganze Zahl ab 1 sein.</value>
+  </data>
+  <data name="Labels_ErrDuplicate" xml:space="preserve">
+    <value>Zwei Bereiche beginnen auf derselben Seite.</value>
+  </data>
+  <data name="Labels_Changed" xml:space="preserve">
+    <value>Seitennummern geändert.</value>
+  </data>
+  <data name="Labels_Removed" xml:space="preserve">
+    <value>Eigene Seitennummern entfernt.</value>
+  </data>
+  <data name="Labels_EncryptedHint" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich die Seitennummern nicht ändern. Entferne zuerst den Passwortschutz.</value>
+  </data>
 </root>

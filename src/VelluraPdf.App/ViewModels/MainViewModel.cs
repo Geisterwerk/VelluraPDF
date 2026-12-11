@@ -122,7 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
         session.Closed += OnClosed;
         session.PagesChanged += OnPagesChanged;
         session.OutlineChanged += OnOutlineChanged;
-        session.Edited += () => _ = LoadAttachmentsAsync();
+        session.Edited += () => { _ = LoadAttachmentsAsync(); _ = LoadPageLabelsAsync(); };
         session.StateChanged += RefreshState;
         session.BusyChanged += (busy, msg) =>
         {
@@ -143,7 +143,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnZoomChanged(double value) => OnPropertyChanged(nameof(ZoomText));
     partial void OnFitModeChanged(FitMode value) => OnPropertyChanged(nameof(ZoomText));
-    partial void OnCurrentPageChanged(int value) => PageInput = (value + 1).ToString();
+    partial void OnCurrentPageChanged(int value)
+    {
+        PageInput = LabelOf(value);
+        OnPropertyChanged(nameof(PageCountText));
+    }
 
     // ================================================================== Datei
     public static string MergedName => Strings.Doc_MergedName;
@@ -770,6 +774,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Session.FilePath is { } saved) OnFileSavedAs(saved);
         ResetAnnotations();
         _ = LoadAttachmentsAsync();
+        _ = LoadPageLabelsAsync();
         StatusText = string.Format(Strings.Sanitize_Done, System.IO.Path.GetFileName(path));
         return true;
     }
@@ -1143,8 +1148,8 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CommitPageInput()
     {
-        if (int.TryParse(PageInput.Trim(), out var n) && n >= 1 && n <= PageCount) JumpTo(n - 1);
-        else PageInput = (CurrentPage + 1).ToString();
+        if (PageLabels.Find(_pageLabels, PageCount, PageInput) is { } page) JumpTo(page);
+        else PageInput = LabelOf(CurrentPage);
     }
 
     public void GoToPage(int index) => Viewport?.GoToPage(index);
@@ -1375,9 +1380,10 @@ public sealed partial class MainViewModel : ObservableObject
         RebuildOutline(keepState: false);
         SidebarTab = HasOutline ? 1 : 0;
         _ = LoadAttachmentsAsync();
+        _ = LoadPageLabelsAsync();
         PageCount = Session.Pages.Count;
         CurrentPage = 0;
-        PageInput = "1";
+        PageInput = LabelOf(0);
         ClearHistory();
         Viewport?.ResetDocument();
         switch (Settings.Current.OpenZoom)
@@ -1397,6 +1403,7 @@ public sealed partial class MainViewModel : ObservableObject
         ResetAnnotations();
         Thumbnails.Clear();
         ClearAttachments();
+        ClearPageLabels();
         SelectedOutline = null;
         Outline.Clear();
         HasOutline = false;
@@ -1438,7 +1445,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var p in Session.Pages)
         {
             double s = Math.Min(ThumbBox.Width / p.Width, ThumbBox.Height / p.Height);
-            Thumbnails.Add(new ThumbnailItem(p.Index, Math.Round(p.Width * s), Math.Round(p.Height * s)));
+            Thumbnails.Add(new ThumbnailItem(p.Index, Math.Round(p.Width * s), Math.Round(p.Height * s)) { Label = LabelOf(p.Index) });
         }
     }
 

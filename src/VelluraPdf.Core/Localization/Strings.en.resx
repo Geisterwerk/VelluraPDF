@@ -313,4 +313,10 @@ The undo history has been reset.</value>
   <data name="Batch_UnsupportedChar" xml:space="preserve">
     <value>The character “{0}” cannot be used in the watermark.</value>
   </data>
+  <data name="Commands_SetPageLabels" xml:space="preserve">
+    <value>Change page numbers</value>
+  </data>
+  <data name="Commands_RemovePageLabels" xml:space="preserve">
+    <value>Remove page numbers</value>
+  </data>
 </root>

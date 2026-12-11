@@ -201,6 +201,9 @@
               <MenuItem x:Name="SanitizeMenuItem" Header="{x:Static l:Strings.Sanitize_Menu}" Command="{Binding SanitizeCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="PageLabelsMenuItem" Header="{x:Static l:Strings.Labels_Menu}" Command="{Binding EditPageLabelsCommand}" IsEnabled="{Binding CanEdit}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="Numeric" /></MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="BatchMenuItem" Header="{x:Static l:Strings.Batch_Menu}" Command="{Binding BatchProcessCommand}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentMultipleOutline" /></MenuItem.Icon>
               </MenuItem>

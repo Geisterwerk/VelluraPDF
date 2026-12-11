@@ -79,6 +79,7 @@ internal sealed unsafe partial class PdfiumDocument
     private void RemapOutline(Func<int, int> map)
     {
         RemapLinks(map);
+        RemapPageLabels(map);
         if (_outline is null) return;
         static PdfOutlineWriter.Item Remap(PdfOutlineWriter.Item item, Func<int, int> map) =>
             item with { Page = item.Page < 0 ? -1 : map(item.Page), Children = item.Children.Select(c => Remap(c, map)).ToList() };

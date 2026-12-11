@@ -44,6 +44,9 @@ public sealed record TocDialogOptions(IReadOnlyList<VelluraPdf.Engine.OutlineIte
 public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
 
 /// <summary>Ziel des Links: Adresse oder Seite (0-basiert); <see cref="Remove"/> = Link entfernen.</summary>
+/// <summary>Für den Seitennummern-Dialog: Seitenzahl, aktuelle Seite und die bisherigen Bereiche.</summary>
+public sealed record PageLabelsDialogOptions(int PageCount, int CurrentPage, IReadOnlyList<VelluraPdf.Engine.PageLabelRange> Ranges);
+
 /// <summary>Für die Stapelverarbeitung: vorgeschlagene Dateien und Zielordner, OCR-Sprache (null = nicht verfügbar).</summary>
 public sealed record BatchDialogOptions(IReadOnlyList<string> Files, string Folder, string? OcrLanguage, VelluraPdf.Core.WatermarkSettings? LastWatermark);
 
@@ -138,6 +141,8 @@ public interface IDialogService
     Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options);
     /// <summary>Stapelverarbeitung einrichten; null = abgebrochen.</summary>
     Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options);
+    /// <summary>Eigene Seitennummern bearbeiten; null = abgebrochen, leer = entfernen.</summary>
+    Task<IReadOnlyList<VelluraPdf.Engine.PageLabelRange>?> ShowPageLabelsDialogAsync(PageLabelsDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>
     Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options);
     /// <summary>Nach dem Berechtigungspasswort fragen (Einschränkungen ändern); null = abgebrochen.</summary>

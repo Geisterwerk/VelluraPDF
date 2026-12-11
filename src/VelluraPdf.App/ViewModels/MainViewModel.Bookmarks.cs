@@ -135,7 +135,7 @@ public sealed partial class MainViewModel
         var first = Session.Pages[0];
         int count = PageCount;
         var plan = await Session.Worker.Run(WorkPriority.Edit,
-            () => TocPlanner.Plan(outline, settings, count, first.Width, first.Height, doc.MeasureText));
+            () => TocPlanner.Plan(outline, settings, count, first.Width, first.Height, doc.MeasureText, doc.GetPageLabelRanges()));
         if (Session.Document != doc || plan.Entries == 0) return false;
         await Session.Execute(new InsertTocCommand(plan));
         StatusText = string.Format(plan.Pages.Count == 1 ? Strings.Toc_DoneOne : Strings.Toc_DoneMany, plan.Entries, plan.Pages.Count);
@@ -164,7 +164,7 @@ public sealed partial class MainViewModel
         var title = CleanTitle(await Dialogs.AskTextAsync(Strings.Bookmark_Add,
             string.Format(Strings.Bookmark_AddPrompt, page + 1), string.Format(Strings.Bookmark_DefaultName, page + 1), Strings.Annot_AddButton));
         if (title is null || !CanEditBookmarks) return;
-        var node = new OutlineNode(title, page, top);
+        var node = new OutlineNode(title, page, top) { LabelOf = LabelOf };
         if (SelectedOutline is { } after)
         {
             // hinter dem ausgewählten Lesezeichen, auf derselben Ebene
@@ -324,9 +324,9 @@ public sealed partial class MainViewModel
         }
     }
 
-    private static OutlineNode ToNode(OutlineItem item, OutlineNode? parent)
+    private OutlineNode ToNode(OutlineItem item, OutlineNode? parent)
     {
-        var node = new OutlineNode(item.Title, item.PageIndex, item.Top) { Parent = parent };
+        var node = new OutlineNode(item.Title, item.PageIndex, item.Top) { Parent = parent, LabelOf = LabelOf };
         foreach (var child in item.Children) node.Children.Add(ToNode(child, node));
         return node;
     }

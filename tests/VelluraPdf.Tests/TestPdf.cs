@@ -8,14 +8,14 @@ namespace VelluraPdf.Tests;
 /// <summary>Erzeugt minimale, gültige Test-PDFs ohne externe Bibliothek (optional RC4-40-verschlüsselt).</summary>
 internal static class TestPdf
 {
-    public static string Create(string path, int pages = 5, bool outline = true, string? password = null)
+    public static string Create(string path, int pages = 5, bool outline = true, string? password = null, string? catalogExtra = null)
     {
         var objects = new List<string>(); // Index i -> Objekt i+1
         int fontId = 3;
         int firstPage = 4;
         int outlineRoot = firstPage + pages * 2;
 
-        objects.Add($"<< /Type /Catalog /Pages 2 0 R{(outline && password == null ? $" /Outlines {outlineRoot} 0 R" : "")} >>");
+        objects.Add($"<< /Type /Catalog /Pages 2 0 R{(outline && password == null ? $" /Outlines {outlineRoot} 0 R" : "")}{(catalogExtra is null ? "" : " " + catalogExtra)} >>");
         var kids = string.Join(" ", Enumerable.Range(0, pages).Select(i => $"{firstPage + i * 2} 0 R"));
         objects.Add($"<< /Type /Pages /Kids [{kids}] /Count {pages} >>");
         objects.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");

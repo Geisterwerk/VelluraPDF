@@ -48,7 +48,8 @@ public static class Spreads
 public sealed partial class ThumbnailItem(int index, double width, double height) : ObservableObject
 {
     public int Index { get; } = index;
-    public string Label => (Index + 1).ToString();
+    /// <summary>Seitenbeschriftung unter der Miniatur (eigene Seitennummer oder Seitenzahl).</summary>
+    [ObservableProperty] private string _label = (index + 1).ToString();
     /// <summary>Anzeigegröße in DIP (Seitenverhältnis der Seite, in eine feste Box eingepasst).</summary>
     public double Width { get; } = width;
     public double Height { get; } = height;
@@ -79,7 +80,13 @@ public sealed partial class OutlineNode(string title, int pageIndex, double? top
     public ObservableCollection<OutlineNode> Children { get; } = [];
 
     public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Strings.Doc_Untitled : Title;
-    public string PageLabel => PageIndex >= 0 ? (PageIndex + 1).ToString() : "–";
+    public string PageLabel => PageIndex < 0 ? "–" : LabelOf?.Invoke(PageIndex) ?? (PageIndex + 1).ToString();
+
+    /// <summary>Liefert die Seitenbeschriftung (eigene Seitennummern des Dokuments); null = Seitenzahl.</summary>
+    public Func<int, string>? LabelOf { get; set; }
+
+    /// <summary>Beschriftungen haben sich geändert: neu anzeigen.</summary>
+    public void RefreshPageLabel() => OnPropertyChanged(nameof(PageLabel));
 
     public OutlineItem ToItem() => new(Title, PageIndex, Children.Select(c => c.ToItem()).ToList(), Top);
 }

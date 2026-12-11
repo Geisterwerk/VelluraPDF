@@ -288,6 +288,13 @@ public interface IPdfDocument : IDisposable
     FormFieldDefinition? GetFormFieldAt(int pageIndex, PdfPoint point);
     /// <summary>Vollständige Namen aller Formularfelder.</summary>
     IReadOnlySet<string> GetFormFieldNames();
+
+    /// <summary>Bereiche eigener Seitennummern (leer = keine; bei verschlüsselten Dokumenten immer leer).</summary>
+    IReadOnlyList<PageLabelRange> GetPageLabelRanges();
+    /// <summary>Beschriftung je Seite; null = das Dokument hat keine eigenen Seitennummern.</summary>
+    IReadOnlyList<string>? GetPageLabels();
+    /// <summary>Eigene Seitennummern festlegen (leer = entfernen); wird beim Speichern geschrieben.</summary>
+    void SetPageLabelRanges(IReadOnlyList<PageLabelRange> ranges);
     /// <summary>Mausereignis an das Formular weiterreichen (Punkt in Anzeige-Koordinaten).</summary>
     FormResult FormMouse(int pageIndex, FormMouseAction action, PdfPoint point, FormModifiers modifiers);
     /// <summary>Taste (Windows-Virtual-Key-Code, z. B. 0x08 = Rücktaste) an das fokussierte Feld.</summary>

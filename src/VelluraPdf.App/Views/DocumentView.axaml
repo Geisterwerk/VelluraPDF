@@ -320,11 +320,11 @@
         <Button Classes="icon" Command="{Binding PreviousPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_PrevPageTip}">
           <mi:MaterialIcon Kind="ChevronUp" />
         </Button>
-        <TextBox x:Name="PageBox" Text="{Binding PageInput}" Width="52" MinHeight="30" Padding="6,4"
+        <TextBox x:Name="PageBox" Text="{Binding PageInput}" MinWidth="52" MaxWidth="110" MinHeight="30" Padding="6,4"
                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="13"
                  ToolTip.Tip="{x:Static l:Strings.DocView_GoToPageTip}" />
         <TextBlock Classes="subtle" VerticalAlignment="Center" Margin="6,0,4,0" FontSize="13"
-                   Text="{Binding PageCount, StringFormat='/ {0}'}" />
+                   Text="{Binding PageCountText}" />
         <Button Classes="icon" Command="{Binding NextPageCommand}" ToolTip.Tip="{x:Static l:Strings.DocView_NextPageTip}">
           <mi:MaterialIcon Kind="ChevronDown" />
         </Button>

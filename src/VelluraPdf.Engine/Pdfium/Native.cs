@@ -86,6 +86,7 @@ internal static unsafe partial class Native
 
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetFirstChild(nint doc, nint bookmark);
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetNextSibling(nint doc, nint bookmark);
+    [LibraryImport(Lib)] public static partial CULong FPDF_GetPageLabel(nint doc, int pageIndex, void* buffer, CULong length);
     [LibraryImport(Lib)] public static partial CULong FPDFBookmark_GetTitle(nint bookmark, void* buffer, CULong length);
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetDest(nint doc, nint bookmark);
     [LibraryImport(Lib)] public static partial nint FPDFBookmark_GetAction(nint bookmark);

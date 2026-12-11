@@ -75,13 +75,15 @@ public static class TocPlanner
     /// Inhaltsverzeichnis setzen. <paramref name="measure"/> liefert die Laufweite (Schriftgröße 1) in Helvetica bzw.
     /// Helvetica-Bold – <see cref="IPdfDocument.MeasureText"/>.
     /// </summary>
+    /// <remarks>Mit <paramref name="labels"/> stehen die eigenen Seitennummern im Verzeichnis (nach dem Einfügen verschoben).</remarks>
     public static TocPlan Plan(IReadOnlyList<OutlineItem> outline, TocSettings settings, int pageCount, double width, double height,
-                               Func<string, bool, double> measure)
+                               Func<string, bool, double> measure, IReadOnlyList<PageLabelRange>? labels = null)
     {
         var entries = Entries(outline, settings.MaxLevels);
         int at = settings.AfterFirstPage && pageCount > 0 ? 1 : 0;
         var counts = Paginate(entries, width, height);
         int added = counts.Count;
+        var shifted = labels is { Count: > 0 } ? PageLabels.Normalize(PageLabels.Shift(labels, at, added), pageCount + added) : null;
         double margin = Margin(width, height), right = width - margin;
 
         var pages = new List<TocPage>();
@@ -107,7 +109,7 @@ public static class TocPlanner
                 double baseline = y + size * 1.2;
                 double x = margin + Indent * e.Level;
                 int shown = e.PageIndex + (e.PageIndex >= at ? added : 0);
-                var number = (shown + 1).ToString(CultureInfo.InvariantCulture);
+                var number = shifted is null ? (shown + 1).ToString(CultureInfo.InvariantCulture) : PageLabels.Format(shifted, shown);
                 double numberWidth = measure(number, bold) * size;
                 double gap = size * 0.4;
                 var text = Fit(e.Title, right - numberWidth - gap * 2 - x, size, bold, measure);

@@ -294,4 +294,10 @@ Is it perhaps open in another program?</value>
   <data name="Field_NoOptions" xml:space="preserve">
     <value>A dropdown list needs at least one option.</value>
   </data>
+  <data name="Labels_Encrypted" xml:space="preserve">
+    <value>Page numbers cannot be changed in password-protected documents.</value>
+  </data>
+  <data name="Labels_Failed" xml:space="preserve">
+    <value>The page numbers could not be written.</value>
+  </data>
 </root>

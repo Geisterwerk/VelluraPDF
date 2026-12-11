@@ -352,4 +352,10 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Batch_UnsupportedChar" xml:space="preserve">
     <value>Das Zeichen „{0}“ kann im Wasserzeichen nicht verwendet werden.</value>
   </data>
+  <data name="Commands_SetPageLabels" xml:space="preserve">
+    <value>Seitennummern ändern</value>
+  </data>
+  <data name="Commands_RemovePageLabels" xml:space="preserve">
+    <value>Seitennummern entfernen</value>
+  </data>
 </root>

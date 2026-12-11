@@ -629,9 +629,11 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         int pageCount = Native.FPDF_GetPageCount(Doc);
         bool redacted = _redacted;
         bool links = _pendingLinks;
+        var labels = _pageLabels;
         var clearedFields = _clearedFields.ToHashSet();
-        return outline is null && info is null && !redacted && !links ? null : bytes =>
+        return outline is null && info is null && !redacted && !links && labels is null ? null : bytes =>
         {
+            if (labels is not null) bytes = PdfPageLabelWriter.Apply(bytes, labels);
             if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
             if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
             if (links) bytes = PdfLinkWriter.Apply(bytes, pageCount);
@@ -787,6 +789,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         _outline = null; // die gespeicherte Datei enthält Lesezeichen und Eigenschaften jetzt selbst
         _info = null;
         _pendingLinks = false; // … und echte Sprungziele der neuen Links
+        _pageLabels = null;    // … und die Seitennummern
         _fileVersion++;
         InitForm();
     }
