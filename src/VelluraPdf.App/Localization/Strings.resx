@@ -2995,4 +2995,34 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Labels_EncryptedHint" xml:space="preserve">
     <value>Bei passwortgeschützten Dokumenten lassen sich die Seitennummern nicht ändern. Entferne zuerst den Passwortschutz.</value>
   </data>
+  <data name="Read_Menu" xml:space="preserve">
+    <value>Vorlesen</value>
+  </data>
+  <data name="Read_SelectionMenu" xml:space="preserve">
+    <value>Vorlesen</value>
+  </data>
+  <data name="Read_Title" xml:space="preserve">
+    <value>Vorlesen</value>
+  </data>
+  <data name="Read_Stop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Read_Unavailable" xml:space="preserve">
+    <value>Auf diesem System wurde keine Sprachausgabe gefunden. Unter Windows lassen sich Stimmen in den Einstellungen unter „Zeit und Sprache“ → „Sprache“ hinzufügen, unter Linux hilft das Paket „speech-dispatcher“ oder „espeak-ng“.</value>
+  </data>
+  <data name="Read_Selection" xml:space="preserve">
+    <value>Markierter Text wird vorgelesen …</value>
+  </data>
+  <data name="Read_Page" xml:space="preserve">
+    <value>Seite {0} wird vorgelesen …</value>
+  </data>
+  <data name="Read_Done" xml:space="preserve">
+    <value>Vorlesen beendet.</value>
+  </data>
+  <data name="Read_Stopped" xml:space="preserve">
+    <value>Vorlesen angehalten.</value>
+  </data>
+  <data name="Read_NoText" xml:space="preserve">
+    <value>Hier gibt es keinen Text zum Vorlesen. Bei gescannten Seiten hilft zuerst die Texterkennung.</value>
+  </data>
 </root>

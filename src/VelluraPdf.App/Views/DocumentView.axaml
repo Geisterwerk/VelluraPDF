@@ -16,6 +16,9 @@
             <MenuItem Header="{x:Static l:Strings.DocView_Copy}" Command="{Binding CopyTextCommand}" InputGesture="Ctrl+C">
               <MenuItem.Icon><mi:MaterialIcon Kind="ContentCopy" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="ReadSelectionMenuItem" Header="{x:Static l:Strings.Read_SelectionMenu}" Command="{Binding ReadAloudCommand}" IsVisible="{Binding CanReadAloud}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="{x:Static l:Strings.DocView_SelectPageText}" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
               <MenuItem.Icon><mi:MaterialIcon Kind="SelectAll" /></MenuItem.Icon>
             </MenuItem>

@@ -236,6 +236,13 @@ den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der 
 skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
 `PdfAttachment.SafeFileName` ins Dateisystem.
 
+**Vorlesen** (`Core/ReadAloud.cs`, `App/Services/SystemSpeech.cs`): `ISpeechOutput.SpeakAsync` spricht einen Text und
+hält beim Abbrechen sofort an. Unter Windows SAPI (`SAPI.SpVoice` per IDispatch/`dynamic`, je Ausgabe ein eigener
+STA-Thread, asynchrones `Speak` mit `WaitUntilDone`-Schleife, Abbruch per `PurgeBeforeSpeak`), sonst ein externes
+Programm (`say`, `spd-say`, `espeak-ng`), dem der Text über die Standardeingabe gegeben wird – nie als Argument; Abbruch
+beendet den Prozess. Das ViewModel liest seitenweise (`ReadAloudText.Clean` zieht Silbentrennungen zusammen) und
+blättert mit; in Tests ersetzt eine Fake-Ausgabe die Stimme.
+
 **Eigene Seitennummern** (`Engine/PageLabels.cs`, `PdfiumPageLabels.cs`): Bereiche (`PageLabelRange`: Startseite,
 Format, Präfix, Startzahl) entsprechen dem Zahlenbaum `/PageLabels` im Katalog. PDFium liest Beschriftungen nur
 seitenweise (`FPDF_GetPageLabel`, genutzt bei verschlüsselten Dokumenten) und schreibt sie nicht; deshalb liest

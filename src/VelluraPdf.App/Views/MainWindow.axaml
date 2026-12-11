@@ -28,6 +28,7 @@
     <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
     <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
     <KeyBinding Gesture="Ctrl+B" Command="{Binding AddBookmarkCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding ReadAloudCommand}" />
     <KeyBinding Gesture="F3" Command="{Binding NextHitCommand}" />
     <KeyBinding Gesture="Shift+F3" Command="{Binding PreviousHitCommand}" />
     <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
@@ -200,6 +201,10 @@
               </MenuItem>
               <MenuItem x:Name="SanitizeMenuItem" Header="{x:Static l:Strings.Sanitize_Menu}" Command="{Binding SanitizeCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="ReadAloudMenuItem" Header="{x:Static l:Strings.Read_Menu}" Command="{Binding ReadAloudCommand}" InputGesture="Ctrl+Shift+Y"
+                        IsEnabled="{Binding HasDocument}" IsVisible="{Binding CanReadAloud}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem x:Name="PageLabelsMenuItem" Header="{x:Static l:Strings.Labels_Menu}" Command="{Binding EditPageLabelsCommand}" IsEnabled="{Binding CanEdit}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="Numeric" /></MenuItem.Icon>
@@ -674,6 +679,13 @@
                 Command="{Binding CancelRecognitionCommand}" IsVisible="{Binding IsRecognizing}" />
         <ProgressBar IsIndeterminate="True" Width="110" MinHeight="3" Height="3" Margin="12,0"
                      IsVisible="{Binding IsBatchRunning}" VerticalAlignment="Center" />
+        <Button x:Name="StopReadingButton" FontSize="12" Padding="8,1" MinHeight="20" Margin="8,0,0,0"
+                Command="{Binding StopReadingCommand}" IsVisible="{Binding IsReadingAloud}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <mi:MaterialIcon Kind="Stop" Width="14" Height="14" />
+            <TextBlock Text="{x:Static l:Strings.Read_Stop}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
         <Button x:Name="CancelBatchButton" Content="{x:Static l:Strings.Common_Cancel}" FontSize="12" Padding="8,1" MinHeight="20"
                 Command="{Binding CancelBatchCommand}" IsVisible="{Binding IsBatchRunning}" />
       </StackPanel>

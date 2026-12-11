@@ -58,6 +58,7 @@ public partial class App : Application
             // Nach neuer Version suchen (abschaltbar), etwas verzögert, damit der Start nicht wartet
             MainViewModel.Updates.Fetch = UpdateNotifier.GitHub;
             if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) MainViewModel.TextRecognizerFactory = Services.WindowsOcr.TryCreate;
+            MainViewModel.SpeechFactory = Services.SystemSpeech.TryCreate;
             window.Opened += async (_, _) =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(3));

@@ -1397,6 +1397,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnClosed()
     {
+        StopReading();
         ResetSearch();
         ClearRedactions();
         Tool = AnnotationTool.Select;
