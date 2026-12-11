@@ -304,4 +304,13 @@ The undo history has been reset.</value>
   <data name="Commands_ChangeFormField" xml:space="preserve">
     <value>Change form field</value>
   </data>
+  <data name="Batch_Encrypted" xml:space="preserve">
+    <value>The file is password-protected and was skipped.</value>
+  </data>
+  <data name="Batch_NoOcr" xml:space="preserve">
+    <value>Text recognition is not available on this system.</value>
+  </data>
+  <data name="Batch_UnsupportedChar" xml:space="preserve">
+    <value>The character “{0}” cannot be used in the watermark.</value>
+  </data>
 </root>

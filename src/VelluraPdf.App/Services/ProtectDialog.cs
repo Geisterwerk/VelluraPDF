@@ -158,7 +158,7 @@ public sealed class ProtectDialog
         return null;
     }
 
-    private static TextBox PasswordBox(string name, string placeholder) => new()
+    internal static TextBox PasswordBox(string name, string placeholder) => new()
     {
         Name = name, PasswordChar = '•', PlaceholderText = placeholder, RevealPassword = false, Classes = { "revealPasswordButton" },
     };

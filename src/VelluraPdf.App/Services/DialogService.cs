@@ -12,7 +12,7 @@ namespace VelluraPdf.App.Services;
 /// <summary>Schlanke, im Stil der App gehaltene Dialoge (Avalonia hat keine eingebaute MessageBox).</summary>
 public sealed class DialogService(Window owner) : IDialogService
 {
-    private static readonly FilePickerFileType PdfType = new(Strings.Dialog_PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    internal static readonly FilePickerFileType PdfType = new(Strings.Dialog_PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
     private static readonly FilePickerFileType PdfOrImageType = new(Strings.Dialog_PdfAndImages) { Patterns = ["*.pdf", .. ImageLoader.Extensions] };
 
     public async Task<int> PresentAsync(DocumentSession<Avalonia.Media.Imaging.Bitmap> session, int startPage)
@@ -139,6 +139,7 @@ public sealed class DialogService(Window owner) : IDialogService
     public Task<NUpRequest?> ShowNUpDialogAsync(NUpDialogOptions options) => new NUpDialog(options).ShowAsync(owner);
     public Task<VelluraPdf.Engine.HiddenData?> ShowSanitizeDialogAsync(VelluraPdf.Engine.HiddenDataReport report) => new SanitizeDialog(report).ShowAsync(owner);
     public Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options) => new TocDialog(options).ShowAsync(owner);
+    public Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options) => new BatchDialog(options).ShowAsync(owner);
     public Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options) => new FormFieldDialog(options).ShowAsync(owner);
     public Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options) => new LinkDialog(options).ShowAsync(owner);
     public Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options) => new ProtectDialog(options).ShowAsync(owner);

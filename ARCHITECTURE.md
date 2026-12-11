@@ -236,6 +236,14 @@ den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der 
 skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
 `PdfAttachment.SafeFileName` ins Dateisystem.
 
+**Stapelverarbeitung** (`Core/Batch.cs`, `BatchProcessor`): öffnet jede Datei mit einer eigenen Engine-Instanz außerhalb
+der Sitzungen (PDFium ist über `Pdfium.Sync` ohnehin serialisiert) und wendet dieselben Bausteine an wie die
+Einzelfunktionen – `RecognizeTextCommand`, `AddTextStampsCommand` (über `StampPlanner`), `CreateCompressedCopy`,
+`SaveWithProtection` (bei Komprimieren + Passwort: komprimierte Temp-Datei öffnen und verschlüsselt speichern).
+Geschrieben wird in eine versteckte Temp-Datei im Zielordner und erst am Ende ohne Überschreiben umbenannt; der
+Zielname wird um „ (2)“ usw. erweitert, falls er existiert oder der Quelle entspricht. Fehler gelten je Datei,
+Abbrechen wirft `OperationCanceledException` und räumt die Temp-Datei weg.
+
 **Formularfelder anlegen** (`PdfiumFormFields.cs`, `PdfFormFieldWriter`): PDFium kann keine Felder erzeugen, deshalb
 wird die Datei auf Byte-Ebene umgeschrieben (`RewriteAndReopen`: aktueller Stand mit `SaveTransform` in eine Temp-Datei,
 Änderung anwenden, neu öffnen – ungespeicherte Änderungen bleiben so erhalten, `Path` ändert sich nicht). Ein Feld ist

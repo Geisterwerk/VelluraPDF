@@ -644,9 +644,7 @@ public sealed partial class MainViewModel : ObservableObject
             await Dialogs.ShowErrorAsync(Strings.Doc_OcrNotPossible, Strings.Doc_NotEditable);
             return;
         }
-        if (_recognizer?.Factory != TextRecognizerFactory)
-            _recognizer = TextRecognizerFactory() is { } created ? (TextRecognizerFactory, created) : null;
-        if (_recognizer?.Ocr is not { } ocr)
+        if (CurrentRecognizer() is not { } ocr)
         {
             await Dialogs.ShowErrorAsync(Strings.Doc_OcrUnavailable, Strings.Doc_OcrUnavailableText);
             return;

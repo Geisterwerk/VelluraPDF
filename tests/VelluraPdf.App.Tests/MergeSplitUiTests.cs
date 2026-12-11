@@ -118,6 +118,13 @@ internal sealed class FakeDialogs : IDialogService
     public string? CommentSummaryPath { get; set; }
     public string? LastCommentSummaryName { get; private set; }
     public Task<string?> PickCommentSummaryFileAsync(string suggestedName) { LastCommentSummaryName = suggestedName; return Task.FromResult(CommentSummaryPath); }
+    public Queue<Func<BatchDialogOptions, BatchRequest?>> BatchResults { get; } = new();
+    public BatchDialogOptions? LastBatchOptions { get; private set; }
+    public Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options)
+    {
+        LastBatchOptions = options;
+        return Task.FromResult(BatchResults.TryDequeue(out var f) ? f(options) : null);
+    }
     public Queue<Func<FormFieldDialogOptions, FormFieldRequest?>> FormFieldResults { get; } = new();
     public FormFieldDialogOptions? LastFormFieldOptions { get; private set; }
     public Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options)

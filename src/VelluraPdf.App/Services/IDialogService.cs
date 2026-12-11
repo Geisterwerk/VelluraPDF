@@ -44,6 +44,12 @@ public sealed record TocDialogOptions(IReadOnlyList<VelluraPdf.Engine.OutlineIte
 public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
 
 /// <summary>Ziel des Links: Adresse oder Seite (0-basiert); <see cref="Remove"/> = Link entfernen.</summary>
+/// <summary>Für die Stapelverarbeitung: vorgeschlagene Dateien und Zielordner, OCR-Sprache (null = nicht verfügbar).</summary>
+public sealed record BatchDialogOptions(IReadOnlyList<string> Files, string Folder, string? OcrLanguage, VelluraPdf.Core.WatermarkSettings? LastWatermark);
+
+/// <summary>Ergebnis des Stapel-Dialogs.</summary>
+public sealed record BatchRequest(IReadOnlyList<string> Files, VelluraPdf.Core.BatchOptions Options);
+
 /// <summary>Für den Formularfeld-Dialog: das Feld (neu mit Vorschlag) und die schon vergebenen Namen.</summary>
 public sealed record FormFieldDialogOptions(VelluraPdf.Engine.FormFieldDefinition Field, bool IsNew, IReadOnlySet<string> TakenNames);
 
@@ -130,6 +136,8 @@ public interface IDialogService
     Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options);
     /// <summary>Formularfeld anlegen oder bearbeiten; null = abgebrochen.</summary>
     Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options);
+    /// <summary>Stapelverarbeitung einrichten; null = abgebrochen.</summary>
+    Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>
     Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options);
     /// <summary>Nach dem Berechtigungspasswort fragen (Einschränkungen ändern); null = abgebrochen.</summary>

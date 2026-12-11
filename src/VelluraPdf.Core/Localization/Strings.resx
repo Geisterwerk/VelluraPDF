@@ -343,4 +343,13 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_ChangeFormField" xml:space="preserve">
     <value>Formularfeld ändern</value>
   </data>
+  <data name="Batch_Encrypted" xml:space="preserve">
+    <value>Die Datei ist passwortgeschützt und wurde übersprungen.</value>
+  </data>
+  <data name="Batch_NoOcr" xml:space="preserve">
+    <value>Die Texterkennung ist auf diesem System nicht verfügbar.</value>
+  </data>
+  <data name="Batch_UnsupportedChar" xml:space="preserve">
+    <value>Das Zeichen „{0}“ kann im Wasserzeichen nicht verwendet werden.</value>
+  </data>
 </root>

@@ -2818,4 +2818,109 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Field_EncryptedHint" xml:space="preserve">
     <value>Bei passwortgeschützten Dokumenten lassen sich keine Formularfelder anlegen. Entferne zuerst den Passwortschutz.</value>
   </data>
+  <data name="Batch_Menu" xml:space="preserve">
+    <value>Stapelverarbeitung …</value>
+  </data>
+  <data name="Batch_Title" xml:space="preserve">
+    <value>Stapelverarbeitung</value>
+  </data>
+  <data name="Batch_Intro" xml:space="preserve">
+    <value>Mehrere PDFs auf einmal bearbeiten. Die Originale bleiben unverändert, die Ergebnisse werden unter neuem Namen gespeichert.</value>
+  </data>
+  <data name="Batch_Files" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Batch_AddFiles" xml:space="preserve">
+    <value>Dateien hinzufügen …</value>
+  </data>
+  <data name="Batch_RemoveFiles" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Batch_Steps" xml:space="preserve">
+    <value>Schritte (in dieser Reihenfolge)</value>
+  </data>
+  <data name="Batch_Ocr" xml:space="preserve">
+    <value>Texterkennung (OCR)</value>
+  </data>
+  <data name="Batch_OcrLanguage" xml:space="preserve">
+    <value>Texterkennung (OCR, {0})</value>
+  </data>
+  <data name="Batch_OcrUnavailable" xml:space="preserve">
+    <value>Die Texterkennung ist auf diesem System nicht verfügbar.</value>
+  </data>
+  <data name="Batch_Watermark" xml:space="preserve">
+    <value>Wasserzeichen</value>
+  </data>
+  <data name="Batch_DefaultWatermark" xml:space="preserve">
+    <value>ENTWURF</value>
+  </data>
+  <data name="Batch_Compress" xml:space="preserve">
+    <value>Komprimieren</value>
+  </data>
+  <data name="Batch_Protect" xml:space="preserve">
+    <value>Mit Passwort schützen</value>
+  </data>
+  <data name="Batch_Password" xml:space="preserve">
+    <value>Passwort zum Öffnen</value>
+  </data>
+  <data name="Batch_Repeat" xml:space="preserve">
+    <value>Passwort wiederholen</value>
+  </data>
+  <data name="Batch_Suffix" xml:space="preserve">
+    <value>Namenszusatz</value>
+  </data>
+  <data name="Batch_DefaultSuffix" xml:space="preserve">
+    <value> (bearbeitet)</value>
+  </data>
+  <data name="Batch_UnsavedHint" xml:space="preserve">
+    <value>Verarbeitet wird der gespeicherte Stand der Dateien. Passwortgeschützte PDFs werden übersprungen, vorhandene Dateien nie überschrieben.</value>
+  </data>
+  <data name="Batch_Start" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Batch_ErrNoFiles" xml:space="preserve">
+    <value>Bitte füge mindestens eine Datei hinzu.</value>
+  </data>
+  <data name="Batch_ErrNoSteps" xml:space="preserve">
+    <value>Bitte wähle mindestens einen Schritt.</value>
+  </data>
+  <data name="Batch_ErrWatermark" xml:space="preserve">
+    <value>Bitte gib einen Text für das Wasserzeichen ein.</value>
+  </data>
+  <data name="Batch_ErrPassword" xml:space="preserve">
+    <value>Bitte gib ein Passwort ein.</value>
+  </data>
+  <data name="Batch_ErrRepeat" xml:space="preserve">
+    <value>Die Passwörter stimmen nicht überein.</value>
+  </data>
+  <data name="Batch_ErrSuffix" xml:space="preserve">
+    <value>Der Namenszusatz enthält Zeichen, die in Dateinamen nicht erlaubt sind.</value>
+  </data>
+  <data name="Batch_Progress" xml:space="preserve">
+    <value>Stapelverarbeitung: Datei {0} von {1} – {2}</value>
+  </data>
+  <data name="Batch_Canceled" xml:space="preserve">
+    <value>Stapelverarbeitung abgebrochen.</value>
+  </data>
+  <data name="Batch_DoneAll" xml:space="preserve">
+    <value>Alle {0} Dateien wurden verarbeitet und in „{1}“ gespeichert.</value>
+  </data>
+  <data name="Batch_DoneOne" xml:space="preserve">
+    <value>Die Datei wurde verarbeitet und in „{0}“ gespeichert.</value>
+  </data>
+  <data name="Batch_DoneSome" xml:space="preserve">
+    <value>{0} von {1} Dateien wurden verarbeitet und in „{2}“ gespeichert.</value>
+  </data>
+  <data name="Batch_Failures" xml:space="preserve">
+    <value>Nicht verarbeitet:</value>
+  </data>
+  <data name="Batch_FailedAll" xml:space="preserve">
+    <value>Keine der Dateien konnte verarbeitet werden.</value>
+  </data>
+  <data name="Batch_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Batch_Status" xml:space="preserve">
+    <value>Stapelverarbeitung: {0} von {1} Dateien gespeichert.</value>
+  </data>
 </root>
