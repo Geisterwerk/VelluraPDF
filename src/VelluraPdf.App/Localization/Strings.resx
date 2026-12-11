@@ -2722,4 +2722,100 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Attach_Encrypted" xml:space="preserve">
     <value>Bei passwortgeschützten Dokumenten lassen sich Anhänge nur öffnen und speichern, nicht ändern.</value>
   </data>
+  <data name="DocView_FormFieldTip" xml:space="preserve">
+    <value>Formularfeld (D): Rahmen aufziehen für ein neues Feld, vorhandenes Feld anklicken zum Ändern</value>
+  </data>
+  <data name="Annot_HintFormField" xml:space="preserve">
+    <value>Rahmen für ein neues Formularfeld aufziehen – oder ein Feld anklicken, um es zu ändern oder zu entfernen.</value>
+  </data>
+  <data name="Field_Title" xml:space="preserve">
+    <value>Formularfeld</value>
+  </data>
+  <data name="Field_IntroNew" xml:space="preserve">
+    <value>Neues Feld zum Ausfüllen. Es lässt sich danach direkt im Auswahl-Werkzeug ausfüllen – auch in anderen PDF-Programmen.</value>
+  </data>
+  <data name="Field_IntroEdit" xml:space="preserve">
+    <value>Angaben des Felds ändern oder das Feld entfernen.</value>
+  </data>
+  <data name="Field_Kind" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="Field_KindText" xml:space="preserve">
+    <value>Textfeld</value>
+  </data>
+  <data name="Field_KindMultiline" xml:space="preserve">
+    <value>Mehrzeiliges Textfeld</value>
+  </data>
+  <data name="Field_KindCheckBox" xml:space="preserve">
+    <value>Kontrollkästchen</value>
+  </data>
+  <data name="Field_KindComboBox" xml:space="preserve">
+    <value>Auswahlliste</value>
+  </data>
+  <data name="Field_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field_NameHint" xml:space="preserve">
+    <value>Eindeutiger Name, z. B. „Vorname“ – unter ihm stehen die Werte in exportierten Formulardaten.</value>
+  </data>
+  <data name="Field_Options" xml:space="preserve">
+    <value>Optionen (eine pro Zeile)</value>
+  </data>
+  <data name="Field_Default" xml:space="preserve">
+    <value>Vorgabe</value>
+  </data>
+  <data name="Field_Checked" xml:space="preserve">
+    <value>Angehakt</value>
+  </data>
+  <data name="Field_Required" xml:space="preserve">
+    <value>Pflichtfeld</value>
+  </data>
+  <data name="Field_FontSize" xml:space="preserve">
+    <value>Schriftgröße:</value>
+  </data>
+  <data name="Field_FontAuto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="Field_Create" xml:space="preserve">
+    <value>Anlegen</value>
+  </data>
+  <data name="Field_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Field_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Field_ErrName" xml:space="preserve">
+    <value>Bitte gib dem Feld einen Namen.</value>
+  </data>
+  <data name="Field_ErrDot" xml:space="preserve">
+    <value>Der Name darf keinen Punkt enthalten.</value>
+  </data>
+  <data name="Field_ErrTaken" xml:space="preserve">
+    <value>Diesen Namen hat schon ein anderes Feld.</value>
+  </data>
+  <data name="Field_ErrOptions" xml:space="preserve">
+    <value>Bitte gib mindestens eine Option an.</value>
+  </data>
+  <data name="Field_DefaultName" xml:space="preserve">
+    <value>Feld {0}</value>
+  </data>
+  <data name="Field_Created" xml:space="preserve">
+    <value>Formularfeld „{0}“ angelegt.</value>
+  </data>
+  <data name="Field_Changed" xml:space="preserve">
+    <value>Formularfeld „{0}“ geändert.</value>
+  </data>
+  <data name="Field_Removed" xml:space="preserve">
+    <value>Formularfeld „{0}“ entfernt.</value>
+  </data>
+  <data name="Field_NotEditable" xml:space="preserve">
+    <value>Dieses Feld lässt sich hier nicht bearbeiten (nur Textfelder, Kontrollkästchen und Auswahllisten mit einem einzigen Widget).</value>
+  </data>
+  <data name="Field_NoFieldHere" xml:space="preserve">
+    <value>Hier ist kein Formularfeld. Ziehe einen Rahmen auf, um eines anzulegen.</value>
+  </data>
+  <data name="Field_EncryptedHint" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich keine Formularfelder anlegen. Entferne zuerst den Passwortschutz.</value>
+  </data>
 </root>

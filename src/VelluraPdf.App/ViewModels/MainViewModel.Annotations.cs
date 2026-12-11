@@ -92,6 +92,7 @@ public sealed partial class MainViewModel
         if (value != AnnotationTool.Stamp) PendingStamp = null;
         OnPropertyChanged(nameof(ShowRedactionBar));
         OnPropertyChanged(nameof(ShowLinkFrames));
+        OnPropertyChanged(nameof(ShowFieldFrames));
         AnnotationStatus = value switch
         {
             AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => Strings.Annot_HintMarkup,
@@ -105,6 +106,7 @@ public sealed partial class MainViewModel
             AnnotationTool.Stamp => Strings.Annot_HintStamp,
             AnnotationTool.Redact => Strings.Annot_HintRedact,
             AnnotationTool.Link => Strings.Annot_HintLink,
+            AnnotationTool.FormField => Strings.Annot_HintFormField,
             _ => "",
         };
     }

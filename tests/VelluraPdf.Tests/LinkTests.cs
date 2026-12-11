@@ -105,7 +105,7 @@ public sealed class LinkTests : IDisposable
 
         var removed = doc.RemoveLink(0, "zu4");
         Assert.NotNull(removed);
-        Assert.Empty(doc.GetLinks(0).Where(l => l.Id is not null));
+        Assert.DoesNotContain(doc.GetLinks(0), l => l.Id is not null);
         Assert.Null(doc.RemoveLink(0, "zu4"));
         doc.AddLink(0, removed!); // Rückgängig
         Assert.Equal(1, doc.GetLinks(0).Single(l => l.Id == "zu4").PageIndex);

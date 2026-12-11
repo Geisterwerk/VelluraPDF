@@ -38,7 +38,7 @@ public sealed class SanitizeTests : IDisposable
         Assert.Equal(target, doc.Path);
         Assert.Equal(new HiddenDataReport(0, 0, 0, 0), doc.InspectHiddenData());
         Assert.Contains("Sichtbarer Text", doc.GetPageText(0).Text);
-        Assert.Empty(doc.GetAnnotations(0).Where(a => a.Kind != AnnotationKind.Other));
+        Assert.DoesNotContain(doc.GetAnnotations(0), a => a.Kind != AnnotationKind.Other);
         Assert.Contains(doc.GetLinks(0), l => l.Uri == "https://example.org/");
 
         var raw = Text(target);

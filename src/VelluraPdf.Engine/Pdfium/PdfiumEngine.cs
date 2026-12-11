@@ -530,7 +530,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         catch (Exception e)
         {
             TryDelete(temp);
-            if (e is PdfSaveException) throw;
+            if (e is PdfSaveException or PdfEditException) throw; // z. B. Formularfeld-Name vergeben
             throw new PdfSaveException(string.Format(Strings.Pdf_WriteFailed, e.Message), e);
         }
     }

@@ -2616,4 +2616,100 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Attach_Encrypted" xml:space="preserve">
     <value>For password-protected documents, attachments can only be opened and saved, not changed.</value>
   </data>
+  <data name="DocView_FormFieldTip" xml:space="preserve">
+    <value>Form field (D): drag a frame for a new field, click an existing field to change it</value>
+  </data>
+  <data name="Annot_HintFormField" xml:space="preserve">
+    <value>Drag a frame for a new form field – or click a field to change or remove it.</value>
+  </data>
+  <data name="Field_Title" xml:space="preserve">
+    <value>Form field</value>
+  </data>
+  <data name="Field_IntroNew" xml:space="preserve">
+    <value>A new field to fill in. It can then be filled in directly with the selection tool – in other PDF applications, too.</value>
+  </data>
+  <data name="Field_IntroEdit" xml:space="preserve">
+    <value>Change the field’s settings or remove the field.</value>
+  </data>
+  <data name="Field_Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Field_KindText" xml:space="preserve">
+    <value>Text field</value>
+  </data>
+  <data name="Field_KindMultiline" xml:space="preserve">
+    <value>Multi-line text field</value>
+  </data>
+  <data name="Field_KindCheckBox" xml:space="preserve">
+    <value>Check box</value>
+  </data>
+  <data name="Field_KindComboBox" xml:space="preserve">
+    <value>Dropdown list</value>
+  </data>
+  <data name="Field_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field_NameHint" xml:space="preserve">
+    <value>A unique name, e.g. “First name” – exported form data uses it for the value.</value>
+  </data>
+  <data name="Field_Options" xml:space="preserve">
+    <value>Options (one per line)</value>
+  </data>
+  <data name="Field_Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Field_Checked" xml:space="preserve">
+    <value>Checked</value>
+  </data>
+  <data name="Field_Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Field_FontSize" xml:space="preserve">
+    <value>Font size:</value>
+  </data>
+  <data name="Field_FontAuto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Field_Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Field_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Field_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Field_ErrName" xml:space="preserve">
+    <value>Please give the field a name.</value>
+  </data>
+  <data name="Field_ErrDot" xml:space="preserve">
+    <value>The name must not contain a period.</value>
+  </data>
+  <data name="Field_ErrTaken" xml:space="preserve">
+    <value>Another field already has this name.</value>
+  </data>
+  <data name="Field_ErrOptions" xml:space="preserve">
+    <value>Please enter at least one option.</value>
+  </data>
+  <data name="Field_DefaultName" xml:space="preserve">
+    <value>Field {0}</value>
+  </data>
+  <data name="Field_Created" xml:space="preserve">
+    <value>Form field “{0}” created.</value>
+  </data>
+  <data name="Field_Changed" xml:space="preserve">
+    <value>Form field “{0}” changed.</value>
+  </data>
+  <data name="Field_Removed" xml:space="preserve">
+    <value>Form field “{0}” removed.</value>
+  </data>
+  <data name="Field_NotEditable" xml:space="preserve">
+    <value>This field cannot be edited here (only text fields, check boxes and dropdown lists with a single widget).</value>
+  </data>
+  <data name="Field_NoFieldHere" xml:space="preserve">
+    <value>There is no form field here. Drag a frame to create one.</value>
+  </data>
+  <data name="Field_EncryptedHint" xml:space="preserve">
+    <value>Form fields cannot be created in password-protected documents. Remove the password protection first.</value>
+  </data>
 </root>

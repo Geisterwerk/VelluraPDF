@@ -44,6 +44,12 @@ public sealed record TocDialogOptions(IReadOnlyList<VelluraPdf.Engine.OutlineIte
 public sealed record LinkDialogOptions(int PageCount, int Page, bool IsEncrypted, VelluraPdf.Engine.PdfLink? Existing);
 
 /// <summary>Ziel des Links: Adresse oder Seite (0-basiert); <see cref="Remove"/> = Link entfernen.</summary>
+/// <summary>Für den Formularfeld-Dialog: das Feld (neu mit Vorschlag) und die schon vergebenen Namen.</summary>
+public sealed record FormFieldDialogOptions(VelluraPdf.Engine.FormFieldDefinition Field, bool IsNew, IReadOnlySet<string> TakenNames);
+
+/// <summary>Ergebnis des Formularfeld-Dialogs: neue Angaben oder Entfernen.</summary>
+public sealed record FormFieldRequest(VelluraPdf.Engine.FormFieldDefinition? Field, bool Remove = false);
+
 public sealed record LinkRequest(string? Uri, int PageIndex = -1, bool Remove = false);
 
 /// <summary>Für den Dialog „Mit Passwort schützen“: ist das Dokument schon geschützt, mit welchen Rechten?</summary>
@@ -122,6 +128,8 @@ public interface IDialogService
     Task<TocSettings?> ShowTocDialogAsync(TocDialogOptions options);
     /// <summary>Ziel eines Links wählen (neu oder ändern); null = abgebrochen.</summary>
     Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options);
+    /// <summary>Formularfeld anlegen oder bearbeiten; null = abgebrochen.</summary>
+    Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options);
     /// <summary>Dialog „Mit Passwort schützen“; null = abgebrochen.</summary>
     Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options);
     /// <summary>Nach dem Berechtigungspasswort fragen (Einschränkungen ändern); null = abgebrochen.</summary>

@@ -38,6 +38,7 @@ public sealed partial class MainViewModel
         var result = await Session.GetFormFieldsAsync(page);
         if (result is null || _formRevision != Session.Revision) return;
         _formCache[page] = result;
+        if (ShowFieldFrames) FieldsLoaded?.Invoke();
     }
 
     /// <summary>Bedienbares Formularfeld an der Stelle (Anzeige-Koordinaten), sonst null.</summary>

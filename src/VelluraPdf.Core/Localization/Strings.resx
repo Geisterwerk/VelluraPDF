@@ -334,4 +334,13 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Commands_RemoveAttachment" xml:space="preserve">
     <value>Anhang entfernen</value>
   </data>
+  <data name="Commands_AddFormField" xml:space="preserve">
+    <value>Formularfeld anlegen</value>
+  </data>
+  <data name="Commands_RemoveFormField" xml:space="preserve">
+    <value>Formularfeld entfernen</value>
+  </data>
+  <data name="Commands_ChangeFormField" xml:space="preserve">
+    <value>Formularfeld ändern</value>
+  </data>
 </root>

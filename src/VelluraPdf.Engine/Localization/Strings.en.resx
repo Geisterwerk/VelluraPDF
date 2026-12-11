@@ -276,4 +276,22 @@ Is it perhaps open in another program?</value>
   <data name="Attachment_NotFound" xml:space="preserve">
     <value>The attachment “{0}” no longer exists.</value>
   </data>
+  <data name="Field_NameTaken" xml:space="preserve">
+    <value>A form field “{0}” already exists. Please choose another name.</value>
+  </data>
+  <data name="Field_NameEmpty" xml:space="preserve">
+    <value>Please give the field a name.</value>
+  </data>
+  <data name="Field_NotFound" xml:space="preserve">
+    <value>The form field “{0}” no longer exists.</value>
+  </data>
+  <data name="Field_Failed" xml:space="preserve">
+    <value>The form field could not be written – the file has an unexpected structure.</value>
+  </data>
+  <data name="Field_Encrypted" xml:space="preserve">
+    <value>Form fields cannot be created in password-protected documents. Remove the password protection first.</value>
+  </data>
+  <data name="Field_NoOptions" xml:space="preserve">
+    <value>A dropdown list needs at least one option.</value>
+  </data>
 </root>

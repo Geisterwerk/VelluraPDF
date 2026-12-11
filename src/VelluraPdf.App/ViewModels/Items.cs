@@ -126,7 +126,7 @@ public sealed partial class SearchResultItem : ObservableObject
     public string CountText => Count == 1 ? Strings.Doc_HitCountOne : string.Format(Strings.Doc_HitCountMany, Count);
 }
 
-public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Stamp, Redact, Link }
+public enum AnnotationTool { Select, Highlight, Underline, StrikeOut, Rectangle, Ellipse, Ink, Note, FreeText, Image, Text, Signature, Stamp, Redact, Link, FormField }
 
 /// <summary>Farbe der Palette (für Bindungen als Pinsel).</summary>
 public sealed class ColorChoice(string name, string hex)

@@ -233,6 +233,30 @@ public sealed class ReplaceLinkCommand(int page, PdfLink before, PdfLink after) 
     public void Undo(IPdfDocument doc) { doc.RemoveLink(page, after.Id!); doc.AddLink(page, before); }
 }
 
+/// <summary>Formularfeld anlegen; Rückgängig entfernt es wieder.</summary>
+public sealed class AddFormFieldCommand(FormFieldDefinition field) : IEditCommand
+{
+    public string Label => Strings.Commands_AddFormField;
+    public void Do(IPdfDocument doc) => doc.AddFormField(field);
+    public void Undo(IPdfDocument doc) => doc.RemoveFormField(field.Name);
+}
+
+/// <summary>Formularfeld entfernen; Rückgängig legt es mit denselben Angaben (und Wert) wieder an.</summary>
+public sealed class RemoveFormFieldCommand(FormFieldDefinition field) : IEditCommand
+{
+    public string Label => Strings.Commands_RemoveFormField;
+    public void Do(IPdfDocument doc) => doc.RemoveFormField(field.Name);
+    public void Undo(IPdfDocument doc) => doc.AddFormField(field);
+}
+
+/// <summary>Formularfeld ändern: altes entfernen, neues anlegen.</summary>
+public sealed class ReplaceFormFieldCommand(FormFieldDefinition before, FormFieldDefinition after) : IEditCommand
+{
+    public string Label => Strings.Commands_ChangeFormField;
+    public void Do(IPdfDocument doc) { doc.RemoveFormField(before.Name); doc.AddFormField(after); }
+    public void Undo(IPdfDocument doc) { doc.RemoveFormField(after.Name); doc.AddFormField(before); }
+}
+
 /// <summary>Datei anhängen; der tatsächlich verwendete Name steht danach in <see cref="Name"/>.</summary>
 public sealed class AddAttachmentCommand(string requested, byte[] data) : IEditCommand
 {

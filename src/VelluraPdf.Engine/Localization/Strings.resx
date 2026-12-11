@@ -276,4 +276,22 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Attachment_NotFound" xml:space="preserve">
     <value>Den Anhang „{0}“ gibt es nicht mehr.</value>
   </data>
+  <data name="Field_NameTaken" xml:space="preserve">
+    <value>Ein Formularfeld „{0}“ gibt es schon. Bitte wähle einen anderen Namen.</value>
+  </data>
+  <data name="Field_NameEmpty" xml:space="preserve">
+    <value>Bitte gib dem Feld einen Namen.</value>
+  </data>
+  <data name="Field_NotFound" xml:space="preserve">
+    <value>Das Formularfeld „{0}“ gibt es nicht mehr.</value>
+  </data>
+  <data name="Field_Failed" xml:space="preserve">
+    <value>Das Formularfeld konnte nicht geschrieben werden – der Aufbau der Datei ist unerwartet.</value>
+  </data>
+  <data name="Field_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich keine Formularfelder anlegen. Entferne zuerst den Passwortschutz.</value>
+  </data>
+  <data name="Field_NoOptions" xml:space="preserve">
+    <value>Eine Auswahlliste braucht mindestens eine Option.</value>
+  </data>
 </root>

@@ -56,6 +56,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 
 - **Anmerkungen:** Text markieren, unterstreichen, durchstreichen; Rechtecke, Ellipsen, Freihandlinien; Notizen (Kommentare) und Freitext – auswählen, verschieben, umfärben, löschen, alles mit Rückgängig. 18 Palettenfarben (kräftig, gedeckt, Textmarker-Töne) und „Weitere Farben …“ mit freier Farbwahl und Hex-Eingabe; frei gewählte Farben bleiben unter „Eigene Farben“ erhalten. Rechtecke und Ellipsen lassen sich füllen, Deckkraft 25–100 % – auch nachträglich für eine ausgewählte Anmerkung. Übersicht aller Anmerkungen in der Seitenleiste „Notizen“. Gespeichert als Standard-PDF-Anmerkungen, sichtbar in jedem PDF-Programm
 - **Formulare ausfüllen:** Textfelder, Kontrollkästchen, Optionsfelder, Auswahl- und Listenfelder direkt im Dokument bedienen (Tab springt zum nächsten Feld, Strg+A/C/X/V und Rückgängig im Feld); ausfüllbare Felder sind dezent hervorgehoben, die Werte werden normal gespeichert
+- **Formularfelder anlegen** (Werkzeug „Formularfeld“, Taste D): einen Rahmen aufziehen und ein Textfeld (ein- oder mehrzeilig), Kontrollkästchen oder eine Auswahlliste anlegen – mit Name, Vorgabewert, Optionen, Pflichtfeld und Schriftgröße. Im Werkzeug sind alle Felder als Rahmen zu sehen; ein Klick auf ein Feld ändert es oder entfernt es (auch Felder vorhandener Formulare). Rückgängig machbar; die Felder lassen sich danach in jedem PDF-Programm ausfüllen. Nicht bei verschlüsselten PDFs
 - **Unterschreiben:** Unterschrift einmal mit Maus, Stift oder Finger zeichnen (schwarz oder blau); sie wird nur lokal gespeichert (unter Windows verschlüsselt, nicht im Roaming-Profil) und lässt sich danach per Klick setzen – in Standardgröße oder in einen aufgezogenen Rahmen eingepasst. Eingefügt als Freihand-Anmerkung: verschiebbar, löschbar, rückgängig zu machen. Das ist eine sichtbare Unterschrift, keine digitale (zertifikatsbasierte) Signatur
 - **Stempel:** fertige Stempel wie „ENTWURF“, „GEPRÜFT“, „GENEHMIGT“ oder „VERTRAULICH“ (Stempel-Knopf in der Werkzeugleiste), auf Wunsch mit dem heutigen Datum als zweiter Zeile, oder ein eigener Text. Setzen per Klick oder aufgezogenem Rahmen; als echte PDF-Stempel-Anmerkung eingefügt, die auch andere PDF-Programme anzeigen – verschiebbar, umfärbbar, Text per Doppelklick änderbar
 - **Bilder & Text einfügen:** PNG, JPEG, BMP, GIF oder WebP per Klick in Originalgröße oder in einen aufgezogenen Bereich setzen; Text in Standardschrift als festen Seiteninhalt – auch auf gedrehten Seiten aufrecht, mit Rückgängig
@@ -163,7 +164,7 @@ Wie man ein Release erstellt und den Windows-Installer baut, steht in [CONTRIBUT
 | Werkzeuge: Auswählen / Markieren / Unterstreichen / Durchstreichen | V / H / U / S |
 | Werkzeuge: Rechteck / Ellipse / Freihand / Notiz / Freitext | R / E / P / N / T |
 | Werkzeuge: Bild / Text einfügen (fester Seiteninhalt) | B / F |
-| Werkzeug: Schwärzen | X |
+| Werkzeuge: Link / Formularfeld / Schwärzen | L / D / X |
 | PDF-Vergleich: nächste / vorherige Änderung | F3 / Umschalt+F3 |
 | Anmerkung löschen / Werkzeug verlassen bzw. Textauswahl aufheben | Entf / Esc |
 | Formularfeld: nächstes Feld / Eingabe beenden | Tab / Esc |

@@ -51,6 +51,10 @@ public sealed class PageCanvas : Control
     public IReadOnlyDictionary<int, List<PdfRect>>? Redactions { get; set; }
     /// <summary>Links je Seite als Rahmen zeigen (Link-Werkzeug); null = keine.</summary>
     public Func<int, IReadOnlyList<PdfLink>>? LinkFrames { get; set; }
+    /// <summary>Formularfelder je Seite als Rahmen zeigen (Formularfeld-Werkzeug); null = keine.</summary>
+    public Func<int, IReadOnlyList<PdfRect>>? FieldFrames { get; set; }
+    private static readonly IBrush FieldFill = new SolidColorBrush(Color.FromArgb(36, 230, 126, 34));
+    private static readonly IPen FieldPen = new Pen(new SolidColorBrush(Color.FromRgb(230, 126, 34)), 1.2, new DashStyle([4, 3], 0));
     private static readonly IBrush LinkFill = new SolidColorBrush(Color.FromArgb(40, 10, 132, 255));
     private static readonly IPen LinkPen = new Pen(new SolidColorBrush(Color.FromRgb(10, 132, 255)), 1.2, new DashStyle([4, 3], 0));
     private static readonly IBrush RedactionFill = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
@@ -270,6 +274,13 @@ public sealed class PageCanvas : Control
                 double s = Scale;
                 foreach (var l in frames(i))
                     ctx.DrawRectangle(LinkFill, LinkPen, new Rect(r.X + l.Bounds.X0 * s, r.Y + l.Bounds.Y0 * s, Math.Max(l.Bounds.Width * s, 1), Math.Max(l.Bounds.Height * s, 1)));
+            }
+
+            if (FieldFrames is { } fieldFrames)
+            {
+                double s = Scale;
+                foreach (var b in fieldFrames(i))
+                    ctx.DrawRectangle(FieldFill, FieldPen, new Rect(r.X + b.X0 * s, r.Y + b.Y0 * s, Math.Max(b.Width * s, 1), Math.Max(b.Height * s, 1)));
             }
 
             if (TextSelection is { } ts && ts.Page == i)

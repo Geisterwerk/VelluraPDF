@@ -236,6 +236,18 @@ den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der 
 skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
 `PdfAttachment.SafeFileName` ins Dateisystem.
 
+**Formularfelder anlegen** (`PdfiumFormFields.cs`, `PdfFormFieldWriter`): PDFium kann keine Felder erzeugen, deshalb
+wird die Datei auf Byte-Ebene umgeschrieben (`RewriteAndReopen`: aktueller Stand mit `SaveTransform` in eine Temp-Datei,
+Änderung anwenden, neu öffnen – ungespeicherte Änderungen bleiben so erhalten, `Path` ändert sich nicht). Ein Feld ist
+ein zusammengelegtes Feld-/Widget-Objekt (`/FT /Tx`, `/Btn` oder `/Ch` mit Combo-Bit) in `/AcroForm /Fields` und
+`/Annots` der Seite; `/DR` bekommt bei Bedarf Helvetica und ZapfDingbats. Weil die eigenen Erscheinungsbilder nur Rahmen
+bzw. Häkchen enthalten, setzt der Writer `/NeedAppearances true` – PDFium (und andere Programme) erzeugen dann das
+Bild für Text- und Auswahlwerte. Auf gedrehten Seiten bekommt `/MK /R` die Drehung, damit der Text aufrecht steht.
+Entfernen sucht das Feld über den vollen Namen im Feldbaum und streicht es aus `/Fields` bzw. `/Kids` und allen `/Annots`.
+`GetFormFieldAt` liest ein vorhandenes Feld als `FormFieldDefinition` zurück; Ändern ist Entfernen + Anlegen
+(`ReplaceFormFieldCommand`), Rückgängig jeweils das Gegenstück. Namen sind eindeutig, Punkte (Trenner im Feldbaum)
+werden zu „_“.
+
 **Versteckte Daten entfernen** (`PdfSanitizer.cs`): arbeitet wie `PdfGarbage` auf der von PDFium geschriebenen Datei
 (`PdfObjectFile`), nach den übrigen Speicher-Transformationen. `Inspect` zählt, `Apply` entfernt je gewählter Art:
 Metadaten (Trailer-`/Info`, `/Metadata`, `/PieceInfo`, `/LastModified`, `/Thumb` in allen Objekten, auch in
@@ -424,7 +436,8 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
 * Eingefügte Bilder und Texte sind nach dem Einfügen nur über Rückgängig entfernbar, nicht verschiebbar.
   Bilder werden verlustfrei (Flate) eingebettet; sehr große Fotos auf 4000 Pixel Kantenlänge begrenzt.
 * Anmerkungen anderer Art (z. B. Stempel, Linien) werden angezeigt, aber nicht bearbeitet. Formularfelder lassen
-  sich ausfüllen, aber nicht anlegen oder verschieben.
+  sich ausfüllen, anlegen, ändern und entfernen, aber nicht verschieben; bearbeitbar sind nur Textfelder,
+  Kontrollkästchen und Auswahllisten mit genau einem Widget (keine Optionsfeld-Gruppen, Listenfelder, Unterschriftfelder).
 * Formular-JavaScript (Berechnungen, Formatierungen, Plausibilitätsprüfungen) wird nicht ausgeführt – die
   verwendete PDFium-Ausgabe enthält keine JavaScript-Engine. Reine XFA-Formulare (Adobe LiveCycle) werden nicht
   unterstützt; Formulare mit XFA und AcroForm-Fallback funktionieren über den AcroForm-Teil.

@@ -295,4 +295,13 @@ The undo history has been reset.</value>
   <data name="Commands_RemoveAttachment" xml:space="preserve">
     <value>Remove attachment</value>
   </data>
+  <data name="Commands_AddFormField" xml:space="preserve">
+    <value>Add form field</value>
+  </data>
+  <data name="Commands_RemoveFormField" xml:space="preserve">
+    <value>Remove form field</value>
+  </data>
+  <data name="Commands_ChangeFormField" xml:space="preserve">
+    <value>Change form field</value>
+  </data>
 </root>

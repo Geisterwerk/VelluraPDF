@@ -280,6 +280,14 @@ public interface IPdfDocument : IDisposable
     bool HasForm { get; }
     /// <summary>Formularfelder der Seite (Anzeige-Koordinaten), ohne versteckte.</summary>
     IReadOnlyList<FormField> GetFormFields(int pageIndex);
+    /// <summary>Formularfeld anlegen (Name muss frei sein). Nicht für verschlüsselte Dokumente.</summary>
+    void AddFormField(FormFieldDefinition field);
+    /// <summary>Formularfeld mit allen Widgets entfernen.</summary>
+    void RemoveFormField(string name);
+    /// <summary>Bearbeitbares Feld an der Stelle (Text, Kontrollkästchen, Auswahlliste mit genau einem Widget); sonst null.</summary>
+    FormFieldDefinition? GetFormFieldAt(int pageIndex, PdfPoint point);
+    /// <summary>Vollständige Namen aller Formularfelder.</summary>
+    IReadOnlySet<string> GetFormFieldNames();
     /// <summary>Mausereignis an das Formular weiterreichen (Punkt in Anzeige-Koordinaten).</summary>
     FormResult FormMouse(int pageIndex, FormMouseAction action, PdfPoint point, FormModifiers modifiers);
     /// <summary>Taste (Windows-Virtual-Key-Code, z. B. 0x08 = Rücktaste) an das fokussierte Feld.</summary>
@@ -365,6 +373,19 @@ public sealed record PdfLink(PdfRect Bounds, int PageIndex = -1, double? Top = n
 }
 
 public sealed record FormField(string Name, PdfRect Bounds, FormFieldKind Kind, bool ReadOnly, string Value, bool IsChecked);
+
+/// <summary>
+/// Formularfeld zum Anlegen bzw. ein bestehendes, das sich bearbeiten lässt: Text (ein- oder mehrzeilig),
+/// Kontrollkästchen oder Auswahlliste (Dropdown). <see cref="Bounds"/> in Anzeige-Koordinaten der Seite.
+/// <see cref="Value"/>: Vorgabetext bzw. vorausgewählte Option; bei Kontrollkästchen „ja“, wenn angehakt.
+/// </summary>
+public sealed record FormFieldDefinition(string Name, FormFieldKind Kind, int PageIndex, PdfRect Bounds,
+                                         bool Multiline = false, bool Required = false, IReadOnlyList<string>? Options = null, string Value = "",
+                                         double FontSize = 0)
+{
+    public static bool IsSupported(FormFieldKind kind) => kind is FormFieldKind.Text or FormFieldKind.CheckBox or FormFieldKind.ComboBox;
+    public bool IsChecked => Kind == FormFieldKind.CheckBox && Value.Length > 0;
+}
 
 public enum FormMouseAction { Move, Down, Up, DoubleClick }
 

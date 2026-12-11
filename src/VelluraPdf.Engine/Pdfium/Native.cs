@@ -250,6 +250,9 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetFormFieldName(nint form, nint annot, char* buffer, CULong length);
     [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetFormFieldValue(nint form, nint annot, char* buffer, CULong length);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_IsChecked(nint form, nint annot);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetOptionCount(nint form, nint annot);
+    [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetOptionLabel(nint form, nint annot, int index, char* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAnnot_GetFormControlCount(nint form, nint annot);
 }
 
 /// <summary>FPDF_FORMFILLINFO, Version 1 (fpdf_formfill.h). Nicht benötigte Rückrufe bleiben null – PDFium prüft das.</summary>

@@ -56,6 +56,7 @@ The interface is available in English and German.
 
 - **Annotations:** highlight, underline and strike out text; rectangles, ellipses, freehand lines; notes (comments) and free text – select, move, recolor, delete, all with undo. 18 palette colors (bold, muted, highlighter tones) and “More colors…” with a free color picker and hex input; custom colors are kept under “Custom colors”. Rectangles and ellipses can be filled, opacity 25–100% – also afterwards for a selected annotation. Overview of all annotations in the “Notes” sidebar tab. Saved as standard PDF annotations, visible in any PDF app
 - **Fill in forms:** use text fields, checkboxes, radio buttons, combo boxes and list boxes right in the document (Tab jumps to the next field, Ctrl+A/C/X/V and undo inside a field); fillable fields are subtly highlighted, values are saved normally
+- **Create form fields** (“Form field” tool, key D): drag a frame and create a text field (single or multi-line), check box or dropdown list – with name, default value, options, required flag and font size. While the tool is active, all fields are shown as frames; clicking a field changes or removes it (fields of existing forms too). Undoable; the fields can then be filled in with any PDF program. Not available for encrypted PDFs
 - **Signing:** draw your signature once with mouse, pen or finger (black or blue); it is stored locally only (encrypted on Windows, not in the roaming profile) and can then be placed with a click – at standard size or fitted into a frame you drag. Inserted as a freehand annotation: movable, deletable, undoable. This is a visible signature, not a digital (certificate-based) one
 - **Stamps:** ready-made stamps such as “DRAFT”, “REVIEWED”, “APPROVED” or “CONFIDENTIAL” (stamp button in the toolbar), optionally with today’s date as a second line, or your own text. Place with a click or by dragging a frame; inserted as a real PDF stamp annotation that other PDF apps show too – movable, recolorable, text editable by double-click
 - **Insert images & text:** place PNG, JPEG, BMP, GIF or WebP with a click at original size or into a dragged area; text in a standard font as permanent page content – upright even on rotated pages, with undo
@@ -163,7 +164,7 @@ How to create a release and build the Windows installer is described in [CONTRIB
 | Tools: Select / Highlight / Underline / Strikeout | V / H / U / S |
 | Tools: Rectangle / Ellipse / Freehand / Note / Free text | R / E / P / N / T |
 | Tools: Insert image / text (permanent page content) | B / F |
-| Tool: Redact | X |
+| Tools: Link / Form field / Redact | L / D / X |
 | PDF comparison: next / previous change | F3 / Shift+F3 |
 | Delete annotation / leave tool or clear text selection | Del / Esc |
 | Form field: next field / finish input | Tab / Esc |
