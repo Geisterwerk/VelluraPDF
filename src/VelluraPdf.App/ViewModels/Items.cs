@@ -136,6 +136,37 @@ public sealed class ColorChoice(string name, string hex)
     public Avalonia.Media.IBrush Brush { get; } = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex));
 }
 
+/// <summary>Eintrag in der Seitenleiste „Anhänge“.</summary>
+public sealed class AttachmentItem(VelluraPdf.Engine.PdfAttachment attachment)
+{
+    public VelluraPdf.Engine.PdfAttachment Attachment { get; } = attachment;
+    public string Name => Attachment.Name;
+    public string Details { get; } = string.Join(" · ", new[]
+    {
+        attachment.Size >= 0 ? FormatSize(attachment.Size) : "",
+        attachment.Modified is { } m ? m.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) : "",
+    }.Where(s => s.Length > 0));
+
+    public Material.Icons.MaterialIconKind Icon { get; } = System.IO.Path.GetExtension(attachment.Name).ToLowerInvariant() switch
+    {
+        ".pdf" => Material.Icons.MaterialIconKind.FilePdfBox,
+        ".xml" or ".json" or ".html" or ".htm" => Material.Icons.MaterialIconKind.FileCodeOutline,
+        ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".webp" or ".tif" or ".tiff" or ".svg" => Material.Icons.MaterialIconKind.FileImageOutline,
+        ".doc" or ".docx" or ".odt" or ".rtf" => Material.Icons.MaterialIconKind.FileWordOutline,
+        ".xls" or ".xlsx" or ".ods" or ".csv" => Material.Icons.MaterialIconKind.FileExcelOutline,
+        ".zip" or ".7z" or ".rar" or ".gz" => Material.Icons.MaterialIconKind.FolderZipOutline,
+        ".txt" or ".md" => Material.Icons.MaterialIconKind.FileDocumentOutline,
+        _ => Material.Icons.MaterialIconKind.FileOutline,
+    };
+
+    public static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 => string.Format(Strings.Attach_Bytes, bytes),
+        < 1024 * 1024 => string.Format(Strings.Attach_KB, (bytes / 1024.0).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)),
+        _ => string.Format(Strings.Attach_MB, (bytes / (1024.0 * 1024)).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)),
+    };
+}
+
 /// <summary>Eintrag in der Seitenleiste „Anmerkungen“.</summary>
 public sealed class AnnotationItem(int page, VelluraPdf.Engine.Annotation annotation)
 {

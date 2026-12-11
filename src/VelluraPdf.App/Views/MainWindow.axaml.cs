@@ -111,6 +111,7 @@ public partial class MainWindow : Window
         {
             if (SearchList.SelectedItem is SearchResultItem item) _vm?.ShowResult(item);
         };
+        AttachmentList.DoubleTapped += (_, _) => { if (_vm?.SelectedAttachment is { } a) _vm.OpenAttachmentCommand.Execute(a); };
         AnnotationList.SelectionChanged += (_, _) =>
         {
             if (AnnotationList.SelectedItem is AnnotationItem item) _vm?.ShowAnnotation(item);

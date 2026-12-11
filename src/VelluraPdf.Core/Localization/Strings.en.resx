@@ -289,4 +289,10 @@ The undo history has been reset.</value>
   <data name="Summary_Page" xml:space="preserve">
     <value>Page {0}</value>
   </data>
+  <data name="Commands_AddAttachment" xml:space="preserve">
+    <value>Attach file</value>
+  </data>
+  <data name="Commands_RemoveAttachment" xml:space="preserve">
+    <value>Remove attachment</value>
+  </data>
 </root>

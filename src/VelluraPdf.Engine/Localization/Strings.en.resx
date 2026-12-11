@@ -261,4 +261,19 @@ Is it perhaps open in another program?</value>
   <data name="Sanitize_Encrypted" xml:space="preserve">
     <value>This is not possible for password-protected documents. Remove the password protection first (⋮ menu → Protect with password).</value>
   </data>
+  <data name="Attachment_ReadFailed" xml:space="preserve">
+    <value>The attachment “{0}” could not be read.</value>
+  </data>
+  <data name="Attachment_TooLarge" xml:space="preserve">
+    <value>“{0}” is too large to attach (at most 1 GB).</value>
+  </data>
+  <data name="Attachment_AddFailed" xml:space="preserve">
+    <value>“{0}” could not be attached.</value>
+  </data>
+  <data name="Attachment_RemoveFailed" xml:space="preserve">
+    <value>The attachment “{0}” could not be removed.</value>
+  </data>
+  <data name="Attachment_NotFound" xml:space="preserve">
+    <value>The attachment “{0}” no longer exists.</value>
+  </data>
 </root>

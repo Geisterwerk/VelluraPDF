@@ -210,6 +210,9 @@
               <MenuItem x:Name="CommentSummaryMenuItem" Header="{x:Static l:Strings.Comments_Menu}" Command="{Binding ExportCommentsCommand}" IsEnabled="{Binding HasDocument}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextMultipleOutline" /></MenuItem.Icon>
               </MenuItem>
+              <MenuItem x:Name="AttachMenuItem" Header="{x:Static l:Strings.Attach_Menu}" Command="{Binding AddAttachmentCommand}" IsEnabled="{Binding HasDocument}">
+                <MenuItem.Icon><mi:MaterialIcon Kind="PaperclipPlus" /></MenuItem.Icon>
+              </MenuItem>
               <MenuItem x:Name="PropertiesMenuItem" Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}"
                         IsEnabled="{Binding HasDocument}" InputGesture="Ctrl+D">
                 <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentOutline" /></MenuItem.Icon>
@@ -501,6 +504,63 @@
                          Classes="subtle" FontSize="13" Margin="16" TextWrapping="Wrap"
                          IsVisible="{Binding !AnnotationList.Count}" />
             </Grid>
+            </DockPanel>
+          </TabItem>
+          <!-- Nur ein Symbol als Kopf, damit die Tabs auch bei schmaler Leiste in eine Zeile passen -->
+          <TabItem x:Name="AttachmentsTabItem" MinWidth="0" Padding="6,0" Margin="0" ToolTip.Tip="{x:Static l:Strings.Main_TabAttachmentsTip}"
+                   AutomationProperties.Name="{x:Static l:Strings.Main_TabAttachments}" IsVisible="{Binding HasAttachments}">
+            <TabItem.Header>
+              <mi:MaterialIcon Kind="Paperclip" Width="16" Height="16" />
+            </TabItem.Header>
+            <DockPanel>
+              <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,4">
+                <Button x:Name="AddAttachmentButton" Classes="seg" Margin="0,0,6,0" Command="{Binding AddAttachmentCommand}"
+                        IsVisible="{Binding CanEditAttachments}" ToolTip.Tip="{x:Static l:Strings.Attach_AddTip}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <mi:MaterialIcon Kind="PaperclipPlus" Width="15" Height="15" />
+                    <TextBlock Text="{x:Static l:Strings.Attach_Add}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="OpenAttachmentButton" Classes="seg" Margin="0,0,6,0" Command="{Binding OpenAttachmentCommand}"
+                        ToolTip.Tip="{x:Static l:Strings.Attach_OpenTip}">
+                  <mi:MaterialIcon Kind="OpenInNew" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="SaveAttachmentButton" Classes="seg" Margin="0,0,6,0" Command="{Binding SaveAttachmentCommand}"
+                        ToolTip.Tip="{x:Static l:Strings.Attach_SaveTip}">
+                  <mi:MaterialIcon Kind="ContentSaveOutline" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="RemoveAttachmentButton" Classes="seg" Margin="0,0,6,0" Command="{Binding RemoveAttachmentCommand}"
+                        IsVisible="{Binding CanEditAttachments}" ToolTip.Tip="{x:Static l:Strings.Attach_RemoveTip}">
+                  <mi:MaterialIcon Kind="DeleteOutline" Width="15" Height="15" />
+                </Button>
+              </WrapPanel>
+              <ListBox x:Name="AttachmentList" Classes="plain" ItemsSource="{Binding Attachments}" SelectedItem="{Binding SelectedAttachment}"
+                       Background="Transparent" Margin="6,0">
+                <ListBox.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{x:Static l:Strings.Attach_Open}" Command="{Binding OpenAttachmentCommand}">
+                      <MenuItem.Icon><mi:MaterialIcon Kind="OpenInNew" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static l:Strings.Attach_Save}" Command="{Binding SaveAttachmentCommand}">
+                      <MenuItem.Icon><mi:MaterialIcon Kind="ContentSaveOutline" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static l:Strings.Attach_Remove}" Command="{Binding RemoveAttachmentCommand}" IsVisible="{Binding CanEditAttachments}">
+                      <MenuItem.Icon><mi:MaterialIcon Kind="DeleteOutline" /></MenuItem.Icon>
+                    </MenuItem>
+                  </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AttachmentItem">
+                    <DockPanel>
+                      <mi:MaterialIcon DockPanel.Dock="Left" Kind="{Binding Icon}" Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Details}" FontSize="12" Classes="subtle" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
             </DockPanel>
           </TabItem>
         </TabControl>

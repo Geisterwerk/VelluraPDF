@@ -29,6 +29,9 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CanEditBookmarks));
         OnPropertyChanged(nameof(CanChangeBookmark));
         OnPropertyChanged(nameof(OutlineHint));
+        OnPropertyChanged(nameof(CanEditAttachments));
+        OnPropertyChanged(nameof(CanChangeAttachment));
+        RemoveAttachmentCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Hinweis im leeren Tab „Inhalt“.</summary>

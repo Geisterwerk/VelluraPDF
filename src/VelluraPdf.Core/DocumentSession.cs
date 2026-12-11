@@ -54,6 +54,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public event Action? PagesChanged;
     /// <summary>Lesezeichen haben sich geändert (eigene Änderung, Rückgängig oder Seitenoperation).</summary>
     public event Action? OutlineChanged;
+    /// <summary>Ein Bearbeitungsschritt (auch Rückgängig/Wiederholen) ist durch – erfolgreich oder nicht.</summary>
+    public event Action? Edited;
     /// <summary>Pfad, ungespeichert-Status, Undo/Redo-Verfügbarkeit, Speichern-Status.</summary>
     public event Action? StateChanged;
     public event Action<bool, string>? BusyChanged;
@@ -592,7 +594,18 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             }
             catch { StateChanged?.Invoke(); }
         }
+        finally
+        {
+            if (doc == Document) Edited?.Invoke();
+        }
     }
+
+    // ------------------------------------------------------------------ Dateianhänge
+    public Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.View, doc.GetAttachments) : Task.FromResult<IReadOnlyList<PdfAttachment>>([]);
+
+    public Task<byte[]> GetAttachmentDataAsync(string name) =>
+        Document is { } doc ? Worker.Run(WorkPriority.Edit, () => doc.GetAttachmentData(name)) : Task.FromResult(Array.Empty<byte>());
 
     private void UpdateOutline(IReadOnlyList<OutlineItem> outline)
     {

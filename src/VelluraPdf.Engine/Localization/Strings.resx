@@ -261,4 +261,19 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Sanitize_Encrypted" xml:space="preserve">
     <value>Bei passwortgeschützten Dokumenten geht das nicht. Entferne zuerst den Passwortschutz (Menü ⋮ → Mit Passwort schützen).</value>
   </data>
+  <data name="Attachment_ReadFailed" xml:space="preserve">
+    <value>Der Anhang „{0}“ konnte nicht gelesen werden.</value>
+  </data>
+  <data name="Attachment_TooLarge" xml:space="preserve">
+    <value>„{0}“ ist zu groß zum Anhängen (höchstens 1 GB).</value>
+  </data>
+  <data name="Attachment_AddFailed" xml:space="preserve">
+    <value>„{0}“ konnte nicht angehängt werden.</value>
+  </data>
+  <data name="Attachment_RemoveFailed" xml:space="preserve">
+    <value>Der Anhang „{0}“ konnte nicht entfernt werden.</value>
+  </data>
+  <data name="Attachment_NotFound" xml:space="preserve">
+    <value>Den Anhang „{0}“ gibt es nicht mehr.</value>
+  </data>
 </root>

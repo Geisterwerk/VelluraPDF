@@ -233,6 +233,30 @@ public sealed class ReplaceLinkCommand(int page, PdfLink before, PdfLink after) 
     public void Undo(IPdfDocument doc) { doc.RemoveLink(page, after.Id!); doc.AddLink(page, before); }
 }
 
+/// <summary>Datei anhängen; der tatsächlich verwendete Name steht danach in <see cref="Name"/>.</summary>
+public sealed class AddAttachmentCommand(string requested, byte[] data) : IEditCommand
+{
+    private string? _name;
+    /// <summary>Verwendeter Name (vor dem ersten Ausführen der gewünschte).</summary>
+    public string Name => _name ?? requested;
+    public string Label => Strings.Commands_AddAttachment;
+    public void Do(IPdfDocument doc) => _name = doc.AddAttachment(requested, data);
+    public void Undo(IPdfDocument doc) => doc.RemoveAttachment(Name);
+}
+
+/// <summary>Anhang entfernen; Rückgängig hängt dieselben Daten unter demselben Namen wieder an.</summary>
+public sealed class RemoveAttachmentCommand(string name) : IEditCommand
+{
+    private byte[]? _data;
+    public string Label => Strings.Commands_RemoveAttachment;
+    public void Do(IPdfDocument doc)
+    {
+        _data ??= doc.GetAttachmentData(name);
+        doc.RemoveAttachment(name);
+    }
+    public void Undo(IPdfDocument doc) => doc.AddAttachment(name, _data ?? []);
+}
+
 /// <summary>Lesezeichen (Gliederung) ersetzen; Rückgängig stellt den vorherigen Stand wieder her.</summary>
 public sealed class SetOutlineCommand(IReadOnlyList<OutlineItem> outline, string label) : IEditCommand
 {

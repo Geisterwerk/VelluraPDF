@@ -227,6 +227,15 @@ Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `Pd
 Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
 jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
 
+**Dateianhänge** (`PdfiumAttachments.cs`): über die Anhang-Funktionen von PDFium (`FPDFDoc_*Attachment*`), also nur
+der Namensbaum `/EmbeddedFiles`, nicht Dateianhang-Anmerkungen auf Seiten. Anhänge werden über den Namen angesprochen
+(Indizes ändern sich, der Namensbaum ist sortiert); doppelte Namen bekommen „ (2)“. PDFium liefert für leere Dateien
+den unentpackten Flate-Stream, das wird erkannt. `AddAttachmentCommand`/`RemoveAttachmentCommand` sind normale
+Bearbeitungsschritte; die Liste im ViewModel lädt nach jedem Schritt neu (`DocumentSession.Edited`). Öffnen schreibt
+den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der Shell – nie bei ausführbaren oder
+skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
+`PdfAttachment.SafeFileName` ins Dateisystem.
+
 **Versteckte Daten entfernen** (`PdfSanitizer.cs`): arbeitet wie `PdfGarbage` auf der von PDFium geschriebenen Datei
 (`PdfObjectFile`), nach den übrigen Speicher-Transformationen. `Inspect` zählt, `Apply` entfernt je gewählter Art:
 Metadaten (Trailer-`/Info`, `/Metadata`, `/PieceInfo`, `/LastModified`, `/Thumb` in allen Objekten, auch in

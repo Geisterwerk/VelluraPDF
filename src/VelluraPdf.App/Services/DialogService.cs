@@ -75,6 +75,29 @@ public sealed class DialogService(Window owner) : IDialogService
         return path;
     }
 
+    public async Task<IReadOnlyList<string>> PickAnyFilesAsync(string title)
+    {
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title, AllowMultiple = true, FileTypeFilter = [FilePickerFileTypes.All],
+        });
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+    }
+
+    public async Task<string?> PickSaveAnyFileAsync(string suggestedName, string title)
+    {
+        var ext = System.IO.Path.GetExtension(suggestedName);
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = ext.Length > 1 ? ext[1..] : null,
+            FileTypeChoices = ext.Length > 1 ? [new FilePickerFileType(ext[1..].ToUpperInvariant()) { Patterns = ["*" + ext] }, FilePickerFileTypes.All] : [FilePickerFileTypes.All],
+            ShowOverwritePrompt = true,
+        });
+        return file?.TryGetLocalPath();
+    }
+
     public async Task<string?> PickCommentSummaryFileAsync(string suggestedName)
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions

@@ -328,4 +328,10 @@ Der Rückgängig-Verlauf wurde zurückgesetzt.</value>
   <data name="Summary_Page" xml:space="preserve">
     <value>Seite {0}</value>
   </data>
+  <data name="Commands_AddAttachment" xml:space="preserve">
+    <value>Datei anhängen</value>
+  </data>
+  <data name="Commands_RemoveAttachment" xml:space="preserve">
+    <value>Anhang entfernen</value>
+  </data>
 </root>

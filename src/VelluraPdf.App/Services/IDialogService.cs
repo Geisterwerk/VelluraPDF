@@ -78,6 +78,10 @@ public interface IDialogService
     Task<string?> PickSaveFileAsync(string suggestedName, string title = "");
     /// <summary>Ziel für die Kommentar-Zusammenfassung: PDF oder Text (Endung .pdf bzw. .txt).</summary>
     Task<string?> PickCommentSummaryFileAsync(string suggestedName);
+    /// <summary>Beliebige Dateien wählen (zum Anhängen).</summary>
+    Task<IReadOnlyList<string>> PickAnyFilesAsync(string title);
+    /// <summary>Ziel für einen Anhang (alle Dateitypen, Endung bleibt wie vorgeschlagen).</summary>
+    Task<string?> PickSaveAnyFileAsync(string suggestedName, string title);
     Task ShowErrorAsync(string title, string message);
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
     Task<SaveChoice> AskSaveChangesAsync(string fileName);

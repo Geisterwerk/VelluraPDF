@@ -2544,4 +2544,76 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   <data name="Sanitize_Encrypted" xml:space="preserve">
     <value>This is not possible for password-protected documents. Remove the password protection first (⋮ menu → Protect with password).</value>
   </data>
+  <data name="Main_TabAttachments" xml:space="preserve">
+    <value>Attachments</value>
+  </data>
+  <data name="Main_TabAttachmentsTip" xml:space="preserve">
+    <value>Files embedded in the PDF</value>
+  </data>
+  <data name="Attach_Menu" xml:space="preserve">
+    <value>Attach file …</value>
+  </data>
+  <data name="Attach_Add" xml:space="preserve">
+    <value>Attach</value>
+  </data>
+  <data name="Attach_AddTip" xml:space="preserve">
+    <value>Embed files in the PDF</value>
+  </data>
+  <data name="Attach_PickTitle" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="Attach_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Attach_OpenTip" xml:space="preserve">
+    <value>Open the attachment with its application</value>
+  </data>
+  <data name="Attach_Save" xml:space="preserve">
+    <value>Save as …</value>
+  </data>
+  <data name="Attach_SaveTip" xml:space="preserve">
+    <value>Save the attachment as a file</value>
+  </data>
+  <data name="Attach_SaveTitle" xml:space="preserve">
+    <value>Save attachment</value>
+  </data>
+  <data name="Attach_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Attach_RemoveTip" xml:space="preserve">
+    <value>Remove the attachment from the PDF</value>
+  </data>
+  <data name="Attach_Bytes" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="Attach_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Attach_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Attach_Title" xml:space="preserve">
+    <value>File attachments</value>
+  </data>
+  <data name="Attach_ReadFailed" xml:space="preserve">
+    <value>“{0}” could not be read: {1}</value>
+  </data>
+  <data name="Attach_Blocked" xml:space="preserve">
+    <value>“{0}” could be a program or script and is therefore not opened directly. Save the attachment with “Save as …” and check it before opening it.</value>
+  </data>
+  <data name="Attach_Added" xml:space="preserve">
+    <value>{0} attached.</value>
+  </data>
+  <data name="Attach_AddedMany" xml:space="preserve">
+    <value>{0} files attached.</value>
+  </data>
+  <data name="Attach_Saved" xml:space="preserve">
+    <value>“{0}” saved.</value>
+  </data>
+  <data name="Attach_Removed" xml:space="preserve">
+    <value>“{0}” removed.</value>
+  </data>
+  <data name="Attach_Encrypted" xml:space="preserve">
+    <value>For password-protected documents, attachments can only be opened and saved, not changed.</value>
+  </data>
 </root>

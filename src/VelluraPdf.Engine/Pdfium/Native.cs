@@ -143,6 +143,14 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFAnnot_GetAttachmentPoints(nint annot, nuint index, FS_QUADPOINTSF* quad);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_SetRect(nint annot, FS_RECTF* rect);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_GetRect(nint annot, FS_RECTF* rect);
+    [LibraryImport(Lib)] public static partial int FPDFDoc_GetAttachmentCount(nint doc);
+    [LibraryImport(Lib)] public static partial nint FPDFDoc_AddAttachment(nint doc, char* name);
+    [LibraryImport(Lib)] public static partial nint FPDFDoc_GetAttachment(nint doc, int index);
+    [LibraryImport(Lib)] public static partial int FPDFDoc_DeleteAttachment(nint doc, int index);
+    [LibraryImport(Lib)] public static partial CULong FPDFAttachment_GetName(nint attachment, char* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAttachment_SetFile(nint attachment, nint doc, void* contents, CULong length);
+    [LibraryImport(Lib)] public static partial int FPDFAttachment_GetFile(nint attachment, void* buffer, CULong length, CULong* outLength);
+    [LibraryImport(Lib)] public static partial CULong FPDFAttachment_GetStringValue(nint attachment, byte* key, char* buffer, CULong length);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_SetStringValue(nint annot, byte* key, char* value);
     [LibraryImport(Lib)] public static partial CULong FPDFAnnot_GetStringValue(nint annot, byte* key, char* buffer, CULong length);
     [LibraryImport(Lib)] public static partial int FPDFAnnot_AddInkStroke(nint annot, FS_POINTF* points, nuint count);

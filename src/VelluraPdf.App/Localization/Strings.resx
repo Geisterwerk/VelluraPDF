@@ -2650,4 +2650,76 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   <data name="Sanitize_Encrypted" xml:space="preserve">
     <value>Bei passwortgeschützten Dokumenten geht das nicht. Entferne zuerst den Passwortschutz (Menü ⋮ → Mit Passwort schützen).</value>
   </data>
+  <data name="Main_TabAttachments" xml:space="preserve">
+    <value>Anhänge</value>
+  </data>
+  <data name="Main_TabAttachmentsTip" xml:space="preserve">
+    <value>In das PDF eingebettete Dateien</value>
+  </data>
+  <data name="Attach_Menu" xml:space="preserve">
+    <value>Datei anhängen …</value>
+  </data>
+  <data name="Attach_Add" xml:space="preserve">
+    <value>Anhängen</value>
+  </data>
+  <data name="Attach_AddTip" xml:space="preserve">
+    <value>Dateien in das PDF einbetten</value>
+  </data>
+  <data name="Attach_PickTitle" xml:space="preserve">
+    <value>Dateien anhängen</value>
+  </data>
+  <data name="Attach_Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Attach_OpenTip" xml:space="preserve">
+    <value>Anhang mit dem zugehörigen Programm öffnen</value>
+  </data>
+  <data name="Attach_Save" xml:space="preserve">
+    <value>Speichern unter …</value>
+  </data>
+  <data name="Attach_SaveTip" xml:space="preserve">
+    <value>Anhang als Datei speichern</value>
+  </data>
+  <data name="Attach_SaveTitle" xml:space="preserve">
+    <value>Anhang speichern</value>
+  </data>
+  <data name="Attach_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Attach_RemoveTip" xml:space="preserve">
+    <value>Anhang aus dem PDF entfernen</value>
+  </data>
+  <data name="Attach_Bytes" xml:space="preserve">
+    <value>{0} Bytes</value>
+  </data>
+  <data name="Attach_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Attach_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Attach_Title" xml:space="preserve">
+    <value>Dateianhänge</value>
+  </data>
+  <data name="Attach_ReadFailed" xml:space="preserve">
+    <value>„{0}“ konnte nicht gelesen werden: {1}</value>
+  </data>
+  <data name="Attach_Blocked" xml:space="preserve">
+    <value>„{0}“ könnte ein Programm oder Skript sein und wird deshalb nicht direkt geöffnet. Speichere den Anhang mit „Speichern unter …“ und prüfe ihn, bevor du ihn öffnest.</value>
+  </data>
+  <data name="Attach_Added" xml:space="preserve">
+    <value>{0} angehängt.</value>
+  </data>
+  <data name="Attach_AddedMany" xml:space="preserve">
+    <value>{0} Dateien angehängt.</value>
+  </data>
+  <data name="Attach_Saved" xml:space="preserve">
+    <value>„{0}“ gespeichert.</value>
+  </data>
+  <data name="Attach_Removed" xml:space="preserve">
+    <value>„{0}“ entfernt.</value>
+  </data>
+  <data name="Attach_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich Anhänge nur öffnen und speichern, nicht ändern.</value>
+  </data>
 </root>

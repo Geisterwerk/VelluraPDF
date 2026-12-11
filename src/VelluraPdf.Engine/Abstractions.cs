@@ -254,6 +254,14 @@ public interface IPdfDocument : IDisposable
     /// geöffnet bzw. entsperrt.
     /// </summary>
     bool HasFullAccess { get; }
+    /// <summary>Dateianhänge des Dokuments (eingebettete Dateien, nicht Dateianhang-Kommentare auf Seiten).</summary>
+    IReadOnlyList<PdfAttachment> GetAttachments();
+    /// <summary>Inhalt des Anhangs <paramref name="name"/>.</summary>
+    byte[] GetAttachmentData(string name);
+    /// <summary>Datei anhängen; gibt es den Namen schon, wird „Name (2).ext“ usw. gewählt. Ergebnis: der verwendete Name.</summary>
+    string AddAttachment(string name, byte[] data);
+    /// <summary>Anhang entfernen.</summary>
+    void RemoveAttachment(string name);
     /// <summary>Versteckte Daten im aktuellen Stand (mit ungespeicherten Änderungen) zählen. Nicht für verschlüsselte Dokumente.</summary>
     HiddenDataReport InspectHiddenData();
     /// <summary>Speichern ohne die gewählten versteckten Daten und die gespeicherte Datei weiter bearbeiten (wie Speichern unter).</summary>
@@ -457,6 +465,30 @@ public sealed record Annotation(
     };
 
     private static PdfRect Move(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
+}
+
+/// <summary>In das PDF eingebettete Datei (Dokument-Anhang). <see cref="Index"/> gilt nur bis zur nächsten Änderung.</summary>
+public sealed record PdfAttachment(int Index, string Name, long Size, DateTimeOffset? Modified)
+{
+    /// <summary>Als Dateiname brauchbar: ohne Pfad, Steuer- und verbotene Zeichen (Namen im PDF sind frei wählbar).</summary>
+    public string FileName => SafeFileName(Name);
+
+    public static string SafeFileName(string name)
+    {
+        var file = name.Replace('\\', '/');
+        file = file[(file.LastIndexOf('/') + 1)..];
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        var sb = new System.Text.StringBuilder();
+        foreach (var c in file)
+            sb.Append(char.IsControl(c) || invalid.Contains(c) || c is '<' or '>' or ':' or '"' or '|' or '?' or '*' ? '_' : c);
+        var clean = sb.ToString().Trim().TrimEnd('.', ' ');
+        if (clean is "" or "." or "..") return "Anhang";
+        // Reservierte Gerätenamen unter Windows (CON, NUL, COM1 …)
+        var stem = System.IO.Path.GetFileNameWithoutExtension(clean).ToUpperInvariant();
+        if (stem is "CON" or "PRN" or "AUX" or "NUL" || (stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) && char.IsDigit(stem[3])))
+            clean = "_" + clean;
+        return clean.Length > 200 ? clean[..(200 - System.IO.Path.GetExtension(clean).Length)] + System.IO.Path.GetExtension(clean) : clean;
+    }
 }
 
 /// <summary>Arten versteckter Daten, die sich vor dem Weitergeben entfernen lassen.</summary>

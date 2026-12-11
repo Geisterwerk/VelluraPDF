@@ -122,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
         session.Closed += OnClosed;
         session.PagesChanged += OnPagesChanged;
         session.OutlineChanged += OnOutlineChanged;
+        session.Edited += () => _ = LoadAttachmentsAsync();
         session.StateChanged += RefreshState;
         session.BusyChanged += (busy, msg) =>
         {
@@ -770,6 +771,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         if (Session.FilePath is { } saved) OnFileSavedAs(saved);
         ResetAnnotations();
+        _ = LoadAttachmentsAsync();
         StatusText = string.Format(Strings.Sanitize_Done, System.IO.Path.GetFileName(path));
         return true;
     }
@@ -1374,6 +1376,7 @@ public sealed partial class MainViewModel : ObservableObject
         BuildThumbnails();
         RebuildOutline(keepState: false);
         SidebarTab = HasOutline ? 1 : 0;
+        _ = LoadAttachmentsAsync();
         PageCount = Session.Pages.Count;
         CurrentPage = 0;
         PageInput = "1";
@@ -1395,6 +1398,7 @@ public sealed partial class MainViewModel : ObservableObject
         Tool = AnnotationTool.Select;
         ResetAnnotations();
         Thumbnails.Clear();
+        ClearAttachments();
         SelectedOutline = null;
         Outline.Clear();
         HasOutline = false;
