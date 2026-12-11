@@ -12,7 +12,7 @@ body:
     attributes:
       label: Version and system
       description: "“About VelluraPDF…” → copy button inserts version, runtime and operating system."
-      placeholder: "VelluraPDF 1.6.0, Windows 11 …"
+      placeholder: "VelluraPDF 1.7.0, Windows 11 …"
     validations:
       required: true
   - type: textarea

@@ -210,6 +210,13 @@ Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Rele
 - [x] Eingebettete Bilder exportieren
 - [x] Lesezeichen aus Überschriften erstellen
 - [x] Mehrere Seiten pro Blatt und Broschüre
+- [x] Mit Passwort schützen und versteckte Daten entfernen
+- [x] Links und Formularfelder anlegen
+- [x] Inhaltsverzeichnis-Seite und Kommentar-Zusammenfassung
+- [x] Dateianhänge
+- [x] Stapelverarbeitung und offene Tabs zusammenführen
+- [x] Eigene Seitennummern
+- [x] Vorlesen
 
 ## Mitmachen
 

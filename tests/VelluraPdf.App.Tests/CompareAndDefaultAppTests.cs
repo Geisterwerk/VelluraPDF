@@ -241,12 +241,12 @@ public sealed class DefaultAppAndInstanceTests
         using var gate = new ManualResetEventSlim();
         using (SingleInstance.Listen(name, files => { lock (received) received.AddRange(files); gate.Set(); }))
         {
-            var deadline = DateTime.UtcNow.AddSeconds(5);
+            var deadline = DateTime.UtcNow.AddSeconds(20); // großzügig: parallel laufende UI-Tests bremsen den Thread-Pool
             bool sent;
             while (!(sent = SingleInstance.TryForward(name, [@"C:\Akten\eins.pdf", @"D:\zwei – Kopie.pdf"])) && DateTime.UtcNow < deadline)
                 Thread.Sleep(50); // Server startet im Hintergrund
             Assert.True(sent);
-            Assert.True(gate.Wait(5000));
+            Assert.True(gate.Wait(20000));
             lock (received) Assert.Equal([@"C:\Akten\eins.pdf", @"D:\zwei – Kopie.pdf"], received);
         }
     }

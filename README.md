@@ -210,6 +210,13 @@ What has been added so far – what changed in each version is listed under [Rel
 - [x] Export embedded images
 - [x] Create bookmarks from headings
 - [x] Multiple pages per sheet and booklet
+- [x] Password protection and removing hidden data
+- [x] Create links and form fields
+- [x] Table of contents page and comment summary
+- [x] File attachments
+- [x] Batch processing and merging open tabs
+- [x] Custom page numbers
+- [x] Read aloud
 
 ## Contributing
 
