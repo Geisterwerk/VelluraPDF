@@ -20,6 +20,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Texterkennung und Sprachausgabe vor dem Fenster anmelden: Menüleiste und Vorlesen-Knopf prüfen beim Aufbau,
+            // ob es sie gibt (CanRecognizeText/CanReadAloud melden keine Änderung) – danach gesetzt blieben sie unsichtbar.
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) MainViewModel.TextRecognizerFactory = Services.WindowsOcr.TryCreate;
+            MainViewModel.SpeechFactory = Services.SystemSpeech.TryCreate;
             var session = new DocumentSession<Bitmap>(new PdfiumEngine(), ToBitmap);
             var vm = new MainViewModel(session) { Recent = new RecentFiles(RecentFiles.DefaultPath), Colors = new RecentColors(RecentColors.DefaultPath), Signatures = new SignatureStore(SignatureStore.DefaultPath) };
             if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe) vm.DefaultApp = new Services.WindowsDefaultApp(exe);
@@ -57,8 +61,6 @@ public partial class App : Application
             else window.Opened += async (_, _) => await window.Tabs.RestoreSessionAsync(); // sonst die letzten Tabs
             // Nach neuer Version suchen (abschaltbar), etwas verzögert, damit der Start nicht wartet
             MainViewModel.Updates.Fetch = UpdateNotifier.GitHub;
-            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) MainViewModel.TextRecognizerFactory = Services.WindowsOcr.TryCreate;
-            MainViewModel.SpeechFactory = Services.SystemSpeech.TryCreate;
             window.Opened += async (_, _) =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(3));

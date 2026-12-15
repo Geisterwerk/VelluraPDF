@@ -1059,7 +1059,7 @@ Details are in “{1}”.</value>
     <value>Set VelluraPDF as the default PDF app</value>
   </data>
   <data name="Main_MoreTip" xml:space="preserve">
-    <value>More functions</value>
+    <value>Settings and info</value>
   </data>
   <data name="Main_MoveDown" xml:space="preserve">
     <value>Move down</value>
@@ -2972,5 +2972,98 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   </data>
   <data name="Read_NoAudio" xml:space="preserve">
     <value>No audio output device was found. Please connect speakers or headphones, or choose an output device in the Windows sound settings.</value>
+  </data>
+  <data name="Tool_ReadAloud" xml:space="preserve">
+    <value>Read aloud</value>
+  </data>
+  <data name="Tool_Highlight" xml:space="preserve">
+    <value>Highlight</value>
+  </data>
+  <data name="Tool_Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Tool_StrikeOut" xml:space="preserve">
+    <value>Strike out</value>
+  </data>
+  <data name="Tool_Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Tool_FreeText" xml:space="preserve">
+    <value>Free text</value>
+  </data>
+  <data name="Tool_Rectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="Tool_Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
+  <data name="Tool_Ink" xml:space="preserve">
+    <value>Freehand</value>
+  </data>
+  <data name="Tool_Stamp" xml:space="preserve">
+    <value>Stamp</value>
+  </data>
+  <data name="Tool_Text" xml:space="preserve">
+    <value>Insert text</value>
+  </data>
+  <data name="Tool_Image" xml:space="preserve">
+    <value>Insert image</value>
+  </data>
+  <data name="Tool_Link" xml:space="preserve">
+    <value>Insert link</value>
+  </data>
+  <data name="Tool_Insert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Tool_FormField" xml:space="preserve">
+    <value>Add form field</value>
+  </data>
+  <data name="Tool_Redact" xml:space="preserve">
+    <value>Redact</value>
+  </data>
+  <data name="Tool_UseSignature" xml:space="preserve">
+    <value>Saved signature</value>
+  </data>
+  <data name="Tool_DeletePages" xml:space="preserve">
+    <value>Delete pages</value>
+  </data>
+  <data name="Bar_View" xml:space="preserve">
+    <value>_View</value>
+  </data>
+  <data name="Bar_Comment" xml:space="preserve">
+    <value>_Comment</value>
+  </data>
+  <data name="Bar_Edit" xml:space="preserve">
+    <value>_Edit</value>
+  </data>
+  <data name="Bar_Pages" xml:space="preserve">
+    <value>_Pages</value>
+  </data>
+  <data name="Bar_Tools" xml:space="preserve">
+    <value>_Tools</value>
+  </data>
+  <data name="View_ActualSize" xml:space="preserve">
+    <value>Actual size (100%)</value>
+  </data>
+  <data name="View_ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="View_ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="View_FirstPage" xml:space="preserve">
+    <value>First page</value>
+  </data>
+  <data name="View_LastPage" xml:space="preserve">
+    <value>Last page</value>
+  </data>
+  <data name="View_Back" xml:space="preserve">
+    <value>Back to previous location (Alt+←)</value>
+  </data>
+  <data name="View_Forward" xml:space="preserve">
+    <value>Forward (Alt+→)</value>
+  </data>
+  <data name="Read_ButtonTip" xml:space="preserve">
+    <value>Read aloud (Ctrl+Shift+Y) – from the current page or the selected text; click again to stop</value>
   </data>
 </root>

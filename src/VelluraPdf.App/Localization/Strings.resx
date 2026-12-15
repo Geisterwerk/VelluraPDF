@@ -1134,7 +1134,7 @@ Details stehen in „{1}“.</value>
     <value>VelluraPDF als Standard-PDF-Programm festlegen</value>
   </data>
   <data name="Main_MoreTip" xml:space="preserve">
-    <value>Weitere Funktionen</value>
+    <value>Einstellungen und Info</value>
   </data>
   <data name="Main_MoveDown" xml:space="preserve">
     <value>Nach unten</value>
@@ -3078,5 +3078,98 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   </data>
   <data name="Read_NoAudio" xml:space="preserve">
     <value>Es wurde kein Audioausgabegerät gefunden. Bitte Lautsprecher oder Kopfhörer anschließen bzw. in den Windows-Soundeinstellungen ein Ausgabegerät wählen.</value>
+  </data>
+  <data name="Tool_ReadAloud" xml:space="preserve">
+    <value>Vorlesen</value>
+  </data>
+  <data name="Tool_Highlight" xml:space="preserve">
+    <value>Markieren</value>
+  </data>
+  <data name="Tool_Underline" xml:space="preserve">
+    <value>Unterstreichen</value>
+  </data>
+  <data name="Tool_StrikeOut" xml:space="preserve">
+    <value>Durchstreichen</value>
+  </data>
+  <data name="Tool_Note" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="Tool_FreeText" xml:space="preserve">
+    <value>Freitext</value>
+  </data>
+  <data name="Tool_Rectangle" xml:space="preserve">
+    <value>Rechteck</value>
+  </data>
+  <data name="Tool_Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
+  <data name="Tool_Ink" xml:space="preserve">
+    <value>Freihand</value>
+  </data>
+  <data name="Tool_Stamp" xml:space="preserve">
+    <value>Stempel</value>
+  </data>
+  <data name="Tool_Text" xml:space="preserve">
+    <value>Text einfügen</value>
+  </data>
+  <data name="Tool_Image" xml:space="preserve">
+    <value>Bild einfügen</value>
+  </data>
+  <data name="Tool_Link" xml:space="preserve">
+    <value>Link einfügen</value>
+  </data>
+  <data name="Tool_Insert" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Tool_FormField" xml:space="preserve">
+    <value>Formularfeld anlegen</value>
+  </data>
+  <data name="Tool_Redact" xml:space="preserve">
+    <value>Schwärzen</value>
+  </data>
+  <data name="Tool_UseSignature" xml:space="preserve">
+    <value>Gespeicherte Unterschrift</value>
+  </data>
+  <data name="Tool_DeletePages" xml:space="preserve">
+    <value>Seiten löschen</value>
+  </data>
+  <data name="Bar_View" xml:space="preserve">
+    <value>_Ansicht</value>
+  </data>
+  <data name="Bar_Comment" xml:space="preserve">
+    <value>_Kommentieren</value>
+  </data>
+  <data name="Bar_Edit" xml:space="preserve">
+    <value>_Bearbeiten</value>
+  </data>
+  <data name="Bar_Pages" xml:space="preserve">
+    <value>_Seiten</value>
+  </data>
+  <data name="Bar_Tools" xml:space="preserve">
+    <value>_Werkzeuge</value>
+  </data>
+  <data name="View_ActualSize" xml:space="preserve">
+    <value>Originalgröße (100 %)</value>
+  </data>
+  <data name="View_ZoomIn" xml:space="preserve">
+    <value>Vergrößern</value>
+  </data>
+  <data name="View_ZoomOut" xml:space="preserve">
+    <value>Verkleinern</value>
+  </data>
+  <data name="View_FirstPage" xml:space="preserve">
+    <value>Erste Seite</value>
+  </data>
+  <data name="View_LastPage" xml:space="preserve">
+    <value>Letzte Seite</value>
+  </data>
+  <data name="View_Back" xml:space="preserve">
+    <value>Zurück zur vorherigen Stelle (Alt+←)</value>
+  </data>
+  <data name="View_Forward" xml:space="preserve">
+    <value>Wieder vor (Alt+→)</value>
+  </data>
+  <data name="Read_ButtonTip" xml:space="preserve">
+    <value>Vorlesen (Strg+Umschalt+Y) – ab der aktuellen Seite oder den markierten Text; erneut klicken hält an</value>
   </data>
 </root>

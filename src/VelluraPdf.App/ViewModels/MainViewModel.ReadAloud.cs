@@ -30,7 +30,9 @@ public sealed partial class MainViewModel
     private void StopReading() => _readCancel?.Cancel();
 
     /// <summary>Starten bzw. – wenn schon vorgelesen wird – anhalten.</summary>
-    [RelayCommand]
+    /// <remarks>Darf während des Vorlesens erneut ausgelöst werden: Sonst wäre der Befehl gesperrt, solange er läuft,
+    /// und weder der Knopf in der Titelleiste noch Strg+Umschalt+Y könnten anhalten.</remarks>
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ReadAloud()
     {
         if (IsReadingAloud) { StopReading(); return; }

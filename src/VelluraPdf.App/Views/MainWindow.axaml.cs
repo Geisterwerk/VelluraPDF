@@ -47,6 +47,16 @@ public partial class MainWindow : Window
             if (e.Handled || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
             if (CurrentView?.HandleAnnotationKey(e.Key) == true) e.Handled = true;
         });
+        // Untermenüs „Stempel“ und „Gespeicherte Unterschrift“ im Menü „Kommentieren“: Einträge kommen aus Listen,
+        // ihr DataContext ist der Stempel bzw. die Unterschrift – gesetzt wird wie mit der Werkzeugleiste.
+        StampMenuItem.AddHandler(MenuItem.ClickEvent, (_, e) =>
+        {
+            if (e.Source is MenuItem { DataContext: StampPreset preset }) _vm?.UseStampCommand.Execute(preset);
+        });
+        SignatureMenuItem.AddHandler(MenuItem.ClickEvent, (_, e) =>
+        {
+            if (e.Source is MenuItem { DataContext: SignatureChoice choice }) _vm?.UseSignatureCommand.Execute(choice);
+        });
         // Tab-Kürzel vor allem anderen (Strg+Tab würde sonst den Fokus weiterreichen).
         AddHandler(KeyDownEvent, OnTabKeyDown, RoutingStrategies.Tunnel);
         InitTabDrag();

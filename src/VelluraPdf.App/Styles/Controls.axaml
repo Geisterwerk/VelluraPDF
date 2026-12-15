@@ -28,6 +28,34 @@
     <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
+  <!-- Menüleiste in der Titelleiste: schlichte Textmenüs, Hervorhebung nur beim Überfahren oder wenn offen -->
+  <Style Selector="Menu.categories">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Menu.categories > MenuItem">
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+  </Style>
+  <Style Selector="Menu.categories > MenuItem /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Menu.categories > MenuItem:pointerover /template/ Border#PART_LayoutRoot, Menu.categories > MenuItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Menu.categories > MenuItem:open /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+  </Style>
+  <Style Selector="Menu.categories > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <!-- Auswahl im Menü (z. B. Seitenanordnung): gewählter Eintrag in Akzentfarbe statt Auswahlpunkt, damit die Symbole bündig bleiben -->
+  <Style Selector="MenuItem.choice.current">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
   <Style Selector="Separator.horizontal">
     <Setter Property="Height" Value="1" />
     <Setter Property="Width" Value="22" />

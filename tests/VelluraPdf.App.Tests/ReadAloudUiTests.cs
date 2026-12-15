@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -126,6 +127,78 @@ public sealed class ReadAloudUiTests : IDisposable
         vm.SelectText(0, new TextSpan([new PdfRect(0, 0, 10, 10)], "nur\ndas hier"));
         Run(vm.ReadAloudAsync(speech));
         Assert.Equal(["nur das hier"], speech.Spoken);
+    }
+
+    [AvaloniaFact]
+    public void Title_bar_button_shows_stop_while_reading()
+    {
+        var vm = Open(TestPdf.Create(_tmp.File("a.pdf"), pages: 2));
+        var button = _window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ReadAloudButton");
+        Assert.Same(vm.ReadAloudCommand, button.Command);
+        Assert.False(button.Classes.Contains("active"));
+
+        var speech = new FakeSpeech { Gate = new TaskCompletionSource() };
+        var reading = vm.ReadAloudAsync(speech);
+        Pump(200);
+        Assert.True(button.Classes.Contains("active"));          // hervorgehoben, Stopp-Symbol
+        var icons = button.GetLogicalDescendants().OfType<Material.Icons.Avalonia.MaterialIcon>().ToList();   // Knopf ohne Sprachausgabe unsichtbar
+        Assert.Equal(Material.Icons.MaterialIconKind.StopCircleOutline, Assert.Single(icons, i => i.IsVisible).Kind);
+
+        Run(vm.ReadAloudCommand.ExecuteAsync(null));               // Klick auf den Knopf = anhalten
+        Run(reading);
+        Pump(100);
+        Assert.False(button.Classes.Contains("active"));
+    }
+
+    [AvaloniaFact]
+    public void Button_and_menu_entry_appear_when_speech_is_registered_before_the_window()
+    {
+        // Wie beim Start der App: Sprachausgabe anmelden, dann erst das Fenster bauen
+        var previous = MainViewModel.SpeechFactory;
+        MainViewModel.SpeechFactory = () => new FakeSpeech();
+        var tabs = new TabsViewModel(() => new MainViewModel(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)));
+        tabs.Add(new MainViewModel(new DocumentSession<Bitmap>(new PdfiumEngine(), App.ToBitmap)));
+        var window = new MainWindow { Width = 1280, Height = 860, Tabs = tabs };
+        try
+        {
+            window.Show();
+            Pump(100);
+            Assert.True(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ReadAloudButton").IsVisible);
+            var view = window.FindControl<MenuItem>("CategoryViewMenu")!;
+            Assert.True(view.Items.OfType<MenuItem>().Single(m => Equals(m.Header, Strings.Tool_ReadAloud)).IsVisible);
+        }
+        finally
+        {
+            window.Close();
+            tabs.DisposeAll();
+            MainViewModel.SpeechFactory = previous;
+        }
+    }
+
+    [AvaloniaFact]
+    public void Started_by_command_the_same_button_and_shortcut_stop_it()
+    {
+        var vm = Open(TestPdf.Create(_tmp.File("a.pdf"), pages: 3));
+        var speech = new FakeSpeech { Gate = new TaskCompletionSource() };
+        var previous = MainViewModel.SpeechFactory;
+        MainViewModel.SpeechFactory = () => speech;
+        try
+        {
+            // Wie in der App: Start über den Befehl (Knopf, Menü, Strg+Umschalt+Y)
+            var reading = vm.ReadAloudCommand.ExecuteAsync(null);
+            Pump(200);
+            Assert.True(vm.IsReadingAloud);
+            Assert.True(vm.ReadAloudCommand.CanExecute(null));      // Knopf und Kürzel bleiben bedienbar
+            var button = _window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ReadAloudButton");
+            Assert.True(button.IsEnabled && button.IsEffectivelyEnabled);
+
+            Run(vm.ReadAloudCommand.ExecuteAsync(null));           // zweiter Klick = anhalten
+            Run(reading);
+            Assert.False(vm.IsReadingAloud);
+            Assert.Equal(Strings.Read_Stopped, vm.StatusText);
+            Assert.Single(speech.Spoken);
+        }
+        finally { MainViewModel.SpeechFactory = previous; }
     }
 
     [AvaloniaFact]

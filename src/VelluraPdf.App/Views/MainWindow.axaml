@@ -118,52 +118,231 @@
         <Button Classes="icon" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{Binding RedoTip}">
           <mi:MaterialIcon Kind="Redo" />
         </Button>
-        <Separator Classes="vertical" />
-        <Button Classes="icon" Command="{Binding RotateLeftCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_RotateLeftTip}">
-          <mi:MaterialIcon Kind="RotateLeft" />
-        </Button>
-        <Button Classes="icon" Command="{Binding RotateRightCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_RotateRightTip}">
-          <mi:MaterialIcon Kind="RotateRight" />
-        </Button>
-        <Button Classes="icon" x:Name="CropButton" Command="{Binding CropPagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_CropTip}">
-          <mi:MaterialIcon Kind="Crop" />
-        </Button>
-        <Button Classes="icon" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_DeletePagesTip}">
-          <mi:MaterialIcon Kind="TrashCanOutline" />
-        </Button>
-        <Separator Classes="vertical" />
-        <Button Classes="icon" x:Name="InsertButton" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{x:Static l:Strings.Main_InsertTip}">
-          <mi:MaterialIcon Kind="FilePlusOutline" />
-          <Button.Flyout>
-            <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem Header="{x:Static l:Strings.Main_AppendAtEnd}" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseDown" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{x:Static l:Strings.Main_InsertAfterCurrent}" Command="{Binding InsertPdfAfterCurrentCommand}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseRight" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{x:Static l:Strings.Main_InsertAtStart}" Command="{Binding InsertPdfAtStartCommand}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="InsertFromTabsMenuItem" Header="{x:Static l:Strings.MergeTabs_InsertMenu}" Command="{Binding InsertFromTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="TabPlus" /></MenuItem.Icon>
-              </MenuItem>
-              <Separator />
-              <MenuItem x:Name="BlankAfterMenuItem" Header="{x:Static l:Strings.Main_BlankPageAfterCurrent}" Command="{Binding InsertBlankPageAfterCommand}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusAfter" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="BlankBeforeMenuItem" Header="{x:Static l:Strings.Main_BlankPageBeforeCurrent}" Command="{Binding InsertBlankPageBeforeCommand}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusBefore" /></MenuItem.Icon>
-              </MenuItem>
-            </MenuFlyout>
-          </Button.Flyout>
-        </Button>
-        <Button Classes="icon" Command="{Binding ExtractPagesCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_ExtractTip}">
-          <mi:MaterialIcon Kind="CallSplit" />
-        </Button>
       </StackPanel>
 
-      <!-- Spalte 2 bleibt frei: hier lässt sich das Fenster ziehen. Dateinamen stehen in den Tabs. -->
+      <!-- Menüleiste: fünf Kategorien wie in einer klassischen Menüleiste (Überfahren wechselt zwischen offenen Menüs,
+           Pfeiltasten, Alt+Buchstabe). Die Anmerkungswerkzeuge stehen zusätzlich in der senkrechten Leiste. -->
+      <Menu Grid.Column="2" x:Name="CategoryMenu" Classes="categories" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">
+        <MenuItem x:Name="CategoryViewMenu" Header="{x:Static l:Strings.Bar_View}">
+          <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="Ctrl+D1" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ArrowExpandHorizontal" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="Ctrl+D2" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FitToPageOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_ActualSize}" Command="{Binding ActualSizeCommand}" InputGesture="Ctrl+D0" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyScan" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_ZoomIn}" Command="{Binding ZoomInCommand}" InputGesture="Ctrl+OemPlus" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyPlusOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_ZoomOut}" Command="{Binding ZoomOutCommand}" InputGesture="Ctrl+OemMinus" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyMinusOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Classes="choice" Header="{x:Static l:Strings.DocView_SinglePages}" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.Single}"
+                    IsEnabled="{Binding HasDocument}"
+                    Classes.current="{Binding PageLayout, Converter={x:Static l:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.Single}}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FileOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Classes="choice" Header="{x:Static l:Strings.DocView_TwoPages}" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPage}"
+                    IsEnabled="{Binding HasDocument}"
+                    Classes.current="{Binding PageLayout, Converter={x:Static l:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPage}}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="BookOpenOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Classes="choice" Header="{x:Static l:Strings.DocView_TwoPagesCover}" Command="{Binding SetPageLayoutCommand}" CommandParameter="{x:Static vm:PageLayout.TwoPageCover}"
+                    IsEnabled="{Binding HasDocument}"
+                    Classes.current="{Binding PageLayout, Converter={x:Static l:Converters.EqualsParameter}, ConverterParameter={x:Static vm:PageLayout.TwoPageCover}}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="BookOpenPageVariantOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.View_FirstPage}" Command="{Binding FirstPageCommand}" InputGesture="Ctrl+Home" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="PageFirst" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_LastPage}" Command="{Binding LastPageCommand}" InputGesture="Ctrl+End" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="PageLast" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_Back}" Command="{Binding GoBackCommand}" IsEnabled="{Binding HasHistory}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ArrowLeft" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.View_Forward}" Command="{Binding GoForwardCommand}" IsEnabled="{Binding HasHistory}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ArrowRight" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator IsVisible="{Binding CanReadAloud}" />
+          <MenuItem Header="{x:Static l:Strings.Tool_ReadAloud}" Command="{Binding ReadAloudCommand}" InputGesture="Ctrl+Shift+Y" IsEnabled="{Binding HasDocument}" IsVisible="{Binding CanReadAloud}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+        <MenuItem x:Name="CategoryCommentMenu" Header="{x:Static l:Strings.Bar_Comment}">
+          <MenuItem Header="{x:Static l:Strings.Tool_Highlight}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Highlight}" InputGesture="H" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Marker" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Underline}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Underline}" InputGesture="U" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FormatUnderline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_StrikeOut}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.StrikeOut}" InputGesture="S" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FormatStrikethrough" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Tool_Note}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Note}" InputGesture="N" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_FreeText}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FreeText}" InputGesture="T" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FormatText" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Tool_Rectangle}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Rectangle}" InputGesture="R" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="RectangleOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Ellipse}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" InputGesture="E" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="EllipseOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Ink}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" InputGesture="P" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Draw" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="StampMenuItem" Header="{x:Static l:Strings.Tool_Stamp}" IsEnabled="{Binding CanEdit}" ItemsSource="{x:Static vm:MainViewModel.StampPresets}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Stamper" /></MenuItem.Icon>
+            <MenuItem.ItemTemplate>
+              <DataTemplate x:DataType="vm:StampPreset">
+                <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="Bold" />
+              </DataTemplate>
+            </MenuItem.ItemTemplate>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.DocView_CustomStamp}" Command="{Binding CustomStampCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Pencil" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="SignatureMenuItem" Header="{x:Static l:Strings.Tool_UseSignature}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasSavedSignatures}" ItemsSource="{Binding SavedSignatures}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="SignatureFreehand" /></MenuItem.Icon>
+            <MenuItem.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignatureChoice">
+                <Path Data="{Binding Preview}" Stroke="{Binding Brush}" StrokeThickness="1.4" Stretch="Uniform"
+                      StrokeLineCap="Round" StrokeJoin="Round" Height="26" Width="110" />
+              </DataTemplate>
+            </MenuItem.ItemTemplate>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.DocView_NewSignature}" Command="{Binding NewSignatureCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="SignatureFreehand" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Comments_Menu}" Command="{Binding ExportCommentsCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextMultipleOutline" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+        <MenuItem x:Name="CategoryEditMenu" Header="{x:Static l:Strings.Bar_Edit}">
+          <MenuItem Header="{x:Static l:Strings.Tool_Text}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Text}" InputGesture="F" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="TextBoxPlusOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Image}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Image}" InputGesture="B" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ImagePlusOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Link}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Link}" InputGesture="L" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="LinkVariant" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_FormField}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FormField}" InputGesture="D" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FormTextbox" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Main_Watermark}" Command="{Binding AddWatermarkCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="WaterOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_HeaderFooter}" Command="{Binding AddHeaderFooterCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="PageLayoutHeaderFooter" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+        <MenuItem x:Name="CategoryPagesMenu" Header="{x:Static l:Strings.Bar_Pages}">
+          <MenuItem x:Name="InsertMenuItem" Header="{x:Static l:Strings.Tool_Insert}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
+            <MenuItem Header="{x:Static l:Strings.Main_AppendAtEnd}" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
+              <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseDown" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static l:Strings.Main_InsertAfterCurrent}" Command="{Binding InsertPdfAfterCurrentCommand}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseRight" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static l:Strings.Main_InsertAtStart}" Command="{Binding InsertPdfAtStartCommand}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseUp" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="InsertFromTabsMenuItem" Header="{x:Static l:Strings.MergeTabs_InsertMenu}" Command="{Binding InsertFromTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="TabPlus" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem x:Name="BlankAfterMenuItem" Header="{x:Static l:Strings.Main_BlankPageAfterCurrent}" Command="{Binding InsertBlankPageAfterCommand}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusAfter" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="BlankBeforeMenuItem" Header="{x:Static l:Strings.Main_BlankPageBeforeCurrent}" Command="{Binding InsertBlankPageBeforeCommand}">
+              <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusBefore" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="CallSplit" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="RotateRight" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_Crop}" Command="{Binding CropPagesCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Crop" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_DeletePages}" Command="{Binding DeletePagesCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Labels_Menu}" Command="{Binding EditPageLabelsCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Numeric" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_NUp}" Command="{Binding CreateNUpCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ViewGridOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.MergeTabs_Menu}" Command="{Binding MergeTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="TableMergeCells" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+        <MenuItem x:Name="CategoryToolsMenu" Header="{x:Static l:Strings.Bar_Tools}">
+          <MenuItem Header="{x:Static l:Strings.Main_Compare}" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Tool_Redact}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Redact}" InputGesture="X" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="CheckboxBlank" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_Protect}" Command="{Binding ProtectCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="LockOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Sanitize_Menu}" Command="{Binding SanitizeCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}" InputGesture="Ctrl+D" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Attach_Menu}" Command="{Binding AddAttachmentCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="PaperclipPlus" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static l:Strings.Main_Ocr}" Command="{Binding RecognizeTextCommand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding CanRecognizeText}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="TextRecognition" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}" IsEnabled="{Binding HasDocument}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ImageMultipleOutline" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="BatchMenuItem" Header="{x:Static l:Strings.Batch_Menu}" Command="{Binding BatchProcessCommand}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentMultipleOutline" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+      </Menu>
+
+      <!-- Rest von Spalte 2 bleibt frei: hier lässt sich das Fenster ziehen. Dateinamen stehen in den Tabs. -->
 
       <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,6,0">
         <Button Classes="icon" Command="{Binding FindCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_FindTip}">
@@ -172,6 +351,14 @@
         <Button x:Name="PresentButton" Classes="icon" Command="{Binding PresentCommand}" IsEnabled="{Binding HasDocument}"
                 ToolTip.Tip="{x:Static l:Strings.Main_PresentTip}">
           <mi:MaterialIcon Kind="PresentationPlay" />
+        </Button>
+        <!-- Vorlesen: startet ab der aktuellen Seite bzw. die Auswahl; während des Vorlesens Stopp-Symbol, Klick hält an -->
+        <Button x:Name="ReadAloudButton" Classes="icon" Command="{Binding ReadAloudCommand}" IsEnabled="{Binding HasDocument}"
+                IsVisible="{Binding CanReadAloud}" Classes.active="{Binding IsReadingAloud}" ToolTip.Tip="{x:Static l:Strings.Read_ButtonTip}">
+          <Panel>
+            <mi:MaterialIcon Kind="AccountVoice" IsVisible="{Binding !IsReadingAloud}" />
+            <mi:MaterialIcon Kind="StopCircleOutline" IsVisible="{Binding IsReadingAloud}" />
+          </Panel>
         </Button>
         <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="{x:Static l:Strings.Main_SidebarTip}">
           <mi:MaterialIcon Kind="DockLeft" />
@@ -183,58 +370,6 @@
           <mi:MaterialIcon Kind="DotsVertical" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
-              <MenuItem x:Name="CompareMenuItem" Header="{x:Static l:Strings.Main_Compare}" Command="{Binding CompareCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="FileCompare" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="OcrMenuItem" Header="{x:Static l:Strings.Main_Ocr}" Command="{Binding RecognizeTextCommand}"
-                        IsVisible="{Binding CanRecognizeText}" IsEnabled="{Binding CanEdit}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="TextRecognition" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="WatermarkMenuItem" Header="{x:Static l:Strings.Main_Watermark}" Command="{Binding AddWatermarkCommand}" IsEnabled="{Binding CanEdit}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="WaterOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="HeaderFooterMenuItem" Header="{x:Static l:Strings.Main_HeaderFooter}" Command="{Binding AddHeaderFooterCommand}" IsEnabled="{Binding CanEdit}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="PageLayoutHeaderFooter" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="NUpMenuItem" Header="{x:Static l:Strings.Main_NUp}" Command="{Binding CreateNUpCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ViewGridOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="ProtectMenuItem" Header="{x:Static l:Strings.Main_Protect}" Command="{Binding ProtectCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="LockOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="SanitizeMenuItem" Header="{x:Static l:Strings.Sanitize_Menu}" Command="{Binding SanitizeCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="ReadAloudMenuItem" Header="{x:Static l:Strings.Read_Menu}" Command="{Binding ReadAloudCommand}" InputGesture="Ctrl+Shift+Y"
-                        IsEnabled="{Binding HasDocument}" IsVisible="{Binding CanReadAloud}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="PageLabelsMenuItem" Header="{x:Static l:Strings.Labels_Menu}" Command="{Binding EditPageLabelsCommand}" IsEnabled="{Binding CanEdit}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="Numeric" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="MergeTabsMenuItem" Header="{x:Static l:Strings.MergeTabs_Menu}" Command="{Binding MergeTabsCommand}" IsEnabled="{Binding CanMergeTabs}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="TableMergeCells" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="BatchMenuItem" Header="{x:Static l:Strings.Batch_Menu}" Command="{Binding BatchProcessCommand}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentMultipleOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="CompressMenuItem" Header="{x:Static l:Strings.Main_Compress}" Command="{Binding CompressCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseAll" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="ExportMenuItem" Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="ImageMultipleOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="CommentSummaryMenuItem" Header="{x:Static l:Strings.Comments_Menu}" Command="{Binding ExportCommentsCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextMultipleOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="AttachMenuItem" Header="{x:Static l:Strings.Attach_Menu}" Command="{Binding AddAttachmentCommand}" IsEnabled="{Binding HasDocument}">
-                <MenuItem.Icon><mi:MaterialIcon Kind="PaperclipPlus" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem x:Name="PropertiesMenuItem" Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}"
-                        IsEnabled="{Binding HasDocument}" InputGesture="Ctrl+D">
-                <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentOutline" /></MenuItem.Icon>
-              </MenuItem>
-              <Separator />
               <MenuItem x:Name="SettingsMenuItem" Header="{x:Static l:Strings.Main_Settings}" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
               </MenuItem>
