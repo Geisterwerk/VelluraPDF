@@ -218,6 +218,7 @@ What has been added so far – what changed in each version is listed under [Rel
 - [x] Batch processing and merging open tabs
 - [x] Custom page numbers
 - [x] Read aloud
+- [x] Menu bar with categories
 
 ## Contributing
 

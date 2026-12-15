@@ -218,6 +218,7 @@ Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Rele
 - [x] Stapelverarbeitung und offene Tabs zusammenführen
 - [x] Eigene Seitennummern
 - [x] Vorlesen
+- [x] Menüleiste mit Kategorien
 
 ## Mitmachen
 
