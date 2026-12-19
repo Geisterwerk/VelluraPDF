@@ -153,6 +153,34 @@ internal static class TestPdf
     }
 
     /// <summary>
+    /// Einseitiges PDF mit Ebenen: Gruppe „Plan“ mit „Grundriss“ (rotes Rechteck oben, sichtbar) und „Maße“ (blaues
+    /// Rechteck unten, anfangs aus), dazu „Notizen“ ohne Eintrag in /Order (grünes Rechteck in der Mitte, sichtbar).
+    /// Rechtecke in Anzeige-Koordinaten: <see cref="LayerLayout"/>.
+    /// </summary>
+    public static string CreateLayers(string path)
+    {
+        const string content =
+            "/OC /g BDC 1 0 0 rg 100 642 200 100 re f EMC\n/OC /m BDC 0 0 1 rg 100 142 200 100 re f EMC\n/OC /n BDC 0 0.6 0 rg 100 392 200 100 re f EMC";
+        const string stream = content;
+        return FromObjects(path,
+            "<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R 6 0 R 7 0 R] /D << /Name (Standard) /OFF [6 0 R] /Order [[(Plan) 5 0 R 6 0 R]] >> >> >>", // 1
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",                                                                                                      // 2
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Properties << /g 5 0 R /m 6 0 R /n 7 0 R >> >> >>",          // 3
+            $"<< /Length {stream.Length} >>\nstream\n{stream}\nendstream",                                                                                   // 4
+            "<< /Type /OCG /Name (Grundriss) >>",                                                                                                             // 5
+            "<< /Type /OCG /Name (Ma\\337e) >>",                                                                                                             // 6
+            "<< /Type /OCG /Name (Notizen) >>");                                                                                                              // 7
+    }
+
+    /// <summary>Lage der Rechtecke in <see cref="CreateLayers"/> (Anzeige-Koordinaten, y nach unten).</summary>
+    public static class LayerLayout
+    {
+        public static readonly VelluraPdf.Engine.PdfRect Floor = new(110, 110, 290, 190);
+        public static readonly VelluraPdf.Engine.PdfRect Notes = new(110, 360, 290, 440);
+        public static readonly VelluraPdf.Engine.PdfRect Dimensions = new(110, 610, 290, 690);
+    }
+
+    /// <summary>
     /// Dreiseitiges PDF mit Links auf Seite 1 (Rechtecke in Anzeige-Koordinaten in <see cref="LinkLayout"/>):
     /// /Dest auf Seite 3 (Position 200 pt von oben), /URI, /Launch (darf nicht geliefert werden), /GoTo auf Seite 2,
     /// javascript:-Adresse sowie die nur als Text geschriebene Adresse „www.example.com“. Unter dem /URI-Link steht

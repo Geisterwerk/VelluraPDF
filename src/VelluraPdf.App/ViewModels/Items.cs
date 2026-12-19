@@ -143,6 +143,40 @@ public sealed class ColorChoice(string name, string hex)
     public Avalonia.Media.IBrush Brush { get; } = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex));
 }
 
+/// <summary>Eintrag in der Seitenleiste „Ebenen“: Ebene mit Schalter oder Überschrift einer Gruppe.</summary>
+public sealed partial class LayerItem(VelluraPdf.Engine.PdfLayer layer, Func<LayerItem, bool, Task> toggle) : ObservableObject
+{
+    public int Id { get; } = layer.Id;
+    public string Name { get; } = layer.Name;
+    public bool IsHeading { get; } = layer.IsHeading;
+    public bool IsToggle => !IsHeading;
+    public bool IsLocked { get; } = layer.Locked;
+    public bool CanToggle => !IsHeading && !IsLocked;
+    public Avalonia.Thickness Indent { get; } = new(layer.Depth * 18, 0, 0, 0);
+
+    private bool _isVisible = layer.Visible;
+    private bool _silent;
+
+    /// <summary>Schalter in der Liste; eine Änderung durch den Nutzer blendet die Ebene um.</summary>
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (!SetProperty(ref _isVisible, value) || _silent) return;
+            _ = toggle(this, value);
+        }
+    }
+
+    /// <summary>Stand aus dem Dokument übernehmen, ohne erneut umzuschalten.</summary>
+    public void Sync(bool visible)
+    {
+        _silent = true;
+        try { IsVisible = visible; }
+        finally { _silent = false; }
+    }
+}
+
 /// <summary>Eintrag in der Seitenleiste „Anhänge“.</summary>
 public sealed class AttachmentItem(VelluraPdf.Engine.PdfAttachment attachment)
 {

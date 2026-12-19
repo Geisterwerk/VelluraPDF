@@ -98,6 +98,15 @@ Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometr
 gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
 Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
 
+**Ebenen (Optional Content):** PDFium hat dafür keine Funktionen, rendert aber nach `/OCProperties /D`. `PdfLayers`
+liest Ebenen, Gruppen (`/Order`) und Sichtbarkeit aus den Bytes und schreibt eine geänderte Sichtbarkeit als
+`/BaseState /ON` plus `/OFF`-Liste. Umschalten ist nur Ansicht: `PdfiumLayers` merkt die Schalter, sichert beim ersten
+Umschalten den ursprünglichen `/D`-Eintrag und öffnet das Dokument über `RewriteAndReopen` neu, das die Schalter bei
+jedem Neuöffnen anwendet (auch nach dem Speichern, `ReopenAfterSave`). `SaveTransform` setzt beim Speichern den
+ursprünglichen `/D`-Eintrag unverändert zurück; Druck und Bildexport arbeiten mit dem geöffneten Dokument und zeigen
+die aktuelle Sichtbarkeit. Die Sitzung meldet das Neuzeichnen über `ContentRefreshed` – kein Bearbeitungsschritt,
+Verlauf und „geändert“ bleiben unberührt. Verschlüsselte Dokumente zeigen keine Ebenen (Namen sind verschlüsselt).
+
 **Reduzieren (Flatten):** `FlattenCommand` ruft `IPdfDocument.FlattenPages` auf; `PdfiumFlatten` brennt die Seiten mit
 `FPDFPage_Flatten` ein (vorher `FORM_OnAfterLoadPage`, damit ausgefüllte Felder ein Erscheinungsbild haben). PDFium
 entfernt dabei auch Links – selbst versteckte –, deshalb parkt `PdfFlattenLinks` deren Verweise vorher im Katalog

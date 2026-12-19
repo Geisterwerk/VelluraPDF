@@ -135,7 +135,7 @@ internal sealed unsafe partial class PdfiumDocument
         var temp = WriteTemp(Doc, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vellura.pdf"), bytes =>
         {
             if (transform is not null) bytes = transform(bytes);
-            return change(bytes);
+            return ApplyLayerOverrides(change(bytes)); // ausgeblendete Ebenen bleiben ausgeblendet
         });
         var oldBacking = _backingTemp;
         CloseHandles(deleteBackingTemp: false);

@@ -309,4 +309,13 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Flatten_LinksLost" xml:space="preserve">
     <value>Beim Reduzieren wären Links verloren gegangen. Das Dokument wurde nicht geändert.</value>
   </data>
+  <data name="Layers_Unnamed" xml:space="preserve">
+    <value>Ebene {0}</value>
+  </data>
+  <data name="Layers_Failed" xml:space="preserve">
+    <value>Die Ebenen dieses Dokuments ließen sich nicht umschalten.</value>
+  </data>
+  <data name="Layers_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich Ebenen nicht umschalten.</value>
+  </data>
 </root>

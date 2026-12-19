@@ -1114,6 +1114,18 @@ Im Dokument: {0}.</value>
     <value>„{0}“ ist kein unterstütztes Bild (PNG, JPEG, BMP, GIF, WebP).</value>
     <comment>{0} = file name</comment>
   </data>
+  <data name="Layers_Hidden" xml:space="preserve">
+    <value>Ebene „{0}“ ausgeblendet</value>
+  </data>
+  <data name="Layers_Hint" xml:space="preserve">
+    <value>Nur für die Ansicht: Ausgeblendete Ebenen fehlen auch beim Drucken und beim Bildexport. Beim Speichern bleibt die ursprüngliche Sichtbarkeit erhalten.</value>
+  </data>
+  <data name="Layers_Shown" xml:space="preserve">
+    <value>Ebene „{0}“ eingeblendet</value>
+  </data>
+  <data name="Layers_Title" xml:space="preserve">
+    <value>Ebenen</value>
+  </data>
   <data name="Main_About" xml:space="preserve">
     <value>Über VelluraPDF …</value>
   </data>
@@ -1303,6 +1315,12 @@ Im Dokument: {0}.</value>
   </data>
   <data name="Main_TabContentsTip" xml:space="preserve">
     <value>Lesezeichen (Gliederung) des Dokuments</value>
+  </data>
+  <data name="Main_TabLayers" xml:space="preserve">
+    <value>Ebenen</value>
+  </data>
+  <data name="Main_TabLayersTip" xml:space="preserve">
+    <value>Ebenen ein- und ausblenden</value>
   </data>
   <data name="Main_TabNotes" xml:space="preserve">
     <value>Notizen</value>

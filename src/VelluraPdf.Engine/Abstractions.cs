@@ -168,6 +168,14 @@ public interface IPdfDocument : IDisposable
     /// </summary>
     object FlattenPages(IReadOnlyList<int> indices);
     void RestoreFlatten(object state);
+
+    /// <summary>Ebenen (Optional Content) in Dokumentreihenfolge; leer ohne Ebenen und bei verschlüsselten Dokumenten.</summary>
+    IReadOnlyList<PdfLayer> GetLayers();
+    /// <summary>
+    /// Ebene nur für die Ansicht ein- oder ausblenden (Anzeige, Druck, Bildexport). Gespeichert wird immer die
+    /// ursprüngliche Sichtbarkeit; das Dokument gilt dadurch nicht als geändert.
+    /// </summary>
+    void SetLayerVisible(int id, bool visible);
     /// <summary>Ist die Seite zugeschnitten (sichtbarer Bereich kleiner als die MediaBox)?</summary>
     bool IsCropped(int pageIndex);
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
@@ -429,6 +437,15 @@ public sealed class PdfSaveException(string message, Exception? inner = null) : 
 public sealed class PdfEditException(string message, Exception? inner = null) : PdfException(message, inner);
 
 public readonly record struct PdfPoint(double X, double Y);
+
+/// <summary>
+/// Eintrag der Ebenenliste (Optional Content) in der Reihenfolge des Dokuments: eine Ebene (<see cref="Id"/> &gt; 0,
+/// schaltbar) oder eine Überschrift (<see cref="Id"/> = 0). <see cref="Depth"/> = Einrückung.
+/// </summary>
+public sealed record PdfLayer(int Id, string Name, bool Visible, int Depth, bool Locked = false)
+{
+    public bool IsHeading => Id == 0;
+}
 
 /// <summary>Suchoptionen; die Werte entsprechen den PDFium-Flags (FPDF_MATCHCASE, FPDF_MATCHWHOLEWORD).</summary>
 [Flags]

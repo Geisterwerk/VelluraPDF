@@ -122,7 +122,8 @@ public sealed partial class MainViewModel : ObservableObject
         session.Closed += OnClosed;
         session.PagesChanged += OnPagesChanged;
         session.OutlineChanged += OnOutlineChanged;
-        session.Edited += () => { _ = LoadAttachmentsAsync(); _ = LoadPageLabelsAsync(); };
+        session.Edited += () => { _ = LoadAttachmentsAsync(); _ = LoadPageLabelsAsync(); _ = LoadLayersAsync(); };
+        session.ContentRefreshed += OnContentRefreshed;
         session.StateChanged += RefreshState;
         session.BusyChanged += (busy, msg) =>
         {
@@ -774,6 +775,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Session.FilePath is { } saved) OnFileSavedAs(saved);
         ResetAnnotations();
         _ = LoadAttachmentsAsync();
+        _ = LoadLayersAsync();
         _ = LoadPageLabelsAsync();
         StatusText = string.Format(Strings.Sanitize_Done, System.IO.Path.GetFileName(path));
         return true;
@@ -1413,6 +1415,7 @@ public sealed partial class MainViewModel : ObservableObject
         RebuildOutline(keepState: false);
         SidebarTab = HasOutline ? 1 : 0;
         _ = LoadAttachmentsAsync();
+        _ = LoadLayersAsync();
         _ = LoadPageLabelsAsync();
         PageCount = Session.Pages.Count;
         CurrentPage = 0;
@@ -1437,6 +1440,7 @@ public sealed partial class MainViewModel : ObservableObject
         ResetAnnotations();
         Thumbnails.Clear();
         ClearAttachments();
+        ClearLayers();
         ClearPageLabels();
         SelectedOutline = null;
         Outline.Clear();
@@ -1456,21 +1460,32 @@ public sealed partial class MainViewModel : ObservableObject
             ClearHistory();
         }
         ResetAnnotationCacheKeepSelection();
-        if (Session.LayoutUnchanged && Thumbnails.Count == Session.Pages.Count)
-        {
-            // Nur Inhalt geändert: Miniaturen behalten ihr Bild, bis das neue gerendert ist (kein Flackern).
-            foreach (var item in Thumbnails)
-                if (item.Image is not null)
-                {
-                    item.Stale = true;
-                    RequestThumbnail(item);
-                }
-        }
+        if (Session.LayoutUnchanged && Thumbnails.Count == Session.Pages.Count) RefreshThumbnailImages();
         else BuildThumbnails();
         PageCount = Session.Pages.Count;
         var keep = _keepPageAfterEdit;
         _keepPageAfterEdit = null;
         Viewport?.UpdatePages(keep);
+    }
+
+    /// <summary>Nur Inhalt geändert: Miniaturen behalten ihr Bild, bis das neue gerendert ist (kein Flackern).</summary>
+    private void RefreshThumbnailImages()
+    {
+        foreach (var item in Thumbnails)
+            if (item.Image is not null)
+            {
+                item.Stale = true;
+                RequestThumbnail(item);
+            }
+    }
+
+    /// <summary>Alle Seiten sehen anders aus (Ebenen umgeschaltet), Seiten und Verlauf bleiben.</summary>
+    private void OnContentRefreshed()
+    {
+        ResetAnnotationCacheKeepSelection();
+        RefreshThumbnailImages();
+        FormRepainted?.Invoke();
+        Viewport?.UpdatePages(null);
     }
 
     private void BuildThumbnails()

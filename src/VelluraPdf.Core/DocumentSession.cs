@@ -56,6 +56,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public event Action? OutlineChanged;
     /// <summary>Ein Bearbeitungsschritt (auch Rückgängig/Wiederholen) ist durch – erfolgreich oder nicht.</summary>
     public event Action? Edited;
+    /// <summary>Darstellung aller Seiten hat sich geändert, ohne dass das Dokument bearbeitet wurde (z. B. Ebenen).</summary>
+    public event Action? ContentRefreshed;
     /// <summary>Pfad, ungespeichert-Status, Undo/Redo-Verfügbarkeit, Speichern-Status.</summary>
     public event Action? StateChanged;
     public event Action<bool, string>? BusyChanged;
@@ -634,6 +636,30 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         {
             if (doc == Document) Edited?.Invoke();
         }
+    }
+
+    // ------------------------------------------------------------------ Ebenen
+    public Task<IReadOnlyList<PdfLayer>> GetLayersAsync() =>
+        Document is { } doc ? Worker.Run(WorkPriority.View, doc.GetLayers) : Task.FromResult<IReadOnlyList<PdfLayer>>([]);
+
+    /// <summary>
+    /// Ebene nur für die Ansicht ein- oder ausblenden: kein Bearbeitungsschritt, das Dokument bleibt unverändert.
+    /// Liefert null bei Erfolg, sonst eine Fehlermeldung.
+    /// </summary>
+    public async Task<string?> SetLayerVisibleAsync(int id, bool visible)
+    {
+        if (Document is not { } doc) return null;
+        try { await Worker.Run(WorkPriority.Edit, () => doc.SetLayerVisible(id, visible)); }
+        catch (PdfException e) { return e.Message; }
+        if (doc == Document)
+        {
+            Revision++;
+            Render.Reset(Document, Revision, keepPlaceholders: true);
+            FormDirty = FormFocused = false; // das Dokument wurde neu geöffnet, eine laufende Eingabe ist übernommen
+            _formFocusPage = null;
+            ContentRefreshed?.Invoke();
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ Dateianhänge

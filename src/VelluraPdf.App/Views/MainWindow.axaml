@@ -728,6 +728,32 @@
               </ListBox>
             </DockPanel>
           </TabItem>
+          <TabItem x:Name="LayersTabItem" MinWidth="0" Padding="6,0" Margin="0" ToolTip.Tip="{x:Static l:Strings.Main_TabLayersTip}"
+                   AutomationProperties.Name="{x:Static l:Strings.Main_TabLayers}" IsVisible="{Binding HasLayers}">
+            <TabItem.Header>
+              <mi:MaterialIcon Kind="LayersOutline" Width="16" Height="16" />
+            </TabItem.Header>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{x:Static l:Strings.Layers_Hint}" Classes="subtle" FontSize="12"
+                         TextWrapping="Wrap" Margin="12,4,12,8" />
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="LayerList" ItemsSource="{Binding Layers}" Margin="8,0,8,8">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LayerItem">
+                      <Panel Margin="{Binding Indent}">
+                        <CheckBox IsVisible="{Binding IsToggle}" IsChecked="{Binding IsVisible}" IsEnabled="{Binding CanToggle}"
+                                  FontSize="12.5" MinHeight="28" Padding="6,0,0,0">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </CheckBox>
+                        <TextBlock IsVisible="{Binding IsHeading}" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                   Margin="2,8,0,4" TextTrimming="CharacterEllipsis" />
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </TabItem>
         </TabControl>
       </Border>
       <GridSplitter Grid.Column="1" Width="4" MinWidth="4" Background="Transparent" IsVisible="{Binding IsSidebarOpen}"

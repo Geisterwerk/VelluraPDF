@@ -631,8 +631,10 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         bool links = _pendingLinks;
         var labels = _pageLabels;
         var clearedFields = _clearedFields.ToHashSet();
-        return outline is null && info is null && !redacted && !links && labels is null ? null : bytes =>
+        bool layers = _layerOverrides.Count > 0;
+        return outline is null && info is null && !redacted && !links && labels is null && !layers ? null : bytes =>
         {
+            if (layers) bytes = RestoreLayerDefault(bytes); // Ebenen: in die Datei kommt die ursprüngliche Sichtbarkeit
             if (labels is not null) bytes = PdfPageLabelWriter.Apply(bytes, labels);
             if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
             if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
@@ -747,6 +749,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             {
                 Reopen(target);
                 _backingTemp = null;
+                ReapplyLayers();
                 return;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { last = e; }
@@ -757,6 +760,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             File.Copy(target, copy);
             Reopen(copy);
             _backingTemp = copy;
+            ReapplyLayers();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or PdfSaveException)
         {

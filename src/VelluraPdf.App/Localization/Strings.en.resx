@@ -1039,6 +1039,18 @@ In the document: {0}.</value>
   <data name="Image_Unsupported" xml:space="preserve">
     <value>“{0}” is not a supported image (PNG, JPEG, BMP, GIF, WebP).</value>
   </data>
+  <data name="Layers_Hidden" xml:space="preserve">
+    <value>Layer “{0}” hidden</value>
+  </data>
+  <data name="Layers_Hint" xml:space="preserve">
+    <value>View only: hidden layers are also left out when printing and exporting images. Saving keeps the original visibility.</value>
+  </data>
+  <data name="Layers_Shown" xml:space="preserve">
+    <value>Layer “{0}” shown</value>
+  </data>
+  <data name="Layers_Title" xml:space="preserve">
+    <value>Layers</value>
+  </data>
   <data name="Main_About" xml:space="preserve">
     <value>About VelluraPDF…</value>
   </data>
@@ -1227,6 +1239,12 @@ In the document: {0}.</value>
   </data>
   <data name="Main_TabContentsTip" xml:space="preserve">
     <value>Document bookmarks (outline)</value>
+  </data>
+  <data name="Main_TabLayers" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="Main_TabLayersTip" xml:space="preserve">
+    <value>Show and hide layers</value>
   </data>
   <data name="Main_TabNotes" xml:space="preserve">
     <value>Notes</value>

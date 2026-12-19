@@ -309,4 +309,13 @@ Is it perhaps open in another program?</value>
   <data name="Flatten_LinksLost" xml:space="preserve">
     <value>Flattening would have lost links. The document was not changed.</value>
   </data>
+  <data name="Layers_Unnamed" xml:space="preserve">
+    <value>Layer {0}</value>
+  </data>
+  <data name="Layers_Failed" xml:space="preserve">
+    <value>The layers of this document could not be switched.</value>
+  </data>
+  <data name="Layers_Encrypted" xml:space="preserve">
+    <value>Layers cannot be switched in password-protected documents.</value>
+  </data>
 </root>
