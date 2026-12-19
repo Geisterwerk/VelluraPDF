@@ -329,4 +329,41 @@ public sealed class AnnotationUiTests : IDisposable
         Drag(At(300, 600), At(450, 650));
         WaitUntil(() => Canvas.Pending is null);
     }
+
+    [AvaloniaFact]
+    public void Line_and_arrow_tools_draw_snap_and_select_on_the_stroke()
+    {
+        Open();
+        Key(Avalonia.Input.Key.A);
+        Assert.Equal(AnnotationTool.Arrow, _vm.Tool);
+        Drag(At(100, 300), At(300, 400));
+        WaitUntil(() => Annotations().Count == 1);
+        var arrow = Assert.Single(Annotations());
+        Assert.Equal(AnnotationKind.Arrow, arrow.Kind);
+        var (s, e) = LineShape.Ends(arrow)!.Value;
+        Assert.InRange(s.X, 98, 102);
+        Assert.InRange(e.Y, 398, 402);
+
+        // Linie mit Umschalt: rastet waagerecht ein
+        Key(Avalonia.Input.Key.I);
+        Assert.Equal(AnnotationTool.Line, _vm.Tool);
+        var from = At(100, 550);
+        var to = At(300, 560);
+        _window.MouseMove(from);
+        _window.MouseDown(from, MouseButton.Left);
+        for (int i = 1; i <= 5; i++) { _window.MouseMove(from + (to - from) * (i / 5.0), RawInputModifiers.Shift); Pump(20); }
+        _window.MouseUp(to, MouseButton.Left, RawInputModifiers.Shift);
+        Pump(200);
+        WaitUntil(() => Annotations().Count == 2);
+        var line = Annotations().Single(a => a.Kind == AnnotationKind.Line);
+        var (ls, le) = LineShape.Ends(line)!.Value;
+        Assert.InRange(le.Y - ls.Y, -0.6, 0.6);
+
+        // Auswahl nur am Strich: die Ecke des umgebenden Rechtecks trifft nichts
+        Key(Avalonia.Input.Key.V);
+        Drag(At(290, 310), At(290, 310));
+        Assert.Null(_vm.SelectedAnnotation);
+        Drag(At(200, 350), At(200, 350));
+        Assert.Equal(arrow.Id, _vm.SelectedAnnotation?.Id);
+    }
 }

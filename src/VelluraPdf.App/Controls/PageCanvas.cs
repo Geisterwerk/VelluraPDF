@@ -63,9 +63,25 @@ public sealed class PageCanvas : Control
     public IReadOnlyList<PageInfo> Pages => _pages;
     public double Zoom => _zoom;
     public double Scale => _zoom * PtToDip;
-    public double ContentWidth => Math.Max(_maxPageWidth + 2 * Gap, _viewportWidth);
+    public double ContentWidth
+    {
+        get
+        {
+            double needed = _leftSpace + _maxPageWidth + 2 * Gap;
+            // Eingepasste Breite: Rundungsreste (1005,0000001 bei 1005) dürfen keine waagerechte Bildlaufleiste erzeugen
+            return needed <= _viewportWidth + 0.5 ? _viewportWidth : needed;
+        }
+    }
 
-    private double _bottomSpace;
+    private double _bottomSpace, _leftSpace;
+
+    /// <summary>Freiraum links für die schwebende Werkzeugleiste: Seiten werden rechts davon angeordnet und zentriert,
+    /// damit die Leiste sie nicht verdeckt (solange nicht waagerecht gescrollt wird).</summary>
+    public double LeftSpace
+    {
+        get => _leftSpace;
+        set { if (Math.Abs(_leftSpace - value) > 0.5) { _leftSpace = Math.Max(0, value); InvalidateMeasure(); InvalidateVisual(); } }
+    }
 
     /// <summary>Zusätzlicher Freiraum unter der letzten Seite, damit sich ihr unterer Rand unter der
     /// schwebenden Navigationsleiste hervorscrollen lässt.</summary>
@@ -125,9 +141,10 @@ public sealed class PageCanvas : Control
     {
         if (i < 0 || i >= _pages.Count) return default;
         double w = _pages[i].Width * Scale, h = _pages[i].Height * Scale;
-        if (!Spreads.IsTwoPage(_layout)) return new Rect(Math.Round((ContentWidth - w) / 2), _tops[i], w, h);
+        // Seiten in der Fläche rechts vom Freiraum der Werkzeugleiste zentrieren
+        if (!Spreads.IsTwoPage(_layout)) return new Rect(Math.Round(_leftSpace + (ContentWidth - _leftSpace - w) / 2), _tops[i], w, h);
         // Buchansicht: links an die Fuge rechtsbündig, rechts linksbündig
-        double center = Math.Round(ContentWidth / 2);
+        double center = Math.Round(_leftSpace + (ContentWidth - _leftSpace) / 2);
         double x = Spreads.IsRight(i, _layout) ? center + Gap / 2 : center - Gap / 2 - w;
         return new Rect(Math.Round(x), _tops[i], w, h);
     }
@@ -337,8 +354,8 @@ public sealed class PageCanvas : Control
                 var e = R(a.Bounds);
                 ctx.DrawEllipse(inner, pen, e.Center, e.Width / 2, e.Height / 2);
                 break;
-            case AnnotationKind.Ink:
-                foreach (var stroke in a.Strokes ?? [])
+            case AnnotationKind.Ink or AnnotationKind.Line or AnnotationKind.Arrow:
+                foreach (var stroke in a.Kind == AnnotationKind.Ink ? a.Strokes ?? [] : LineShape.Strokes(a))
                 {
                     if (stroke.Count == 0) continue;
                     var geo = new StreamGeometry();

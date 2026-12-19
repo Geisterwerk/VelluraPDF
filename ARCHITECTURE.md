@@ -72,6 +72,13 @@ rechts). Seiten einer Zeile teilen die Oberkante; die linke Seite liegt rechtsb�
 linksbündig. Trefferprüfung (`PageAt`), sichtbarer Bereich und Blättern arbeiten zeilenweise, Zeichnen und Auswählen
 bleiben unverändert seitenbezogen.
 
+**Werkzeugleiste und freier Rand:** Die schwebende Werkzeugleiste ordnet ihre Knöpfe mit `ToolbarPanel` in eine
+Spalte, bei zu wenig Höhe in zwei (Teilung an der ausgewogensten Trennlinie); reicht auch das nicht, scrollt
+`ToolbarScrollViewer`, der dem Panel die tatsächlich verfügbare Höhe weitergibt. Damit die Leiste keine Seite verdeckt,
+hält `PageCanvas.LeftSpace` ihre Breite links frei: Seiten (und die Fuge der Buchansicht) werden in der Fläche rechts
+davon zentriert, „Seitenbreite“/„Ganze Seite“ rechnen mit dieser Fläche, und die Navigationsleiste ist über ihr
+zentriert. Unten sorgt `BottomSpace` dafür, dass sich die letzte Seite unter der Navigationsleiste hervorscrollen lässt.
+
 **Präsentation:** `PresentationWindow` ist ein randloses Vollbildfenster, das dem Hauptfenster gehört. Es zeichnet
 die aktuelle Seite eingepasst auf Schwarz und holt die Bilder aus dem `RenderService` des Dokuments (in
 Bildschirmauflösung, Nachbarseiten werden vorab angefordert). `IDialogService.PresentAsync` wartet auf das Schließen
@@ -90,6 +97,14 @@ Helvetica-Bold auf; danach baut `PdfiumAnnotations` das Erscheinungsbild per `FP
 Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometry.ToPage`, damit der Stempel auch auf
 gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
 Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
+
+**Linien und Pfeile** (Werkzeuge I und A) sind Freihand-Anmerkungen (`/Ink`) mit dem Eigenschlüssel `VelluraShape`
+(`line` bzw. `arrow`), denn PDFium erzeugt für `/Line` kein Erscheinungsbild und kann `/L` und `/LE` nicht schreiben.
+Andere Programme zeigen sie deshalb als Freihandstriche. Im `Annotation`-Datensatz steht nur ein Strich aus Anfangs-
+und Endpunkt; die offene Pfeilspitze (30°, Länge mit der Strichstärke wachsend, höchstens die halbe Linie) berechnet
+`LineShape` (Engine) beim Schreiben und für die Vorschau in `PageCanvas` gleich. Beim Lesen zählt nur der erste Strich.
+`LineShape.Snap` rastet beim Zeichnen mit Umschalt in 15°-Schritten ein; die Auswahl per Klick trifft nur nahe am
+Strich (`LineShape.Distance`), nicht im umgebenden Rechteck.
 
 **Dokumenteigenschaften** (/Info) liest PDFium (`FPDF_GetMetaText`, `FPDF_GetFileVersion`), schreiben kann es sie
 nicht. Wie bei den Lesezeichen hält das Dokument Änderungen selbst (`_info`: neue Werte, dazu `Strip` = alles entfernen)

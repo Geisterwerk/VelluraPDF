@@ -7,6 +7,9 @@
   <data name="Annot_Annotation" xml:space="preserve">
     <value>Annotation</value>
   </data>
+  <data name="Annot_Arrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
   <data name="Annot_Ellipse" xml:space="preserve">
     <value>Ellipse</value>
   </data>
@@ -18,6 +21,9 @@
   </data>
   <data name="Annot_Ink" xml:space="preserve">
     <value>Freehand line</value>
+  </data>
+  <data name="Annot_Line" xml:space="preserve">
+    <value>Line</value>
   </data>
   <data name="Annot_Note" xml:space="preserve">
     <value>Note</value>

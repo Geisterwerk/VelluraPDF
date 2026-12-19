@@ -141,6 +141,9 @@ Please add the text as a note (comment) instead – notes can contain any text.<
   <data name="Annot_HintInk" xml:space="preserve">
     <value>Draw while holding the mouse button</value>
   </data>
+  <data name="Annot_HintLine" xml:space="preserve">
+    <value>Drag to draw – hold Shift for 15° steps (horizontal, vertical, 45°)</value>
+  </data>
   <data name="Annot_HintMarkup" xml:space="preserve">
     <value>Drag across text while holding the mouse button</value>
   </data>
@@ -778,6 +781,9 @@ In Settings → Time &amp; language → Language &amp; region, open “Language 
   <data name="DocView_ApplyRedactions" xml:space="preserve">
     <value>Apply redaction</value>
   </data>
+  <data name="DocView_ArrowTip" xml:space="preserve">
+    <value>Arrow (A)</value>
+  </data>
   <data name="DocView_Color" xml:space="preserve">
     <value>Color</value>
   </data>
@@ -840,6 +846,9 @@ In Settings → Time &amp; language → Language &amp; region, open “Language 
   </data>
   <data name="DocView_LayoutTip" xml:space="preserve">
     <value>Page layout: single pages or book view</value>
+  </data>
+  <data name="DocView_LineTip" xml:space="preserve">
+    <value>Line (I)</value>
   </data>
   <data name="DocView_LineWidth" xml:space="preserve">
     <value>Line width</value>
@@ -1695,6 +1704,12 @@ You can undo this until you save. Check the result yourself before passing the f
   </data>
   <data name="Text_PageSelected" xml:space="preserve">
     <value>Text on page {0} selected – Ctrl+C to copy</value>
+  </data>
+  <data name="Tool_Arrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
+  <data name="Tool_Line" xml:space="preserve">
+    <value>Line</value>
   </data>
   <data name="Update_Available" xml:space="preserve">
     <value>VelluraPDF {0} is available</value>

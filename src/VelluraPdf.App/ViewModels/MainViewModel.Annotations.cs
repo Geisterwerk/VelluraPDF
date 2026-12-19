@@ -97,6 +97,7 @@ public sealed partial class MainViewModel
         {
             AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut => Strings.Annot_HintMarkup,
             AnnotationTool.Rectangle or AnnotationTool.Ellipse => Strings.Annot_HintShape,
+            AnnotationTool.Line or AnnotationTool.Arrow => Strings.Annot_HintLine,
             AnnotationTool.Ink => Strings.Annot_HintInk,
             AnnotationTool.Note => Strings.Annot_HintNote,
             AnnotationTool.FreeText => Strings.Annot_HintFreeText,
@@ -368,6 +369,8 @@ public sealed partial class MainViewModel
         AnnotationTool.StrikeOut => AnnotationKind.StrikeOut,
         AnnotationTool.Rectangle => AnnotationKind.Rectangle,
         AnnotationTool.Ellipse => AnnotationKind.Ellipse,
+        AnnotationTool.Line => AnnotationKind.Line,
+        AnnotationTool.Arrow => AnnotationKind.Arrow,
         AnnotationTool.Ink => AnnotationKind.Ink,
         AnnotationTool.Note => AnnotationKind.Note,
         AnnotationTool.FreeText => AnnotationKind.FreeText,

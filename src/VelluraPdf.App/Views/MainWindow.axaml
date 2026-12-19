@@ -197,6 +197,12 @@
           <MenuItem Header="{x:Static l:Strings.Tool_Ellipse}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" InputGesture="E" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="EllipseOutline" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Line}" InputGesture="I" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="VectorLine" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{x:Static l:Strings.Tool_Arrow}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Arrow}" InputGesture="A" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="ArrowTopRight" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="{x:Static l:Strings.Tool_Ink}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" InputGesture="P" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="Draw" /></MenuItem.Icon>
           </MenuItem>

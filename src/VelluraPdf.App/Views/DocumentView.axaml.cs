@@ -34,6 +34,8 @@ public partial class DocumentView : UserControl, IViewport
         PageBox.LostFocus += (_, _) => _vm?.CommitPageInputCommand.Execute(null);
         InitAnnotationInput();
         InitNavBar();
+        ToolbarCard.SizeChanged += (_, _) => UpdateLeftSpace();
+        ToolbarCard.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) UpdateLeftSpace(); };
         // Menü schließen, sobald eine Unterschrift gewählt oder neu gezeichnet wird (Löschen lässt es offen).
         // Erst nach dem Klick: Avalonia führt den Befehl nach dem Click-Ereignis aus – ein sofort geschlossenes Menü
         // löst den Knopf aus dem Baum, seine Befehlsbindung wäre dann leer und es passierte nichts.
@@ -235,7 +237,7 @@ public partial class DocumentView : UserControl, IViewport
         if (pages.Count == 0 || Scroller.Viewport.Width <= 0) return _vm?.Zoom ?? 1;
         bool two = Spreads.IsTwoPage(Canvas.Layout);
         // In der Buchansicht liegt zwischen den beiden Seiten eine Fuge.
-        double vw = Math.Max(Scroller.Viewport.Width - 2 * PageCanvas.Gap - (two ? PageCanvas.Gap : 0), 50);
+        double vw = Math.Max(Scroller.Viewport.Width - Canvas.LeftSpace - 2 * PageCanvas.Gap - (two ? PageCanvas.Gap : 0), 50);
         double vh = Math.Max(Scroller.Viewport.Height - 2 * PageCanvas.Gap, 50);
         var (rowW, rowH) = Canvas.RowSize(_vm?.CurrentPage ?? 0);
         return fit switch
@@ -266,6 +268,21 @@ public partial class DocumentView : UserControl, IViewport
     }
 
     private bool _inViewportChange;
+
+    /// <summary>
+    /// Platz der Werkzeugleiste (ein- oder zweispaltig) links freihalten, damit sie keine Seite verdeckt; bei
+    /// eingepasstem Zoom neu einpassen.
+    /// </summary>
+    private void UpdateLeftSpace()
+    {
+        double space = ToolbarCard.IsVisible ? ToolbarCard.Margin.Left + ToolbarCard.Bounds.Width : 0;
+        if (Math.Abs(Canvas.LeftSpace - space) <= 0.5) return;
+        Canvas.LeftSpace = space;
+        // Navigationsleiste über der Seitenfläche zentrieren, nicht über der ganzen Breite
+        NavBar.Margin = new Thickness(space, NavBar.Margin.Top, NavBar.Margin.Right, NavBar.Margin.Bottom);
+        if (_inViewportChange) Avalonia.Threading.Dispatcher.UIThread.Post(OnViewportChanged);
+        else OnViewportChanged();
+    }
 
     private void OnViewportChanged()
     {

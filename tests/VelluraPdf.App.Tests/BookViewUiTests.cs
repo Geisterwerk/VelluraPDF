@@ -124,7 +124,8 @@ public sealed class BookViewUiTests : IDisposable
         _vm.FirstPageCommand.Execute(null);
         Pump(300);
         var c = Canvas;
-        double center = c.ContentWidth / 2;
+        double center = c.LeftSpace + (c.ContentWidth - c.LeftSpace) / 2; // Fuge in der Mitte der Fläche rechts der Werkzeugleiste
+        Assert.True(c.LeftSpace > 0);
         Assert.True(c.PageRect(0).X > center);          // Titelseite rechts
         Assert.Equal(c.PageRect(1).Y, c.PageRect(2).Y);  // Seiten 2 und 3 nebeneinander
         Assert.True(c.PageRect(1).Right < center);

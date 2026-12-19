@@ -14,6 +14,10 @@ internal sealed unsafe partial class PdfiumDocument
     private const string FillKey = "VelluraFill";
     /// <summary>Markiert Stempel, deren Erscheinungsbild VelluraPDF aus Text und Farbe erzeugt (fremde Stempel bleiben unangetastet).</summary>
     private const string StampKey = "VelluraStamp";
+    /// <summary>Kennzeichnet Freihand-Anmerkungen, die Linien bzw. Pfeile sind („line“, „arrow“); Wert siehe <see cref="ShapeName"/>.</summary>
+    private const string ShapeKey = "VelluraShape";
+
+    private static string ShapeName(AnnotationKind kind) => kind == AnnotationKind.Arrow ? "arrow" : "line";
 
     /// <summary>Umrechnung Seitenraum (PDF, y nach oben, ungedreht) ⇄ Anzeige (Punkte, gedreht, y nach unten).</summary>
     internal readonly struct Geometry(nint page)
@@ -155,7 +159,12 @@ internal sealed unsafe partial class PdfiumDocument
             Native.FPDF_ANNOT_STRIKEOUT => AnnotationKind.StrikeOut,
             Native.FPDF_ANNOT_SQUARE => AnnotationKind.Rectangle,
             Native.FPDF_ANNOT_CIRCLE => AnnotationKind.Ellipse,
-            Native.FPDF_ANNOT_INK => AnnotationKind.Ink,
+            Native.FPDF_ANNOT_INK => GetString(annot, ShapeKey) switch
+            {
+                "line" => AnnotationKind.Line,
+                "arrow" => AnnotationKind.Arrow,
+                _ => AnnotationKind.Ink,
+            },
             Native.FPDF_ANNOT_TEXT => AnnotationKind.Note,
             Native.FPDF_ANNOT_FREETEXT => AnnotationKind.FreeText,
             Native.FPDF_ANNOT_STAMP when GetString(annot, StampKey) == "1" => AnnotationKind.Stamp,
@@ -206,7 +215,7 @@ internal sealed unsafe partial class PdfiumDocument
                 if (quads.Count == 0) quads.Add(bounds);
                 break;
 
-            case AnnotationKind.Ink:
+            case AnnotationKind.Ink or AnnotationKind.Line or AnnotationKind.Arrow:
                 strokes = [];
                 var paths = Native.FPDFAnnot_GetInkListCount(annot).Value;
                 for (nuint s = 0; s < paths; s++)
@@ -216,6 +225,12 @@ internal sealed unsafe partial class PdfiumDocument
                     var buf = new FS_POINTF[(int)len];
                     fixed (FS_POINTF* b = buf) Native.FPDFAnnot_GetInkListPath(annot, new CULong(s), b, new CULong(len));
                     strokes.Add(buf.Select(p => geo.ToDisplay(p.X, p.Y)).ToArray());
+                }
+                // Linie/Pfeil: der erste Strich ist die Linie (die Spitze wird beim Schreiben neu berechnet)
+                if (kind != AnnotationKind.Ink)
+                {
+                    if (strokes is [{ Count: >= 2 } line, ..]) strokes = [[line[0], line[^1]]];
+                    else kind = AnnotationKind.Ink;
                 }
                 break;
 
@@ -258,7 +273,7 @@ internal sealed unsafe partial class PdfiumDocument
             AnnotationKind.StrikeOut => Native.FPDF_ANNOT_STRIKEOUT,
             AnnotationKind.Rectangle => Native.FPDF_ANNOT_SQUARE,
             AnnotationKind.Ellipse => Native.FPDF_ANNOT_CIRCLE,
-            AnnotationKind.Ink => Native.FPDF_ANNOT_INK,
+            AnnotationKind.Ink or AnnotationKind.Line or AnnotationKind.Arrow => Native.FPDF_ANNOT_INK,
             AnnotationKind.Note => Native.FPDF_ANNOT_TEXT,
             AnnotationKind.Stamp => Native.FPDF_ANNOT_STAMP,
             _ => Native.FPDF_ANNOT_FREETEXT,
@@ -308,8 +323,13 @@ internal sealed unsafe partial class PdfiumDocument
                             bounds = Union(quads);
                             break;
 
-                        case AnnotationKind.Ink:
-                            var strokes = a.Strokes ?? [];
+                        case AnnotationKind.Ink or AnnotationKind.Line or AnnotationKind.Arrow:
+                            var strokes = a.Kind == AnnotationKind.Ink ? a.Strokes ?? [] : LineShape.Strokes(a);
+                            if (a.Kind != AnnotationKind.Ink)
+                            {
+                                if (strokes.Count == 0) throw new PdfEditException(Strings.Annot_InkSaveFailed);
+                                SetString(annot, ShapeKey, ShapeName(a.Kind));
+                            }
                             foreach (var stroke in strokes.Where(s => s.Count > 0))
                             {
                                 var pts = stroke.Select(p => { var (x, y) = geo.ToPage(p); return new FS_POINTF { X = x, Y = y }; }).ToArray();

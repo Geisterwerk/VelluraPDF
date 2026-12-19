@@ -8,6 +8,10 @@
     <value>Anmerkung</value>
     <comment>Generic annotation kind name</comment>
   </data>
+  <data name="Annot_Arrow" xml:space="preserve">
+    <value>Pfeil</value>
+    <comment>Annotation kind name (capitalized); used standalone and inside other texts</comment>
+  </data>
   <data name="Annot_Ellipse" xml:space="preserve">
     <value>Ellipse</value>
     <comment>Annotation kind name (capitalized); used standalone and inside other texts</comment>
@@ -22,6 +26,10 @@
   </data>
   <data name="Annot_Ink" xml:space="preserve">
     <value>Freihandlinie</value>
+    <comment>Annotation kind name (capitalized); used standalone and inside other texts</comment>
+  </data>
+  <data name="Annot_Line" xml:space="preserve">
+    <value>Linie</value>
     <comment>Annotation kind name (capitalized); used standalone and inside other texts</comment>
   </data>
   <data name="Annot_Note" xml:space="preserve">

@@ -341,6 +341,8 @@ public static class AnnotationLabels
         AnnotationKind.Note => Strings.Annot_Note,
         AnnotationKind.FreeText => Strings.Annot_FreeText,
         AnnotationKind.Stamp => Strings.Annot_Stamp,
+        AnnotationKind.Line => Strings.Annot_Line,
+        AnnotationKind.Arrow => Strings.Annot_Arrow,
         _ => Strings.Annot_Annotation,
     };
 }

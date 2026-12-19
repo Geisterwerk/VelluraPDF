@@ -32,9 +32,11 @@
     </ScrollViewer>
 
     <!-- Schwebende Werkzeugleiste für Anmerkungen -->
-    <Border Classes="floating" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Padding="5"
+    <Border x:Name="ToolbarCard" Classes="floating" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Padding="5"
             IsVisible="{Binding HasDocument}">
-      <StackPanel Spacing="2">
+      <!-- Bei zu wenig Höhe erst zwei Spalten, dann Scrollen -->
+      <c:ToolbarScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <c:ToolbarPanel x:Name="ToolPanel" Spacing="2">
         <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Select}" ToolTip.Tip="{x:Static l:Strings.DocView_SelectTip}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Select}}">
           <mi:MaterialIcon Kind="CursorDefaultOutline" />
@@ -60,6 +62,14 @@
         <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ellipse}" ToolTip.Tip="{x:Static l:Strings.DocView_EllipseTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ellipse}}">
           <mi:MaterialIcon Kind="EllipseOutline" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Line}" ToolTip.Tip="{x:Static l:Strings.DocView_LineTip}" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Line}}">
+          <mi:MaterialIcon Kind="VectorLine" />
+        </Button>
+        <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Arrow}" ToolTip.Tip="{x:Static l:Strings.DocView_ArrowTip}" IsEnabled="{Binding CanEdit}"
+                Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Arrow}}">
+          <mi:MaterialIcon Kind="ArrowTopRight" />
         </Button>
         <Button Classes="icon" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Ink}" ToolTip.Tip="{x:Static l:Strings.DocView_InkTip}" IsEnabled="{Binding CanEdit}"
                 Classes.active="{Binding Tool, Converter={x:Static app:Converters.EqualsParameter}, ConverterParameter={x:Static vm:AnnotationTool.Ink}}">
@@ -277,7 +287,8 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-      </StackPanel>
+      </c:ToolbarPanel>
+      </c:ToolbarScrollViewer>
     </Border>
 
     <!-- Leiste „Schwärzen“: Suchbegriff vormerken, anwenden, verwerfen -->

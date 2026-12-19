@@ -149,6 +149,12 @@ public partial class DocumentView
         for (int i = list.Count - 1; i >= 0; i--)
         {
             var a = list[i];
+            if (LineShape.IsLine(a.Kind))
+            {
+                // Linie/Pfeil: nur nahe am Strich treffen, nicht im ganzen (bei Schrägen großen) Rechteck
+                if (LineShape.Distance(a, p) <= a.LineWidth / 2 + 4 / Math.Max(Canvas.Zoom, 0.1)) return a;
+                continue;
+            }
             var boxes = a.IsTextMarkup && a.Quads is { Count: > 0 } q ? q : [a.Bounds];
             if (boxes.Any(b => p.X >= b.X0 - 3 && p.X <= b.X1 + 3 && p.Y >= b.Y0 - 3 && p.Y <= b.Y1 + 3)) return a;
         }
@@ -210,7 +216,7 @@ public partial class DocumentView
             UpdateCursor(e.GetPosition(Canvas));
         UpdateSignatureHover(e.GetPosition(Canvas));
         if (_gesture == Gesture.None || _vm is null) return;
-        var pt = ToPagePoint(_gPage, e.GetPosition(Canvas));
+        var pt = SnapLine(ToPagePoint(_gPage, e.GetPosition(Canvas)), e.KeyModifiers);
         if (pt == _gLast) return;
         _gLast = pt;
         if (_vm.Tool == AnnotationTool.Ink && Distance(_ink[^1], pt) >= 1.2 / Math.Max(Canvas.Zoom, 0.1)) _ink.Add(pt);
@@ -267,13 +273,13 @@ public partial class DocumentView
         var gesture = _gesture;
         int page = _gPage;
         var start = _gStart;
-        var end = ToPagePoint(page, e.GetPosition(Canvas));
+        var end = SnapLine(ToPagePoint(page, e.GetPosition(Canvas)), e.KeyModifiers);
         var moving = _moving;
         var tool = _vm.Tool;
         var ink = _ink.ToList();
         // Form bleibt sichtbar, bis das neue Seitenbild mit der fertigen Anmerkung gerendert ist (kein Aufblitzen).
         var pending = gesture == Gesture.Move || tool is AnnotationTool.Highlight or AnnotationTool.Underline or AnnotationTool.StrikeOut
-            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Ink or AnnotationTool.Signature or AnnotationTool.Stamp ? Canvas.Preview : null;
+            or AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Line or AnnotationTool.Arrow or AnnotationTool.Ink or AnnotationTool.Signature or AnnotationTool.Stamp ? Canvas.Preview : null;
         int revision = _vm.Session.Revision;
         CancelGesture();
         if (pending is { } pv) Canvas.Pending = (pv.Page, pv.Shape, revision);
@@ -322,6 +328,9 @@ public partial class DocumentView
                         break;
                     case AnnotationTool.Rectangle or AnnotationTool.Ellipse when bounds.Width > 3 && bounds.Height > 3:
                         await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, bounds, color, LineWidth: _vm.LineWidth)));
+                        break;
+                    case AnnotationTool.Line or AnnotationTool.Arrow when Distance(start, end) >= LineShape.MinLength:
+                        await _vm.AddAnnotation(page, _vm.Styled(LineShape.Create(Annotation.NewId(), MainViewModel.KindOf(tool)!.Value, start, end, color, _vm.LineWidth)));
                         break;
                     case AnnotationTool.Ink when ink.Count > 1:
                         await _vm.AddAnnotation(page, _vm.Styled(new Annotation(Annotation.NewId(), AnnotationKind.Ink, bounds, color, LineWidth: _vm.LineWidth, Strokes: [ink])));
@@ -399,6 +408,8 @@ public partial class DocumentView
                 AnnotationTool.Link => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(10, 132, 255), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(10, 132, 255))),
                 AnnotationTool.FormField => (_gPage, new Annotation("", AnnotationKind.Rectangle, bounds, new PdfColor(230, 126, 34), LineWidth: 1, Opacity: 0.9, Fill: new PdfColor(230, 126, 34))),
                 AnnotationTool.Ellipse => (_gPage, _vm.Styled(new Annotation("", AnnotationKind.Ellipse, bounds, color, LineWidth: _vm.LineWidth))),
+                AnnotationTool.Line or AnnotationTool.Arrow =>
+                    (_gPage, _vm.Styled(LineShape.Create("", MainViewModel.KindOf(_vm.Tool)!.Value, _gStart, _gLast, color, _vm.LineWidth))),
                 _ => (_gPage, new Annotation("", AnnotationKind.Other, bounds, color)),
             },
             _ => null,
@@ -419,6 +430,11 @@ public partial class DocumentView
         Canvas.InvalidateVisual();
     }
 
+    /// <summary>Linie/Pfeil zeichnen: mit Umschalt rastet der Endpunkt in 15°-Schritten ein.</summary>
+    private PdfPoint SnapLine(PdfPoint pt, KeyModifiers modifiers) =>
+        _gesture == Gesture.Draw && _vm?.Tool is AnnotationTool.Line or AnnotationTool.Arrow && modifiers.HasFlag(KeyModifiers.Shift)
+            ? LineShape.Snap(_gStart, pt) : pt;
+
     private static PdfRect Offset(PdfRect r, double dx, double dy) => new(r.X0 + dx, r.Y0 + dy, r.X1 + dx, r.Y1 + dy);
     private static double Distance(PdfPoint a, PdfPoint b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
@@ -434,6 +450,8 @@ public partial class DocumentView
             Key.S => AnnotationTool.StrikeOut,
             Key.R => AnnotationTool.Rectangle,
             Key.E => AnnotationTool.Ellipse,
+            Key.I => AnnotationTool.Line,
+            Key.A => AnnotationTool.Arrow,
             Key.P => AnnotationTool.Ink,
             Key.N => AnnotationTool.Note,
             Key.T => AnnotationTool.FreeText,

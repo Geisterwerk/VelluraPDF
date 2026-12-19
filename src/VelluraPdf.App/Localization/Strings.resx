@@ -163,6 +163,9 @@ Bitte als Notiz (Kommentar) hinzufügen – dort ist jeder Text möglich.</value
   <data name="Annot_HintInk" xml:space="preserve">
     <value>Mit gedrückter Maustaste zeichnen</value>
   </data>
+  <data name="Annot_HintLine" xml:space="preserve">
+    <value>Linie ziehen – mit Umschalt in 15°-Schritten (waagerecht, senkrecht, 45°)</value>
+  </data>
   <data name="Annot_HintMarkup" xml:space="preserve">
     <value>Text mit gedrückter Maustaste überstreichen</value>
   </data>
@@ -850,6 +853,9 @@ Unter Einstellungen → Zeit und Sprache → Sprache &amp; Region bei der Sprach
   <data name="DocView_ApplyRedactions" xml:space="preserve">
     <value>Schwärzen anwenden</value>
   </data>
+  <data name="DocView_ArrowTip" xml:space="preserve">
+    <value>Pfeil (A)</value>
+  </data>
   <data name="DocView_Color" xml:space="preserve">
     <value>Farbe</value>
   </data>
@@ -912,6 +918,9 @@ Unter Einstellungen → Zeit und Sprache → Sprache &amp; Region bei der Sprach
   </data>
   <data name="DocView_LayoutTip" xml:space="preserve">
     <value>Seitenanordnung: Einzelseiten oder Buchansicht</value>
+  </data>
+  <data name="DocView_LineTip" xml:space="preserve">
+    <value>Linie (I)</value>
   </data>
   <data name="DocView_LineWidth" xml:space="preserve">
     <value>Strichstärke</value>
@@ -1801,6 +1810,12 @@ Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weiterg
   </data>
   <data name="Text_PageSelected" xml:space="preserve">
     <value>Text von Seite {0} ausgewählt – Strg+C kopiert</value>
+  </data>
+  <data name="Tool_Arrow" xml:space="preserve">
+    <value>Pfeil</value>
+  </data>
+  <data name="Tool_Line" xml:space="preserve">
+    <value>Linie</value>
   </data>
   <data name="Update_Available" xml:space="preserve">
     <value>VelluraPDF {0} ist verfügbar</value>

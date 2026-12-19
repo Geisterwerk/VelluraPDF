@@ -105,7 +105,10 @@ public sealed class RenderSharpnessUiTests : IDisposable
 
         // Inneres der Seite, soweit im Fenster frei sichtbar: ohne Seitenränder, Werkzeug- und Tableiste oben,
         // schwebende Werkzeugleiste links, Navigationsleiste unten und Bildlaufleiste rechts
-        int x0 = Math.Max(4, 345 - ox), y0 = Math.Max(4, 95 - oy);
+        // (die Leiste ist je nach Fensterhöhe ein- oder zweispaltig: rechter Rand aus ihrem Rahmen)
+        var toolbar = _window.GetVisualDescendants().OfType<ToolbarPanel>().Single().FindAncestorOfType<Border>()!;
+        int toolbarRight = (int)Math.Ceiling(toolbar.TranslatePoint(new Point(toolbar.Bounds.Width, 0), _window)!.Value.X * rs) + 10;
+        int x0 = Math.Max(4, toolbarRight - ox), y0 = Math.Max(4, 95 - oy);
         int x1 = Math.Min(iw - 4, fw - 20 - ox), y1 = Math.Min(ih - 4, fh - 110 - oy);
         Assert.True(x1 - x0 > 200 && y1 - y0 > 100, $"zu wenig sichtbar: {x0}..{x1} × {y0}..{y1}");
         int differing = 0, inked = 0;
