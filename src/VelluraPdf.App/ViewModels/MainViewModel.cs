@@ -1226,7 +1226,7 @@ public sealed partial class MainViewModel : ObservableObject
             OtherTabsStatus = Strings.Doc_SearchingOtherTabs;
             _ = SearchOtherTabsAsync(query, _searchGen);
         }
-        Session.Search.Start(doc, query, Session.Pages.Count);
+        Session.Search.Start(doc, query, Session.Pages.Count, SearchOptions);
     }
 
     private void ResetSearch()
@@ -1280,7 +1280,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var tab in _host.Items.Where(t => t != this && t.HasDocument).ToList())
         {
             IReadOnlyList<(int Page, IReadOnlyList<PdfRect> Rects)> found;
-            try { found = await tab.Session.SearchAllAsync(query); }
+            try { found = await tab.Session.SearchAllAsync(query, SearchOptions); }
             catch (Exception) { continue; } // Tab inzwischen geschlossen o. Ä.
             if (gen != _searchGen) return;
             if (found.Count == 0) continue;
@@ -1308,6 +1308,36 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    private SearchOptions _ownSearchOptions; // ohne Fenster (Tests): eigene Einstellung
+
+    /// <summary>Aktuelle Suchoptionen – die des Fensters, damit alle Tabs gleich suchen.</summary>
+    public SearchOptions SearchOptions => _host?.SearchOptions ?? _ownSearchOptions;
+
+    /// <summary>Groß-/Kleinschreibung beachten.</summary>
+    public bool SearchMatchCase
+    {
+        get => SearchOptions.HasFlag(SearchOptions.MatchCase);
+        set => SetSearchOption(SearchOptions.MatchCase, value);
+    }
+
+    /// <summary>Nur ganze Wörter finden.</summary>
+    public bool SearchWholeWord
+    {
+        get => SearchOptions.HasFlag(SearchOptions.WholeWord);
+        set => SetSearchOption(SearchOptions.WholeWord, value);
+    }
+
+    private void SetSearchOption(SearchOptions option, bool on)
+    {
+        var options = on ? SearchOptions | option : SearchOptions & ~option;
+        if (options == SearchOptions) return;
+        if (_host is not null) _host.SearchOptions = options;
+        else _ownSearchOptions = options;
+        OnPropertyChanged(nameof(SearchMatchCase));
+        OnPropertyChanged(nameof(SearchWholeWord));
+        if (_lastQuery.Length > 0) StartSearch(_lastQuery); // laufende Suche mit neuer Einstellung wiederholen
+    }
+
     /// <summary>Gibt es weitere Tabs, die man mitdurchsuchen kann?</summary>
     public bool CanSearchAllTabs => _host is { } h && h.Items.Count > 1;
 
@@ -1316,6 +1346,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanSearchAllTabs));
         OnPropertyChanged(nameof(SearchAllTabs));
+        OnPropertyChanged(nameof(SearchMatchCase));
+        OnPropertyChanged(nameof(SearchWholeWord));
         OnPropertyChanged(nameof(CanMergeTabs));
     }
 

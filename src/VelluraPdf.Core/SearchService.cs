@@ -20,7 +20,7 @@ public sealed class SearchService(DocumentWorker worker)
         IsRunning = false;
     }
 
-    public async void Start(IPdfDocument doc, string query, int pageCount)
+    public async void Start(IPdfDocument doc, string query, int pageCount, SearchOptions options = SearchOptions.None)
     {
         Cancel();
         int gen = _generation;
@@ -35,7 +35,7 @@ public sealed class SearchService(DocumentWorker worker)
                 {
                     var found = new List<(int, IReadOnlyList<PdfRect>)>();
                     for (int p = from; p < Math.Min(from + Chunk, pageCount) && gen == _generation; p++)
-                        if (doc.Search(p, query) is { Count: > 0 } r) found.Add((p, r));
+                        if (doc.Search(p, query, options) is { Count: > 0 } r) found.Add((p, r));
                     return found;
                 });
                 if (gen != _generation) return;

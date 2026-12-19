@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using VelluraPdf.App.ViewModels;
 using VelluraPdf.App.Views;
 using VelluraPdf.Core;
+using VelluraPdf.Engine;
 using VelluraPdf.Engine.Pdfium;
 using VelluraPdf.Tests;
 
@@ -126,6 +127,47 @@ public sealed class SearchAllTabsTests : IDisposable
         Assert.Equal(["Seite 2", "Seite 4"], Rows(tabA));
         Assert.Equal("", tabA.OtherTabsStatus);
         Assert.False(tabB.SearchAllTabs);                    // Schalter gilt für alle Tabs
+    }
+
+    [AvaloniaFact]
+    public void Match_case_and_whole_word_apply_to_all_tabs_and_rerun_the_search()
+    {
+        var a = TestPdf.Create(_tmp.File("a.pdf"), pages: 4);   // „SuchwortX“ auf Seite 2 und 4, sonst „Suchwort“
+        var b = TestPdf.Create(_tmp.File("b.pdf"), pages: 2);
+        var open = _tabs.OpenEachAsync([a, b]);
+        WaitUntil(() => open.IsCompleted);
+        var tabA = _tabs.FindOpen(a)!;
+        var tabB = _tabs.FindOpen(b)!;
+        _tabs.Current = tabA;
+        _window.KeyPress(Key.F, RawInputModifiers.Control, PhysicalKey.F, null);
+        Pump(100);
+
+        tabA.SearchText = "suchwort";
+        tabA.RunSearchCommand.Execute(null);
+        WaitUntil(() => !tabA.Session.Search.IsRunning && tabA.SearchResults.Count == 4);
+
+        // „Nur ganze Wörter“ per Maus: Suche läuft sofort neu, „SuchwortX“ fällt weg
+        var whole = _window.FindControl<CheckBox>("SearchWholeWordBox")!;
+        var p = whole.TranslatePoint(new Point(10, whole.Bounds.Height / 2), _window)!.Value;
+        _window.MouseDown(p, MouseButton.Left);
+        _window.MouseUp(p, MouseButton.Left);
+        WaitUntil(() => !tabA.Session.Search.IsRunning && tabA.SearchResults.Count == 2);
+        Assert.Equal(["Seite 1", "Seite 3"], Rows(tabA));
+        Snapshot("suche-optionen");
+
+        // Groß-/Kleinschreibung: „suchwort“ gibt es nicht
+        tabA.SearchMatchCase = true;
+        WaitUntil(() => !tabA.Session.Search.IsRunning && tabA.SearchStatus.Length > 0);
+        Assert.Empty(tabA.SearchResults);
+        Assert.Equal(SearchOptions.MatchCase | SearchOptions.WholeWord, _tabs.SearchOptions);
+        Assert.True(tabB.SearchMatchCase && tabB.SearchWholeWord);  // gilt für alle Tabs
+
+        // Auch die anderen Tabs werden mit denselben Optionen durchsucht
+        tabA.SearchAllTabs = true;
+        tabA.SearchText = "Suchwort";
+        tabA.RunSearchCommand.Execute(null);
+        WaitUntil(() => !tabA.Session.Search.IsRunning && tabA.OtherTabsStatus.StartsWith("Außerdem"));
+        Assert.Equal(["# a.pdf (2)", "Seite 1", "Seite 3", "# b.pdf (1)", "Seite 1"], Rows(tabA));
     }
 
     [AvaloniaFact]

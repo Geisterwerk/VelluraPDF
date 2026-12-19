@@ -562,14 +562,14 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     /// <summary>Alle Fundstellen eines Begriffs im ganzen Dokument (z. B. zum Schwärzen).</summary>
-    public async Task<IReadOnlyList<(int Page, IReadOnlyList<PdfRect> Rects)>> SearchAllAsync(string query)
+    public async Task<IReadOnlyList<(int Page, IReadOnlyList<PdfRect> Rects)>> SearchAllAsync(string query, SearchOptions options = SearchOptions.None)
     {
         if (Document is not { } doc || string.IsNullOrWhiteSpace(query)) return [];
         return await Worker.Run(WorkPriority.Search, () =>
         {
             var hits = new List<(int, IReadOnlyList<PdfRect>)>();
             for (int p = 0; p < doc.PageCount; p++)
-                if (doc.Search(p, query) is { Count: > 0 } r) hits.Add((p, r));
+                if (doc.Search(p, query, options) is { Count: > 0 } r) hits.Add((p, r));
             return (IReadOnlyList<(int, IReadOnlyList<PdfRect>)>)hits;
         });
     }

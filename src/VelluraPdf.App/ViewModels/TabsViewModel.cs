@@ -26,6 +26,9 @@ public sealed partial class TabsViewModel : ObservableObject
     /// <summary>Suche über alle offenen Tabs (gilt für alle Tabs des Fensters).</summary>
     [ObservableProperty] private bool _searchAllTabs;
 
+    /// <summary>Groß-/Kleinschreibung und ganze Wörter (gilt für alle Tabs, damit Treffer in anderen Tabs gleich gesucht werden).</summary>
+    [ObservableProperty] private Engine.SearchOptions _searchOptions;
+
     /// <summary>Treffer aus einem anderen Tab zeigen: zum Tab wechseln, dort suchen und zur Seite springen.</summary>
     public void ShowSearchResult(MainViewModel tab, string query, int? page)
     {

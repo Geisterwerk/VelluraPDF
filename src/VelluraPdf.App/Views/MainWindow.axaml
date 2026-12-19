@@ -607,8 +607,12 @@
                   <mi:MaterialIcon Kind="ChevronDown" />
                 </Button>
               </Grid>
+              <CheckBox x:Name="SearchMatchCaseBox" DockPanel.Dock="Top" Content="{x:Static l:Strings.Main_SearchMatchCase}" FontSize="12"
+                        Margin="2,6,0,0" IsChecked="{Binding SearchMatchCase}" />
+              <CheckBox x:Name="SearchWholeWordBox" DockPanel.Dock="Top" Content="{x:Static l:Strings.Main_SearchWholeWord}" FontSize="12"
+                        Margin="2,0,0,0" IsChecked="{Binding SearchWholeWord}" />
               <CheckBox x:Name="SearchAllTabsBox" DockPanel.Dock="Top" Content="{x:Static l:Strings.Main_SearchAllTabs}" FontSize="12"
-                        Margin="2,6,0,0" IsChecked="{Binding SearchAllTabs}" IsVisible="{Binding CanSearchAllTabs}" />
+                        Margin="2,0,0,0" IsChecked="{Binding SearchAllTabs}" IsVisible="{Binding CanSearchAllTabs}" />
               <TextBlock DockPanel.Dock="Top" Text="{Binding SearchStatus}" Classes="subtle" FontSize="12" Margin="2,8,0,0" />
               <TextBlock DockPanel.Dock="Top" Text="{Binding OtherTabsStatus}" Classes="subtle" FontSize="12" Margin="2,2,0,0"
                          IsVisible="{Binding OtherTabsStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

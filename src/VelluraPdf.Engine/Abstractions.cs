@@ -167,7 +167,8 @@ public interface IPdfDocument : IDisposable
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
     /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
     RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);
-    IReadOnlyList<PdfRect> Search(int pageIndex, string query);
+    /// <summary>Fundstellen eines Begriffs auf der Seite (Anzeige-Koordinaten); ohne Optionen ohne Rücksicht auf Groß-/Kleinschreibung.</summary>
+    IReadOnlyList<PdfRect> Search(int pageIndex, string query, SearchOptions options = SearchOptions.None);
 
     void RotatePages(IReadOnlyList<int> indices, int delta);
     IPageSnapshot SnapshotPages(IReadOnlyList<int> indices);
@@ -422,6 +423,10 @@ public sealed class PdfSaveException(string message, Exception? inner = null) : 
 public sealed class PdfEditException(string message, Exception? inner = null) : PdfException(message, inner);
 
 public readonly record struct PdfPoint(double X, double Y);
+
+/// <summary>Suchoptionen; die Werte entsprechen den PDFium-Flags (FPDF_MATCHCASE, FPDF_MATCHWHOLEWORD).</summary>
+[Flags]
+public enum SearchOptions { None = 0, MatchCase = 1, WholeWord = 2 }
 
 /// <summary>Ausgewählter Text einer Seite: Zeilenrechtecke (Anzeige-Koordinaten) und der Text selbst.</summary>
 /// <summary>

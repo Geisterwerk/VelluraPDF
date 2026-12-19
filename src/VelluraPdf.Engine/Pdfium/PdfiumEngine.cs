@@ -296,7 +296,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
-    public IReadOnlyList<PdfRect> Search(int pageIndex, string query)
+    public IReadOnlyList<PdfRect> Search(int pageIndex, string query, SearchOptions options = SearchOptions.None)
     {
         if (string.IsNullOrEmpty(query)) return [];
         lock (Pdfium.Sync)
@@ -313,7 +313,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 int sx = (int)Math.Round(w * 100), sy = (int)Math.Round(h * 100);
                 fixed (char* q = query)
                 {
-                    var find = Native.FPDFText_FindStart(text, q, new CULong(0), 0);
+                    var find = Native.FPDFText_FindStart(text, q, new CULong((uint)(options & (SearchOptions.MatchCase | SearchOptions.WholeWord))), 0);
                     if (find == 0) return result;
                     try
                     {

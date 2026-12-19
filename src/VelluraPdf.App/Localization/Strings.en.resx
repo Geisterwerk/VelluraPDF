@@ -1151,8 +1151,14 @@ Details are in “{1}”.</value>
   <data name="Main_SearchAllTabs" xml:space="preserve">
     <value>Search in all open tabs</value>
   </data>
+  <data name="Main_SearchMatchCase" xml:space="preserve">
+    <value>Match case</value>
+  </data>
   <data name="Main_SearchPlaceholder" xml:space="preserve">
     <value>Search in document…</value>
+  </data>
+  <data name="Main_SearchWholeWord" xml:space="preserve">
+    <value>Whole words only</value>
   </data>
   <data name="Main_SetBookmarkTarget" xml:space="preserve">
     <value>Set target to the position visible at the top</value>
