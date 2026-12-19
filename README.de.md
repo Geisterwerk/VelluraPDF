@@ -221,6 +221,8 @@ Was bisher dazugekommen ist – die Änderungen jeder Version stehen unter [Rele
 - [x] Eigene Seitennummern
 - [x] Vorlesen
 - [x] Menüleiste mit Kategorien
+- [x] Linien und Pfeile, Suchoptionen (Groß-/Kleinschreibung, ganze Wörter)
+- [x] Anmerkungen und Formulare reduzieren, Ebenen ein- und ausblenden
 
 ## Mitmachen
 

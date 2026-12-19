@@ -221,6 +221,8 @@ What has been added so far – what changed in each version is listed under [Rel
 - [x] Custom page numbers
 - [x] Read aloud
 - [x] Menu bar with categories
+- [x] Lines and arrows, search options (match case, whole words)
+- [x] Flatten annotations and forms, show and hide layers
 
 ## Contributing
 
