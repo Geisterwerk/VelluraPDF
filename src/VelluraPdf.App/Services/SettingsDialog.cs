@@ -32,6 +32,10 @@ public sealed class SettingsDialog
         body.Children.Add(Row(Strings.Settings_OpenZoom, Segments("Zoom",
             [("Width", Strings.Settings_ZoomPageWidth, OpenZoom.PageWidth), ("Page", Strings.Settings_ZoomWholePage, OpenZoom.WholePage), ("Actual", Strings.Settings_ZoomActual, OpenZoom.ActualSize)],
             () => _vm.OpenZoom, v => _vm.OpenZoom = v)));
+        body.Children.Add(Row(Strings.Settings_OpenSidebar, Segments("Sidebar",
+            [("Contents", Strings.Settings_SidebarContents, OpenSidebar.Contents), ("Pages", Strings.Settings_SidebarPages, OpenSidebar.Pages)],
+            () => _vm.OpenSidebar, v => _vm.OpenSidebar = v)));
+        body.Children.Add(Subtle(Strings.Settings_OpenSidebarHint));
         // Sprachnamen stehen immer in der eigenen Sprache
         body.Children.Add(Row(Strings.Settings_Language, Segments("Language",
             [("System", Strings.Settings_LikeSystem, UiLanguage.System), ("German", "Deutsch", UiLanguage.German), ("English", "English", UiLanguage.English)],

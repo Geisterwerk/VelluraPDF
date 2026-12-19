@@ -1563,6 +1563,12 @@ You can undo this until you save. Check the result yourself before passing the f
   <data name="Settings_NotDefaultApp" xml:space="preserve">
     <value>Not yet the default PDF app</value>
   </data>
+  <data name="Settings_OpenSidebar" xml:space="preserve">
+    <value>Sidebar on opening</value>
+  </data>
+  <data name="Settings_OpenSidebarHint" xml:space="preserve">
+    <value>“Contents” applies to PDFs with bookmarks – without bookmarks the sidebar always shows “Pages”.</value>
+  </data>
   <data name="Settings_OpenZoom" xml:space="preserve">
     <value>Open documents at</value>
   </data>
@@ -1598,6 +1604,12 @@ You can undo this until you save. Check the result yourself before passing the f
   </data>
   <data name="Settings_SectionUpdates" xml:space="preserve">
     <value>Updates</value>
+  </data>
+  <data name="Settings_SidebarContents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Settings_SidebarPages" xml:space="preserve">
+    <value>Pages</value>
   </data>
   <data name="Settings_SignaturesMany" xml:space="preserve">
     <value>{0} saved signatures</value>

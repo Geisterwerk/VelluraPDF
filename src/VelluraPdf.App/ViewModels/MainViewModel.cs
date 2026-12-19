@@ -1413,7 +1413,7 @@ public sealed partial class MainViewModel : ObservableObject
         WarningText = null;
         BuildThumbnails();
         RebuildOutline(keepState: false);
-        SidebarTab = HasOutline ? 1 : 0;
+        SidebarTab = HasOutline && Settings.Current.OpenSidebar == OpenSidebar.Contents ? 1 : 0;
         _ = LoadAttachmentsAsync();
         _ = LoadLayersAsync();
         _ = LoadPageLabelsAsync();

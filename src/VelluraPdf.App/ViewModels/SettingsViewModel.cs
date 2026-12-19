@@ -53,6 +53,17 @@ public sealed partial class SettingsViewModel(MainViewModel owner) : ObservableO
         }
     }
 
+    public OpenSidebar OpenSidebar
+    {
+        get => MainViewModel.Settings.Current.OpenSidebar;
+        set
+        {
+            if (OpenSidebar == value) return;
+            MainViewModel.Settings.Update(s => s with { OpenSidebar = value });
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Nur in der App (mit Sitzungsablage) vorhanden.</summary>
     public bool CanRestoreSession => owner.CanRestoreSession;
 

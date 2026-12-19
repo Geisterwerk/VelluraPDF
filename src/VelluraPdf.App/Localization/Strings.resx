@@ -1656,6 +1656,12 @@ Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weiterg
   <data name="Settings_NotDefaultApp" xml:space="preserve">
     <value>Noch nicht das Standard-PDF-Programm</value>
   </data>
+  <data name="Settings_OpenSidebar" xml:space="preserve">
+    <value>Seitenleiste beim Öffnen</value>
+  </data>
+  <data name="Settings_OpenSidebarHint" xml:space="preserve">
+    <value>„Inhalt“ gilt für PDFs mit Lesezeichen – ohne Lesezeichen zeigt die Seitenleiste immer „Seiten“.</value>
+  </data>
   <data name="Settings_OpenZoom" xml:space="preserve">
     <value>Dokumente öffnen mit</value>
   </data>
@@ -1691,6 +1697,12 @@ Rückgängig ist bis zum Speichern möglich. Prüfe das Ergebnis vor der Weiterg
   </data>
   <data name="Settings_SectionUpdates" xml:space="preserve">
     <value>Updates</value>
+  </data>
+  <data name="Settings_SidebarContents" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
+  <data name="Settings_SidebarPages" xml:space="preserve">
+    <value>Seiten</value>
   </data>
   <data name="Settings_SignaturesMany" xml:space="preserve">
     <value>{0} gespeicherte Unterschriften</value>

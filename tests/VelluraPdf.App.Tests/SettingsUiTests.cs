@@ -168,6 +168,27 @@ public sealed class SettingsUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Sidebar_tab_on_opening_follows_the_setting()
+    {
+        // Standard: „Inhalt“, wenn das Dokument Lesezeichen hat (die Testdatei hat welche)
+        Run(_vm.OpenFileAsync(TestPdf.Create(_tmp.File("a.pdf"), pages: 2)));
+        Pump(200);
+        Assert.True(_vm.HasOutline);
+        Assert.Equal(1, _vm.SidebarTab);
+
+        var d = OpenDialog();
+        Assert.Contains("active", Find<Button>(d, "SidebarContents").Classes);
+        Click(Find<Button>(d, "SidebarPages"));
+        Assert.Equal(OpenSidebar.Pages, MainViewModel.Settings.Current.OpenSidebar);
+        d.Window.Close();
+        Run(_vm.OpenFileAsync(TestPdf.Create(_tmp.File("b.pdf"), pages: 2)));
+        Pump(200);
+        Assert.True(_vm.HasOutline);
+        Assert.Equal(0, _vm.SidebarTab);                                   // trotz Lesezeichen „Seiten“
+        Assert.Equal(OpenSidebar.Pages, new SettingsStore(_settingsPath).Current.OpenSidebar);
+    }
+
+    [AvaloniaFact]
     public void Stamp_date_setting_matches_the_stamp_menu_and_is_remembered()
     {
         var d = OpenDialog();

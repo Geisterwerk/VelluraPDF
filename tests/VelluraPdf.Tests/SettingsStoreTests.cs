@@ -23,7 +23,7 @@ public sealed class SettingsStoreTests : IDisposable
     [Theory]
     [InlineData("kein JSON")]
     [InlineData("{\"Theme\":\"Lila\"}")]
-    [InlineData("{\"Theme\":7,\"OpenZoom\":9}")]
+    [InlineData("{\"Theme\":7,\"OpenZoom\":9,\"OpenSidebar\":5}")]
     public void Damaged_or_unknown_values_fall_back_to_defaults(string json)
     {
         var path = _tmp.File("settings.json");
@@ -31,6 +31,7 @@ public sealed class SettingsStoreTests : IDisposable
         var s = new SettingsStore(path).Current;
         Assert.Equal(ThemeChoice.System, s.Theme);
         Assert.Equal(OpenZoom.PageWidth, s.OpenZoom);
+        Assert.Equal(OpenSidebar.Contents, s.OpenSidebar);
     }
 
     [Fact]
