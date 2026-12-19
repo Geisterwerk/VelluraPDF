@@ -235,6 +235,9 @@
           <MenuItem Header="{x:Static l:Strings.Comments_Menu}" Command="{Binding ExportCommentsCommand}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="CommentTextMultipleOutline" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem x:Name="FlattenMenuItem" Header="{x:Static l:Strings.Flatten_Menu}" Command="{Binding FlattenAnnotationsCommand}" IsEnabled="{Binding CanEdit}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="LayersTripleOutline" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
         <MenuItem x:Name="CategoryEditMenu" Header="{x:Static l:Strings.Bar_Edit}">
           <MenuItem Header="{x:Static l:Strings.Tool_Text}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Text}" InputGesture="F" IsEnabled="{Binding CanEdit}">

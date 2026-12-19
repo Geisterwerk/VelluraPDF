@@ -178,6 +178,29 @@ public sealed class DialogService(Window owner) : IDialogService
         return r is "ok" ? choice : null;
     }
 
+    public async Task<FlattenScope?> AskFlattenAsync(FlattenDialogOptions options)
+    {
+        var choice = FlattenScope.All;
+        var list = new StackPanel { Spacing = 6, Margin = new Thickness(0, 4, 0, 0) };
+        void Option(FlattenScope scope, string text, bool isChecked = false)
+        {
+            var radio = new RadioButton { Name = "Flatten" + scope, GroupName = "FlattenScope", Content = text, IsChecked = isChecked, FontSize = 13.5 };
+            radio.IsCheckedChanged += (_, _) => { if (radio.IsChecked == true) choice = scope; };
+            list.Children.Add(radio);
+        }
+        Option(FlattenScope.All, string.Format(Strings.Flatten_ScopeAll, options.PageCount), isChecked: true);
+        Option(FlattenScope.Current, string.Format(Strings.Flatten_ScopeCurrent, options.CurrentPage + 1));
+        if (options.SelectedPages.Count > 1)
+            Option(FlattenScope.Selected, string.Format(Strings.Flatten_ScopeSelected, VelluraPdf.Core.PageRanges.Format(options.SelectedPages)));
+        string? annotations = options.Annotations switch { 0 => null, 1 => Strings.Flatten_AnnotationsOne, var n => string.Format(Strings.Flatten_AnnotationsMany, n) };
+        string? fields = options.Fields switch { 0 => null, 1 => Strings.Flatten_FieldsOne, var n => string.Format(Strings.Flatten_FieldsMany, n) };
+        var counts = annotations is not null && fields is not null ? string.Format(Strings.Flatten_And, annotations, fields) : annotations ?? fields ?? "";
+        var message = string.Format(Strings.Flatten_Message, counts);
+        var r = await Show(Strings.Flatten_Title, message,
+            [(Strings.Flatten_Confirm, true, (object?)"ok"), (Strings.Common_Cancel, false, null)], list, width: 480);
+        return r is "ok" ? choice : null;
+    }
+
     public async Task<string?> AskTextAsync(string title, string message, string initial, string acceptText)
     {
         var box = new TextBox

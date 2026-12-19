@@ -977,6 +977,59 @@ Details are in “{1}”.</value>
   <data name="Error_Title" xml:space="preserve">
     <value>Unexpected error</value>
   </data>
+  <data name="Flatten_And" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="Flatten_AnnotationsMany" xml:space="preserve">
+    <value>{0} annotations</value>
+  </data>
+  <data name="Flatten_AnnotationsOne" xml:space="preserve">
+    <value>1 annotation</value>
+  </data>
+  <data name="Flatten_Confirm" xml:space="preserve">
+    <value>Flatten</value>
+  </data>
+  <data name="Flatten_DoneMany" xml:space="preserve">
+    <value>Annotations and forms flattened on {0} pages</value>
+  </data>
+  <data name="Flatten_DoneOne" xml:space="preserve">
+    <value>Annotations and forms flattened on 1 page</value>
+  </data>
+  <data name="Flatten_EncryptedHint" xml:space="preserve">
+    <value>Annotations and forms cannot be flattened in password-protected documents. Remove the password protection first (Tools → Protect with password).</value>
+  </data>
+  <data name="Flatten_FieldsMany" xml:space="preserve">
+    <value>{0} form fields</value>
+  </data>
+  <data name="Flatten_FieldsOne" xml:space="preserve">
+    <value>1 form field</value>
+  </data>
+  <data name="Flatten_Menu" xml:space="preserve">
+    <value>Flatten annotations and forms …</value>
+  </data>
+  <data name="Flatten_Message" xml:space="preserve">
+    <value>Annotations and form fields become a fixed part of the pages: they look the same, but can no longer be edited, moved or filled in – in other PDF apps either. Links are kept. You can undo this until you close the document.
+
+In the document: {0}.</value>
+  </data>
+  <data name="Flatten_Nothing" xml:space="preserve">
+    <value>The document has no annotations or form fields to flatten</value>
+  </data>
+  <data name="Flatten_NothingOnPages" xml:space="preserve">
+    <value>There are no annotations or form fields to flatten on these pages</value>
+  </data>
+  <data name="Flatten_ScopeAll" xml:space="preserve">
+    <value>All {0} pages</value>
+  </data>
+  <data name="Flatten_ScopeCurrent" xml:space="preserve">
+    <value>Only the current page (page {0})</value>
+  </data>
+  <data name="Flatten_ScopeSelected" xml:space="preserve">
+    <value>Only the selected pages ({0})</value>
+  </data>
+  <data name="Flatten_Title" xml:space="preserve">
+    <value>Flatten annotations and forms</value>
+  </data>
   <data name="Image_ResizeFailed" xml:space="preserve">
     <value>The image could not be scaled down.</value>
   </data>

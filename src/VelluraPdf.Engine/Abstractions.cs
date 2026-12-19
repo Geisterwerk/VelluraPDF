@@ -162,6 +162,12 @@ public interface IPdfDocument : IDisposable
     /// </summary>
     object CropPages(IReadOnlyList<int> indices, PageMargins? margins);
     void RestoreCrop(object state);
+    /// <summary>
+    /// Anmerkungen und Formularfelder der Seiten fest in den Seiteninhalt einbrennen (Flatten); Links bleiben.
+    /// Liefert den Zustand für <see cref="RestoreFlatten"/>. Nicht bei verschlüsselten Dokumenten.
+    /// </summary>
+    object FlattenPages(IReadOnlyList<int> indices);
+    void RestoreFlatten(object state);
     /// <summary>Ist die Seite zugeschnitten (sichtbarer Bereich kleiner als die MediaBox)?</summary>
     bool IsCropped(int pageIndex);
     RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);

@@ -17,6 +17,12 @@ public sealed record ExportDialogOptions(int PageCount, string Ranges, string Fo
 public sealed record ExportRequest(ExportFormat Format, int Dpi, string Ranges, string Folder, string BaseName);
 
 /// <summary>Vorbelegung des Dialogs „Seiten zuschneiden“: Vorschau und Maße (Punkte) der aktuellen Seite.</summary>
+/// <summary>Für „Anmerkungen und Formulare reduzieren“: Seitenzahl, aktuelle und ausgewählte Seiten (ab 0), gefundene Mengen.</summary>
+public sealed record FlattenDialogOptions(int PageCount, int CurrentPage, IReadOnlyList<int> SelectedPages, int Annotations, int Fields);
+
+/// <summary>Welche Seiten reduziert werden.</summary>
+public enum FlattenScope { All, Current, Selected }
+
 public sealed record CropDialogOptions(int PageCount, string Ranges, int CurrentPage, double PageWidth, double PageHeight,
                                        VelluraPdf.Engine.RasterImage Preview, bool AnyCropped);
 
@@ -164,6 +170,8 @@ public interface IDialogService
     /// </summary>
     Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
         VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit);
+    /// <summary>Anmerkungen und Formulare reduzieren: Seiten wählen und bestätigen; null = abgebrochen.</summary>
+    Task<FlattenScope?> AskFlattenAsync(FlattenDialogOptions options);
     /// <summary>Stärke der Komprimierung wählen; null = abgebrochen.</summary>
     Task<CompressionPreset?> AskCompressionAsync(string fileName);
 }

@@ -300,4 +300,13 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Labels_Failed" xml:space="preserve">
     <value>Die Seitennummern konnten nicht geschrieben werden.</value>
   </data>
+  <data name="Flatten_Encrypted" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich Anmerkungen und Formulare nicht reduzieren. Entferne zuerst den Passwortschutz.</value>
+  </data>
+  <data name="Flatten_Failed" xml:space="preserve">
+    <value>Seite {0} ließ sich nicht reduzieren.</value>
+  </data>
+  <data name="Flatten_LinksLost" xml:space="preserve">
+    <value>Beim Reduzieren wären Links verloren gegangen. Das Dokument wurde nicht geändert.</value>
+  </data>
 </root>

@@ -72,6 +72,9 @@
     <value>{0} Seiten löschen</value>
     <comment>Undo/redo label; {0} = count &gt; 1</comment>
   </data>
+  <data name="Commands_Flatten" xml:space="preserve">
+    <value>Anmerkungen und Formulare reduzieren</value>
+  </data>
   <data name="Commands_InsertFile" xml:space="preserve">
     <value>„{0}“ einfügen</value>
     <comment>Undo/redo label; {0} = file name</comment>

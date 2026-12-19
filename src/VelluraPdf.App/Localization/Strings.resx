@@ -1050,6 +1050,59 @@ Details stehen in „{1}“.</value>
   <data name="Error_Title" xml:space="preserve">
     <value>Unerwarteter Fehler</value>
   </data>
+  <data name="Flatten_And" xml:space="preserve">
+    <value>{0} und {1}</value>
+  </data>
+  <data name="Flatten_AnnotationsMany" xml:space="preserve">
+    <value>{0} Anmerkungen</value>
+  </data>
+  <data name="Flatten_AnnotationsOne" xml:space="preserve">
+    <value>1 Anmerkung</value>
+  </data>
+  <data name="Flatten_Confirm" xml:space="preserve">
+    <value>Reduzieren</value>
+  </data>
+  <data name="Flatten_DoneMany" xml:space="preserve">
+    <value>Anmerkungen und Formulare auf {0} Seiten reduziert</value>
+  </data>
+  <data name="Flatten_DoneOne" xml:space="preserve">
+    <value>Anmerkungen und Formulare auf 1 Seite reduziert</value>
+  </data>
+  <data name="Flatten_EncryptedHint" xml:space="preserve">
+    <value>Bei passwortgeschützten Dokumenten lassen sich Anmerkungen und Formulare nicht reduzieren. Entferne zuerst den Passwortschutz (Werkzeuge → Mit Passwort schützen).</value>
+  </data>
+  <data name="Flatten_FieldsMany" xml:space="preserve">
+    <value>{0} Formularfelder</value>
+  </data>
+  <data name="Flatten_FieldsOne" xml:space="preserve">
+    <value>1 Formularfeld</value>
+  </data>
+  <data name="Flatten_Menu" xml:space="preserve">
+    <value>Anmerkungen und Formulare reduzieren …</value>
+  </data>
+  <data name="Flatten_Message" xml:space="preserve">
+    <value>Anmerkungen und Formularfelder werden fest in die Seiten übernommen: Sie sehen danach genauso aus, lassen sich aber nicht mehr bearbeiten, verschieben oder ausfüllen – auch nicht in anderen PDF-Programmen. Links bleiben erhalten. Rückgängig ist möglich, bis du das Dokument schließt.
+
+Im Dokument: {0}.</value>
+  </data>
+  <data name="Flatten_Nothing" xml:space="preserve">
+    <value>Das Dokument enthält keine Anmerkungen oder Formularfelder zum Reduzieren</value>
+  </data>
+  <data name="Flatten_NothingOnPages" xml:space="preserve">
+    <value>Auf diesen Seiten gibt es keine Anmerkungen oder Formularfelder zum Reduzieren</value>
+  </data>
+  <data name="Flatten_ScopeAll" xml:space="preserve">
+    <value>Alle {0} Seiten</value>
+  </data>
+  <data name="Flatten_ScopeCurrent" xml:space="preserve">
+    <value>Nur die aktuelle Seite (Seite {0})</value>
+  </data>
+  <data name="Flatten_ScopeSelected" xml:space="preserve">
+    <value>Nur die ausgewählten Seiten ({0})</value>
+  </data>
+  <data name="Flatten_Title" xml:space="preserve">
+    <value>Anmerkungen und Formulare reduzieren</value>
+  </data>
   <data name="Image_ResizeFailed" xml:space="preserve">
     <value>Bild konnte nicht verkleinert werden.</value>
   </data>

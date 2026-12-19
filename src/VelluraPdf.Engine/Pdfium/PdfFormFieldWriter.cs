@@ -216,6 +216,87 @@ internal static class PdfFormFieldWriter
         catch (FormatException) { throw Fail(); }
     }
 
+    /// <summary>
+    /// Nach dem Reduzieren (Flatten): Felder, von denen kein Widget mehr in den <c>/Annots</c> einer Seite steht, aus
+    /// <c>/AcroForm /Fields</c> bzw. den <c>/Kids</c> streichen – sonst behalten andere Programme unsichtbare Felder
+    /// samt Werten. Ein XFA-Formular wird entfernt, weil es die eingebrannten Felder sonst wieder darüberlegt.
+    /// Ohne Änderung kommen die Bytes unverändert zurück.
+    /// </summary>
+    public static byte[] PruneOrphans(byte[] pdf, int pageCount)
+    {
+        try
+        {
+            var file = PdfObjectFile.Parse(pdf, Fail);
+            var trailer = PdfSyntax.ParseDict(file.Trailer);
+            if (!PdfSyntax.TryReference(Value(trailer, "Root") ?? "", out int root, out _)) throw Fail();
+            var catalog = PdfSyntax.ParseDict(file.Body(root) ?? throw Fail());
+            if (Value(catalog, "AcroForm") is not { } formValue) return pdf;
+            bool formIndirect = PdfSyntax.TryReference(formValue, out int formNum, out _);
+            var form = PdfSyntax.ParseDict(formIndirect ? file.Body(formNum) ?? throw Fail() : formValue);
+
+            string Resolve(string value) => PdfSyntax.TryReference(value, out int n, out _) ? file.Body(n) ?? "[]" : value;
+
+            // Widgets, die noch auf einer Seite stehen
+            var onPage = new HashSet<int>();
+            foreach (var pageRef in PdfOutlineWriter.PageRefs(file, pageCount, Fail))
+            {
+                if (!PdfSyntax.TryReference(pageRef, out int pageNum, out _) || file.Body(pageNum) is not { } body) continue;
+                if (Value(PdfSyntax.ParseDict(body), "Annots") is { } annots)
+                    foreach (int a in PdfObjectFile.References(Resolve(annots))) onPage.Add(a);
+            }
+
+            var bodies = new Dictionary<int, string>();
+            var visited = new HashSet<int>();
+            bool changed = false;
+
+            // Array (direkt oder als Verweis) auf erhaltene Einträge kürzen; liefert, ob etwas übrig bleibt.
+            bool Filter(List<(string Key, string Value)> dict, string key, int depth, out bool dictChanged)
+            {
+                dictChanged = false;
+                int i = dict.FindIndex(e => e.Key == key);
+                if (i < 0) return false;
+                bool indirect = PdfSyntax.TryReference(dict[i].Value, out int arrNum, out _);
+                var refs = PdfObjectFile.ReferencesWithGen(Resolve(dict[i].Value)).ToList();
+                var kept = refs.Where(r => Keep(r.Num, depth + 1)).ToList();
+                if (kept.Count == refs.Count) return kept.Count > 0;
+                changed = true;
+                var array = "[" + string.Join(' ', kept.Select(r => $"{r.Num} {r.Gen} R")) + "]";
+                if (indirect) bodies[arrNum] = array;
+                else { dict[i] = (key, array); dictChanged = true; }
+                return kept.Count > 0;
+            }
+
+            bool Keep(int num, int depth)
+            {
+                if (depth > 32 || !visited.Add(num) || file.Body(num) is not { } body || !body.TrimStart().StartsWith("<<", StringComparison.Ordinal))
+                    return false;
+                var dict = PdfSyntax.ParseDict(body);
+                bool keep = onPage.Contains(num);
+                if (Value(dict, "Kids") is not null)
+                {
+                    keep |= Filter(dict, "Kids", depth, out bool dictChanged);
+                    if (dictChanged) bodies[num] = PdfSyntax.BuildDict(dict);
+                }
+                return keep;
+            }
+
+            Filter(form, "Fields", 0, out bool formChanged);
+            if (Value(form, "XFA") is not null)
+            {
+                form.RemoveAll(e => e.Key == "XFA");
+                formChanged = changed = true;
+            }
+            if (!changed) return pdf;
+            if (formChanged)
+            {
+                if (formIndirect) bodies[formNum] = PdfSyntax.BuildDict(form);
+                else bodies[root] = PdfSyntax.BuildDict(catalog.Select(e => e.Key == "AcroForm" ? (e.Key, PdfSyntax.BuildDict(form)) : e));
+            }
+            return file.Write(bodies);
+        }
+        catch (FormatException) { throw Fail(); }
+    }
+
     /// <summary>Vollständige Namen aller Felder (für die Prüfung auf doppelte Namen).</summary>
     private static HashSet<string> Names(PdfObjectFile file, List<(string Key, string Value)> catalog)
     {

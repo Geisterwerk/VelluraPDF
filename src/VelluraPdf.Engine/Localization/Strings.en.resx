@@ -300,4 +300,13 @@ Is it perhaps open in another program?</value>
   <data name="Labels_Failed" xml:space="preserve">
     <value>The page numbers could not be written.</value>
   </data>
+  <data name="Flatten_Encrypted" xml:space="preserve">
+    <value>Annotations and forms cannot be flattened in password-protected documents. Remove the password protection first.</value>
+  </data>
+  <data name="Flatten_Failed" xml:space="preserve">
+    <value>Page {0} could not be flattened.</value>
+  </data>
+  <data name="Flatten_LinksLost" xml:space="preserve">
+    <value>Flattening would have lost links. The document was not changed.</value>
+  </data>
 </root>

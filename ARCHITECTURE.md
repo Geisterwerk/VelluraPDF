@@ -98,6 +98,14 @@ Pfad (abgerundeter Rahmen) und Textobjekten in Helvetica-Bold – über `Geometr
 gedrehten Seiten aufrecht steht. Die Vorschau in `PageCanvas` nutzt dasselbe Layout. Verschieben, Umfärben und
 Textänderungen laufen wie bei anderen Anmerkungen über `ReplaceAnnotationCommand`, das Erscheinungsbild wird neu gebaut.
 
+**Reduzieren (Flatten):** `FlattenCommand` ruft `IPdfDocument.FlattenPages` auf; `PdfiumFlatten` brennt die Seiten mit
+`FPDFPage_Flatten` ein (vorher `FORM_OnAfterLoadPage`, damit ausgefüllte Felder ein Erscheinungsbild haben). PDFium
+entfernt dabei auch Links – selbst versteckte –, deshalb parkt `PdfFlattenLinks` deren Verweise vorher im Katalog
+(`/VelluraKeptLinks`) und hängt dieselben Objekte danach wieder an. `PdfFormFieldWriter.PruneOrphans` streicht Felder,
+deren Widgets auf keiner Seite mehr stehen, aus `/AcroForm` (ebenso ein XFA-Formular); danach wird das Dokument über
+`RewriteAndReopen` neu geöffnet. Für Rückgängig hält der Befehl den vorherigen Stand als Bytes im Speicher; scheitert
+ein Schritt, wird dieser Stand sofort wiederhergestellt.
+
 **Linien und Pfeile** (Werkzeuge I und A) sind Freihand-Anmerkungen (`/Ink`) mit dem Eigenschlüssel `VelluraShape`
 (`line` bzw. `arrow`), denn PDFium erzeugt für `/Line` kein Erscheinungsbild und kann `/L` und `/LE` nicht schreiben.
 Andere Programme zeigen sie deshalb als Freihandstriche. Im `Annotation`-Datensatz steht nur ein Strich aus Anfangs-

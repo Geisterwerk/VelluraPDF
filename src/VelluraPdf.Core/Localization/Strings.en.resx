@@ -55,6 +55,9 @@
   <data name="Commands_DeletePages" xml:space="preserve">
     <value>Delete {0} pages</value>
   </data>
+  <data name="Commands_Flatten" xml:space="preserve">
+    <value>Flatten annotations and forms</value>
+  </data>
   <data name="Commands_InsertFile" xml:space="preserve">
     <value>Insert “{0}”</value>
   </data>

@@ -38,7 +38,7 @@ internal static unsafe partial class Native
     public const int FPDFBitmap_BGRx = 3, FPDFBitmap_BGRA = 4;
     public const int FPDF_ANNOT = 0x01, FPDF_GRAYSCALE = 0x08, FPDF_PRINTING = 0x800;
     public const uint FPDF_NO_INCREMENTAL = 2, FPDF_REMOVE_SECURITY = 3;
-    public const int FLAT_PRINT = 1, FLATTEN_FAIL = 0;
+    public const int FLAT_NORMALDISPLAY = 0, FLAT_PRINT = 1, FLATTEN_FAIL = 0;
 
     [LibraryImport(Lib)] public static partial void FPDF_InitLibrary();
     [LibraryImport(Lib)] public static partial CULong FPDF_GetLastError();

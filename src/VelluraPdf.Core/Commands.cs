@@ -134,6 +134,24 @@ public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect
     }
 }
 
+/// <summary>
+/// Anmerkungen und Formularfelder der Seiten reduzieren (Flatten). Rückgängig öffnet den vorherigen Stand wieder
+/// (die Engine hält ihn im Speicher).
+/// </summary>
+public sealed class FlattenCommand(IReadOnlyList<int> pages) : IEditCommand
+{
+    private object? _state;
+    public IReadOnlyList<int> Pages => pages;
+    public string Label => Strings.Commands_Flatten;
+    public void Do(IPdfDocument doc) => _state = doc.FlattenPages(pages);
+    public void Undo(IPdfDocument doc)
+    {
+        if (_state is null) return;
+        doc.RestoreFlatten(_state);
+        _state = null;
+    }
+}
+
 /// <summary>Undo/Redo-Verlauf mit Marke für den gespeicherten Zustand. Nur aus dem UI-Thread verwenden.</summary>
 public sealed class EditHistory(int limit = 200)
 {
