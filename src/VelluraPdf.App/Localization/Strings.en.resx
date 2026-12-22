@@ -668,6 +668,24 @@ In Settings → Time &amp; language → Language &amp; region, open “Language 
   <data name="Doc_OpenInOtherTab" xml:space="preserve">
     <value>“{0}” is open in another tab. Please choose a different name.</value>
   </data>
+  <data name="Doc_ChangedOnDiskTitle" xml:space="preserve">
+    <value>File has changed</value>
+  </data>
+  <data name="Doc_ChangedOnDiskText" xml:space="preserve">
+    <value>Another program has changed “{0}” since you opened or last saved it. If you save now, that version is lost. Use “Save as…” to keep both.</value>
+  </data>
+  <data name="Doc_Overwrite" xml:space="preserve">
+    <value>Overwrite</value>
+  </data>
+  <data name="Doc_SignedTitle" xml:space="preserve">
+    <value>Digital signature will become invalid</value>
+  </data>
+  <data name="Doc_SignedText" xml:space="preserve">
+    <value>“{0}” is digitally signed. Saving makes the signature invalid, and it cannot be restored. Use “Save as…” to keep the signed file.</value>
+  </data>
+  <data name="Doc_SaveAnyway" xml:space="preserve">
+    <value>Save anyway</value>
+  </data>
   <data name="Doc_OpenTitle" xml:space="preserve">
     <value>Open PDF or images – multiple files will be merged</value>
   </data>

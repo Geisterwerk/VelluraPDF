@@ -234,8 +234,8 @@ Is it perhaps open in another program?</value>
   <data name="Redact_CleanupFailed" xml:space="preserve">
     <value>The redacted document could not be cleaned up safely. It was not saved.</value>
   </data>
-  <data name="Redact_UndoProtectionChanged" xml:space="preserve">
-    <value>The password protection was changed after the redaction, so the redaction can no longer be undone.</value>
+  <data name="Undo_ProtectionChanged" xml:space="preserve">
+    <value>The password protection has been changed since. This step can therefore no longer be undone.</value>
   </data>
   <data name="Redact_ContentRemoveFailed" xml:space="preserve">
     <value>The page content could not be removed.</value>

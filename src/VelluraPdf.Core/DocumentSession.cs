@@ -26,6 +26,9 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public int Revision { get; private set; }
     public bool IsSaving { get; private set; }
     public bool IsEncrypted { get; private set; }
+    /// <summary>Digital signiert, und die Signatur ist noch gültig, weil seit dem Öffnen nicht gespeichert wurde.</summary>
+    public bool IsSigned { get; private set; }
+    private (DateTime Written, long Length)? _fileStamp; // Stand der Datei beim Öffnen bzw. nach dem letzten Speichern
     /// <summary>Neues Dokument (z. B. Ergebnis des Zusammenführens) ohne eigenen Speicherort.</summary>
     public bool IsUntitled { get; private set; }
     private string _untitledName = "";
@@ -83,13 +86,15 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     {
         SetBusy(true, string.Format(Strings.Session_Opening, busyName ?? System.IO.Path.GetFileName(path)));
         PdfOpenResult res;
-        bool encrypted;
+        bool encrypted, signed;
+        (DateTime, long)? stamp;
         try
         {
-            (res, encrypted) = await Worker.Run(WorkPriority.Edit, () =>
+            (res, encrypted, signed, stamp) = await Worker.Run(WorkPriority.Edit, () =>
             {
+                var s = Stamp(path); // vor dem Öffnen: Eine Änderung währenddessen soll auffallen
                 var r = _engine.Open(path, password);
-                return (r, r.Document.IsEncrypted);
+                return (r, r.Document.IsEncrypted, r.Document.IsSigned, s);
             });
         }
         catch (PdfWrongPasswordException) { return new OpenResult(OpenOutcome.WrongPassword); }
@@ -103,6 +108,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         Pages = res.Pages;
         Outline = res.Outline;
         IsEncrypted = encrypted;
+        IsSigned = signed;
+        _fileStamp = stamp;
         Revision++;
         History.Clear();
         FormDirty = FormFocused = false;
@@ -120,6 +127,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         Pages = [];
         Outline = [];
         IsEncrypted = false;
+        IsSigned = false;
+        _fileStamp = null;
         IsUntitled = false;
         FormDirty = FormFocused = false;
         Revision++;
@@ -655,7 +664,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         {
             Revision++;
             Render.Reset(Document, Revision, keepPlaceholders: true);
-            FormDirty = FormFocused = false; // das Dokument wurde neu geöffnet, eine laufende Eingabe ist übernommen
+            // Eine laufende Eingabe ist übernommen, steht aber erst im geöffneten Stand: FormDirty bleibt bis zum Speichern.
+            FormFocused = false;
             _formFocusPage = null;
             ContentRefreshed?.Invoke();
         }
@@ -692,6 +702,27 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
 
     // ------------------------------------------------------------------ Speichern
     public static string SavingInProgress => Strings.Session_SavingInProgress;
+
+    private static (DateTime Written, long Length)? Stamp(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (info.Exists && info.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target) info = target;
+            return info.Exists ? (info.LastWriteTimeUtc, info.Length) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>
+    /// Hat ein anderes Programm die geöffnete Datei seit dem Öffnen bzw. letzten Speichern geändert? Speichern würde diese
+    /// Fassung ersetzen. false, wenn es die Datei nicht mehr gibt oder ihr Stand nicht lesbar ist.
+    /// </summary>
+    public async Task<bool> IsChangedOnDiskAsync()
+    {
+        if (FilePath is not { } path || _fileStamp is not { } known) return false;
+        return await Task.Run(() => Stamp(path)) is { } now && now != known;
+    }
 
     /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
     public Task<string?> SaveAsync(string? path = null) => SaveCoreAsync(path, null);
@@ -769,7 +800,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         StateChanged?.Invoke();
         try
         {
-            bool encrypted = await Worker.Run(WorkPriority.Edit, () =>
+            var (encrypted, stamp) = await Worker.Run(WorkPriority.Edit, () =>
             {
                 switch (change)
                 {
@@ -777,10 +808,12 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
                     case SanitizeChange s: doc.SaveSanitized(target, s.Remove); break;
                     default: doc.Save(target); break;
                 }
-                return doc.IsEncrypted;
+                return (doc.IsEncrypted, Stamp(target));
             });
             if (doc == Document)
             {
+                _fileStamp = stamp;
+                IsSigned = false; // die Datei wurde neu geschrieben, eine Signatur gilt nicht mehr
                 if (change is not null)
                 {
                     // Die Datei wurde neu geöffnet: Seiten neu zeichnen, Schutzstatus übernehmen.

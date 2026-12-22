@@ -123,6 +123,21 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         get { lock (Pdfium.Sync) return Native.FPDF_GetSecurityHandlerRevision(Doc) != -1; }
     }
 
+    public bool IsSigned
+    {
+        get
+        {
+            lock (Pdfium.Sync)
+            {
+                // Gezählt werden auch leere Unterschriftfelder; signiert ist nur, was einen Signaturinhalt hat.
+                for (int i = 0, n = Native.FPDF_GetSignatureCount(Doc); i < n; i++)
+                    if (Native.FPDF_GetSignatureObject(Doc, i) is var signature and not 0
+                        && Native.FPDFSignatureObj_GetContents(signature, null, new CULong(0)).Value > 0) return true;
+                return false;
+            }
+        }
+    }
+
     public PdfPermissions Permissions
     {
         get
@@ -514,7 +529,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
     internal static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
     {
-        var folder = System.IO.Path.GetDirectoryName(target) ?? ".";
+        var folder = System.IO.Path.GetDirectoryName(RealPath(target)) ?? "."; // gleiches Laufwerk wie das eigentliche Ziel
         var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
         try
         {
@@ -544,11 +559,26 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
+    /// <summary>Ziel eines symbolischen Links (sonst der Pfad selbst): Gespeichert wird in die verlinkte Datei, der Link bleibt.</summary>
+    private static string RealPath(string path)
+    {
+        try { return File.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName ?? path; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return path; }
+    }
+
+    /// <summary>Geschriebene Temp-Datei an die Stelle der Datei setzen; unter Linux/macOS mit deren Zugriffsrechten.</summary>
+    private static void ReplaceFile(string temp, string target)
+    {
+        target = RealPath(target);
+        if (!OperatingSystem.IsWindows() && File.Exists(target)) File.SetUnixFileMode(temp, File.GetUnixFileMode(target));
+        File.Move(temp, target, overwrite: true);
+    }
+
     internal static void MoveIntoPlace(string temp, string target)
     {
         try
         {
-            File.Move(temp, target, overwrite: true);
+            ReplaceFile(temp, target);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -610,7 +640,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             var oldBacking = _backingTemp;
             try
             {
-                File.Move(temp, target, overwrite: true);
+                ReplaceFile(temp, target);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -682,11 +712,10 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 
             // Die gespeicherte Datei mit dem neuen Passwort öffnen – auch unter neuem Namen, damit Anzeige und
             // weiteres Speichern zum neuen Schutz passen.
-            _protectionVersion++;
             var oldPassword = _password;
-            _password = string.IsNullOrEmpty(protection?.OpenPassword) ? null : Encoding.UTF8.GetBytes(protection.OpenPassword + "\0");
+            ReplaceAndReopen(temp, target, string.IsNullOrEmpty(protection?.OpenPassword) ? null : Encoding.UTF8.GetBytes(protection.OpenPassword + "\0"));
             if (oldPassword is not null) Array.Clear(oldPassword);
-            ReplaceAndReopen(temp, target);
+            _protectionVersion++;
             _ownerUnlocked = true; // wer den Schutz gerade festgelegt hat, darf ihn auch wieder ändern
         }
     }
@@ -718,27 +747,47 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 if (transform is not null) bytes = transform(bytes);
                 return PdfSanitizer.Apply(bytes, remove);
             });
-            ReplaceAndReopen(temp, target);
+            ReplaceAndReopen(temp, target, _password);
         }
     }
 
-    /// <summary>Geschriebene Temp-Datei an die Stelle von <paramref name="target"/> setzen und als aktuelles Dokument öffnen.</summary>
-    private void ReplaceAndReopen(string temp, string target)
+    /// <summary>
+    /// Geschriebene Temp-Datei (anderer Schutz bzw. ohne versteckte Daten) an die Stelle von <paramref name="target"/> setzen
+    /// und als aktuelles Dokument öffnen. Klappt das Ersetzen nicht, bleibt das Dokument, wie es war – es darf dann nicht
+    /// mit der geänderten Fassung unter dem alten Pfad weitergehen.
+    /// </summary>
+    private void ReplaceAndReopen(string temp, string target, byte[]? password)
     {
-        CloseHandles(deleteBackingTemp: false);
-        _clearedFields.Clear();
         var oldBacking = _backingTemp;
-        try
+        if (!IsSameFile(target, Path))
         {
-            File.Move(temp, target, overwrite: true);
+            MoveIntoPlace(temp, target); // scheitert, bevor am geöffneten Dokument etwas geschieht
+            CloseHandles(deleteBackingTemp: false);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        else
         {
-            Reopen(temp);
-            _backingTemp = temp;
-            if (oldBacking != null) TryDelete(oldBacking);
-            throw new PdfSaveException(ReplaceError(e), e);
+            // Die geöffnete Datei selbst: Zum Ersetzen muss sie zu sein. Den bisherigen Stand vorher zur Seite legen.
+            string current;
+            try { current = WriteTemp(Doc, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vellura.pdf"), SaveTransform()); }
+            catch { TryDelete(temp); throw; }
+            CloseHandles(deleteBackingTemp: false);
+            try
+            {
+                ReplaceFile(temp, target);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                TryDelete(temp);
+                Reopen(current);
+                _backingTemp = current;
+                if (oldBacking != null) TryDelete(oldBacking);
+                ReapplyLayers();
+                throw new PdfSaveException(ReplaceError(e), e);
+            }
+            TryDelete(current);
         }
+        _clearedFields.Clear();
+        _password = password;
         Path = target;
         try
         {

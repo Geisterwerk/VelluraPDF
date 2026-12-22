@@ -15,18 +15,7 @@ internal sealed unsafe partial class PdfiumDocument
             int count = Native.FPDF_GetPageCount(Doc);
             var pages = indices.Distinct().Order().ToArray();
             if (pages.Any(p => p < 0 || p >= count)) throw new ArgumentOutOfRangeException(nameof(indices));
-            ReleaseFormPage();
-
-            // Stand vor dem Reduzieren für Rückgängig (mit allem, was erst beim Speichern geschrieben wird)
-            byte[] before;
-            using (var ms = new MemoryStream())
-            {
-                PdfStreamWriter.Save(Doc, ms, Native.FPDF_NO_INCREMENTAL);
-                before = ms.ToArray();
-            }
-            if (SaveTransform() is { } transform) before = transform(before);
-
-            try
+            return WithFileState(() =>
             {
                 // Links beiseitelegen (PDFium würde sie mit reduzieren), Seiten reduzieren, Links wieder anhängen und
                 // das Formular aufräumen; das Neuöffnen sorgt dafür, dass PDFium nur noch die verbliebenen Felder kennt.
@@ -47,19 +36,9 @@ internal sealed unsafe partial class PdfiumDocument
                     }
                 }
                 RewriteAndReopen(bytes => PdfFormFieldWriter.PruneOrphans(PdfFlattenLinks.Reattach(bytes, count), count));
-            }
-            catch
-            {
-                RewriteAndReopen(_ => before); // nichts halb reduziert zurücklassen
-                throw;
-            }
-            return before;
+            });
         }
     }
 
-    public void RestoreFlatten(object state)
-    {
-        if (state is not byte[] before) throw new ArgumentException("Kein Zustand von FlattenPages", nameof(state));
-        lock (Pdfium.Sync) RewriteAndReopen(_ => before);
-    }
+    public void RestoreFlatten(object state) => RestoreOrThrow(state);
 }

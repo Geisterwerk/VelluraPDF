@@ -121,10 +121,7 @@ internal sealed unsafe partial class PdfiumDocument
             return WithFileState(() => { foreach (var (page, list) in areas.OrderBy(a => a.Key)) Redact(page, list); });
     }
 
-    public void RestoreRedaction(object state)
-    {
-        if (!RestoreFileState(state)) throw new PdfEditException(Strings.Redact_UndoProtectionChanged);
-    }
+    public void RestoreRedaction(object state) => RestoreOrThrow(state);
 
     /// <summary>Wert, Vorgabewert, formatierter Wert (Rich Text), gewählte Einträge und Zustand eines Felds.</summary>
     private static readonly byte[][] ValueKeys =

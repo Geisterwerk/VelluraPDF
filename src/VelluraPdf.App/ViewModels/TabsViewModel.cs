@@ -141,11 +141,11 @@ public sealed partial class TabsViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Tab, in dem die Datei bereits offen ist.</summary>
-    public MainViewModel? FindOpen(string path)
+    /// <summary>Tab, in dem die Datei bereits offen ist (außer <paramref name="except"/>).</summary>
+    public MainViewModel? FindOpen(string path, MainViewModel? except = null)
     {
         var full = Path.GetFullPath(path);
-        return Items.FirstOrDefault(t => t.HasDocument && t.Session.FilePath is { } p &&
+        return Items.FirstOrDefault(t => t != except && t.HasDocument && t.Session.FilePath is { } p &&
                                          string.Equals(Path.GetFullPath(p), full, StringComparison.OrdinalIgnoreCase));
     }
 

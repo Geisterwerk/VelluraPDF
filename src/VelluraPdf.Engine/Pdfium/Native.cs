@@ -216,6 +216,11 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDFBitmap_GetStride(nint bitmap);
     [LibraryImport(Lib)] public static partial void* FPDFBitmap_GetBuffer(nint bitmap);
 
+    // ------------------------------------------------------------------ fpdf_signature.h
+    [LibraryImport(Lib)] public static partial int FPDF_GetSignatureCount(nint doc);
+    [LibraryImport(Lib)] public static partial nint FPDF_GetSignatureObject(nint doc, int index);
+    [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetContents(nint signature, void* buffer, CULong length);
+
     // ------------------------------------------------------------------ fpdf_formfill.h
     public const int FORMTYPE_NONE = 0;
     public const int FPDF_FORMFIELD_UNKNOWN = 0, FPDF_FORMFIELD_PUSHBUTTON = 1, FPDF_FORMFIELD_CHECKBOX = 2, FPDF_FORMFIELD_RADIOBUTTON = 3,

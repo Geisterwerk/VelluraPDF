@@ -222,6 +222,14 @@ internal static class TestPdf
             "<< /Type /Annot /Subtype /Text /Rect [300 500 320 520] /C [1 0.8 0] /T (Bert) /Contents (Zeile eins\rZeile zwei) >>"); // 8
     }
 
+    /// <summary>Einseitiges PDF mit Unterschriftfeld; signiert ist es nur mit /V.</summary>
+    public static string CreateSigned(string path, bool signed) => FromObjects(path,
+        "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] /SigFlags 3 >> >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [4 0 R] >>",
+        $"<< /Type /Annot /Subtype /Widget /FT /Sig /T (Unterschrift) /Rect [72 72 200 100] /F 4 /P 3 0 R {(signed ? "/V 5 0 R" : "")} >>",
+        "<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 10 20 10] /Contents <3082010A> >>");
+
     /// <summary>
     /// Einseitiges PDF voller versteckter Daten: Dokumentinfo (Titel, Autor), XMP-Metadaten, Programmdaten der Seite,
     /// ein eingebetteter Anhang „geheim.txt“ (auch als Dateianhang-Kommentar), Dokument-JavaScript, ein Skript beim

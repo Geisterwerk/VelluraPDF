@@ -21,24 +21,52 @@ internal sealed unsafe partial class PdfiumDocument
         {
             if (IsEncrypted) throw new PdfEditException(Strings.Field_Encrypted);
             if (GetFormFieldNames().Contains(name)) throw new PdfEditException(string.Format(Strings.Field_NameTaken, name));
-            var page = LoadPage(field.PageIndex);
-            (float, float, float, float) rect;
-            int quarter;
-            try
-            {
-                var r = new Geometry(page).ToPage(field.Bounds);
-                rect = (r.Left, r.Bottom, r.Right, r.Top);
-                quarter = Native.FPDFPage_GetRotation(page);
-            }
-            finally
-            {
-                Native.FPDF_ClosePage(page);
-            }
+            var (rect, quarter) = WidgetPlace(field);
             int count = Native.FPDF_GetPageCount(Doc);
             var named = field with { Name = name };
             RewriteAndReopen(bytes => PdfFormFieldWriter.Add(bytes, count, named, rect, quarter));
         }
     }
+
+    /// <summary>Lage des Felds in PDF-Koordinaten und Drehung seiner Seite in Vierteln.</summary>
+    private ((float, float, float, float) Rect, int Quarter) WidgetPlace(FormFieldDefinition field)
+    {
+        var page = LoadPage(field.PageIndex);
+        try
+        {
+            var r = new Geometry(page).ToPage(field.Bounds);
+            return ((r.Left, r.Bottom, r.Right, r.Top), Native.FPDFPage_GetRotation(page));
+        }
+        finally
+        {
+            Native.FPDF_ClosePage(page);
+        }
+    }
+
+    public object ReplaceFormField(string name, FormFieldDefinition field)
+    {
+        var newName = field.Name.Trim();
+        if (newName.Length == 0) throw new PdfEditException(Strings.Field_NameEmpty);
+        if (newName != name) newName = newName.Replace('.', '_'); // unverändert bleibt das Feld in seiner Gruppe
+        if (!FormFieldDefinition.IsSupported(field.Kind)) throw new ArgumentException("Nicht unterstützte Feldart", nameof(field));
+        lock (Pdfium.Sync)
+        {
+            if (IsEncrypted) throw new PdfEditException(Strings.Field_Encrypted);
+            var (rect, quarter) = WidgetPlace(field);
+            int count = Native.FPDF_GetPageCount(Doc);
+            var named = field with { Name = newName };
+            // Beides in einem Schritt: Geht das Anlegen nicht (z. B. Name vergeben), bleibt auch das alte Feld.
+            return WithFileState(() => RewriteAndReopen(bytes =>
+                PdfFormFieldWriter.Add(PdfFormFieldWriter.Remove(bytes, count, name), count, named, rect, quarter)));
+        }
+    }
+
+    public object RemoveFormFieldForUndo(string name)
+    {
+        lock (Pdfium.Sync) return WithFileState(() => RemoveFormField(name));
+    }
+
+    public void RestoreFormFields(object state) => RestoreOrThrow(state);
 
     public void RemoveFormField(string name)
     {
@@ -58,6 +86,8 @@ internal sealed unsafe partial class PdfiumDocument
             if (_form == 0) return names;
             for (int p = 0, n = Native.FPDF_GetPageCount(Doc); p < n; p++)
                 foreach (var f in GetFormFields(p)) names.Add(f.Name);
+            // Auch Feldgruppen („Person“ bei „Person.Name“) belegen einen Namen, haben aber kein Widget.
+            if (names.Count > 0 && !IsEncrypted) names.UnionWith(PdfFormFieldWriter.AllNames(PlainBytes()));
             return names;
         }
     }

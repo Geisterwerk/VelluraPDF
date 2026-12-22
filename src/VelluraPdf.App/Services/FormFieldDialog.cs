@@ -147,7 +147,7 @@ public sealed class FormFieldDialog
     {
         var name = _name.Text?.Trim() ?? "";
         string? problem = name.Length == 0 ? Strings.Field_ErrName
-            : name.Contains('.') ? Strings.Field_ErrDot
+            : name != _options.Field.Name && name.Contains('.') ? Strings.Field_ErrDot
             : name != _options.Field.Name && _options.TakenNames.Contains(name) ? Strings.Field_ErrTaken
             : null;
         var options = (_optionsBox.Text ?? "").ReplaceLineEndings("\n").Split('\n').Select(o => o.Trim()).Where(o => o.Length > 0).Distinct().ToList();
