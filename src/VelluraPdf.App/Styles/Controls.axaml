@@ -310,6 +310,36 @@
     <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
   </Style>
 
+  <Style Selector="TextBlock.success">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+
+  <!-- Leiste mit dem Ergebnis der Signaturprüfung -->
+  <Style Selector="Border.signatureBar">
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.good">
+    <Setter Property="Background" Value="{DynamicResource SuccessBackBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.good TextBlock#SignatureBarText">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.good mi|MaterialIcon.state">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.bad">
+    <Setter Property="Background" Value="{DynamicResource ErrorBackBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.bad TextBlock#SignatureBarText">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+  </Style>
+  <Style Selector="Border.signatureBar.bad mi|MaterialIcon.state">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+  </Style>
+
   <!-- Karten auf dem Startbildschirm -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource CardBrush}" />

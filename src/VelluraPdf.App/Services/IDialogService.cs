@@ -170,6 +170,8 @@ public interface IDialogService
     /// </summary>
     Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,
         VelluraPdf.App.ViewModels.DocumentFacts facts, bool canEdit);
+    /// <summary>Geprüfte digitale Signaturen zeigen; liefert die gewählte Aktion, null = geschlossen.</summary>
+    Task<SignatureAction?> ShowSignaturesAsync(SignatureReport report);
     /// <summary>Anmerkungen und Formulare reduzieren: Seiten wählen und bestätigen; null = abgebrochen.</summary>
     Task<FlattenScope?> AskFlattenAsync(FlattenDialogOptions options);
     /// <summary>Stärke der Komprimierung wählen; null = abgebrochen.</summary>

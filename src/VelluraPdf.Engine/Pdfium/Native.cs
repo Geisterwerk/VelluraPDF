@@ -220,6 +220,10 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] public static partial int FPDF_GetSignatureCount(nint doc);
     [LibraryImport(Lib)] public static partial nint FPDF_GetSignatureObject(nint doc, int index);
     [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetContents(nint signature, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetByteRange(nint signature, int* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetSubFilter(nint signature, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetReason(nint signature, void* buffer, CULong length);
+    [LibraryImport(Lib)] public static partial CULong FPDFSignatureObj_GetTime(nint signature, void* buffer, CULong length);
 
     // ------------------------------------------------------------------ fpdf_formfill.h
     public const int FORMTYPE_NONE = 0;
@@ -367,6 +371,39 @@ internal sealed unsafe class StreamSource : IDisposable
         Access->FileLen = new CULong((nuint)stream.Length);
         Access->GetBlock = &GetBlock;
         Access->Param = GCHandle.ToIntPtr(_handle);
+    }
+
+    // Beide nur unter Pdfium.Sync aufrufen: GetBlock setzt die Position vor jedem Lesen selbst.
+    public long Length => _stream.Length;
+
+    public byte[] ReadAll()
+    {
+        var data = new byte[_stream.Length];
+        _stream.Position = 0;
+        _stream.ReadExactly(data);
+        return data;
+    }
+
+    public void CopyTo(Stream target)
+    {
+        _stream.Position = 0;
+        _stream.CopyTo(target);
+    }
+
+    /// <summary>Wie oft <paramref name="text"/> in der Datei steht (stückweise gelesen, auch für sehr große Dateien).</summary>
+    public int Count(ReadOnlySpan<byte> text)
+    {
+        var buffer = new byte[1 << 20];
+        int count = 0, kept = 0;
+        _stream.Position = 0;
+        for (int read; (read = _stream.Read(buffer, kept, buffer.Length - kept)) > 0;)
+        {
+            var part = buffer.AsSpan(0, kept + read);
+            count += part.Count(text);
+            kept = Math.Min(text.Length - 1, part.Length); // Fund über die Grenze hinweg nicht verpassen
+            part[^kept..].CopyTo(buffer);
+        }
+        return count;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

@@ -681,7 +681,7 @@ In Settings → Time &amp; language → Language &amp; region, open “Language 
     <value>Digital signature will become invalid</value>
   </data>
   <data name="Doc_SignedText" xml:space="preserve">
-    <value>“{0}” is digitally signed. Saving makes the signature invalid, and it cannot be restored. Use “Save as…” to keep the signed file.</value>
+    <value>“{0}” is digitally signed. Saving removes the signature, and it cannot be restored; only its appearance on the page remains. Use “Save as…” to keep the signed file.</value>
   </data>
   <data name="Doc_SaveAnyway" xml:space="preserve">
     <value>Save anyway</value>
@@ -3190,5 +3190,139 @@ The file name, bookmarks, annotations, form fields and embedded files are not af
   </data>
   <data name="Read_ButtonTip" xml:space="preserve">
     <value>Read aloud (Ctrl+Shift+Y) – from the current page or the selected text; click again to stop</value>
+  </data>
+  <data name="Sig_Menu" xml:space="preserve">
+    <value>Digital signatures…</value>
+  </data>
+  <data name="Sig_Title" xml:space="preserve">
+    <value>Digital signatures</value>
+  </data>
+  <data name="Sig_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Sig_BarTrusted" xml:space="preserve">
+    <value>Signed by {0}. The document has not been changed since.</value>
+  </data>
+  <data name="Sig_BarUnknown" xml:space="preserve">
+    <value>Unchanged since it was signed. Stated name: {0} – the issuer is not known.</value>
+  </data>
+  <data name="Sig_BarExpired" xml:space="preserve">
+    <value>Unchanged since it was signed. The certificate of {0} has expired or is not valid yet.</value>
+  </data>
+  <data name="Sig_BarExtended" xml:space="preserve">
+    <value>Digitally signed – the document was added to afterwards.</value>
+  </data>
+  <data name="Sig_BarBroken" xml:space="preserve">
+    <value>The digital signature is invalid: the document or the signature was changed.</value>
+  </data>
+  <data name="Sig_BarUnverifiable" xml:space="preserve">
+    <value>The digital signature cannot be verified.</value>
+  </data>
+  <data name="Sig_BarTimestamp" xml:space="preserve">
+    <value>Timestamped. The document has not been changed since.</value>
+  </data>
+  <data name="Sig_BarMany" xml:space="preserve">
+    <value>{0} digital signatures. See “Details” for the result.</value>
+  </data>
+  <data name="Sig_BarManyBroken" xml:space="preserve">
+    <value>{0} digital signatures, at least one is invalid.</value>
+  </data>
+  <data name="Sig_BarDirty" xml:space="preserve">
+    <value>Unsaved changes are not part of the signed version.</value>
+  </data>
+  <data name="Sig_Number" xml:space="preserve">
+    <value>Signature {0}</value>
+  </data>
+  <data name="Sig_Timestamp" xml:space="preserve">
+    <value>Timestamp</value>
+  </data>
+  <data name="Sig_Intact" xml:space="preserve">
+    <value>The document has not been changed since it was signed.</value>
+  </data>
+  <data name="Sig_Extended" xml:space="preserve">
+    <value>The signed version is unchanged, but something was added afterwards – for example another signature, a comment or other content.</value>
+  </data>
+  <data name="Sig_Broken" xml:space="preserve">
+    <value>Invalid: the document or the signature was changed.</value>
+  </data>
+  <data name="Sig_Unverifiable" xml:space="preserve">
+    <value>Cannot be verified.</value>
+  </data>
+  <data name="Sig_ProblemStructure" xml:space="preserve">
+    <value>The structure of the signature is faulty or unusual.</value>
+  </data>
+  <data name="Sig_ProblemFormat" xml:space="preserve">
+    <value>VelluraPDF does not support this kind of signature.</value>
+  </data>
+  <data name="Sig_ProblemWeak" xml:space="preserve">
+    <value>The algorithm is outdated and no longer safe from forgery.</value>
+  </data>
+  <data name="Sig_ProblemKey" xml:space="preserve">
+    <value>The algorithm is not supported on this system.</value>
+  </data>
+  <data name="Sig_ProblemSize" xml:space="preserve">
+    <value>The file is too large for this.</value>
+  </data>
+  <data name="Sig_TrustSystem" xml:space="preserve">
+    <value>Your system knows the issuer of the certificate.</value>
+  </data>
+  <data name="Sig_TrustUser" xml:space="preserve">
+    <value>You trust this certificate.</value>
+  </data>
+  <data name="Sig_TrustUnknown" xml:space="preserve">
+    <value>The issuer is not known, so there is no proof that the name is correct.</value>
+  </data>
+  <data name="Sig_TrustExpired" xml:space="preserve">
+    <value>The certificate has expired or is not valid yet.</value>
+  </data>
+  <data name="Sig_Issuer" xml:space="preserve">
+    <value>Issuer</value>
+  </data>
+  <data name="Sig_ClaimedTime" xml:space="preserve">
+    <value>Stated time</value>
+  </data>
+  <data name="Sig_StampedTime" xml:space="preserve">
+    <value>According to timestamp</value>
+  </data>
+  <data name="Sig_StampedBy" xml:space="preserve">
+    <value>Timestamp by</value>
+  </data>
+  <data name="Sig_Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Sig_Validity" xml:space="preserve">
+    <value>Certificate valid</value>
+  </data>
+  <data name="Sig_Fingerprint" xml:space="preserve">
+    <value>Fingerprint</value>
+  </data>
+  <data name="Sig_Trust" xml:space="preserve">
+    <value>Trust this certificate…</value>
+  </data>
+  <data name="Sig_Distrust" xml:space="preserve">
+    <value>Stop trusting</value>
+  </data>
+  <data name="Sig_TrustTitle" xml:space="preserve">
+    <value>Trust certificate</value>
+  </data>
+  <data name="Sig_TrustText" xml:space="preserve">
+    <value>VelluraPDF will show signatures made with the certificate “{0}” as known from now on. First compare the fingerprint with the person it belongs to, for example by phone:
+
+{1}</value>
+  </data>
+  <data name="Sig_TrustButton" xml:space="preserve">
+    <value>Trust</value>
+  </data>
+  <data name="Sig_SaveVersionButton" xml:space="preserve">
+    <value>Save signed version…</value>
+  </data>
+  <data name="Sig_SaveVersion" xml:space="preserve">
+    <value>Save signed version</value>
+  </data>
+  <data name="Sig_VersionFileName" xml:space="preserve">
+    <value>{0} (signed version)</value>
+  </data>
+  <data name="Sig_Footer" xml:space="preserve">
+    <value>Verification works offline: whether a certificate was revoked is not checked. The result says nothing about the legal effect of the signature.</value>
   </data>
 </root>

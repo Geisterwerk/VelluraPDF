@@ -324,6 +324,9 @@
           <MenuItem Header="{x:Static l:Strings.Main_Protect}" Command="{Binding ProtectCommand}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="LockOutline" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem x:Name="SignaturesMenuItem" Header="{x:Static l:Strings.Sig_Menu}" Command="{Binding ShowSignaturesCommand}" IsEnabled="{Binding HasSignatures}">
+            <MenuItem.Icon><mi:MaterialIcon Kind="FileCertificateOutline" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="{x:Static l:Strings.Sanitize_Menu}" Command="{Binding SanitizeCommand}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
           </MenuItem>
@@ -765,7 +768,7 @@
       <!-- Dokumentfläche -->
       <Border Grid.Column="2" ClipToBounds="True" CornerRadius="12,0,0,0" BorderThickness="1,1,0,0"
               BorderBrush="{DynamicResource DividerBrush}" Background="{DynamicResource CanvasBrush}">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,Auto,*">
           <!-- Hinweisleiste -->
           <Border Grid.Row="0" Background="{DynamicResource WarningBackBrush}" Padding="14,8" IsVisible="{Binding WarningText, Converter={x:Static ObjectConverters.IsNotNull}}">
             <DockPanel>
@@ -777,11 +780,30 @@
             </DockPanel>
           </Border>
 
+          <!-- Ergebnis der Signaturprüfung -->
+          <Border Grid.Row="1" x:Name="SignatureBar" Classes="signatureBar" IsVisible="{Binding ShowSignatureBar}"
+                  Classes.good="{Binding IsSignatureGood}" Classes.bad="{Binding IsSignatureBad}">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" x:Name="CloseSignatureBarButton" Classes="icon" Width="26" Height="26" Command="{Binding CloseSignatureBarCommand}"
+                      ToolTip.Tip="{x:Static l:Strings.Common_Close}">
+                <mi:MaterialIcon Kind="Close" Width="14" Height="14" />
+              </Button>
+              <Button DockPanel.Dock="Right" x:Name="SignatureDetailsButton" Classes="seg" Margin="8,0,4,0" VerticalAlignment="Center"
+                      Content="{x:Static l:Strings.Sig_Details}" Command="{Binding ShowSignaturesCommand}" />
+              <Panel DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,10,0">
+                <mi:MaterialIcon Classes="state" Kind="CheckDecagram" Width="18" Height="18" IsVisible="{Binding IsSignatureGood}" />
+                <mi:MaterialIcon Classes="state" Kind="AlertOctagonOutline" Width="18" Height="18" IsVisible="{Binding IsSignatureBad}" />
+                <mi:MaterialIcon Classes="state" Kind="FileCertificateOutline" Width="18" Height="18" IsVisible="{Binding IsSignatureNeutral}" />
+              </Panel>
+              <TextBlock x:Name="SignatureBarText" Text="{Binding SignatureText}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+          </Border>
+
           <!-- Eine Dokumentansicht je Tab (behält Zoom und Scrollposition); sichtbar ist die des aktuellen Tabs. -->
-          <Panel Grid.Row="1" x:Name="DocHost" IsVisible="{Binding HasDocument}" />
+          <Panel Grid.Row="2" x:Name="DocHost" IsVisible="{Binding HasDocument}" />
 
           <!-- Startbildschirm / Ablagefläche -->
-          <Grid Grid.Row="1" IsVisible="{Binding !HasDocument}">
+          <Grid Grid.Row="2" IsVisible="{Binding !HasDocument}">
            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" Margin="0,20">
             <Border x:Name="DropZone" Classes="card" Width="500" Height="336">
               <Grid>

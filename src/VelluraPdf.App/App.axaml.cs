@@ -52,6 +52,7 @@ public partial class App : Application
             _ = Task.Run(() => Services.OpenedAttachments.CleanUp()); // Reste früherer Sitzungen
             var args = desktop.Args ?? [];
             MainViewModel.Settings = new SettingsStore(SettingsStore.DefaultPath);
+            MainViewModel.Trusted = new TrustedSigners(TrustedSigners.DefaultPath);
             MainViewModel.ApplyTheme(MainViewModel.Settings.Current.Theme);
             if (args.Contains("--dark")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
             if (args.Contains("--light")) RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;

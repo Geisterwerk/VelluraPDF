@@ -121,6 +121,15 @@ public sealed record ImagePage(string Name, byte[]? Jpeg, RasterImage? Bitmap, i
     };
 }
 
+/// <summary>Eine digitale Signatur, wie sie in der Datei steht – ungeprüft.</summary>
+/// <param name="Contents">CMS-Struktur mit den Füllbytes dahinter.</param>
+/// <param name="ByteRange">Signierte Bereiche: Anfang und Länge im Wechsel.</param>
+/// <param name="Time">Angegebener Zeitpunkt als PDF-Datum („D:2026…“).</param>
+public sealed record PdfSignature(byte[] Contents, IReadOnlyList<int> ByteRange, string SubFilter, string Reason, string Time);
+
+/// <param name="File">Bytes der geöffneten Datei; null, wenn sie zum Prüfen zu groß ist.</param>
+public sealed record PdfSignatureSet(IReadOnlyList<PdfSignature> Signatures, byte[]? File);
+
 /// <summary>Ein geöffnetes Dokument. Implementierungen müssen threadsicher sein (intern serialisiert).</summary>
 public interface IPdfDocument : IDisposable
 {
@@ -129,6 +138,10 @@ public interface IPdfDocument : IDisposable
     bool IsEncrypted { get; }
     /// <summary>Enthält das Dokument eine digitale Signatur? Speichern schreibt die Datei neu und macht sie ungültig.</summary>
     bool IsSigned { get; }
+    /// <summary>Digitale Signaturen samt der Datei, zu der sie gehören; null, wenn es keine gibt.</summary>
+    PdfSignatureSet? ReadSignatures();
+    /// <summary>Unverändertes Dokument Byte für Byte an einen anderen Ort kopieren (Signaturen bleiben gültig) und dort weiterarbeiten.</summary>
+    void SaveUnchanged(string path);
 
     IReadOnlyList<PageInfo> GetPageInfos();
     IReadOnlyList<OutlineItem> GetOutline();

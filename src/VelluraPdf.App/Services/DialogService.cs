@@ -144,6 +144,7 @@ public sealed class DialogService(Window owner) : IDialogService
     public Task<BatchRequest?> ShowBatchDialogAsync(BatchDialogOptions options) => new BatchDialog(options).ShowAsync(owner);
     public Task<FormFieldRequest?> ShowFormFieldDialogAsync(FormFieldDialogOptions options) => new FormFieldDialog(options).ShowAsync(owner);
     public Task<LinkRequest?> ShowLinkDialogAsync(LinkDialogOptions options) => new LinkDialog(options).ShowAsync(owner);
+    public Task<SignatureAction?> ShowSignaturesAsync(SignatureReport report) => new SignaturesDialog(report).ShowAsync(owner);
     public Task<ProtectRequest?> ShowProtectDialogAsync(ProtectDialogOptions options) => new ProtectDialog(options).ShowAsync(owner);
 
     public Task<VelluraPdf.App.ViewModels.PropertiesChoice?> ShowPropertiesAsync(VelluraPdf.Engine.DocumentInfo info,

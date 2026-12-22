@@ -133,7 +133,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 for (int i = 0, n = Native.FPDF_GetSignatureCount(Doc); i < n; i++)
                     if (Native.FPDF_GetSignatureObject(Doc, i) is var signature and not 0
                         && Native.FPDFSignatureObj_GetContents(signature, null, new CULong(0)).Value > 0) return true;
-                return false;
+                return NestedSignatures().Count > 0;
             }
         }
     }
@@ -729,8 +729,10 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             targets = PdfGarbage.FindFields(PlainBytes(), clearedFields);
         }
         bool layers = _layerOverrides.Count > 0;
-        return outline is null && info is null && !redacted && !links && labels is null && !layers ? null : bytes =>
+        bool signed = IsSigned; // die Datei wird neu geschrieben: vorhandene Signaturen gelten danach nicht mehr
+        return !signed && outline is null && info is null && !redacted && !links && labels is null && !layers ? null : bytes =>
         {
+            if (signed) bytes = PdfSignatureRemover.Apply(bytes);
             if (layers) bytes = RestoreLayerDefault(bytes); // Ebenen: in die Datei kommt die ursprüngliche Sichtbarkeit
             if (labels is not null) bytes = PdfPageLabelWriter.Apply(bytes, labels);
             if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);

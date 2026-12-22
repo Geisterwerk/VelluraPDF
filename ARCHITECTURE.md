@@ -90,6 +90,16 @@ Unterschriften in `signatures.json` neben `recent.json` ab (nur lokal; unter Win
 den Zielrahmen eingepasst und als Freihand-Anmerkung (`/Ink`, Inhalt „Unterschrift“) eingefügt; die Strichstärke wird
 mitskaliert. Eine kryptografische Signatur (Zertifikat, `/Sig`-Feld) entsteht dabei bewusst nicht.
 
+**Digitale Signaturen prüfen:** `PdfiumSignatures` (Engine) liest Signaturwert, `/ByteRange` und Angaben über PDFium und
+liefert dazu genau die Bytes der geöffneten Datei. PDFium kennt nur Felder der obersten Ebene; stehen mehr Signaturen in der Datei,
+durchsucht `PdfSignatureFields` den ganzen Feldbaum. `SignatureCheck` (Core) prüft ohne Netzzugriff: Die signierten Bereiche
+müssen am Dateianfang beginnen und dürfen nur den Signaturwert auslassen, hinter der CMS-Struktur dürfen nur Nullen stehen,
+sie darf keinen eigenen Inhalt mitbringen; dann folgen Hash, CMS-Signatur, *signing-certificate* und Zeitstempel. Das Ergebnis sind zwei
+getrennte Antworten, `SignatureIntegrity` (unverändert, ergänzt, verändert, nicht prüfbar) und `SignerTrust` (System, Nutzer,
+unbekannt, abgelaufen). Grundsatz: im Zweifel „nicht prüfbar“, nie „gültig“. Ein Zertifikat, dessen Verwendungszweck nicht zum
+Unterschreiben passt (z. B. für Webserver), gilt nie als bekannt. `TrustedSigners` merkt sich Zertifikate, denen der Nutzer vertraut
+(`trusted-signers.json`). Die Tests signieren mit selbst erzeugten Zertifikaten (`TestSigner`).
+
 **Stempel** sind echte `/Stamp`-Anmerkungen mit dem Eigenschlüssel `VelluraStamp` (nur solche liest die Engine als
 `AnnotationKind.Stamp`, fremde Stempel bleiben „Sonstige“). Der Inhalt ist der Text, eine optionale zweite Zeile
 (z. B. das Datum) wird kleiner gesetzt. `StampLayout` (Engine) teilt Rahmen und Zeilen mit den Laufweiten von
@@ -471,7 +481,7 @@ Netzwerkfehler bleiben still. Der Hinweis in der Statusleiste öffnet die Releas
 `SkippedUpdate` (erst eine neuere wird wieder gemeldet, „Jetzt suchen“ zeigt sie trotzdem). Ohne gesetzte Abfrage
 (Tests) wird nie gesucht.
 
-**Ablageort:** Alle Programmdaten (`settings.json`, `recent.json`, `colors.json`, `session.json`, `signatures.json`,
+**Ablageort:** Alle Programmdaten (`settings.json`, `recent.json`, `colors.json`, `session.json`, `signatures.json`, `trusted-signers.json`,
 `error.log`) liegen im Ordner `AppPaths.Directory`: unter Windows `%LOCALAPPDATA%\VelluraPDF` – bewusst nicht im
 Roaming-Ordner, der in Firmennetzen mit dem Profil auf einen Server wandern kann; Dateien vom früheren Ort
 `%APPDATA%\VelluraPDF` zieht `AppPaths.File` beim ersten Zugriff um. Linux: `~/.config/VelluraPDF`, macOS:
@@ -508,7 +518,7 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
 | Fehlende Schriften | PDFium ersetzt nicht eingebettete Schriften durch Systemschriften |
 | Schreibfehler / gesperrte Datei | Temp-Datei + atomares Ersetzen; Original bleibt unverändert, Änderungen bleiben in der App. Auch nach gescheitertem Bereinigen oder Schützen geht es mit dem bisherigen Stand weiter (`ReplaceAndReopen`) |
 | Datei von anderem Programm geändert | `DocumentSession` merkt sich Änderungszeit und Größe beim Öffnen und Speichern; bei Abweichung fragt `MayWriteAsync` vor dem Überschreiben |
-| Digital signierte Datei | Speichern schreibt neu und macht die Signatur ungültig → Rückfrage vor dem ersten Überschreiben (`IPdfDocument.IsSigned`) |
+| Digital signierte Datei | Speichern schreibt neu und macht die Signatur ungültig → Rückfrage vor dem ersten Überschreiben (`IPdfDocument.IsSigned`); `PdfSignatureRemover` nimmt sie dann heraus. „Speichern unter“ ohne Änderungen kopiert Byte für Byte (`SaveUnchanged`), die Signatur bleibt gültig |
 | Ziel in anderem Tab offen | Wird abgelehnt: Speichern unter, Bereinigen, Schützen, Exportieren, Komprimieren, Mehrere Seiten pro Blatt, Kommentar-Zusammenfassung |
 | Symbolische Links, Zugriffsrechte | Gespeichert wird in die verlinkte Datei; unter Linux/macOS bleiben deren Zugriffsrechte (`ReplaceFile`) |
 
@@ -517,6 +527,9 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
 * Bestehenden PDF-Text „wie in Word“ umbrechen ist nicht möglich (PDF hat kein Fließtextmodell).
 * Unterschriften sind sichtbare Freihand-Anmerkungen, keine digitalen Signaturen: Sie lassen sich in anderen
   Programmen verschieben oder entfernen und belegen nicht, wer unterschrieben hat.
+* Digitale Signaturen werden nur geprüft, nicht erstellt. Sperrungen werden nicht abgefragt (kein Netzzugriff). Welche
+  Aussteller bekannt sind, bestimmt der Zertifikatspeicher des Systems – dieselbe Datei kann also je nach Rechner anders
+  beurteilt werden. Nachträgliche Ergänzungen werden gemeldet, aber nicht danach bewertet, ob sie harmlos sind.
 * Textauswahl folgt der Zeichenreihenfolge im PDF und bleibt auf einer Seite; bei mehrspaltigem Satz kann sie
   daher über Spalten springen. Gescannte Seiten haben erst nach der Texterkennung (nur Windows) auswählbaren Text.
 * Texterkennung: schräg eingescannte Seiten, Handschrift und kleine Schrift werden schlechter erkannt; Zeichen

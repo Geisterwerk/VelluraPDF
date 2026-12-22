@@ -32,6 +32,9 @@
           <SolidColorBrush x:Key="FieldBorderHoverBrush" Color="#8A9A9D" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#FFF6E5" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#8A5300" />
+          <SolidColorBrush x:Key="SuccessBackBrush" Color="#E3F4EC" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#14673F" />
+          <SolidColorBrush x:Key="ErrorBackBrush" Color="#FCEBEB" />
           <SolidColorBrush x:Key="ErrorBrush" Color="#C42B30" />
 
           <!-- Fluent-Standardfarben auf die Palette oben umlenken: gilt für alle Fenster, Menüs und Dialoge -->
@@ -155,6 +158,9 @@
           <SolidColorBrush x:Key="FieldBorderHoverBrush" Color="#748387" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#3A2E14" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#F5C66B" />
+          <SolidColorBrush x:Key="SuccessBackBrush" Color="#17352A" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#8FDDB5" />
+          <SolidColorBrush x:Key="ErrorBackBrush" Color="#3D2022" />
           <SolidColorBrush x:Key="ErrorBrush" Color="#FF8F8F" />
 
           <!-- Fluent-Standardfarben auf die Palette oben umlenken: gilt für alle Fenster, Menüs und Dialoge -->

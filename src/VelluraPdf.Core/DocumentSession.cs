@@ -725,7 +725,19 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     }
 
     /// <summary>Speichert (optional unter neuem Pfad). Liefert null bei Erfolg, sonst eine Fehlermeldung.</summary>
-    public Task<string?> SaveAsync(string? path = null) => SaveCoreAsync(path, null);
+    /// <remarks>Ein unverändertes signiertes Dokument wird an einen anderen Ort kopiert statt neu geschrieben – so bleibt die Signatur gültig.</remarks>
+    public Task<string?> SaveAsync(string? path = null) => SaveCoreAsync(path, KeepsSignature(path) ? new UnchangedCopy() : null);
+
+    private bool KeepsSignature(string? path) => path is not null && IsSigned && !IsDirty && Document is { } doc
+        && !string.Equals(System.IO.Path.GetFullPath(path), System.IO.Path.GetFullPath(doc.Path), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Digitale Signaturen prüfen; leer, wenn es keine gibt.</summary>
+    public async Task<SignatureReport?> CheckSignaturesAsync(IReadOnlySet<string> trusted)
+    {
+        if (Document is not { } doc || !IsSigned) return null;
+        var set = await Worker.Run(WorkPriority.Edit, doc.ReadSignatures);
+        return set is null ? null : await Task.Run(() => SignatureCheck.Run(set, trusted));
+    }
 
     /// <summary>
     /// Mit neuem Passwortschutz speichern (<paramref name="protection"/> null = Schutz entfernen); danach ist die
@@ -751,6 +763,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
 
     /// <summary>Speichern, nach dem die Datei neu geöffnet wird (Schutz geändert bzw. Daten entfernt).</summary>
     private abstract record SaveChange;
+    private sealed record UnchangedCopy : SaveChange;
     private sealed record ProtectionChange(PdfProtection? Protection) : SaveChange;
     private sealed record SanitizeChange(HiddenData Remove) : SaveChange;
 
@@ -805,6 +818,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
                 switch (change)
                 {
                     case ProtectionChange p: doc.SaveWithProtection(target, p.Protection); break;
+                    case UnchangedCopy: doc.SaveUnchanged(target); break;
                     case SanitizeChange s: doc.SaveSanitized(target, s.Remove); break;
                     default: doc.Save(target); break;
                 }
@@ -813,8 +827,8 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
             if (doc == Document)
             {
                 _fileStamp = stamp;
-                IsSigned = false; // die Datei wurde neu geschrieben, eine Signatur gilt nicht mehr
-                if (change is not null)
+                if (change is not UnchangedCopy) IsSigned = false; // die Datei wurde neu geschrieben, eine Signatur gilt nicht mehr
+                if (change is not null and not UnchangedCopy)
                 {
                     // Die Datei wurde neu geöffnet: Seiten neu zeichnen, Schutzstatus übernehmen.
                     IsEncrypted = encrypted;

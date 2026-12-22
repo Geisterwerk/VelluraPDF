@@ -747,7 +747,7 @@ Unter Einstellungen → Zeit und Sprache → Sprache &amp; Region bei der Sprach
     <value>Digitale Signatur wird ungültig</value>
   </data>
   <data name="Doc_SignedText" xml:space="preserve">
-    <value>„{0}“ ist digital signiert. Durch das Speichern wird die Signatur ungültig und lässt sich nicht wiederherstellen. Mit „Speichern unter …“ bleibt die signierte Datei erhalten.</value>
+    <value>„{0}“ ist digital signiert. Durch das Speichern geht die Signatur verloren und lässt sich nicht wiederherstellen; nur ihr Aussehen auf der Seite bleibt. Mit „Speichern unter …“ bleibt die signierte Datei erhalten.</value>
   </data>
   <data name="Doc_SaveAnyway" xml:space="preserve">
     <value>Trotzdem speichern</value>
@@ -3297,5 +3297,139 @@ Nicht betroffen sind der Dateiname, Lesezeichen, Anmerkungen, Formularfelder und
   </data>
   <data name="Read_ButtonTip" xml:space="preserve">
     <value>Vorlesen (Strg+Umschalt+Y) – ab der aktuellen Seite oder den markierten Text; erneut klicken hält an</value>
+  </data>
+  <data name="Sig_Menu" xml:space="preserve">
+    <value>Digitale Signaturen …</value>
+  </data>
+  <data name="Sig_Title" xml:space="preserve">
+    <value>Digitale Signaturen</value>
+  </data>
+  <data name="Sig_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Sig_BarTrusted" xml:space="preserve">
+    <value>Signiert von {0}. Das Dokument ist seitdem unverändert.</value>
+  </data>
+  <data name="Sig_BarUnknown" xml:space="preserve">
+    <value>Seit der Signatur unverändert. Angegebener Name: {0} – der Aussteller ist nicht bekannt.</value>
+  </data>
+  <data name="Sig_BarExpired" xml:space="preserve">
+    <value>Seit der Signatur unverändert. Das Zertifikat von {0} ist abgelaufen oder noch nicht gültig.</value>
+  </data>
+  <data name="Sig_BarExtended" xml:space="preserve">
+    <value>Digital signiert – danach wurde das Dokument ergänzt.</value>
+  </data>
+  <data name="Sig_BarBroken" xml:space="preserve">
+    <value>Die digitale Signatur ist ungültig: Dokument oder Signatur wurde verändert.</value>
+  </data>
+  <data name="Sig_BarUnverifiable" xml:space="preserve">
+    <value>Die digitale Signatur lässt sich nicht prüfen.</value>
+  </data>
+  <data name="Sig_BarTimestamp" xml:space="preserve">
+    <value>Mit Zeitstempel versehen. Das Dokument ist seitdem unverändert.</value>
+  </data>
+  <data name="Sig_BarMany" xml:space="preserve">
+    <value>{0} digitale Signaturen. Das Ergebnis steht unter „Details“.</value>
+  </data>
+  <data name="Sig_BarManyBroken" xml:space="preserve">
+    <value>{0} digitale Signaturen, mindestens eine ist ungültig.</value>
+  </data>
+  <data name="Sig_BarDirty" xml:space="preserve">
+    <value>Nicht gespeicherte Änderungen gehören nicht zum signierten Stand.</value>
+  </data>
+  <data name="Sig_Number" xml:space="preserve">
+    <value>Signatur {0}</value>
+  </data>
+  <data name="Sig_Timestamp" xml:space="preserve">
+    <value>Zeitstempel</value>
+  </data>
+  <data name="Sig_Intact" xml:space="preserve">
+    <value>Das Dokument ist seit der Signatur unverändert.</value>
+  </data>
+  <data name="Sig_Extended" xml:space="preserve">
+    <value>Der signierte Stand ist unverändert, danach wurde aber etwas ergänzt – zum Beispiel eine weitere Signatur, ein Kommentar oder andere Inhalte.</value>
+  </data>
+  <data name="Sig_Broken" xml:space="preserve">
+    <value>Ungültig: Das Dokument oder die Signatur wurde verändert.</value>
+  </data>
+  <data name="Sig_Unverifiable" xml:space="preserve">
+    <value>Nicht prüfbar.</value>
+  </data>
+  <data name="Sig_ProblemStructure" xml:space="preserve">
+    <value>Der Aufbau der Signatur ist fehlerhaft oder ungewöhnlich.</value>
+  </data>
+  <data name="Sig_ProblemFormat" xml:space="preserve">
+    <value>VelluraPDF unterstützt diese Art von Signatur nicht.</value>
+  </data>
+  <data name="Sig_ProblemWeak" xml:space="preserve">
+    <value>Das Verfahren ist veraltet und nicht mehr fälschungssicher.</value>
+  </data>
+  <data name="Sig_ProblemKey" xml:space="preserve">
+    <value>Das Verfahren wird auf diesem System nicht unterstützt.</value>
+  </data>
+  <data name="Sig_ProblemSize" xml:space="preserve">
+    <value>Die Datei ist dafür zu groß.</value>
+  </data>
+  <data name="Sig_TrustSystem" xml:space="preserve">
+    <value>Dein System kennt den Aussteller des Zertifikats.</value>
+  </data>
+  <data name="Sig_TrustUser" xml:space="preserve">
+    <value>Du vertraust diesem Zertifikat.</value>
+  </data>
+  <data name="Sig_TrustUnknown" xml:space="preserve">
+    <value>Der Aussteller ist nicht bekannt. Ob der Name stimmt, ist damit nicht belegt.</value>
+  </data>
+  <data name="Sig_TrustExpired" xml:space="preserve">
+    <value>Das Zertifikat ist abgelaufen oder noch nicht gültig.</value>
+  </data>
+  <data name="Sig_Issuer" xml:space="preserve">
+    <value>Aussteller</value>
+  </data>
+  <data name="Sig_ClaimedTime" xml:space="preserve">
+    <value>Angegebene Zeit</value>
+  </data>
+  <data name="Sig_StampedTime" xml:space="preserve">
+    <value>Laut Zeitstempel</value>
+  </data>
+  <data name="Sig_StampedBy" xml:space="preserve">
+    <value>Zeitstempel von</value>
+  </data>
+  <data name="Sig_Reason" xml:space="preserve">
+    <value>Grund</value>
+  </data>
+  <data name="Sig_Validity" xml:space="preserve">
+    <value>Zertifikat gültig</value>
+  </data>
+  <data name="Sig_Fingerprint" xml:space="preserve">
+    <value>Fingerabdruck</value>
+  </data>
+  <data name="Sig_Trust" xml:space="preserve">
+    <value>Diesem Zertifikat vertrauen …</value>
+  </data>
+  <data name="Sig_Distrust" xml:space="preserve">
+    <value>Nicht mehr vertrauen</value>
+  </data>
+  <data name="Sig_TrustTitle" xml:space="preserve">
+    <value>Zertifikat vertrauen</value>
+  </data>
+  <data name="Sig_TrustText" xml:space="preserve">
+    <value>VelluraPDF zeigt Signaturen mit dem Zertifikat „{0}“ künftig als bekannt an. Vergleiche vorher den Fingerabdruck mit der Person, der es gehört, zum Beispiel am Telefon:
+
+{1}</value>
+  </data>
+  <data name="Sig_TrustButton" xml:space="preserve">
+    <value>Vertrauen</value>
+  </data>
+  <data name="Sig_SaveVersionButton" xml:space="preserve">
+    <value>Signierten Stand speichern …</value>
+  </data>
+  <data name="Sig_SaveVersion" xml:space="preserve">
+    <value>Signierten Stand speichern</value>
+  </data>
+  <data name="Sig_VersionFileName" xml:space="preserve">
+    <value>{0} (signierter Stand)</value>
+  </data>
+  <data name="Sig_Footer" xml:space="preserve">
+    <value>Geprüft wird ohne Internet: Ob ein Zertifikat gesperrt wurde, ist nicht abgefragt. Das Ergebnis ist keine Aussage über die Rechtswirkung der Signatur.</value>
   </data>
 </root>

@@ -31,6 +31,13 @@ internal sealed class FakeDialogs : IDialogService
         Task.FromResult(SavePaths.TryDequeue(out var p) ? p : null);
     public Task ShowErrorAsync(string title, string message) { Errors.Add($"{title}: {message}"); return Task.CompletedTask; }
     public Task<bool> ConfirmAsync(string title, string message, string confirmText) { Confirms.Add(message); return Task.FromResult(ConfirmResult); }
+    public List<SignatureReport> SignaturesShown { get; } = [];
+    public Queue<Func<SignatureReport, SignatureAction?>> SignatureActions { get; } = new();
+    public Task<SignatureAction?> ShowSignaturesAsync(SignatureReport report)
+    {
+        SignaturesShown.Add(report);
+        return Task.FromResult(SignatureActions.TryDequeue(out var a) ? a(report) : null);
+    }
     public FlattenScope? FlattenChoice { get; set; } = FlattenScope.All;
     public FlattenDialogOptions? LastFlattenOptions { get; private set; }
     public Task<FlattenScope?> AskFlattenAsync(FlattenDialogOptions options) { LastFlattenOptions = options; return Task.FromResult(FlattenChoice); }

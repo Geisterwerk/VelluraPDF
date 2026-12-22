@@ -1458,6 +1458,8 @@ public sealed partial class MainViewModel : ObservableObject
         BuildThumbnails();
         RebuildOutline(keepState: false);
         SidebarTab = HasOutline && Settings.Current.OpenSidebar == OpenSidebar.Contents ? 1 : 0;
+        ClearSignatures();
+        _ = CheckSignaturesAsync();
         _ = LoadAttachmentsAsync();
         _ = LoadLayersAsync();
         _ = LoadPageLabelsAsync();
@@ -1483,6 +1485,7 @@ public sealed partial class MainViewModel : ObservableObject
         Tool = AnnotationTool.Select;
         ResetAnnotations();
         Thumbnails.Clear();
+        ClearSignatures();
         ClearAttachments();
         ClearLayers();
         ClearPageLabels();
@@ -1575,6 +1578,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsDirty = s.IsDirty;
         IsEncrypted = s.IsEncrypted;
         CanEdit = s.CanEdit;
+        RefreshSignatureState();
         CanUndo = s.CanEdit && s.History.CanUndo;
         CanRedo = s.CanEdit && s.History.CanRedo;
         UndoTip = CanUndo ? string.Format(Strings.Doc_UndoTipLabel, s.History.UndoLabel) : Strings.Doc_UndoTip;

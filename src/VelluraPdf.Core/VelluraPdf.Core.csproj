@@ -15,4 +15,11 @@
     </EmbeddedResource>
     <EmbeddedResource Update="Localization\Strings.en.resx" LogicalName="VelluraPdf.Core.Strings.en.resources" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- CMS-Signaturen und Zeitstempel prüfen (gehört zu .NET, liegt aber als eigenes Paket vor) -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VelluraPdf.Tests" />
+  </ItemGroup>
 </Project>
