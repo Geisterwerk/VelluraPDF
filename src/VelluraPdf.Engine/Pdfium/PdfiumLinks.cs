@@ -222,6 +222,78 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
+    /// <summary>Links mit Ziel im Dokument: Seite, Position in deren Anmerkungen, Zielseite und Höhe in PDF-Koordinaten.</summary>
+    private sealed record LinkTargets(IReadOnlyList<(int Page, int Annot, int Target, double? Y)> Links);
+
+    /// <summary>
+    /// Links von und zu den Seiten merken: Werden sie gelöscht und aus einer Kopie wiederhergestellt, sind es neue
+    /// Seitenobjekte, und die Ziele zeigen ins Leere. null, wenn es keine gibt.
+    /// </summary>
+    private LinkTargets? CaptureLinkTargets(IReadOnlyCollection<int> pages)
+    {
+        var links = new List<(int, int, int, double?)>();
+        for (int p = 0, n = Native.FPDF_GetPageCount(Doc); p < n; p++)
+            ForEachLink(p, (index, annot) =>
+            {
+                if (LinkTarget(annot) is var (target, y) && (pages.Contains(p) || pages.Contains(target))) links.Add((p, index, target, y));
+            });
+        return links.Count > 0 ? new LinkTargets(links) : null;
+    }
+
+    public void RestoreLinkTargets(object state)
+    {
+        if (state is not LinkTargets s) return;
+        lock (Pdfium.Sync)
+        {
+            if (IsEncrypted) return; // Ziele schreibt erst das Speichern hinein – das geht hier nicht
+            foreach (var page in s.Links.GroupBy(l => l.Page))
+                ForEachLink(page.Key, (index, annot) =>
+                {
+                    foreach (var link in page.Where(l => l.Annot == index)) SetString(annot, PendingDestKey, PendingValue(link.Target, link.Y));
+                });
+            _pendingLinks = true;
+        }
+    }
+
+    private void ForEachLink(int pageIndex, Action<int, nint> visit)
+    {
+        var page = Native.FPDF_LoadPage(Doc, pageIndex);
+        if (page == 0) return;
+        try
+        {
+            for (int i = 0, n = Native.FPDFPage_GetAnnotCount(page); i < n; i++)
+            {
+                var annot = Native.FPDFPage_GetAnnot(page, i);
+                if (annot == 0) continue;
+                try { if (Native.FPDFAnnot_GetSubtype(annot) == Native.FPDF_ANNOT_LINK) visit(i, annot); }
+                finally { Native.FPDFPage_CloseAnnot(annot); }
+            }
+        }
+        finally
+        {
+            Native.FPDF_ClosePage(page);
+        }
+    }
+
+    /// <summary>Zielseite und Höhe (PDF-Koordinaten) eines Links; null ohne Ziel im Dokument.</summary>
+    private (int Page, double? Y)? LinkTarget(nint annot)
+    {
+        if (GetString(annot, PendingDestKey) is { Length: > 0 } pending)
+            return TryParsePending(pending, out int page, out double? top) && page >= 0 ? (page, top) : null;
+        var link = Native.FPDFAnnot_GetLink(annot);
+        if (link == 0) return null;
+        var action = Native.FPDFLink_GetAction(link);
+        if (action != 0 && (uint)Native.FPDFAction_GetType(action).Value != Native.PDFACTION_GOTO) return null;
+        var dest = Native.FPDFLink_GetDest(Doc, link);
+        if (dest == 0 && action != 0) dest = Native.FPDFAction_GetDest(Doc, action);
+        int target = dest == 0 ? -1 : Native.FPDFDest_GetDestPageIndex(Doc, dest);
+        if (target < 0) return null;
+        int hasX, hasY, hasZoom;
+        float x, y, zoom;
+        bool position = Native.FPDFDest_GetLocationInPage(dest, &hasX, &hasY, &hasZoom, &x, &y, &zoom) != 0 && hasY != 0;
+        return (target, position ? y : null);
+    }
+
     /// <summary>Ziele neu angelegter Links nach Seitenoperationen nachführen (-1 = Seite gelöscht).</summary>
     private void RemapLinks(Func<int, int> map)
     {

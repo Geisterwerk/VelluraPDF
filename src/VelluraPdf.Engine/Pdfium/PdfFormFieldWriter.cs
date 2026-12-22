@@ -30,6 +30,9 @@ internal static class PdfFormFieldWriter
             if (!PdfSyntax.TryReference(Value(trailer, "Root") ?? "", out int root, out _)) throw Fail();
             var catalog = PdfSyntax.ParseDict(file.Body(root) ?? throw Fail());
             if (Names(file, catalog).Contains(field.Name)) throw new PdfEditException(string.Format(Strings.Field_NameTaken, field.Name));
+            // „Gruppe.Name“: unter die vorhandene Feldgruppe hängen
+            int dot = field.Name.LastIndexOf('.');
+            int? group = dot > 0 ? FindField(file, FormDict(file, catalog), field.Name[..dot])?.Num : null;
 
             int fieldNum = next++;
             string helv = $"{next++} 0 R", zadb = $"{next++} 0 R";
@@ -58,8 +61,9 @@ internal static class PdfFormFieldWriter
             {
                 ("Type", "/Annot"), ("Subtype", "/Widget"), ("F", "4"), ("P", pageRef),
                 ("Rect", $"[{F(rect.L)} {F(rect.B)} {F(rect.R)} {F(rect.T)}]"),
-                ("T", PdfOutlineWriter.Utf16Hex(field.Name)),
+                ("T", PdfOutlineWriter.Utf16Hex(group is null ? field.Name.Replace('.', '_') : field.Name[(dot + 1)..])),
             };
+            if (group is { } parentNum) entries.Add(("Parent", $"{parentNum} {file.Generation(parentNum)} R"));
             var mk = new StringBuilder("<< /BC [0.55 0.55 0.55]");
             if (quarter != 0) mk.Append(" /R ").Append(quarter * 90);
             int flags = field.Required ? FlagRequired : 0;
@@ -119,6 +123,13 @@ internal static class PdfFormFieldWriter
             AppendToArray(file, bodies, page, "Annots", fieldRef);
             bodies[pageNum] = PdfSyntax.BuildDict(page);
 
+            if (group is { } g)
+            {
+                var parent = PdfSyntax.ParseDict(file.Body(g) ?? throw Fail());
+                AppendToArray(file, bodies, parent, "Kids", fieldRef);
+                bodies[g] = PdfSyntax.BuildDict(parent);
+            }
+
             // Katalog: /AcroForm mit /Fields, /DR und /DA
             var catalogEntries = catalog.ToList();
             int formIndex = catalogEntries.FindIndex(e => e.Key == "AcroForm");
@@ -129,13 +140,13 @@ internal static class PdfFormFieldWriter
             else if (PdfSyntax.TryReference(catalogEntries[formIndex].Value, out int formNum, out _))
             {
                 var form = PdfSyntax.ParseDict(file.Body(formNum) ?? throw Fail());
-                UpdateForm(file, bodies, form, fieldRef, helv, zadb);
+                UpdateForm(file, bodies, form, group is null ? fieldRef : null, helv, zadb);
                 bodies[formNum] = PdfSyntax.BuildDict(form);
             }
             else
             {
                 var form = PdfSyntax.ParseDict(catalogEntries[formIndex].Value);
-                UpdateForm(file, bodies, form, fieldRef, helv, zadb);
+                UpdateForm(file, bodies, form, group is null ? fieldRef : null, helv, zadb);
                 catalogEntries[formIndex] = ("AcroForm", PdfSyntax.BuildDict(form));
             }
             bodies[root] = PdfSyntax.BuildDict(catalogEntries);
@@ -156,26 +167,7 @@ internal static class PdfFormFieldWriter
             var formValue = Value(catalog, "AcroForm") ?? throw new PdfEditException(string.Format(Strings.Field_NotFound, name));
             bool formIndirect = PdfSyntax.TryReference(formValue, out int formNum, out _);
             var form = PdfSyntax.ParseDict(formIndirect ? file.Body(formNum) ?? throw Fail() : formValue);
-
-            // Feld im Baum suchen: (Objekt, Eltern-Objekt oder -1 für /Fields)
-            (int Num, int Parent)? found = null;
-            var visited = new HashSet<int>();
-            void Walk(string array, int parent, string prefix, int depth)
-            {
-                if (depth > 32) return;
-                if (PdfSyntax.TryReference(array, out int arrNum, out _)) array = file.Body(arrNum) ?? "[]";
-                foreach (int kid in PdfObjectFile.References(array))
-                {
-                    if (found is not null || !visited.Add(kid) || file.Body(kid) is not { } body || !body.TrimStart().StartsWith("<<", StringComparison.Ordinal)) continue;
-                    var dict = PdfSyntax.ParseDict(body);
-                    var t = Value(dict, "T");
-                    var full = t is null ? prefix : prefix.Length > 0 ? prefix + "." + PdfSyntax.DecodeString(t) : PdfSyntax.DecodeString(t);
-                    if (t is not null && full == name) { found = (kid, parent); return; }
-                    if (Value(dict, "Kids") is { } kids) Walk(kids, kid, full, depth + 1);
-                }
-            }
-            Walk(Value(form, "Fields") ?? "[]", -1, "", 0);
-            if (found is not { } hit) throw new PdfEditException(string.Format(Strings.Field_NotFound, name));
+            if (FindField(file, form, name) is not { } hit) throw new PdfEditException(string.Format(Strings.Field_NotFound, name));
 
             // Widgets: das Feld selbst und alle Nachkommen
             var widgets = new HashSet<int>();
@@ -297,6 +289,45 @@ internal static class PdfFormFieldWriter
         catch (FormatException) { throw Fail(); }
     }
 
+    private static List<(string Key, string Value)> FormDict(PdfObjectFile file, List<(string Key, string Value)> catalog) =>
+        Value(catalog, "AcroForm") is not { } value ? []
+            : PdfSyntax.ParseDict(PdfSyntax.TryReference(value, out int num, out _) ? file.Body(num) ?? "<< >>" : value);
+
+    /// <summary>Feld im Baum ab <c>/Fields</c> suchen: Objekt und Eltern-Objekt (-1 = steht direkt in <c>/Fields</c>).</summary>
+    private static (int Num, int Parent)? FindField(PdfObjectFile file, List<(string Key, string Value)> form, string name)
+    {
+        (int Num, int Parent)? found = null;
+        var visited = new HashSet<int>();
+        void Walk(string array, int parent, string prefix, int depth)
+        {
+            if (depth > 32) return;
+            if (PdfSyntax.TryReference(array, out int arrNum, out _)) array = file.Body(arrNum) ?? "[]";
+            foreach (int kid in PdfObjectFile.References(array))
+            {
+                if (found is not null || !visited.Add(kid) || file.Body(kid) is not { } body || !body.TrimStart().StartsWith("<<", StringComparison.Ordinal)) continue;
+                var dict = PdfSyntax.ParseDict(body);
+                var t = Value(dict, "T");
+                var full = t is null ? prefix : prefix.Length > 0 ? prefix + "." + PdfSyntax.DecodeString(t) : PdfSyntax.DecodeString(t);
+                if (t is not null && full == name) { found = (kid, parent); return; }
+                if (Value(dict, "Kids") is { } kids) Walk(kids, kid, full, depth + 1);
+            }
+        }
+        Walk(Value(form, "Fields") ?? "[]", -1, "", 0);
+        return found;
+    }
+
+    /// <summary>Vollständige Namen aller Felder und Feldgruppen; leer, wenn sich der Feldbaum nicht lesen lässt.</summary>
+    public static IReadOnlySet<string> AllNames(byte[] pdf)
+    {
+        try
+        {
+            var file = PdfObjectFile.Parse(pdf, Fail);
+            if (!PdfSyntax.TryReference(Value(PdfSyntax.ParseDict(file.Trailer), "Root") ?? "", out int root, out _)) return new HashSet<string>();
+            return Names(file, PdfSyntax.ParseDict(file.Body(root) ?? throw Fail()));
+        }
+        catch (Exception e) when (e is FormatException or PdfEditException) { return new HashSet<string>(); }
+    }
+
     /// <summary>Vollständige Namen aller Felder (für die Prüfung auf doppelte Namen).</summary>
     private static HashSet<string> Names(PdfObjectFile file, List<(string Key, string Value)> catalog)
     {
@@ -322,9 +353,9 @@ internal static class PdfFormFieldWriter
         return names;
     }
 
-    private static void UpdateForm(PdfObjectFile file, Dictionary<int, string> bodies, List<(string Key, string Value)> form, string fieldRef, string helv, string zadb)
+    private static void UpdateForm(PdfObjectFile file, Dictionary<int, string> bodies, List<(string Key, string Value)> form, string? fieldRef, string helv, string zadb)
     {
-        AppendToArray(file, bodies, form, "Fields", fieldRef);
+        if (fieldRef is not null) AppendToArray(file, bodies, form, "Fields", fieldRef);
         if (Value(form, "DA") is null) form.Add(("DA", "(/Helv 0 Tf 0 g)"));
         // Erscheinungsbild für Werte (Text, Auswahl) erzeugt der Betrachter – PDFium beim Öffnen, andere Programme ebenso
         int need = form.FindIndex(e => e.Key == "NeedAppearances");

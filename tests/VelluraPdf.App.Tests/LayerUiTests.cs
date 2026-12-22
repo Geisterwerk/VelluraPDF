@@ -96,7 +96,7 @@ public sealed class LayerUiTests : IDisposable
         Assert.False(Drawn(TestPdf.LayerLayout.Dimensions));
 
         Click(boxes[1]);                                          // „Maße“ einblenden
-        WaitUntil(() => Drawn(TestPdf.LayerLayout.Dimensions));
+        WaitUntil(() => Drawn(TestPdf.LayerLayout.Dimensions) && _vm.StatusText.StartsWith("Ebene")); // die Meldung folgt nach dem Zeichnen
         Assert.Equal("Ebene „Maße“ eingeblendet", _vm.StatusText);
         Assert.False(_vm.IsDirty);
         Assert.False(_session.History.CanUndo);

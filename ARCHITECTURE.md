@@ -112,8 +112,8 @@ Verlauf und „geändert“ bleiben unberührt. Verschlüsselte Dokumente zeigen
 entfernt dabei auch Links – selbst versteckte –, deshalb parkt `PdfFlattenLinks` deren Verweise vorher im Katalog
 (`/VelluraKeptLinks`) und hängt dieselben Objekte danach wieder an. `PdfFormFieldWriter.PruneOrphans` streicht Felder,
 deren Widgets auf keiner Seite mehr stehen, aus `/AcroForm` (ebenso ein XFA-Formular); danach wird das Dokument über
-`RewriteAndReopen` neu geöffnet. Für Rückgängig hält der Befehl den vorherigen Stand als Bytes im Speicher; scheitert
-ein Schritt, wird dieser Stand sofort wiederhergestellt.
+`RewriteAndReopen` neu geöffnet. Rückgängig läuft über den Dateistand (`PdfiumFileState`, siehe unten); scheitert ein
+Schritt, wird der Stand von vorher sofort wiederhergestellt.
 
 **Linien und Pfeile** (Werkzeuge I und A) sind Freihand-Anmerkungen (`/Ink`) mit dem Eigenschlüssel `VelluraShape`
 (`line` bzw. `arrow`), denn PDFium erzeugt für `/Line` kein Erscheinungsbild und kann `/L` und `/LE` nicht schreiben.
@@ -199,8 +199,16 @@ App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate
 verweist danach auf das geschlossene Quelldokument, und das nächste Laden der Seite stürzt ab. `PdfSnapshotFields`
 macht die Felder einer Seiten-Kopie deshalb eigenständig (geerbte Einträge übernehmen, `/Parent` entfernen; aus
 „Person.Ort“ wird „Person_Ort“). Rückgängig nach dem Löschen solcher Seiten setzt keine Kopie ein, sondern öffnet den
-Dateistand von vorher (`PdfiumFileState`, auch fürs Schwärzen), damit die Felder zum Formular gehören; spätere
-Formulareingaben werden erneut eingetragen. Nur nach geändertem Passwortschutz bleibt es bei der Kopie.
+Dateistand von vorher, damit die Felder zum Formular gehören. Nur nach geändertem Passwortschutz bleibt es bei der Kopie.
+
+**Rückgängig über den Dateistand** (`PdfiumFileState`): Was sich nicht einzeln zurücknehmen lässt – Schwärzen,
+Reduzieren, Formularfelder ändern oder entfernen, Formularseiten löschen –, läuft in `WithFileState`. Das hält die Datei
+von vorher im Speicher und stellt sie wieder her, auch wenn die Änderung mittendrin scheitert. Formulareingaben stehen
+nicht im Verlauf; was seit der Änderung eingetragen wurde, wird nach dem Zurücksetzen erneut eingetragen. Nach geändertem
+Passwortschutz wird Rückgängig abgelehnt, weil der alte Stand den alten Schutz hätte. Für gelöschte Seiten ohne
+Formularfelder wäre die ganze Datei zu viel: Dort setzt `DeletePagesCommand` die Seiten-Kopie ein, danach bekommen Links
+von und zu diesen Seiten ihr Ziel (`RestoreLinkTargets`, über `/VelluraDest`) und das Dokument seine Seitennummern zurück.
+In verschlüsselten Dateien lassen sich Linkziele nicht schreiben, dort gilt bei betroffenen Links wieder der Dateistand.
 
 **Schwärzen** (`IPdfDocument.RedactPages`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern (ohne
 deren farbige Hervorhebung) mit 300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
@@ -274,7 +282,8 @@ jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfe
 
 **Dateianhänge** (`PdfiumAttachments.cs`): über die Anhang-Funktionen von PDFium (`FPDFDoc_*Attachment*`), also nur
 der Namensbaum `/EmbeddedFiles`, nicht Dateianhang-Anmerkungen auf Seiten. Anhänge werden über den Namen angesprochen
-(Indizes ändern sich, der Namensbaum ist sortiert); doppelte Namen bekommen „ (2)“. PDFium liefert für leere Dateien
+(Indizes ändern sich, der Namensbaum ist sortiert); doppelte Namen bekommen „ (2)“ – beim Anhängen und, nur in der
+Anzeige, auch wenn die Datei schon mehrere gleichnamige Anhänge enthält (`AttachmentNames`). PDFium liefert für leere Dateien
 den unentpackten Flate-Stream, das wird erkannt. `AddAttachmentCommand`/`RemoveAttachmentCommand` sind normale
 Bearbeitungsschritte; die Liste im ViewModel lädt nach jedem Schritt neu (`DocumentSession.Edited`). Öffnen schreibt
 den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der Shell – nie bei ausführbaren oder
@@ -313,9 +322,11 @@ ein zusammengelegtes Feld-/Widget-Objekt (`/FT /Tx`, `/Btn` oder `/Ch` mit Combo
 bzw. Häkchen enthalten, setzt der Writer `/NeedAppearances true` – PDFium (und andere Programme) erzeugen dann das
 Bild für Text- und Auswahlwerte. Auf gedrehten Seiten bekommt `/MK /R` die Drehung, damit der Text aufrecht steht.
 Entfernen sucht das Feld über den vollen Namen im Feldbaum und streicht es aus `/Fields` bzw. `/Kids` und allen `/Annots`.
-`GetFormFieldAt` liest ein vorhandenes Feld als `FormFieldDefinition` zurück; Ändern ist Entfernen + Anlegen
-(`ReplaceFormFieldCommand`), Rückgängig jeweils das Gegenstück. Namen sind eindeutig, Punkte (Trenner im Feldbaum)
-werden zu „_“.
+`GetFormFieldAt` liest ein vorhandenes Feld als `FormFieldDefinition` zurück; Ändern ist Entfernen + Anlegen in einem
+Schritt (`ReplaceFormField`): Scheitert das Anlegen, bleibt das alte Feld. Rückgängig stellt nach Ändern und Entfernen
+den Dateistand wieder her, damit auch Eigenschaften zurückkommen, die `FormFieldDefinition` nicht kennt (`/MaxLen`,
+`/TU`). Namen sind eindeutig, auch gegenüber Feldgruppen. Punkte (Trenner im Feldbaum) werden zu „_“; nur ein Feld, das
+schon in einer Gruppe steht („Person.Ort“), behält beim Ändern seinen Namen und seinen Platz.
 
 **Versteckte Daten entfernen** (`PdfSanitizer.cs`): arbeitet wie `PdfGarbage` auf der von PDFium geschriebenen Datei
 (`PdfObjectFile`), nach den übrigen Speicher-Transformationen. `Inspect` zählt, `Apply` entfernt je gewählter Art:
@@ -475,7 +486,11 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
 | Passwortschutz | `PdfPasswordRequiredException` / `PdfWrongPasswordException` → Dialog mit erneutem Versuch; Passwort nur im Speicher, wird beim Schließen überschrieben; Verschlüsselung bleibt beim Speichern erhalten |
 | Große Dateien | Datei wird gestreamt statt komplett geladen, Rendering nur sichtbarer Seiten, LRU-Cache mit Byte-Limit, Pixel-Obergrenze pro Seite, Suche in Häppchen und abbrechbar |
 | Fehlende Schriften | PDFium ersetzt nicht eingebettete Schriften durch Systemschriften |
-| Schreibfehler / gesperrte Datei | Temp-Datei + atomares Ersetzen; Original bleibt unverändert, Änderungen bleiben in der App |
+| Schreibfehler / gesperrte Datei | Temp-Datei + atomares Ersetzen; Original bleibt unverändert, Änderungen bleiben in der App. Auch nach gescheitertem Bereinigen oder Schützen geht es mit dem bisherigen Stand weiter (`ReplaceAndReopen`) |
+| Datei von anderem Programm geändert | `DocumentSession` merkt sich Änderungszeit und Größe beim Öffnen und Speichern; bei Abweichung fragt `MayWriteAsync` vor dem Überschreiben |
+| Digital signierte Datei | Speichern schreibt neu und macht die Signatur ungültig → Rückfrage vor dem ersten Überschreiben (`IPdfDocument.IsSigned`) |
+| Ziel in anderem Tab offen | Wird abgelehnt: Speichern unter, Bereinigen, Schützen, Exportieren, Komprimieren, Mehrere Seiten pro Blatt, Kommentar-Zusammenfassung |
+| Symbolische Links, Zugriffsrechte | Gespeichert wird in die verlinkte Datei; unter Linux/macOS bleiben deren Zugriffsrechte (`ReplaceFile`) |
 
 ## Bekannte Grenzen
 
@@ -504,6 +519,8 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
   westeuropäischen Zeichen); andere Schriften werden abgelehnt – Notizen dürfen beliebigen Text enthalten.
 * Eingefügte Bilder und Texte sind nach dem Einfügen nur über Rückgängig entfernbar, nicht verschiebbar.
   Bilder werden verlustfrei (Flate) eingebettet; sehr große Fotos auf 4000 Pixel Kantenlänge begrenzt.
+* Ändern legt eine Anmerkung neu an. Verfasser, Datum und Betreff bleiben erhalten (unverändert, auch das Datum);
+  andere Einträge fremder Programme, etwa Antworten und Status, gehen dabei verloren.
 * Anmerkungen anderer Art (z. B. Stempel, Linien) werden angezeigt, aber nicht bearbeitet. Formularfelder lassen
   sich ausfüllen, anlegen, ändern und entfernen, aber nicht verschieben; bearbeitbar sind nur Textfelder,
   Kontrollkästchen und Auswahllisten mit genau einem Widget (keine Optionsfeld-Gruppen, Listenfelder, Unterschriftfelder).

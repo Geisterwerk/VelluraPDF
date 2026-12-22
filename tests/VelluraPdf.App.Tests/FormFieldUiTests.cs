@@ -207,5 +207,8 @@ public sealed class FormFieldUiTests : IDisposable
         Assert.True(edit.Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "FieldRemoveButton").IsVisible);
         Assert.Equal(field with { Multiline = true, Value = "x" }, edit.Build()); // eigener Name ist erlaubt
         edit.Window.Close();
+
+        var grouped = new FormFieldDialog(new FormFieldDialogOptions(field with { Name = "Person.Ort" }, false, new HashSet<string> { "Person.Ort" }));
+        Assert.Equal("Person.Ort", grouped.Build()?.Name); // Punkt im vorhandenen Namen: Feld einer Gruppe
     }
 }

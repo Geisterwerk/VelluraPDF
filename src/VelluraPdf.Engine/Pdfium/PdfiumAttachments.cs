@@ -16,13 +16,9 @@ internal sealed unsafe partial class PdfiumDocument
         lock (Pdfium.Sync)
         {
             var result = new List<PdfAttachment>();
-            int n = Native.FPDFDoc_GetAttachmentCount(Doc);
-            for (int i = 0; i < n; i++)
+            foreach (var (i, name) in AttachmentNames())
             {
                 var att = Native.FPDFDoc_GetAttachment(Doc, i);
-                if (att == 0) continue;
-                var name = AttachmentName(att);
-                if (name.Length == 0) continue;
                 CULong length;
                 long size = Native.FPDFAttachment_GetFile(att, null, new CULong(0), &length) != 0 ? (long)length.Value : -1;
                 if (size == EmptyFlate.Length && IsEmptyFlate(att)) size = 0;
@@ -95,13 +91,32 @@ internal sealed unsafe partial class PdfiumDocument
 
     private nint FindAttachment(string name, out int index)
     {
-        int n = Native.FPDFDoc_GetAttachmentCount(Doc);
-        for (index = 0; index < n; index++)
-        {
-            var att = Native.FPDFDoc_GetAttachment(Doc, index);
-            if (att != 0 && AttachmentName(att) == name) return att;
-        }
+        foreach (var (i, unique) in AttachmentNames())
+            if (unique == name) return Native.FPDFDoc_GetAttachment(Doc, index = i);
         throw new PdfEditException(string.Format(Strings.Attachment_NotFound, name));
+    }
+
+    /// <summary>
+    /// Anhänge mit eindeutigem Namen. Ein PDF darf mehrere Dateien gleichen Namens enthalten; der Name ist hier aber ihr
+    /// Kennzeichen, deshalb heißt die zweite „Name (2).ext“ usw.
+    /// </summary>
+    private List<(int Index, string Name)> AttachmentNames()
+    {
+        var all = new List<(int Index, string Name)>();
+        for (int i = 0, n = Native.FPDFDoc_GetAttachmentCount(Doc); i < n; i++)
+            if (Native.FPDFDoc_GetAttachment(Doc, i) is var att and not 0 && AttachmentName(att) is { Length: > 0 } name) all.Add((i, name));
+        var taken = all.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int a = 0; a < all.Count; a++)
+        {
+            var name = all[a].Name;
+            if (seen.Add(name)) continue;
+            var unique = name;
+            for (int k = 2; !taken.Add(unique); k++)
+                unique = System.IO.Path.GetFileNameWithoutExtension(name) + $" ({k})" + System.IO.Path.GetExtension(name);
+            all[a] = (all[a].Index, unique);
+        }
+        return all;
     }
 
     private static string AttachmentName(nint att)

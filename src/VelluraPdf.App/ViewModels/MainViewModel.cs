@@ -375,6 +375,11 @@ public sealed partial class MainViewModel : ObservableObject
             await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, Strings.Doc_CantOverwriteOpen);
             return false;
         }
+        if (parts.FirstOrDefault(p => Host?.FindOpen(p.Path, except: this) is not null) is { } elsewhere)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, string.Format(Strings.Doc_OpenInOtherTab, Path.GetFileName(elsewhere.Path)));
+            return false;
+        }
         // Beim Extrahieren hat der Speichern-Dialog bereits nach dem Überschreiben gefragt.
         if (request.Mode != SplitMode.Extract)
         {
@@ -765,6 +770,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (!HasDocument || Dialogs is null) return false;
         await FormKillFocusAsync();
+        if (!await MayWriteAsync(path)) return false;
         var error = await Session.SaveSanitizedAsync(path, remove);
         FormRepainted?.Invoke();
         if (error is not null)
@@ -811,6 +817,7 @@ public sealed partial class MainViewModel : ObservableObject
         var path = Session.FilePath ?? await Dialogs.PickSaveFileAsync(Session.DisplayName);
         if (path is null || !HasDocument) return false;
         await FormKillFocusAsync();
+        if (!await MayWriteAsync(path)) return false;
         var error = await Session.SaveProtectedAsync(path, protection);
         FormRepainted?.Invoke();
         if (error is not null)
@@ -1036,6 +1043,28 @@ public sealed partial class MainViewModel : ObservableObject
         if (await Dialogs.PickSaveFileAsync(Session.DisplayName) is { } path) await SaveToAsync(path);
     }
 
+    /// <summary>
+    /// Vor dem Speichern des Dokuments nach <paramref name="path"/> (null = eigene Datei): Ist das Ziel in einem anderen Tab
+    /// offen, geht es nicht. Bei der eigenen Datei nachfragen, wenn ein anderes Programm sie inzwischen geändert hat oder
+    /// eine digitale Signatur verloren ginge. false = nicht speichern.
+    /// </summary>
+    private async Task<bool> MayWriteAsync(string? path)
+    {
+        if (Dialogs is null || (path ?? Session.FilePath) is not { } target) return true;
+        target = Path.GetFullPath(target);
+        var name = Path.GetFileName(target);
+        if (Host?.FindOpen(target, except: this) is not null)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Doc_InvalidTarget, string.Format(Strings.Doc_OpenInOtherTab, name));
+            return false;
+        }
+        if (Session.FilePath is not { } own || !string.Equals(Path.GetFullPath(own), target, StringComparison.OrdinalIgnoreCase)) return true;
+        if (await Session.IsChangedOnDiskAsync()
+            && !await Dialogs.ConfirmAsync(Strings.Doc_ChangedOnDiskTitle, string.Format(Strings.Doc_ChangedOnDiskText, name), Strings.Doc_Overwrite)) return false;
+        return !Session.IsSigned
+            || await Dialogs.ConfirmAsync(Strings.Doc_SignedTitle, string.Format(Strings.Doc_SignedText, name), Strings.Doc_SaveAnyway);
+    }
+
     private async Task<bool> SaveToAsync(string? path)
     {
         if (!HasDocument) return false;
@@ -1051,6 +1080,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (Dialogs is null || await Dialogs.PickSaveFileAsync(Session.DisplayName) is not { } chosen) return false;
             path = chosen;
         }
+        if (!await MayWriteAsync(path) || !HasDocument) return false;
         var error = await Session.SaveAsync(path);
         FormRepainted?.Invoke();
         if (error is null)

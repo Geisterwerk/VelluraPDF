@@ -30,6 +30,11 @@ public sealed partial class MainViewModel
         if (!HasDocument || Dialogs is null) return false;
         entries ??= await Session.CollectCommentsAsync();
         if (entries.Count == 0) return false;
+        if (Host?.FindOpen(path) is not null)
+        {
+            await Dialogs.ShowErrorAsync(Strings.Comments_Title, string.Format(Strings.Doc_OpenInOtherTab, System.IO.Path.GetFileName(path)));
+            return false;
+        }
         try
         {
             await Session.WriteCommentSummaryAsync(path, entries, DateTimeOffset.Now);

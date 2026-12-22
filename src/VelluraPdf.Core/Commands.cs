@@ -43,7 +43,8 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
     private IPageSnapshot? _snapshot;
     private IReadOnlyList<OutlineItem>? _outline;
-    private object? _state; // nur bei Seiten mit Formularfeldern
+    private object? _state; // bei Seiten mit Formularfeldern der Dateistand, sonst Ziele betroffener Links
+    private IReadOnlyList<PageLabelRange> _labels = [];
     public string Label => _pages.Length == 1 ? Strings.Commands_DeletePage : string.Format(Strings.Commands_DeletePages, _pages.Length);
     public bool KeepsPageOrder => false;
 
@@ -51,6 +52,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     {
         _snapshot = doc.SnapshotPages(_pages);
         _outline = doc.GetOutline();
+        _labels = doc.GetPageLabelRanges();
         _state = doc.DeletePagesForUndo(_pages);
     }
 
@@ -59,6 +61,8 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
         if (_state is not null && doc.RestoreDeletedPages(_state)) return;
         // Aufsteigend an den Originalpositionen einfügen stellt die Reihenfolge exakt wieder her.
         for (int k = 0; k < _pages.Length; k++) doc.InsertFromSnapshot(_snapshot!, k, _pages[k]);
+        if (_state is not null) doc.RestoreLinkTargets(_state);
+        if (_labels.Count > 0 && !doc.IsEncrypted && !_labels.SequenceEqual(doc.GetPageLabelRanges())) doc.SetPageLabelRanges(_labels);
         OutlineKeeper.Restore(doc, _outline);
     }
 }
@@ -262,20 +266,22 @@ public sealed class AddFormFieldCommand(FormFieldDefinition field) : IEditComman
     public void Undo(IPdfDocument doc) => doc.RemoveFormField(field.Name);
 }
 
-/// <summary>Formularfeld entfernen; Rückgängig legt es mit denselben Angaben (und Wert) wieder an.</summary>
+/// <summary>Formularfeld entfernen; Rückgängig stellt es samt allen Eigenschaften und seinem Platz im Feldbaum wieder her.</summary>
 public sealed class RemoveFormFieldCommand(FormFieldDefinition field) : IEditCommand
 {
     public string Label => Strings.Commands_RemoveFormField;
-    public void Do(IPdfDocument doc) => doc.RemoveFormField(field.Name);
-    public void Undo(IPdfDocument doc) => doc.AddFormField(field);
+    private object? _state;
+    public void Do(IPdfDocument doc) => _state = doc.RemoveFormFieldForUndo(field.Name);
+    public void Undo(IPdfDocument doc) => doc.RestoreFormFields(_state!);
 }
 
-/// <summary>Formularfeld ändern: altes entfernen, neues anlegen.</summary>
+/// <summary>Formularfeld ändern (altes entfernen, neues anlegen); Rückgängig stellt das alte vollständig wieder her.</summary>
 public sealed class ReplaceFormFieldCommand(FormFieldDefinition before, FormFieldDefinition after) : IEditCommand
 {
     public string Label => Strings.Commands_ChangeFormField;
-    public void Do(IPdfDocument doc) { doc.RemoveFormField(before.Name); doc.AddFormField(after); }
-    public void Undo(IPdfDocument doc) { doc.RemoveFormField(after.Name); doc.AddFormField(before); }
+    private object? _state;
+    public void Do(IPdfDocument doc) => _state = doc.ReplaceFormField(before.Name, after);
+    public void Undo(IPdfDocument doc) => doc.RestoreFormFields(_state!);
 }
 
 /// <summary>Datei anhängen; der tatsächlich verwendete Name steht danach in <see cref="Name"/>.</summary>
@@ -294,12 +300,13 @@ public sealed class RemoveAttachmentCommand(string name) : IEditCommand
 {
     private byte[]? _data;
     public string Label => Strings.Commands_RemoveAttachment;
+    private string _name = name; // nach Rückgängig evtl. „… (2)“, wenn es den Namen mehrfach gab
     public void Do(IPdfDocument doc)
     {
-        _data ??= doc.GetAttachmentData(name);
-        doc.RemoveAttachment(name);
+        _data ??= doc.GetAttachmentData(_name);
+        doc.RemoveAttachment(_name);
     }
-    public void Undo(IPdfDocument doc) => doc.AddAttachment(name, _data ?? []);
+    public void Undo(IPdfDocument doc) => _name = doc.AddAttachment(_name, _data ?? []);
 }
 
 /// <summary>Lesezeichen (Gliederung) ersetzen; Rückgängig stellt den vorherigen Stand wieder her.</summary>

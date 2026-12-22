@@ -127,6 +127,8 @@ public interface IPdfDocument : IDisposable
     string Path { get; }
     int PageCount { get; }
     bool IsEncrypted { get; }
+    /// <summary>Enthält das Dokument eine digitale Signatur? Speichern schreibt die Datei neu und macht sie ungültig.</summary>
+    bool IsSigned { get; }
 
     IReadOnlyList<PageInfo> GetPageInfos();
     IReadOnlyList<OutlineItem> GetOutline();
@@ -195,14 +197,20 @@ public interface IPdfDocument : IDisposable
     void DeletePages(IReadOnlyList<int> indices);
     /// <summary>
     /// Wie <see cref="DeletePages"/>. Haben die Seiten Formularfelder, kommt der Zustand für <see cref="RestoreDeletedPages"/>
-    /// zurück – mit einer Seiten-Kopie allein gehörten die Felder nicht mehr zum Formular; sonst null.
+    /// zurück – mit einer Seiten-Kopie allein gehörten die Felder nicht mehr zum Formular; sonst die Ziele betroffener
+    /// Links für <see cref="RestoreLinkTargets"/> oder null.
     /// </summary>
     object? DeletePagesForUndo(IReadOnlyList<int> indices);
     /// <summary>
     /// Stand vor <see cref="DeletePagesForUndo"/> wiederherstellen; spätere Formulareingaben bleiben. false, wenn der
-    /// Passwortschutz seitdem geändert wurde – dann ist nichts passiert.
+    /// Passwortschutz seitdem geändert wurde oder nur Linkziele vorliegen – dann ist nichts passiert.
     /// </summary>
     bool RestoreDeletedPages(object state);
+    /// <summary>
+    /// Nach dem Einsetzen der Seiten-Kopien: Links von und zu den wiederhergestellten Seiten erhalten ihre Ziele zurück
+    /// (<paramref name="state"/> aus <see cref="DeletePagesForUndo"/>; ohne Linkziele geschieht nichts).
+    /// </summary>
+    void RestoreLinkTargets(object state);
     /// <summary>Die angegebenen Seiten (in dieser Reihenfolge) als neues, unverschlüsseltes PDF atomar speichern.</summary>
     void ExportPages(IReadOnlyList<int> indices, string path);
     /// <summary>Seite <paramref name="source"/> so verschieben, dass sie danach den Index <paramref name="target"/> hat.</summary>
@@ -317,6 +325,18 @@ public interface IPdfDocument : IDisposable
     void AddFormField(FormFieldDefinition field);
     /// <summary>Formularfeld mit allen Widgets entfernen.</summary>
     void RemoveFormField(string name);
+    /// <summary>Wie <see cref="RemoveFormField"/>; liefert den Zustand für <see cref="RestoreFormFields"/>.</summary>
+    object RemoveFormFieldForUndo(string name);
+    /// <summary>
+    /// Feld <paramref name="name"/> durch <paramref name="field"/> ersetzen – ganz oder gar nicht. Bleibt der Name gleich,
+    /// bleibt das Feld in seiner Gruppe („Person.Name“). Liefert den Zustand für <see cref="RestoreFormFields"/>.
+    /// </summary>
+    object ReplaceFormField(string name, FormFieldDefinition field);
+    /// <summary>
+    /// Stand vor dem Entfernen oder Ersetzen wiederherstellen; spätere Formulareingaben bleiben. Wirft
+    /// <see cref="PdfEditException"/>, wenn der Passwortschutz seitdem geändert wurde.
+    /// </summary>
+    void RestoreFormFields(object state);
     /// <summary>Bearbeitbares Feld an der Stelle (Text, Kontrollkästchen, Auswahlliste mit genau einem Widget); sonst null.</summary>
     FormFieldDefinition? GetFormFieldAt(int pageIndex, PdfPoint point);
     /// <summary>Vollständige Namen aller Formularfelder.</summary>

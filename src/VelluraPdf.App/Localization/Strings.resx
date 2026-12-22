@@ -734,6 +734,24 @@ Unter Einstellungen → Zeit und Sprache → Sprache &amp; Region bei der Sprach
   <data name="Doc_OpenInOtherTab" xml:space="preserve">
     <value>„{0}“ ist in einem anderen Tab geöffnet. Bitte einen anderen Namen wählen.</value>
   </data>
+  <data name="Doc_ChangedOnDiskTitle" xml:space="preserve">
+    <value>Datei wurde geändert</value>
+  </data>
+  <data name="Doc_ChangedOnDiskText" xml:space="preserve">
+    <value>Ein anderes Programm hat „{0}“ geändert, seit Sie die Datei geöffnet oder zuletzt gespeichert haben. Wenn Sie jetzt speichern, geht diese Fassung verloren. Mit „Speichern unter …“ bleiben beide erhalten.</value>
+  </data>
+  <data name="Doc_Overwrite" xml:space="preserve">
+    <value>Überschreiben</value>
+  </data>
+  <data name="Doc_SignedTitle" xml:space="preserve">
+    <value>Digitale Signatur wird ungültig</value>
+  </data>
+  <data name="Doc_SignedText" xml:space="preserve">
+    <value>„{0}“ ist digital signiert. Durch das Speichern wird die Signatur ungültig und lässt sich nicht wiederherstellen. Mit „Speichern unter …“ bleibt die signierte Datei erhalten.</value>
+  </data>
+  <data name="Doc_SaveAnyway" xml:space="preserve">
+    <value>Trotzdem speichern</value>
+  </data>
   <data name="Doc_OpenTitle" xml:space="preserve">
     <value>PDF oder Bilder öffnen – mehrere Dateien werden zusammengeführt</value>
   </data>

@@ -1,8 +1,8 @@
 namespace VelluraPdf.Engine.Pdfium;
 
 /// <summary>
-/// Rückgängig über den Dateistand: Für Änderungen, die sich nicht einzeln zurücknehmen lassen (Schwärzen, Löschen von
-/// Seiten mit Formularfeldern), wird der Stand davor im Speicher gehalten und später neu geöffnet.
+/// Rückgängig über den Dateistand: Für Änderungen, die sich nicht einzeln zurücknehmen lassen (Schwärzen, Reduzieren,
+/// Formularfelder ändern oder entfernen, Löschen von Seiten mit Formularfeldern), wird der Stand davor im Speicher gehalten und später neu geöffnet.
 /// </summary>
 internal sealed unsafe partial class PdfiumDocument
 {
@@ -15,7 +15,10 @@ internal sealed unsafe partial class PdfiumDocument
     /// <summary>Zählt Änderungen des Passwortschutzes; ein älterer Dateistand hätte sonst den falschen Schutz.</summary>
     private int _protectionVersion;
 
-    /// <summary>Änderung ausführen und den Stand davor liefern. <paramref name="deleted"/>: Seiten, die dabei wegfallen.</summary>
+    /// <summary>
+    /// Änderung ausführen und den Stand davor liefern; scheitert sie mittendrin, wird er sofort wiederhergestellt.
+    /// <paramref name="deleted"/>: Seiten, die dabei wegfallen.
+    /// </summary>
     private FileState WithFileState(Action change, IReadOnlyCollection<int>? deleted = null)
     {
         ReleaseFormPage();
@@ -25,7 +28,16 @@ internal sealed unsafe partial class PdfiumDocument
         if (SaveTransform() is { } transform) before = transform(before);
         bool redacted = _redacted;
         var pages = Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Where(p => deleted?.Contains(p) != true).ToArray();
-        change();
+        try
+        {
+            change();
+        }
+        catch
+        {
+            RewriteAndReopen(_ => before);
+            _redacted = redacted;
+            throw;
+        }
         return new FileState(before, redacted, _protectionVersion, FieldsOfAllPages(), pages);
     }
 
@@ -48,22 +60,28 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
+    /// <summary>Wie <see cref="RestoreFileState"/>, nach geändertem Passwortschutz mit einer Meldung für Nutzer.</summary>
+    private void RestoreOrThrow(object state)
+    {
+        if (!RestoreFileState(state)) throw new PdfEditException(Strings.Undo_ProtectionChanged);
+    }
+
     public object? DeletePagesForUndo(IReadOnlyList<int> indices)
     {
         lock (Pdfium.Sync)
         {
             var idx = CheckIndices(indices);
-            // Den ganzen Stand nur halten, wenn es nötig ist – sonst genügt die Seiten-Kopie des Befehls.
-            if (!idx.Any(p => GetFormFields(p).Count > 0))
-            {
-                DeletePages(idx);
-                return null;
-            }
-            return WithFileState(() => DeletePages(idx), idx);
+            // Den ganzen Stand nur halten, wenn es nötig ist – sonst genügen die Seiten-Kopie des Befehls und die Linkziele.
+            // In verschlüsselte Dateien lassen sich Linkziele nicht nachträglich schreiben.
+            var links = CaptureLinkTargets(idx);
+            if (idx.Any(p => GetFormFields(p).Count > 0) || (links is not null && IsEncrypted))
+                return WithFileState(() => DeletePages(idx), idx);
+            DeletePages(idx);
+            return links;
         }
     }
 
-    public bool RestoreDeletedPages(object state) => RestoreFileState(state);
+    public bool RestoreDeletedPages(object state) => state is FileState && RestoreFileState(state);
 
     private IReadOnlyList<IReadOnlyList<FormField>> FieldsOfAllPages() =>
         _form == 0 ? [] : Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Select(GetFormFields).ToList();

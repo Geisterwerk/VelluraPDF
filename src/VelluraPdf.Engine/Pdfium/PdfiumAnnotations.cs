@@ -263,6 +263,15 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     // ------------------------------------------------------------------ Schreiben
+    /// <summary>Verfasser, Änderungs- und Erstellungsdatum, Betreff.</summary>
+    private static readonly string[] MetaKeys = ["T", "M", "CreationDate", "Subj"];
+
+    /// <summary>
+    /// Angaben entfernter Anmerkungen. Ändern heißt hier entfernen und mit derselben Kennung neu anlegen; auch Rückgängig
+    /// legt neu an – so behalten Kommentare anderer Personen ihren Verfasser.
+    /// </summary>
+    private readonly Dictionary<(int Page, string Id), (string Key, string Value)[]> _annotationMeta = [];
+
     public void AddAnnotation(int pageIndex, Annotation a)
     {
         if (!a.IsEditable) throw new PdfEditException(Strings.Annot_CannotCreateKind);
@@ -294,6 +303,8 @@ internal sealed unsafe partial class PdfiumDocument
                 try
                 {
                     SetString(annot, "NM", a.Id);
+                    if (_annotationMeta.TryGetValue((pageIndex, a.Id), out var meta))
+                        foreach (var (key, value) in meta) SetString(annot, key, value);
                     SetString(annot, ColorKey, a.Color.ToHex());
                     Native.FPDFAnnot_SetFlags(annot, Native.FPDF_ANNOT_FLAG_PRINT);
                     if (a.Contents.Length > 0) SetString(annot, "Contents", a.Contents);
@@ -491,6 +502,8 @@ internal sealed unsafe partial class PdfiumDocument
                         match = AnnotationId(annot, seen) == id;
                         if (match)
                         {
+                            var meta = MetaKeys.Select(k => (Key: k, Value: GetString(annot, k))).Where(m => m.Value.Length > 0).ToArray();
+                            if (meta.Length > 0) _annotationMeta[(pageIndex, id)] = meta;
                             // Zugehöriges Popup (Kommentarfenster fremder Programme) mit entfernen.
                             fixed (byte* key = "Popup\0"u8)
                             {

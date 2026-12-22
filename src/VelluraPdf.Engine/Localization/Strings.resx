@@ -234,8 +234,8 @@ Ist sie evtl. in einem anderen Programm geöffnet?</value>
   <data name="Redact_CleanupFailed" xml:space="preserve">
     <value>Das geschwärzte Dokument konnte nicht sicher bereinigt werden. Es wurde nicht gespeichert.</value>
   </data>
-  <data name="Redact_UndoProtectionChanged" xml:space="preserve">
-    <value>Der Passwortschutz wurde seit dem Schwärzen geändert. Die Schwärzung lässt sich deshalb nicht mehr rückgängig machen.</value>
+  <data name="Undo_ProtectionChanged" xml:space="preserve">
+    <value>Der Passwortschutz wurde inzwischen geändert. Dieser Schritt lässt sich deshalb nicht mehr rückgängig machen.</value>
   </data>
   <data name="Redact_ContentRemoveFailed" xml:space="preserve">
     <value>Der Seiteninhalt konnte nicht entfernt werden.</value>
