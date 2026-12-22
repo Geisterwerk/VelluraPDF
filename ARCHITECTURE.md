@@ -195,17 +195,23 @@ PDF“ in eine Datei (`WindowsPrinterBackend.PrintToFile`), sofern der Drucker v
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die
 App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate.
 
-**Schwärzen** (`IPdfDocument.Redact`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern mit
-300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
-Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder (`/V`, `/DV`, `/RV`, auch in
-übergeordneten Feldern) werden geleert, weil das AcroForm die Felder weiter kennt. PDFium schreibt beim Speichern auch **verwaiste Objekte** mit (z. B. gelöschte
+**Schwärzen** (`IPdfDocument.RedactPages`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern (ohne
+deren farbige Hervorhebung) mit 300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
+Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder (`/V`, `/DV`, `/RV`, `/I`, `/AS`, auch in
+übergeordneten Feldern) werden geleert, weil das AcroForm die Felder weiter kennt. In verschlüsselten Dateien sind auch
+die Feldnamen verschlüsselt; `PdfGarbage.FindFields` sucht die Objektnummern dann in einer unverschlüsselten Fassung im
+Speicher. PDFium schreibt beim Speichern auch **verwaiste Objekte** mit (z. B. gelöschte
 Anmerkungen, das Seitenbild einer früheren Schwärzung derselben Seite). Nach einer Schwärzung läuft das Speichern
 deshalb über `PdfGarbage.Collect`: Die von PDFium geschriebene Datei wird anhand der Querverweistabelle zerlegt, vom
 Trailer aus werden alle erreichbaren Objekte gesucht (Verweise `n g R`, Stream-Daten ausgenommen), und nur diese werden
 mit neuer Tabelle geschrieben. Vorher entfernt `PdfGarbage` aus dem Katalog `/StructTreeRoot` und `/MarkInfo`
 (`/ActualText`, `/Alt`), aus dem AcroForm `/XFA` und aus allen Seiten `/Thumb`, `/PieceInfo` und `/StructParents` –
 dort kann Text der Seiten ein zweites Mal stehen. Mit geänderten Lesezeichen läuft erst `PdfOutlineWriter`, dann
-`PdfGarbage`. Klappt das Zerlegen nicht, wird nicht gespeichert. Die Tests prüfen den gespeicherten
+`PdfGarbage`. Klappt das Zerlegen nicht, wird nicht gespeichert. Eine komprimierte Kopie durchläuft dieselben Schritte
+(`SaveTransform`). Rückgängig öffnet wie beim Reduzieren den Dateistand von vorher (`RestoreRedaction`), damit auch
+geleerte Felder auf anderen Seiten und Links zurückkommen; Formulareingaben seit dem Schwärzen werden danach erneut
+eingetragen (bei Listenfeldern mit Mehrfachauswahl nur ein Eintrag). Wurde inzwischen der Passwortschutz geändert,
+lehnt Rückgängig ab, weil der alte Stand den alten Schutz hätte. Die Tests prüfen den gespeicherten
 Dateiinhalt (inklusive entpackter Streams) auf Reste. Vorgemerkte Bereiche hält das `MainViewModel`; sie gelten nur bis
 zur nächsten Änderung der Seitenanordnung.
 

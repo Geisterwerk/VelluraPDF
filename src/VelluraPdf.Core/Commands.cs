@@ -102,35 +102,28 @@ public sealed class AddBlankPageCommand(int at, double width, double height) : I
     public void Undo(IPdfDocument doc) => doc.DeletePages([_at]);
 }
 
-/// <summary>Bereiche schwärzen (je Seite). Rückgängig stellt die Originalseiten aus einer Kopie im Speicher wieder her.</summary>
+/// <summary>
+/// Bereiche schwärzen (je Seite). Rückgängig öffnet den vorherigen Stand wieder (die Engine hält ihn im Speicher) – nur so
+/// kommen auch geleerte Felder auf anderen Seiten und Links auf die Seite zurück.
+/// </summary>
 public sealed class RedactCommand(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> areas) : IEditCommand
 {
     private readonly int[] _pages = areas.Where(kv => kv.Value.Count > 0).Select(kv => kv.Key).Order().ToArray();
-    private IPageSnapshot? _snapshot;
-    private IReadOnlyList<OutlineItem>? _outline;
+    private object? _state;
     public IReadOnlyList<int> Pages => _pages;
     public int AreaCount => areas.Values.Sum(a => a.Count);
     public string Label => AreaCount == 1 ? Strings.Commands_RedactArea : string.Format(Strings.Commands_RedactAreas, AreaCount);
 
     public void Do(IPdfDocument doc)
     {
-        if (_pages.Length == 0) return;
-        _snapshot = doc.SnapshotPages(_pages);
-        _outline = doc.GetOutline();
-        foreach (int p in _pages) doc.Redact(p, areas[p]);
+        if (_pages.Length > 0) _state = doc.RedactPages(_pages.ToDictionary(p => p, p => areas[p]));
     }
 
     public void Undo(IPdfDocument doc)
     {
-        if (_snapshot is null) return;
-        for (int k = 0; k < _pages.Length; k++)
-        {
-            // Erst das Original davor einfügen, dann die geschwärzte Seite löschen – sonst scheitert ein
-            // einseitiges PDF daran, dass immer mindestens eine Seite bleiben muss.
-            doc.InsertFromSnapshot(_snapshot, k, _pages[k]);
-            doc.DeletePages([_pages[k] + 1]);
-        }
-        OutlineKeeper.Restore(doc, _outline);
+        if (_state is null) return;
+        doc.RestoreRedaction(_state);
+        _state = null;
     }
 }
 

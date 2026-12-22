@@ -207,7 +207,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
-    public RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000)
+    public RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000, bool highlightFields = true)
     {
         lock (Pdfium.Sync)
         {
@@ -228,7 +228,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     {
                         Native.FPDFBitmap_FillRect(bmp, 0, 0, pw, ph, 0xFFFFFFFF);
                         Native.FPDF_RenderPageBitmap(bmp, page, 0, 0, pw, ph, 0, Native.FPDF_ANNOT);
-                        DrawForm(bmp, page, 0, 0, pw, ph);
+                        DrawForm(bmp, page, 0, 0, pw, ph, highlightFields);
                     }
                     finally
                     {
@@ -631,6 +631,14 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         bool links = _pendingLinks;
         var labels = _pageLabels;
         var clearedFields = _clearedFields.ToHashSet();
+        // In verschlüsselten Dateien sind auch die Feldnamen verschlüsselt: Felder in einer unverschlüsselten Fassung suchen.
+        PdfGarbage.FieldTargets? targets = null;
+        if (redacted && clearedFields.Count > 0 && IsEncrypted)
+        {
+            using var plain = new MemoryStream();
+            PdfStreamWriter.Save(Doc, plain, Native.FPDF_REMOVE_SECURITY);
+            targets = PdfGarbage.FindFields(plain.ToArray(), clearedFields);
+        }
         bool layers = _layerOverrides.Count > 0;
         return outline is null && info is null && !redacted && !links && labels is null && !layers ? null : bytes =>
         {
@@ -639,7 +647,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             if (outline is not null) bytes = PdfOutlineWriter.Apply(bytes, outline, pageCount);
             if (info is not null) bytes = PdfInfoWriter.Apply(bytes, info);
             if (links) bytes = PdfLinkWriter.Apply(bytes, pageCount);
-            return redacted ? PdfGarbage.Collect(bytes, clearedFields) : bytes;
+            return redacted ? PdfGarbage.Collect(bytes, clearedFields, targets) : bytes;
         };
     }
 
@@ -667,6 +675,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 
             // Die gespeicherte Datei mit dem neuen Passwort öffnen – auch unter neuem Namen, damit Anzeige und
             // weiteres Speichern zum neuen Schutz passen.
+            _protectionVersion++;
             var oldPassword = _password;
             _password = string.IsNullOrEmpty(protection?.OpenPassword) ? null : Encoding.UTF8.GetBytes(protection.OpenPassword + "\0");
             if (oldPassword is not null) Array.Clear(oldPassword);
