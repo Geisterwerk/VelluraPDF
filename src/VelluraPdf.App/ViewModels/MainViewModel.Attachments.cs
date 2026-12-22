@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using VelluraPdf.App.Services;
 using VelluraPdf.Core;
 using VelluraPdf.Engine;
 
@@ -122,7 +123,7 @@ public sealed partial class MainViewModel
     private bool HasSelectedAttachment(AttachmentItem? item) => (item ?? SelectedAttachment) is not null;
     private bool CanRemoveAttachment(AttachmentItem? item) => CanEditAttachments && HasSelectedAttachment(item);
 
-    /// <summary>Anhang in einen eigenen Temp-Ordner schreiben und mit dem zugehörigen Programm öffnen.</summary>
+    /// <summary>Anhang in einen eigenen Temp-Ordner (<see cref="OpenedAttachments"/>) schreiben und mit dem zugehörigen Programm öffnen.</summary>
     [RelayCommand(CanExecute = nameof(HasSelectedAttachment))]
     private async Task OpenAttachment(AttachmentItem? item)
     {
@@ -136,11 +137,7 @@ public sealed partial class MainViewModel
         if (await ReadAttachmentAsync(a) is not { } data) return;
         try
         {
-            var folder = Path.Combine(Path.GetTempPath(), "VelluraPDF", "Anhaenge", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, fileName);
-            await File.WriteAllBytesAsync(path, data);
-            File.SetAttributes(path, FileAttributes.ReadOnly); // Änderungen landen nicht im PDF – lieber gleich schreibgeschützt
+            var path = await Task.Run(() => OpenedAttachments.Shared.Write(fileName, data));
             OpenFileExternally(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

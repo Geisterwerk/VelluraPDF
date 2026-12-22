@@ -86,7 +86,7 @@ public interface IPdfEngine
     PdfOpenResult Open(string path, string? password = null);
     /// <summary>Je Bild eine neue Seite (Bild füllt die Seite) als Seiten-Kopie zum Einfügen oder Öffnen.</summary>
     IPageSnapshot CreateImagePages(IReadOnlyList<ImagePage> pages);
-    /// <summary>Seiten-Kopie als eigenständige PDF-Datei schreiben (z. B. um sie als neues Dokument zu öffnen).</summary>
+    /// <summary>Seiten-Kopie als neue eigenständige PDF-Datei schreiben (z. B. um sie zu öffnen), nur für den Benutzer lesbar.</summary>
     void WriteSnapshot(IPageSnapshot snapshot, string path);
     /// <summary>Neues PDF nur aus Textzeilen (Seiten Breite × Höhe in Punkten) atomar schreiben, z. B. eine Zusammenfassung.</summary>
     void WriteTextDocument(string path, double width, double height, IReadOnlyList<IReadOnlyList<TextStamp>> pages);

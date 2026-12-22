@@ -265,6 +265,24 @@ internal static partial class PdfSyntax
         }
     }
 
+    /// <summary>Elemente eines Arrays als Rohtext (Verweise „n g R“ zählen als ein Element).</summary>
+    public static List<string> ParseArray(string s)
+    {
+        int i = SkipWhite(s, 0);
+        if (i >= s.Length || s[i] != '[') throw new FormatException("Kein Array");
+        i++;
+        var items = new List<string>();
+        while (true)
+        {
+            i = SkipWhite(s, i);
+            if (i >= s.Length) throw new FormatException("Array nicht beendet");
+            if (s[i] == ']') return items;
+            int end = SkipValue(s, i);
+            items.Add(s[i..end]);
+            i = end;
+        }
+    }
+
     /// <summary>
     /// Text einer PDF-Zeichenkette („(…)“ mit Escapes oder „&lt;…&gt;“ hex): UTF-16BE mit BOM, UTF-8 mit BOM,
     /// sonst PDFDocEncoding (hier vereinfacht als Latin-1).

@@ -286,9 +286,15 @@ der Namensbaum `/EmbeddedFiles`, nicht Dateianhang-Anmerkungen auf Seiten. Anhä
 Anzeige, auch wenn die Datei schon mehrere gleichnamige Anhänge enthält (`AttachmentNames`). PDFium liefert für leere Dateien
 den unentpackten Flate-Stream, das wird erkannt. `AddAttachmentCommand`/`RemoveAttachmentCommand` sind normale
 Bearbeitungsschritte; die Liste im ViewModel lädt nach jedem Schritt neu (`DocumentSession.Edited`). Öffnen schreibt
-den Anhang schreibgeschützt in einen eigenen Temp-Ordner und übergibt ihn der Shell – nie bei ausführbaren oder
+den Anhang schreibgeschützt in einen eigenen Temp-Ordner (`OpenedAttachments`) und übergibt ihn der Shell – nie bei ausführbaren oder
 skriptfähigen Endungen (`RiskyExtensions`) oder ohne Endung; Namen aus dem PDF gehen nur über
-`PdfAttachment.SafeFileName` ins Dateisystem.
+`PdfAttachment.SafeFileName` ins Dateisystem. Dort liegt der Anhang unverschlüsselt, auch aus geschützten PDFs: Beim
+Beenden löscht VelluraPDF den Ordner der Instanz, Reste (noch gesperrte Dateien, Absturz) räumt der nächste Start weg.
+Eine offene Sperrdatei schützt die Ordner anderer laufender Instanzen.
+
+**Temporäre Dateien** (`PrivateTemp`): Zwischenstände im Temp-Ordner enthalten das ganze Dokument. Unter Linux/macOS
+bekommen sie die Rechte 600, geöffnete Anhänge einen Ordner mit 700. Temp-Dateien neben dem Ziel sind ebenso privat,
+wenn es die Zieldatei schon gibt; deren Rechte bekommen sie erst beim Ersetzen.
 
 **Vorlesen** (`Core/ReadAloud.cs`, `App/Services/SystemSpeech.cs`): `ISpeechOutput.SpeakAsync` spricht einen Text und
 hält beim Abbrechen sofort an. Unter Windows SAPI (`SAPI.SpVoice` per IDispatch/`dynamic`, je Ausgabe ein eigener
@@ -335,7 +341,11 @@ Stream-Wörterbüchern), Kommentare (alle Anmerkungen außer Link und Widget, au
 Anhänge (`/Names /EmbeddedFiles`, Dateianhang-Anmerkungen, `/AF`) und Skripte (`/Names /JavaScript`, `/AA`, `/XFA` und
 `/A`, `/OpenAction`, `/Next`, wenn die Aktion – auch über `/Next`-Ketten – Code ausführt, Programme startet, Daten
 sendet oder fremde Dateien öffnet). `PdfObjectFile.Write` schreibt nur noch Erreichbares, damit verschwinden auch die
-entfernten Objekte und alte Fassungen. `SaveSanitized` speichert wie „Speichern unter“ und öffnet das Ergebnis; der
+entfernten Objekte und alte Fassungen. Durchsucht werden auch direkt eingebettete Wörterbücher und Arrays; Schlüssel von
+Namenslisten (`/Font`, `/XObject`, `/AP`-Zustände …) zählen dabei nicht, eine Schrift darf `/AA` heißen. Entfernte
+Anmerkungen werden zusätzlich zu `null`, weil in getaggten Dateien auch die Tag-Struktur (`/OBJR`) auf sie zeigt;
+Strukturelemente, die nur eine solche Anmerkung beschrieben, verlieren `/Alt`, `/ActualText`, `/E` und `/T`.
+`SaveSanitized` speichert wie „Speichern unter“ und öffnet das Ergebnis; der
 Rückgängig-Verlauf wird geleert. Verschlüsselte Dokumente werden abgelehnt.
 
 **Kommentar-Zusammenfassung** (`CommentSummary.cs`, Core): sammelt je Seite die Anmerkungen (von oben nach unten),

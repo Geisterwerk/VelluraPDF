@@ -526,14 +526,18 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
     private static bool IsSameFile(string a, string b) =>
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
-    /// <summary>Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben.</summary>
-    internal static string WriteTemp(nint doc, string target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
+    /// <summary>
+    /// Dokument vollständig in eine Temp-Datei neben dem Ziel schreiben, ohne Ziel in eine private im Temp-Ordner. Gibt es
+    /// das Ziel schon, kann auch die Temp-Datei nur der Benutzer lesen – seine Rechte bekommt sie erst beim Ersetzen.
+    /// </summary>
+    internal static string WriteTemp(nint doc, string? target, Func<byte[], byte[]>? transform = null, uint flags = Native.FPDF_NO_INCREMENTAL)
     {
-        var folder = System.IO.Path.GetDirectoryName(RealPath(target)) ?? "."; // gleiches Laufwerk wie das eigentliche Ziel
-        var temp = System.IO.Path.Combine(folder, $".vellura-{Guid.NewGuid():N}.pdf.tmp");
+        var real = target is null ? null : RealPath(target);
+        var temp = real is null ? PrivateTemp.NewPath()
+            : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(real) ?? ".", $".vellura-{Guid.NewGuid():N}.pdf.tmp"); // gleiches Laufwerk wie das eigentliche Ziel
         try
         {
-            using var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            using var fs = real is null || File.Exists(real) ? PrivateTemp.Create(temp) : new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             if (transform is not null)
             {
                 // z. B. nach dem Schwärzen: verwaiste Objekte (alte Inhalte) dürfen nicht mit in die Datei.
@@ -768,7 +772,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         {
             // Die geöffnete Datei selbst: Zum Ersetzen muss sie zu sein. Den bisherigen Stand vorher zur Seite legen.
             string current;
-            try { current = WriteTemp(Doc, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vellura.pdf"), SaveTransform()); }
+            try { current = WriteTemp(Doc, null, SaveTransform()); }
             catch { TryDelete(temp); throw; }
             CloseHandles(deleteBackingTemp: false);
             try
@@ -819,10 +823,13 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { last = e; }
         }
-        var copy = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"vellura-{Guid.NewGuid():N}.pdf.tmp");
+        var copy = PrivateTemp.NewPath();
         try
         {
-            File.Copy(target, copy);
+            // Nicht File.Copy: Das übernähme unter Linux auch die Rechte der Datei
+            using (var source = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var file = PrivateTemp.Create(copy))
+                source.CopyTo(file);
             Reopen(copy);
             _backingTemp = copy;
             ReapplyLayers();

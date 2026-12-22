@@ -131,8 +131,8 @@ public sealed class AttachmentUiTests : IDisposable
             Assert.Equal("geheim.txt", Path.GetFileName(file));
             Assert.Equal("Vertraulicher Anhang", File.ReadAllText(file));
             Assert.True(File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly));
-            File.SetAttributes(file, FileAttributes.Normal);
-            Directory.Delete(Path.GetDirectoryName(file)!, true);
+            OpenedAttachments.Shared.Dispose(); // wie beim Beenden
+            Assert.False(File.Exists(file));
 
             var target = _tmp.File("kopie.txt");
             _dialogs.AnySavePaths.Enqueue(target);

@@ -31,7 +31,8 @@ public sealed partial class PdfiumEngine
     public void WriteSnapshot(IPageSnapshot snapshot, string path)
     {
         if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
-        File.WriteAllBytes(path, snap.Data);
+        using var file = PrivateTemp.Create(path);
+        file.Write(snap.Data);
     }
 
     private static unsafe void AddImagePage(nint doc, int index, ImagePage source)
