@@ -393,7 +393,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 }
                 using var ms = new MemoryStream();
                 PdfStreamWriter.Save(tmp, ms);
-                return new PdfiumSnapshot(ms.ToArray(), idx.Length);
+                var data = PdfSnapshotFields.Detach(ms.ToArray(), PlainBytes, () => new PdfEditException(Strings.Pdf_CopyPagesFailed));
+                return new PdfiumSnapshot(data, idx.Length);
             }
             finally
             {
@@ -497,6 +498,14 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 Native.FPDF_CloseDocument(newDoc);
             }
         }
+    }
+
+    /// <summary>Aktueller Stand des Dokuments ohne Verschlüsselung; PDFium behält die Objektnummern bei.</summary>
+    private byte[] PlainBytes()
+    {
+        using var ms = new MemoryStream();
+        PdfStreamWriter.Save(Doc, ms, Native.FPDF_REMOVE_SECURITY);
+        return ms.ToArray();
     }
 
     private static bool IsSameFile(string a, string b) =>
@@ -635,9 +644,7 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         PdfGarbage.FieldTargets? targets = null;
         if (redacted && clearedFields.Count > 0 && IsEncrypted)
         {
-            using var plain = new MemoryStream();
-            PdfStreamWriter.Save(Doc, plain, Native.FPDF_REMOVE_SECURITY);
-            targets = PdfGarbage.FindFields(plain.ToArray(), clearedFields);
+            targets = PdfGarbage.FindFields(PlainBytes(), clearedFields);
         }
         bool layers = _layerOverrides.Count > 0;
         return outline is null && info is null && !redacted && !links && labels is null && !layers ? null : bytes =>

@@ -43,6 +43,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     private readonly int[] _pages = pages.Distinct().Order().ToArray();
     private IPageSnapshot? _snapshot;
     private IReadOnlyList<OutlineItem>? _outline;
+    private object? _state; // nur bei Seiten mit Formularfeldern
     public string Label => _pages.Length == 1 ? Strings.Commands_DeletePage : string.Format(Strings.Commands_DeletePages, _pages.Length);
     public bool KeepsPageOrder => false;
 
@@ -50,11 +51,12 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
     {
         _snapshot = doc.SnapshotPages(_pages);
         _outline = doc.GetOutline();
-        doc.DeletePages(_pages);
+        _state = doc.DeletePagesForUndo(_pages);
     }
 
     public void Undo(IPdfDocument doc)
     {
+        if (_state is not null && doc.RestoreDeletedPages(_state)) return;
         // Aufsteigend an den Originalpositionen einfügen stellt die Reihenfolge exakt wieder her.
         for (int k = 0; k < _pages.Length; k++) doc.InsertFromSnapshot(_snapshot!, k, _pages[k]);
         OutlineKeeper.Restore(doc, _outline);
