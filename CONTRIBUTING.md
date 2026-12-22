@@ -51,6 +51,8 @@ generated with `python build/make-icon.py`.
 
 ## Screenshots
 
-The screenshots in `docs/` show a demo document with placeholder text only. Create it with
-`python build/make-demo-pdf.py en` (`Demo-Manual.pdf`) or `python build/make-demo-pdf.py de` (`Demo-Handbuch.pdf`);
+The screenshots in `docs/` show a demo document: a small hiking guide with invented places and drawn landscapes. Create it with
+`python build/make-demo-pdf.py en` (`Mountain-Days.pdf`) or `python build/make-demo-pdf.py de` (`Bergzeit.pdf`);
 the files are written to `artifacts/`, which is not under version control.
+They are taken at a window size of 1280 × 920 (tall enough for the single-column toolbar) with the “Pages” sidebar
+open on page 3.
