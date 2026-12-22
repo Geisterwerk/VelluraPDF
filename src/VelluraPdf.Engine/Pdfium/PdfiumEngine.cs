@@ -406,9 +406,14 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     if (Native.FPDF_ImportPagesByIndex(tmp, Doc, p, new CULong((nuint)idx.Length), 0) == 0)
                         throw new PdfEditException(Strings.Pdf_CopyPagesFailed);
                 }
+                CarryLinks(tmp, idx); // Ziele als Seiten der Kopie; echte Ziele schreibt erst das Speichern
                 using var ms = new MemoryStream();
                 PdfStreamWriter.Save(tmp, ms);
-                var data = PdfSnapshotFields.Detach(ms.ToArray(), PlainBytes, () => new PdfEditException(Strings.Pdf_CopyPagesFailed));
+                var data = ms.ToArray();
+                if (_layerOverrides.Count > 0) data = PdfLayers.RestoreUsage(data);
+                var plain = new Lazy<byte[]>(PlainBytes);
+                data = PdfSnapshotFields.Detach(data, () => plain.Value, () => new PdfEditException(Strings.Pdf_CopyPagesFailed));
+                if (PdfiumSnapshot.HasWidgets(data)) data = PdfFormAdopter.Prepare(data, idx.Length, plain.Value);
                 return new PdfiumSnapshot(data, idx.Length);
             }
             finally
@@ -433,7 +438,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     int i = snapshotIndex;
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, &i, new CULong(1), at) == 0)
                         throw new PdfEditException(Strings.Pdf_RestorePageFailed);
-                    RemapOutline(p => p >= at ? p + 1 : p);
+                    RemapOutline(p => p >= at ? p + 1 : p, at, 1);
+                    PlaceInsertedLinks(at, 1, null); // einzelne Seite: Ziele setzt RestoreLinkTargets
                 }
                 finally
                 {
@@ -443,7 +449,30 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
         }
     }
 
-    public void InsertSnapshot(IPageSnapshot snapshot, int at)
+    public object? InsertSnapshotForUndo(IPageSnapshot snapshot, int at)
+    {
+        if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
+        lock (Pdfium.Sync)
+        {
+            int count = Native.FPDF_GetPageCount(Doc);
+            at = Math.Clamp(at, 0, count);
+            // Verschlüsselte Dateien lassen sich nicht umschreiben: Dort bleiben neue Felder ohne Eintrag im Formular.
+            if (!snap.HasFields || IsEncrypted)
+            {
+                InsertSnapshot(snapshot, at);
+                return null;
+            }
+            var pages = Enumerable.Range(0, at).Concat(Enumerable.Repeat(-1, snap.PageCount)).Concat(Enumerable.Range(at, count - at)).ToArray();
+            return WithFileState(() =>
+            {
+                InsertSnapshot(snapshot, at);
+                RewriteAndReopen(bytes => PdfFormAdopter.Adopt(bytes, count + snap.PageCount, snap.Data));
+            }, pages);
+        }
+    }
+
+    /// <summary>Seiten einfügen, ohne ihre Formularfelder einzutragen.</summary>
+    private void InsertSnapshot(IPageSnapshot snapshot, int at)
     {
         if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
         lock (Pdfium.Sync)
@@ -461,7 +490,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     if (Native.FPDF_ImportPagesByIndex(Doc, src, null, new CULong(0), at) == 0)
                         throw new PdfEditException(Strings.Pdf_InsertPagesFailed);
                     int added = Native.FPDF_GetPageCount(Doc) - before;
-                    RemapOutline(p => p >= at ? p + added : p);
+                    RemapOutline(p => p >= at ? p + added : p, at, added);
+                    PlaceInsertedLinks(at, added, at);
                 }
                 finally
                 {
@@ -505,7 +535,13 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                     if (Native.FPDF_ImportPagesByIndex(newDoc, Doc, p, new CULong((nuint)order.Length), 0) == 0)
                         throw new PdfEditException(Strings.Pdf_ExportCopyFailed);
                 }
-                var temp = WriteTemp(newDoc, target);
+                bool links = CarryLinks(newDoc, order), layers = _layerOverrides.Count > 0;
+                var temp = WriteTemp(newDoc, target, bytes =>
+                {
+                    if (links) bytes = PdfLinkWriter.Apply(bytes, order.Length);
+                    if (layers) bytes = PdfLayers.RestoreUsage(bytes);
+                    return PdfiumSnapshot.HasWidgets(bytes) ? WithFields(bytes, order.Length) : bytes;
+                });
                 MoveIntoPlace(temp, target);
             }
             finally
@@ -513,6 +549,18 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
                 Native.FPDF_CloseDocument(newDoc);
             }
         }
+    }
+
+    /// <summary>Formularfelder exportierter Seiten in deren eigenes Formular eintragen, damit sie ausfüllbar bleiben.</summary>
+    private byte[] WithFields(byte[] exported, int pageCount)
+    {
+        var source = PlainBytes();
+        try
+        {
+            var detached = PdfSnapshotFields.Detach(exported, () => source, () => new PdfEditException(Strings.Pdf_ExportCopyFailed), PdfFormAdopter.LevelSeparator);
+            return PdfFormAdopter.Adopt(detached, pageCount, source);
+        }
+        catch (PdfEditException) { return exported; } // Felder nicht lesbar: Die Seiten selbst sind trotzdem in Ordnung
     }
 
     /// <summary>Aktueller Stand des Dokuments ohne Verschlüsselung; PDFium behält die Objektnummern bei.</summary>
@@ -903,5 +951,8 @@ internal sealed unsafe partial class PdfiumDocument : IPdfDocument
 internal sealed class PdfiumSnapshot(byte[] data, int pageCount) : IPageSnapshot
 {
     public byte[] Data { get; } = data;
+    /// <summary>Enthält die Kopie Formularfelder (Widgets)?</summary>
+    public bool HasFields { get; } = HasWidgets(data);
+    public static bool HasWidgets(byte[] pdf) => pdf.AsSpan().IndexOf("/Widget"u8) >= 0;
     public int PageCount { get; } = pageCount;
 }

@@ -54,7 +54,7 @@ public sealed class MergeSplitTests : IDisposable
         using var doc = _engine.Open(TestPdf.Create(_tmp.File("a.pdf"), pages: 1)).Document;
         var secret = TestPdf.Create(_tmp.File("geheim.pdf"), pages: 2, password: "pw");
         Assert.Throws<PdfPasswordRequiredException>(() => SnapshotOf(secret));
-        doc.InsertSnapshot(SnapshotOf(secret, "pw"), 1);
+        doc.InsertSnapshotForUndo(SnapshotOf(secret, "pw"), 1);
         Assert.Equal([1, 1, 2], PageOrder(doc));
     }
 

@@ -21,7 +21,8 @@ internal static partial class PdfSnapshotFields
 
     /// <param name="snapshot">Von PDFium geschriebene Seiten-Kopie.</param>
     /// <param name="source">Quelldokument, unverschlüsselt und mit denselben Objektnummern; nur gelesen, wenn nötig.</param>
-    public static byte[] Detach(byte[] snapshot, Func<byte[]> source, Func<Exception> fail)
+    /// <param name="separator">Verbindet die Ebenen verschachtelter Feldnamen, z. B. „Person_Ort“.</param>
+    public static byte[] Detach(byte[] snapshot, Func<byte[]> source, Func<Exception> fail, char separator = '_')
     {
         // Nur Widgets und Popups haben /Parent (außer den Seiten selbst); große Dateien ohne sie nicht erst zerlegen.
         if (snapshot.AsSpan().IndexOf("/Widget"u8) < 0 && snapshot.AsSpan().IndexOf("/Popup"u8) < 0) return snapshot;
@@ -51,7 +52,7 @@ internal static partial class PdfSnapshotFields
                     if (Value(dict, "Parent") is not { } parent) continue;
                     dict.RemoveAll(e => e.Key == "Parent");
                     if (Value(dict, "Subtype")?.Trim() == "/Widget" && PdfSyntax.TryReference(parent, out int field, out _))
-                        Inherit(src ??= PdfObjectFile.Parse(source(), fail), field, dict);
+                        Inherit(src ??= PdfObjectFile.Parse(source(), fail), field, dict, separator);
                 }
                 bodies[num] = PdfSyntax.BuildDict(dict);
             }
@@ -60,7 +61,7 @@ internal static partial class PdfSnapshotFields
         catch (FormatException) { throw fail(); }
     }
 
-    private static void Inherit(PdfObjectFile source, int field, List<(string Key, string Value)> widget)
+    private static void Inherit(PdfObjectFile source, int field, List<(string Key, string Value)> widget, char separator)
     {
         var names = new List<string>();
         if (Value(widget, "T") is { } own) names.Add(PdfSyntax.DecodeString(own));
@@ -78,7 +79,7 @@ internal static partial class PdfSnapshotFields
         if (names.Count == 0) return;
         widget.RemoveAll(e => e.Key == "T");
         // Vollständiger Name; Punkte trennen im PDF Feldebenen und sind in einem einzelnen Namen nicht erlaubt.
-        widget.Add(("T", PdfOutlineWriter.Utf16Hex(string.Join('_', names))));
+        widget.Add(("T", PdfOutlineWriter.Utf16Hex(string.Join(separator, names))));
     }
 
     /// <summary>Wert ohne Verweise auf Objekte der Quelle; null, wenn das nicht geht (z. B. Verweis auf einen Stream).</summary>

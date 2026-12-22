@@ -190,22 +190,26 @@ public interface IPdfDocument : IDisposable
     void RotatePages(IReadOnlyList<int> indices, int delta);
     IPageSnapshot SnapshotPages(IReadOnlyList<int> indices);
     void InsertFromSnapshot(IPageSnapshot snapshot, int snapshotIndex, int at);
-    /// <summary>Alle Seiten des Snapshots ab Index <paramref name="at"/> einfügen (Zusammenführen).</summary>
-    void InsertSnapshot(IPageSnapshot snapshot, int at);
+    /// <summary>
+    /// Alle Seiten des Snapshots ab Index <paramref name="at"/> einfügen (Zusammenführen). Links zwischen ihnen bleiben;
+    /// Formularfelder kommen ins Formular dieses Dokuments, bei schon vergebenem Namen als „Name_2“ (nicht in
+    /// verschlüsselten Dokumenten). Liefert mit Formularfeldern den Zustand für <see cref="RestorePages"/>, sonst null.
+    /// </summary>
+    object? InsertSnapshotForUndo(IPageSnapshot snapshot, int at);
     /// <summary>Leere Seite (Breite × Höhe in Punkten, ungedreht) ab Index <paramref name="at"/> einfügen.</summary>
     void InsertBlankPage(int at, double width, double height);
     void DeletePages(IReadOnlyList<int> indices);
     /// <summary>
-    /// Wie <see cref="DeletePages"/>. Haben die Seiten Formularfelder, kommt der Zustand für <see cref="RestoreDeletedPages"/>
+    /// Wie <see cref="DeletePages"/>. Haben die Seiten Formularfelder, kommt der Zustand für <see cref="RestorePages"/>
     /// zurück – mit einer Seiten-Kopie allein gehörten die Felder nicht mehr zum Formular; sonst die Ziele betroffener
     /// Links für <see cref="RestoreLinkTargets"/> oder null.
     /// </summary>
     object? DeletePagesForUndo(IReadOnlyList<int> indices);
     /// <summary>
-    /// Stand vor <see cref="DeletePagesForUndo"/> wiederherstellen; spätere Formulareingaben bleiben. false, wenn der
+    /// Stand vor <see cref="DeletePagesForUndo"/> oder <see cref="InsertSnapshotForUndo"/> wiederherstellen; spätere Formulareingaben bleiben. false, wenn der
     /// Passwortschutz seitdem geändert wurde oder nur Linkziele vorliegen – dann ist nichts passiert.
     /// </summary>
-    bool RestoreDeletedPages(object state);
+    bool RestorePages(object state);
     /// <summary>
     /// Nach dem Einsetzen der Seiten-Kopien: Links von und zu den wiederhergestellten Seiten erhalten ihre Ziele zurück
     /// (<paramref name="state"/> aus <see cref="DeletePagesForUndo"/>; ohne Linkziele geschieht nichts).

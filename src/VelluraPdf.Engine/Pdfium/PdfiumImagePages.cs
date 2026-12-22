@@ -31,8 +31,11 @@ public sealed partial class PdfiumEngine
     public void WriteSnapshot(IPageSnapshot snapshot, string path)
     {
         if (snapshot is not PdfiumSnapshot snap) throw new ArgumentException("Fremder Snapshot", nameof(snapshot));
+        var data = snap.Data;
+        if (data.AsSpan().IndexOf("/VelluraDest"u8) >= 0) data = PdfLinkWriter.Apply(data, snap.PageCount);
+        if (snap.HasFields) data = PdfFormAdopter.Adopt(data, snap.PageCount, null); // Schriften bringt die Kopie mit
         using var file = PrivateTemp.Create(path);
-        file.Write(snap.Data);
+        file.Write(data);
     }
 
     private static unsafe void AddImagePage(nint doc, int index, ImagePage source)

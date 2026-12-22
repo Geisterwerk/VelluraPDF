@@ -62,6 +62,18 @@ public sealed class FormPageTests : IDisposable
 
     private const string Page1 = "Name=Erika;Person.Ort=Aachen;Wahl=False;Wahl=True";
     private const string Copy1 = "Name=Erika;Person_Ort=Aachen;Wahl=False;Wahl=True";
+    /// <summary>In ein Dokument eingefügt, das dieselben Feldnamen schon hat.</summary>
+    private const string Second1 = "Name_2=Erika;Person_Ort=Aachen;Wahl_2=False;Wahl_2=True";
+
+    private static void Type(IPdfDocument doc, int page, string field, string text)
+    {
+        var b = doc.GetFormFields(page).First(f => f.Name == field).Bounds;
+        var at = new PdfPoint((b.X0 + b.X1) / 2, (b.Y0 + b.Y1) / 2);
+        doc.FormMouse(page, FormMouseAction.Down, at, FormModifiers.None);
+        doc.FormMouse(page, FormMouseAction.Up, at, FormModifiers.None);
+        Assert.True(doc.FormText(text).Handled);
+        doc.FormKillFocus();
+    }
 
     /// <summary>Jeder /Parent-Verweis eines Widgets zeigt auf ein Feld, das das Widget unter /Kids führt.</summary>
     private static void AssertFieldTree(string file)
@@ -153,7 +165,7 @@ public sealed class FormPageTests : IDisposable
             {
                 cmd.Do(doc);
                 Exercise(doc);
-                Assert.Equal(Copy1, Fields(doc, 3));
+                Assert.Equal(Second1, Fields(doc, 3));
                 Assert.Equal(Page1, Fields(doc, 0));
                 cmd.Undo(doc);
                 Exercise(doc);
@@ -166,5 +178,106 @@ public sealed class FormPageTests : IDisposable
         Exercise(saved);
         Assert.Equal(5, saved.PageCount);
         Assert.Equal(Page1, Fields(saved, 0));
+        Assert.Equal(Second1, Fields(saved, 3));
+        // Beide Formulare lassen sich unabhängig ausfüllen
+        Type(saved, 3, "Name_2", "Max ");
+        Assert.Equal("Erika", saved.GetFormFields(0).First(f => f.Name == "Name").Value);
+        Assert.Contains("Max", saved.GetFormFields(4).First(f => f.Name == "Name_2").Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Extracted_form_pages_can_still_be_filled_in(bool encrypted)
+    {
+        var path = Form("antrag.pdf");
+        if (encrypted)
+            using (var d = _engine.Open(path).Document) d.SaveWithProtection(path, new PdfProtection("pw", null));
+        var target = _tmp.File("seiten.pdf");
+        using (var doc = _engine.Open(path, encrypted ? "pw" : null).Document)
+        {
+            Type(doc, 1, "Notiz", "ungespeichert");
+            doc.ExportPages([1, 0], target);
+            Assert.Equal(Page1, Fields(doc, 0));
+        }
+        AssertFieldTree(target);
+        using (var part = _engine.Open(target).Document)
+        {
+            Assert.True(part.HasForm);
+            Exercise(part);
+            Assert.Equal(Page1, Fields(part, 1)); // Namen und Gruppen wie im Original
+            Assert.Equal("Name=Erika;Notiz=ungespeichert", Fields(part, 0));
+            Type(part, 1, "Person.Ort", "Bad ");
+            Assert.Equal(0, part.GetFormFields(0).Count(f => f.Name == "Person.Ort"));
+            part.Save(target);
+        }
+        using var saved = _engine.Open(target).Document;
+        Assert.Contains("Bad", saved.GetFormFields(1).Single(f => f.Name == "Person.Ort").Value);
+        Assert.Contains("Person", saved.GetFormFieldNames());
+    }
+
+    [Fact]
+    public void Form_pages_bring_their_fields_into_a_document_without_a_form()
+    {
+        IPageSnapshot copy;
+        using (var form = _engine.Open(Form("quelle.pdf")).Document) copy = form.SnapshotPages([0, 1]);
+        var path = TestPdf.Create(_tmp.File("ohne.pdf"), pages: 2);
+        using (var doc = _engine.Open(path).Document)
+        {
+            var cmd = new InsertPagesCommand(copy, 1, "quelle.pdf");
+            for (int k = 0; k < 2; k++)
+            {
+                cmd.Do(doc);
+                Assert.True(doc.HasForm);
+                Assert.Equal(Copy1, Fields(doc, 1));
+                cmd.Undo(doc);
+                Assert.Equal(2, doc.PageCount);
+                Assert.False(doc.HasForm);
+            }
+            cmd.Do(doc);
+            Type(doc, 2, "Notiz", "neu");
+            doc.Save(path);
+        }
+        AssertFieldTree(path);
+        using var saved = _engine.Open(path).Document;
+        Assert.Equal(Copy1, Fields(saved, 1));
+        Assert.Equal("Name=Erika;Notiz=neu", Fields(saved, 2));
+
+        // Als neues Dokument
+        var fresh = _tmp.File("neu.pdf");
+        _engine.WriteSnapshot(copy, fresh);
+        AssertFieldTree(fresh);
+        using var opened = _engine.Open(fresh).Document;
+        Assert.True(opened.HasForm);
+        Assert.Equal(Copy1, Fields(opened, 0));
+    }
+
+    [Fact]
+    public void Copied_fields_keep_the_fonts_and_defaults_of_their_form()
+    {
+        string Doc(string name, string font) => TestPdf.FromObjects(_tmp.File(name),
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] /DA (/Eigene 11 Tf 0 g) /DR << /Font << /Eigene 5 0 R >> >> >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R /Annots [4 0 R] >>",
+            $"<< /Type /Annot /Subtype /Widget /FT /Tx /T ({font}) /Rect [140 700 440 724] /F 4 /P 3 0 R >>",
+            $"<< /Type /Font /Subtype /Type1 /BaseFont /{font} /Encoding 6 0 R >>",
+            "<< /Type /Encoding /Differences [65 /B] >>");
+        var part = _tmp.File("teil.pdf");
+        using (var doc = _engine.Open(Doc("a.pdf", "Courier")).Document)
+        {
+            doc.ExportPages([0], part);
+            var raw = Encoding.Latin1.GetString(File.ReadAllBytes(part));
+            Assert.Contains("/Differences", raw);
+            Assert.Contains("(/Eigene 11 Tf 0 g)", raw);
+            Type(doc, 0, "Courier", "x");
+
+            using var other = _engine.Open(Doc("b.pdf", "Times-Roman")).Document;
+            new InsertPagesCommand(other.SnapshotPages([0]), 1, "b.pdf").Do(doc);
+            doc.Save(part);
+        }
+        var merged = Encoding.Latin1.GetString(File.ReadAllBytes(part));
+        Assert.Contains("(/Eigene_2 11 Tf 0 g)", merged); // gleicher Name, andere Schrift
+        Assert.Contains("/Courier", merged);
+        Assert.Contains("/Times-Roman", merged);
     }
 }
