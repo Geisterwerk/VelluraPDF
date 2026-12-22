@@ -178,7 +178,8 @@ public interface IPdfDocument : IDisposable
     void SetLayerVisible(int id, bool visible);
     /// <summary>Ist die Seite zugeschnitten (sichtbarer Bereich kleiner als die MediaBox)?</summary>
     bool IsCropped(int pageIndex);
-    RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000);
+    /// <summary>Seite rendern. <paramref name="highlightFields"/> false: ohne die farbige Hervorhebung ausfüllbarer Felder (Export, Schwärzen).</summary>
+    RasterImage Render(int pageIndex, double scale, long maxPixels = 32_000_000, bool highlightFields = true);
     /// <summary>Ausschnitt (Pixel bei <paramref name="scale"/>) einer Seite rendern – für Kacheln bei hohem Zoom.</summary>
     RasterImage RenderRegion(int pageIndex, double scale, int x, int y, int width, int height);
     /// <summary>Fundstellen eines Begriffs auf der Seite (Anzeige-Koordinaten); ohne Optionen ohne Rücksicht auf Groß-/Kleinschreibung.</summary>
@@ -246,6 +247,13 @@ public interface IPdfDocument : IDisposable
     /// der darunterliegende Inhalt verschwindet vollständig. Text auf der Seite ist danach nicht mehr markierbar.
     /// </summary>
     void Redact(int pageIndex, IReadOnlyList<PdfRect> areas);
+    /// <summary>Bereiche mehrerer Seiten schwärzen (je Seite wie <see cref="Redact"/>); liefert den Zustand für <see cref="RestoreRedaction"/>.</summary>
+    object RedactPages(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> areas);
+    /// <summary>
+    /// Stand vor <see cref="RedactPages"/> wiederherstellen, samt Feldwerten, Links und Lesezeichen; spätere Formulareingaben
+    /// bleiben erhalten. Wirft <see cref="PdfEditException"/>, wenn der Passwortschutz seitdem geändert wurde.
+    /// </summary>
+    void RestoreRedaction(object state);
     /// <summary>Entfernt zuvor eingefügte Seitenobjekte (Rückgängig).</summary>
     void RemovePageObjects(int pageIndex, PageObjectRange range);
 

@@ -113,10 +113,13 @@ internal sealed unsafe partial class PdfiumDocument
         Native.FPDF_ClosePage(page);
     }
 
-    /// <summary>Formularfelder über die normale Seitendarstellung zeichnen.</summary>
-    private void DrawForm(nint bitmap, nint page, int x, int y, int width, int height)
+    /// <summary>Formularfelder über die normale Seitendarstellung zeichnen, auf Wunsch ohne die farbige Hervorhebung.</summary>
+    private void DrawForm(nint bitmap, nint page, int x, int y, int width, int height, bool highlight = true)
     {
-        if (_form != 0) Native.FPDF_FFLDraw(_form, bitmap, page, x, y, width, height, 0, Native.FPDF_ANNOT);
+        if (_form == 0) return;
+        if (!highlight) Native.FPDF_SetFormFieldHighlightAlpha(_form, 0);
+        try { Native.FPDF_FFLDraw(_form, bitmap, page, x, y, width, height, 0, Native.FPDF_ANNOT); }
+        finally { if (!highlight) Native.FPDF_SetFormFieldHighlightAlpha(_form, HighlightAlpha); }
     }
 
     /// <summary>Seite für ein Ereignis aktivieren (bleibt bis zum Wechsel geöffnet).</summary>

@@ -436,7 +436,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public async Task<RasterImage?> RenderForExportAsync(int page, double scale)
     {
         if (Document is not { } doc) return null;
-        return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.Render(page, scale) : null);
+        return await Worker.Run(WorkPriority.Edit, () => page < doc.PageCount ? doc.Render(page, scale, highlightFields: false) : null);
     }
 
     /// <summary>Textzeilen einer Seite mit Schriftgröße und Fettdruck (Lesezeichen aus Überschriften); leer ohne Dokument.</summary>

@@ -282,4 +282,247 @@ public sealed class RedactionTests : IDisposable
         Assert.Equal(1, doc.PageCount);
         Assert.True(doc.GetPageText(0).IsEmpty);
     }
+
+    // ------------------------------------------------------------------ Feldwerte, Komprimieren, Rückgängig
+    private const string FormEntries = "/DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >>";
+    private const string Helv = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    private static readonly PdfRect WholePage = new(0, 0, 595, 842);
+
+    /// <summary>Feld „Name“ mit Widgets auf Seite 1 und 2 und dem Wert im Eltern-Feld; auf Seite 2 zusätzlich das Feld „Ort“ und ein Link auf Seite 1.</summary>
+    private string SharedField(string name) => Build(_tmp.File(name),
+        $"<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R 9 0 R 11 0 R 12 0 R] {FormEntries} >> >>",                            // 1
+        "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 595 842] >>",                                                   // 2
+        "<< /Type /Page /Parent 2 0 R /Annots [7 0 R] >>",                                                                             // 3
+        "<< /Type /Page /Parent 2 0 R /Annots [8 0 R 9 0 R 10 0 R 11 0 R 12 0 R] >>",                                                     // 4
+        Helv,                                                                                                                          // 5
+        "<< /FT /Tx /T (Name) /V (FeldGeheim) /DA (/Helv 12 Tf 0 g) /Kids [7 0 R 8 0 R] >>",                                           // 6
+        "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 600 440 624] /F 4 /P 3 0 R >>",                                     // 7
+        "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 600 440 624] /F 4 /P 4 0 R >>",                                     // 8
+        "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Ort) /DA (/Helv 12 Tf 0 g) /Rect [140 500 440 524] /F 4 /P 4 0 R >>",            // 9
+        "<< /Type /Annot /Subtype /Link /Rect [140 400 440 424] /Dest [3 0 R /Fit] >>",                                                // 10
+        "<< /Type /Annot /Subtype /Widget /FT /Ch /Ff 131072 /T (Land) /Opt [(DE) (AT) (CH)] /DA (/Helv 12 Tf 0 g) /Rect [140 300 440 324] /F 4 /P 4 0 R >>", // 11
+        "<< /Type /Annot /Subtype /Widget /FT /Btn /T (Zusage) /V /Off /AS /Off /AP << /N << /Ja 13 0 R /Off 13 0 R >> >> /Rect [140 200 160 220] /F 4 /P 4 0 R >>", // 12
+        "<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 0 >>\nstream\n\nendstream");                                                              // 13
+
+    /// <summary>Steht der Text noch in der Datei – als Literal oder als Hex-Zeichenkette (Latin-1 bzw. UTF-16)?</summary>
+    private static bool Contains(string file, string secret)
+    {
+        var all = Everything(file);
+        return all.Contains(secret, StringComparison.Ordinal)
+            || all.Contains(Convert.ToHexString(Encoding.Latin1.GetBytes(secret)), StringComparison.OrdinalIgnoreCase)
+            || all.Contains(Convert.ToHexString(Encoding.BigEndianUnicode.GetBytes(secret)), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // Feldnamen in der Datei sind verschlüsselt
+    public void A_value_in_the_parent_field_is_removed_from_plain_and_encrypted_files(bool encrypted)
+    {
+        // Beide Widgets stehen auf der geschwärzten Seite: Der Wert im Eltern-Feld ist nur über den Feldbaum erreichbar.
+        var src = Build(_tmp.File("eltern.pdf"),
+            $"<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R] {FormEntries} >> >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R /Annots [7 0 R 8 0 R] >>",
+            "<< /Type /Page /Parent 2 0 R >>",
+            Helv,
+            "<< /FT /Tx /T (Name) /V (FeldGeheim) /DA (/Helv 12 Tf 0 g) /Kids [7 0 R 8 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 600 440 624] /F 4 /P 3 0 R >>",
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /Rect [140 500 440 524] /F 4 /P 3 0 R >>");
+        if (encrypted)
+            using (var doc = _engine.Open(src).Document) doc.SaveWithProtection(src, new PdfProtection("pw", null));
+        var password = encrypted ? "pw" : null;
+        var output = _tmp.File("eltern-geschwaerzt.pdf");
+        using (var doc = _engine.Open(src, password).Document)
+        {
+            Assert.Equal("FeldGeheim", doc.GetFormFields(0)[0].Value);
+            doc.Redact(0, [WholePage]);
+            doc.Save(output);
+        }
+        using (var doc = _engine.Open(output, password).Document)
+        {
+            Assert.Equal(encrypted, doc.IsEncrypted);
+            doc.SaveWithProtection(output, null); // lesbar machen
+        }
+        Assert.False(Contains(output, "FeldGeheim"));
+    }
+
+    [Fact]
+    public void A_value_inherited_from_a_field_group_is_removed()
+    {
+        var src = Build(_tmp.File("gruppe.pdf"),
+            $"<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R] {FormEntries} >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R /Annots [4 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /T (Name) /DA (/Helv 12 Tf 0 g) /Rect [140 600 440 624] /F 4 /P 3 0 R >>",
+            Helv,
+            "<< /T (Person) /FT /Tx /V (GruppeGeheim) /Kids [4 0 R] >>");
+        var output = _tmp.File("gruppe-geschwaerzt.pdf");
+        using (var doc = _engine.Open(src).Document)
+        {
+            doc.Redact(0, [WholePage]);
+            doc.Save(output);
+        }
+        Assert.False(Contains(output, "GruppeGeheim"));
+    }
+
+    [Fact]
+    public void The_chosen_option_and_checkbox_state_are_removed()
+    {
+        var src = Build(_tmp.File("auswahl.pdf"),
+            $"<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 6 0 R] {FormEntries} >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R /Annots [4 0 R 6 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Ch /T (Befund) /Opt [(gesund) (krank)] /V (krank) /I [1] /DA (/Helv 12 Tf 0 g) /Rect [140 600 440 660] /F 4 /P 3 0 R >>",
+            Helv,
+            "<< /Type /Annot /Subtype /Widget /FT /Btn /T (Vorstrafe) /V /Angekreuzt /AS /Angekreuzt /AP << /N << /Angekreuzt 7 0 R /Off 7 0 R >> >> /Rect [140 500 160 520] /F 4 /P 3 0 R >>",
+            "<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 0 >>\nstream\n\nendstream");
+        var output = _tmp.File("auswahl-geschwaerzt.pdf");
+        using (var doc = _engine.Open(src).Document)
+        {
+            doc.Redact(0, [WholePage]);
+            doc.Save(output);
+        }
+        var text = Everything(output);
+        Assert.DoesNotMatch(@"/I\s*\[", text);
+        Assert.DoesNotMatch(@"/AS\b", text);
+        Assert.DoesNotContain("Angekreuzt", text);
+    }
+
+    private sealed class NoCodec : IImageCodec
+    {
+        public RasterImage? DecodeJpeg(byte[] jpeg) => null;
+        public RasterImage Resize(RasterImage image, int width, int height) => throw new NotSupportedException();
+        public byte[] EncodeJpeg(RasterImage image, int quality, bool grayscale) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void A_compressed_copy_of_an_unsaved_redaction_holds_nothing_back()
+    {
+        var src = Build(_tmp.File("kopie.pdf"),
+            "<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 6 0 R /MarkInfo << /Marked true >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R /StructParents 0 >>",
+            $"<< /Length {TestPdf.Line("Seite 1 Inhalt", 100).Length} >>\nstream\n{TestPdf.Line("Seite 1 Inhalt", 100)}\nendstream",
+            Helv,
+            "<< /Type /StructTreeRoot /K 7 0 R >>",
+            "<< /Type /StructElem /S /P /P 6 0 R /Pg 3 0 R /K 0 /ActualText (StrukturGeheim) >>");
+        var output = _tmp.File("kopie-klein.pdf");
+        using (var doc = _engine.Open(src).Document)
+        {
+            doc.Redact(0, [TextLine]);
+            // Größter Wert, damit das Seitenbild unverändert bleibt (kein Codec nötig)
+            File.WriteAllBytes(output, doc.CreateCompressedCopy(new CompressionOptions(100_000, 90), new NoCodec()).Data);
+        }
+        Assert.False(Contains(output, "StrukturGeheim"));
+        Assert.False(Contains(output, "Seite 1 Inhalt"));
+        using var copy = _engine.Open(output).Document;
+        Assert.Equal(1, copy.PageCount);
+    }
+
+    private static RedactCommand RedactFirstPage() => new(new Dictionary<int, IReadOnlyList<PdfRect>> { [0] = [WholePage] });
+
+    private static string Value(IPdfDocument doc, int page, string name) => doc.GetFormFields(page).Single(f => f.Name == name).Value;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Undo_brings_back_field_values_and_links_on_other_pages(bool encrypted)
+    {
+        var src = SharedField("zurueck-quelle.pdf");
+        if (encrypted)
+            using (var doc = _engine.Open(src).Document) doc.SaveWithProtection(src, new PdfProtection("pw", null));
+        var password = encrypted ? "pw" : null;
+        var output = _tmp.File("zurueck.pdf");
+        using (var doc = _engine.Open(src, password).Document)
+        {
+            var cmd = RedactFirstPage();
+            cmd.Do(doc);
+            Assert.Equal("", Value(doc, 1, "Name"));
+            cmd.Undo(doc);
+            Assert.Equal("FeldGeheim", Value(doc, 0, "Name"));
+            Assert.Equal("FeldGeheim", Value(doc, 1, "Name"));
+            Assert.Equal(0, doc.GetLinks(1).Single().PageIndex);
+            doc.Save(output); // darf die Felder nicht nachträglich leeren
+        }
+        using (var saved = _engine.Open(output, password).Document)
+        {
+            Assert.Equal(encrypted, saved.IsEncrypted);
+            Assert.Equal("FeldGeheim", Value(saved, 1, "Name"));
+            Assert.Equal(0, saved.GetLinks(1).Single().PageIndex);
+        }
+    }
+
+    [Fact]
+    public void Undo_keeps_form_input_made_after_the_redaction()
+    {
+        using var doc = _engine.Open(SharedField("eingabe.pdf")).Document;
+        var cmd = RedactFirstPage();
+        cmd.Do(doc);
+        Click(doc, 1, "Ort");
+        doc.FormText("Aachen");
+        doc.FormKillFocus();
+        Click(doc, 1, "Land");
+        doc.FormKey(0x28, FormModifiers.None); // Pfeil nach unten: erste Auswahl
+        doc.FormKillFocus();
+        Click(doc, 1, "Zusage");
+        doc.FormKillFocus();
+        Assert.True(doc.GetFormFields(1).Single(f => f.Name == "Zusage").IsChecked);
+        var land = Value(doc, 1, "Land");
+        Assert.NotEqual("", land);
+
+        cmd.Undo(doc);
+        Assert.Equal("Aachen", Value(doc, 1, "Ort"));
+        Assert.Equal(land, Value(doc, 1, "Land"));
+        Assert.True(doc.GetFormFields(1).Single(f => f.Name == "Zusage").IsChecked);
+        Assert.Equal("FeldGeheim", Value(doc, 1, "Name"));
+        cmd.Do(doc); // Wiederholen
+        Assert.Empty(doc.GetFormFields(0));
+        Assert.Equal("Aachen", Value(doc, 1, "Ort"));
+    }
+
+    [Fact]
+    public void Undo_does_not_drop_a_password_set_in_the_meantime()
+    {
+        var path = SharedField("schutz.pdf");
+        using (var doc = _engine.Open(path).Document)
+        {
+            var cmd = RedactFirstPage();
+            cmd.Do(doc);
+            doc.SaveWithProtection(path, new PdfProtection("pw", null));
+            Assert.Throws<PdfEditException>(() => cmd.Undo(doc));
+            Assert.True(doc.IsEncrypted);
+            Assert.Empty(doc.GetFormFields(0)); // bleibt geschwärzt
+            doc.Save(path);
+        }
+        Assert.Throws<PdfPasswordRequiredException>(() => _engine.Open(path));
+    }
+
+    private static void Click(IPdfDocument doc, int page, string name)
+    {
+        var b = doc.GetFormFields(page).Single(f => f.Name == name).Bounds;
+        var at = new PdfPoint((b.X0 + b.X1) / 2, (b.Y0 + b.Y1) / 2);
+        doc.FormMouse(page, FormMouseAction.Down, at, FormModifiers.None);
+        doc.FormMouse(page, FormMouseAction.Up, at, FormModifiers.None);
+    }
+
+    [Fact]
+    public void The_field_highlight_is_not_burned_into_redacted_or_exported_pages()
+    {
+        using var doc = _engine.Open(TestPdf.CreateForm(_tmp.File("markierung.pdf"))).Document;
+        var field = doc.GetFormFields(0).Single(f => f.Name == "Name").Bounds;
+        Assert.True(Colored(doc.Render(0, 1), field) > 0, "In der Ansicht ist das Feld hervorgehoben");
+        Assert.Equal(0, Colored(doc.Render(0, 1, highlightFields: false), field));
+        Assert.True(Colored(doc.Render(0, 1), field) > 0, "Die Ansicht behält die Hervorhebung");
+        doc.Redact(0, [new PdfRect(10, 10, 20, 20)]);
+        Assert.Equal(0, Colored(doc.Render(0, 1), field));
+
+        static int Colored(RasterImage img, PdfRect r)
+        {
+            int n = 0;
+            for (int y = (int)r.Y0 + 3; y < (int)r.Y1 - 3; y++)
+                for (int x = (int)r.X0 + 3; x < (int)r.X1 - 3; x++)
+                    if (Math.Abs(img.Pixels[y * img.Stride + x * 4] - img.Pixels[y * img.Stride + x * 4 + 2]) > 8) n++;
+            return n;
+        }
+    }
 }

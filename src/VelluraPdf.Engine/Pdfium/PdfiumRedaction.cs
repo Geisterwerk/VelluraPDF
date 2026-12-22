@@ -17,7 +17,7 @@ internal sealed unsafe partial class PdfiumDocument
         {
             ReleaseFormPage();
             _redacted = true;
-            var image = Render(pageIndex, RedactionDpi / 72.0, 80_000_000);
+            var image = Render(pageIndex, RedactionDpi / 72.0, 80_000_000, highlightFields: false);
             foreach (var a in areas) BlackOut(image, a);
 
             double width, height;
@@ -115,8 +115,130 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
-    /// <summary>Wert, Vorgabewert und formatierter Wert (Rich Text) eines Felds.</summary>
-    private static readonly byte[][] ValueKeys = ["V\0"u8.ToArray(), "DV\0"u8.ToArray(), "RV\0"u8.ToArray()];
+    /// <summary>
+    /// Stand vor dem Schwärzen (ganze Datei) und die Feldwerte auf allen Seiten direkt danach. <paramref name="Protection"/>:
+    /// Stand des Passwortschutzes, zu dem die Datei passt.
+    /// </summary>
+    private sealed record RedactionState(byte[] Before, bool Redacted, int Protection, IReadOnlyList<IReadOnlyList<FormField>> FieldsAfter);
+
+    /// <summary>Zählt Änderungen des Passwortschutzes; ein älterer Dateistand hätte sonst den falschen Schutz.</summary>
+    private int _protectionVersion;
+
+    public object RedactPages(IReadOnlyDictionary<int, IReadOnlyList<PdfRect>> areas)
+    {
+        lock (Pdfium.Sync)
+        {
+            ReleaseFormPage();
+            using var ms = new MemoryStream();
+            PdfStreamWriter.Save(Doc, ms, Native.FPDF_NO_INCREMENTAL);
+            var before = ms.ToArray();
+            if (SaveTransform() is { } transform) before = transform(before);
+            bool redacted = _redacted;
+            foreach (var (page, list) in areas.OrderBy(a => a.Key)) Redact(page, list);
+            return new RedactionState(before, redacted, _protectionVersion, FieldsOfAllPages());
+        }
+    }
+
+    public void RestoreRedaction(object state)
+    {
+        if (state is not RedactionState s) throw new ArgumentException("Kein Zustand von RedactPages", nameof(state));
+        lock (Pdfium.Sync)
+        {
+            // Der alte Dateistand hätte den alten (oder gar keinen) Schutz – das nächste Speichern würde ihn übernehmen.
+            if (s.Protection != _protectionVersion) throw new PdfEditException(Strings.Redact_UndoProtectionChanged);
+            ReleaseFormPage();
+            var now = FieldsOfAllPages();
+            RewriteAndReopen(_ => s.Before);
+            _redacted = s.Redacted;
+            ReapplyInput(s.FieldsAfter, now);
+        }
+    }
+
+    private IReadOnlyList<IReadOnlyList<FormField>> FieldsOfAllPages() =>
+        _form == 0 ? [] : Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Select(GetFormFields).ToList();
+
+    /// <summary>
+    /// Formulareingaben sind kein Schritt im Verlauf: Was seit dem Schwärzen eingegeben wurde (Unterschied zwischen
+    /// <paramref name="after"/> und <paramref name="now"/>), nach dem Wiederherstellen erneut eintragen.
+    /// </summary>
+    private void ReapplyInput(IReadOnlyList<IReadOnlyList<FormField>> after, IReadOnlyList<IReadOnlyList<FormField>> now)
+    {
+        for (int page = 0; page < Math.Min(after.Count, now.Count); page++)
+        {
+            if (after[page].Count != now[page].Count) continue;
+            for (int i = 0; i < now[page].Count; i++)
+            {
+                var (old, field) = (after[page][i], now[page][i]);
+                if (old.Value == field.Value && old.IsChecked == field.IsChecked) continue;
+                var current = GetFormFields(page);
+                int index = current.ToList().FindIndex(f => f.Name == field.Name && f.Bounds == field.Bounds);
+                if (index >= 0) SetInput(page, current[index], field);
+            }
+        }
+        ReleaseFormPage();
+    }
+
+    /// <summary>Feld wie durch eine Eingabe auf den Wert von <paramref name="wanted"/> setzen.</summary>
+    private void SetInput(int pageIndex, FormField current, FormField wanted)
+    {
+        var center = new PdfPoint((current.Bounds.X0 + current.Bounds.X1) / 2, (current.Bounds.Y0 + current.Bounds.Y1) / 2);
+        if (current.Kind is FormFieldKind.CheckBox or FormFieldKind.RadioButton)
+        {
+            // Optionsfelder: Den gewählten Knopf anklicken genügt, die übrigen der Gruppe schaltet PDFium um.
+            if (current.IsChecked == wanted.IsChecked || (current.Kind == FormFieldKind.RadioButton && !wanted.IsChecked)) return;
+            FormMouse(pageIndex, FormMouseAction.Down, center, FormModifiers.None);
+            FormMouse(pageIndex, FormMouseAction.Up, center, FormModifiers.None);
+            return;
+        }
+        if (current.Value == wanted.Value) return;
+        var page = ActivateFormPage(pageIndex, []);
+        var annot = WidgetAt(page, current);
+        if (annot == 0) return;
+        try
+        {
+            if (current.Kind is FormFieldKind.ComboBox or FormFieldKind.ListBox)
+            {
+                for (int k = 0, n = Native.FPDFAnnot_GetOptionCount(_form, annot); k < n; k++)
+                {
+                    if (Native.FORM_SetFocusedAnnot(_form, annot) == 0) return;
+                    Native.FORM_SetIndexSelected(_form, page, k, 1);
+                    Native.FORM_ForceToKillFocus(_form); // erst damit übernimmt PDFium die Auswahl
+                    if (ReadFormString(annot, &Native.FPDFAnnot_GetFormFieldValue) == wanted.Value) return;
+                }
+                if (current.Kind == FormFieldKind.ListBox) return;
+            }
+            // Textfeld bzw. eigener Text in einer Auswahlliste
+            if (Native.FORM_SetFocusedAnnot(_form, annot) == 0) return;
+            Native.FORM_SelectAllText(_form, page);
+            fixed (char* text = wanted.Value + "\0") Native.FORM_ReplaceSelection(_form, page, text);
+            Native.FORM_ForceToKillFocus(_form);
+        }
+        finally
+        {
+            Native.FPDFPage_CloseAnnot(annot);
+        }
+    }
+
+    /// <summary>Widget eines Felds auf der Seite (0 = nicht gefunden); der Aufrufer schließt es.</summary>
+    private nint WidgetAt(nint page, FormField field)
+    {
+        var geo = new Geometry(page);
+        for (int i = 0, n = Native.FPDFPage_GetAnnotCount(page); i < n; i++)
+        {
+            var annot = Native.FPDFPage_GetAnnot(page, i);
+            if (annot == 0) continue;
+            FS_RECTF r;
+            if (Native.FPDFAnnot_GetSubtype(annot) == Native.FPDF_ANNOT_WIDGET && Native.FPDFAnnot_GetRect(annot, &r) != 0
+                && geo.ToDisplay(r.Left, r.Top, r.Right, r.Bottom) == field.Bounds
+                && ReadFormString(annot, &Native.FPDFAnnot_GetFormFieldName) == field.Name) return annot;
+            Native.FPDFPage_CloseAnnot(annot);
+        }
+        return 0;
+    }
+
+    /// <summary>Wert, Vorgabewert, formatierter Wert (Rich Text), gewählte Einträge und Zustand eines Felds.</summary>
+    private static readonly byte[][] ValueKeys =
+        ["V\0"u8.ToArray(), "DV\0"u8.ToArray(), "RV\0"u8.ToArray(), "I\0"u8.ToArray(), "AS\0"u8.ToArray()];
 
     /// <summary>Wert des Felds leeren – im Widget und in übergeordneten Feldern (/Parent), die das Formular weiter kennt.</summary>
     private static void ClearFieldValue(nint annot)
