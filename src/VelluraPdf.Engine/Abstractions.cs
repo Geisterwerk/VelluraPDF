@@ -193,6 +193,16 @@ public interface IPdfDocument : IDisposable
     /// <summary>Leere Seite (Breite × Höhe in Punkten, ungedreht) ab Index <paramref name="at"/> einfügen.</summary>
     void InsertBlankPage(int at, double width, double height);
     void DeletePages(IReadOnlyList<int> indices);
+    /// <summary>
+    /// Wie <see cref="DeletePages"/>. Haben die Seiten Formularfelder, kommt der Zustand für <see cref="RestoreDeletedPages"/>
+    /// zurück – mit einer Seiten-Kopie allein gehörten die Felder nicht mehr zum Formular; sonst null.
+    /// </summary>
+    object? DeletePagesForUndo(IReadOnlyList<int> indices);
+    /// <summary>
+    /// Stand vor <see cref="DeletePagesForUndo"/> wiederherstellen; spätere Formulareingaben bleiben. false, wenn der
+    /// Passwortschutz seitdem geändert wurde – dann ist nichts passiert.
+    /// </summary>
+    bool RestoreDeletedPages(object state);
     /// <summary>Die angegebenen Seiten (in dieser Reihenfolge) als neues, unverschlüsseltes PDF atomar speichern.</summary>
     void ExportPages(IReadOnlyList<int> indices, string path);
     /// <summary>Seite <paramref name="source"/> so verschieben, dass sie danach den Index <paramref name="target"/> hat.</summary>

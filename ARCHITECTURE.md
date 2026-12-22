@@ -195,6 +195,13 @@ PDF“ in eine Datei (`WindowsPrinterBackend.PrintToFile`), sofern der Drucker v
 genau die eingefügten Objekte (Objektbereich der Seite); bestehender Inhalt bleibt unangetastet. Bilddateien dekodiert die
 App (Skia) und übergibt reine BGRA-Pixel – die Engine kennt keine Bildformate.
 
+**Seiten mit Formularfeldern:** PDFium lässt beim Kopieren von Seiten `/Parent` der Widgets unverändert; der Eintrag
+verweist danach auf das geschlossene Quelldokument, und das nächste Laden der Seite stürzt ab. `PdfSnapshotFields`
+macht die Felder einer Seiten-Kopie deshalb eigenständig (geerbte Einträge übernehmen, `/Parent` entfernen; aus
+„Person.Ort“ wird „Person_Ort“). Rückgängig nach dem Löschen solcher Seiten setzt keine Kopie ein, sondern öffnet den
+Dateistand von vorher (`PdfiumFileState`, auch fürs Schwärzen), damit die Felder zum Formular gehören; spätere
+Formulareingaben werden erneut eingetragen. Nur nach geändertem Passwortschutz bleibt es bei der Kopie.
+
 **Schwärzen** (`IPdfDocument.RedactPages`, `RedactCommand`): Die Seite wird samt Anmerkungen und Formularfeldern (ohne
 deren farbige Hervorhebung) mit 300 dpi gerendert, die Bereiche werden schwarz gefüllt, dann werden alle Seitenobjekte und Anmerkungen entfernt und das
 Bild als einziger Inhalt eingesetzt (deckend, ohne Maske). Werte entfernter Formularfelder (`/V`, `/DV`, `/RV`, `/I`, `/AS`, auch in
