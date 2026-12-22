@@ -162,7 +162,7 @@ internal sealed unsafe partial class PdfiumDocument
     {
         ReleaseFormPage();
         var transform = SaveTransform();
-        var temp = WriteTemp(Doc, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vellura.pdf"), bytes =>
+        var temp = WriteTemp(Doc, null, bytes =>
         {
             if (transform is not null) bytes = transform(bytes);
             return ApplyLayerOverrides(change(bytes)); // ausgeblendete Ebenen bleiben ausgeblendet

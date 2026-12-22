@@ -213,7 +213,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
     public async Task<OpenResult> OpenSnapshotsAsync(IReadOnlyList<IPageSnapshot> parts, string untitledName)
     {
         if (parts.Count == 0) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoEditableDocument);
-        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"VelluraPDF-{Guid.NewGuid():N}.pdf");
+        var temp = PrivateTemp.NewPath();
         try
         {
             await Worker.Run(WorkPriority.Edit, () => _engine.WriteSnapshot(parts[0], temp));
@@ -251,7 +251,7 @@ public sealed class DocumentSession<TImage> : IDisposable where TImage : class
         if (paths.Count == 0) return new OpenResult(OpenOutcome.Failed, Strings.Session_NoImages);
         var (snapshot, error) = await CreateImagePagesAsync(paths, decode);
         if (snapshot is null) return new OpenResult(OpenOutcome.Failed, error);
-        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"VelluraPDF-{Guid.NewGuid():N}.pdf");
+        var temp = PrivateTemp.NewPath();
         try
         {
             await Worker.Run(WorkPriority.Edit, () => _engine.WriteSnapshot(snapshot, temp));

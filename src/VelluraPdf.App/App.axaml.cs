@@ -48,7 +48,8 @@ public partial class App : Application
                     var paths = opened.Files.Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>().ToList();
                     if (paths.Count > 0) Avalonia.Threading.Dispatcher.UIThread.Post(async () => await window.Tabs.OpenEachAsync(paths));
                 };
-            desktop.Exit += (_, _) => { instance.Dispose(); window.Tabs.DisposeAll(); };
+            desktop.Exit += (_, _) => { instance.Dispose(); window.Tabs.DisposeAll(); Services.OpenedAttachments.Shared.Dispose(); };
+            _ = Task.Run(() => Services.OpenedAttachments.CleanUp()); // Reste früherer Sitzungen
             var args = desktop.Args ?? [];
             MainViewModel.Settings = new SettingsStore(SettingsStore.DefaultPath);
             MainViewModel.ApplyTheme(MainViewModel.Settings.Current.Theme);
