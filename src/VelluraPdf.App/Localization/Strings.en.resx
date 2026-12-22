@@ -1195,6 +1195,9 @@ In the document: {0}.</value>
   <data name="Main_PageCountFormat" xml:space="preserve">
     <value>{0} pages</value>
   </data>
+  <data name="Main_PageCountOne" xml:space="preserve">
+    <value>{0} page</value>
+  </data>
   <data name="Main_PresentTip" xml:space="preserve">
     <value>Full-screen presentation (F5) – arrow keys turn pages, Esc exits</value>
   </data>

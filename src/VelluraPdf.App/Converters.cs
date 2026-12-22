@@ -9,6 +9,10 @@ public static class Converters
     public static readonly IValueConverter EqualsParameter = new FuncValueConverter<object?, object?, bool>((v, p) => Equals(v, p));
     public static readonly IValueConverter NotEqualsParameter = new FuncValueConverter<object?, object?, bool>((v, p) => !Equals(v, p));
 
+    /// <summary>true, wenn die gebundene Zahl dem als Text angegebenen Parameter entspricht (Strichstärke, Schriftgröße).</summary>
+    public static readonly IValueConverter EqualsNumber = new FuncValueConverter<double, string?, bool>(
+        (v, p) => double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && Math.Abs(v - n) < 0.001);
+
     /// <summary>true, wenn alle Werte gleich sind (Text ohne Groß-/Kleinschreibung; z. B. „aktuelle Farbe“).</summary>
     public static readonly IMultiValueConverter AllEqual = new FuncMultiValueConverter<object?, bool>(values =>
     {

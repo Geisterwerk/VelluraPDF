@@ -152,7 +152,7 @@ public sealed class NUpDialog
         catch (FormatException e)
         {
             _summary.Text = e.Message;
-            _summary.Foreground = new SolidColorBrush(Color.Parse("#D13438"));
+            _summary.Classes.Set("error", true);
             _ok.IsEnabled = false;
             return;
         }
@@ -178,7 +178,7 @@ public sealed class NUpDialog
         }
         else
             _summary.Text = string.Format(sides == 1 ? Strings.NUp_SummaryOne : Strings.NUp_SummaryMany, pages.Length, sides, paper);
-        _summary.ClearValue(TextBlock.ForegroundProperty);
+        _summary.Classes.Set("error", false);
         _ok.IsEnabled = true;
     }
 

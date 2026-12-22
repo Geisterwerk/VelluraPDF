@@ -63,6 +63,23 @@ public sealed class ToolbarLayoutUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Start_size_shows_one_column_and_fits_small_screens()
+    {
+        var fresh = new MainWindow();                               // Startgröße aus dem XAML, Bildschirm ist groß genug
+        Assert.Equal(new Size(1280, 920), new Size(fresh.Width, fresh.Height));
+        _ = _vm.OpenFileAsync(TestPdf.Create(_tmp.File("a.pdf"), 2));
+        var end = DateTime.UtcNow.AddSeconds(10);
+        while (!_vm.HasDocument && DateTime.UtcNow < end) Pump(10);
+        Resize(fresh.Height);
+        Assert.Equal(1, Toolbar().Panel.Columns);
+
+        // Full HD mit 125 % Skalierung und kleiner Laptop: Fenster bleibt samt Titelleiste im Arbeitsbereich
+        var wanted = new Size(1280, 920);
+        Assert.Equal(new Size(1280, 784), MainWindow.StartSize(wanted, new Size(1536, 816)));
+        Assert.Equal(new Size(1248, 688), MainWindow.StartSize(wanted, new Size(1280, 720)));
+    }
+
+    [AvaloniaFact]
     public void Toolbar_uses_two_columns_before_it_scrolls()
     {
         _ = _vm.OpenFileAsync(TestPdf.Create(_tmp.File("a.pdf"), 2));
@@ -87,6 +104,11 @@ public sealed class ToolbarLayoutUiTests : IDisposable
         for (int i = 0; i < buttons.Count; i++)
             for (int j = i + 1; j < buttons.Count; j++)
                 Assert.False(buttons[i].Intersects(buttons[j]), $"Knöpfe {i} und {j} überlappen");
+
+        // Die Trennlinie am Spaltenwechsel ist weg, die übrigen liegen in der Leiste und über keinem Knopf
+        var lines = panel.Children.OfType<Separator>().Select(l => l.Bounds).Where(l => l.X >= 0).ToList();
+        Assert.Equal(panel.Children.OfType<Separator>().Count() - 1, lines.Count);
+        Assert.All(lines, l => Assert.DoesNotContain(buttons, b => b.Intersects(l)));
 
         Resize(480); // Mindesthöhe: auch zwei Spalten reichen nicht
         Assert.Equal(2, panel.Columns);

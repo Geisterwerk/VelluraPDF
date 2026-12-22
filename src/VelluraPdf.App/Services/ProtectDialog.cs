@@ -47,7 +47,7 @@ public sealed class ProtectDialog
 
         _problem = new TextBlock
         {
-            Name = "ProtectProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")),
+            Name = "ProtectProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" },
         };
 
         _ok = new Button

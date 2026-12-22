@@ -1269,7 +1269,11 @@ Im Dokument: {0}.</value>
   </data>
   <data name="Main_PageCountFormat" xml:space="preserve">
     <value>{0} Seiten</value>
-    <comment>Status bar page count, used as Binding StringFormat in MainWindow.axaml</comment>
+    <comment>Status bar page count, {0} = 0 or &gt; 1</comment>
+  </data>
+  <data name="Main_PageCountOne" xml:space="preserve">
+    <value>{0} Seite</value>
+    <comment>Status bar page count, {0} = 1</comment>
   </data>
   <data name="Main_PresentTip" xml:space="preserve">
     <value>Präsentation im Vollbild (F5) – Pfeiltasten blättern, Esc beendet</value>

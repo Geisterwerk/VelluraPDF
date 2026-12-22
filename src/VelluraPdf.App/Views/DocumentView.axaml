@@ -272,16 +272,23 @@
                 </StackPanel>
                 <TextBlock Text="{x:Static l:Strings.DocView_LineWidth}" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="{x:Static l:Strings.DocView_Thin}" Command="{Binding SetLineWidthCommand}" CommandParameter="1" />
-                  <Button Content="{x:Static l:Strings.DocView_Medium}" Command="{Binding SetLineWidthCommand}" CommandParameter="2" />
-                  <Button Content="{x:Static l:Strings.DocView_Thick}" Command="{Binding SetLineWidthCommand}" CommandParameter="4" />
+                  <Button Content="{x:Static l:Strings.DocView_Thin}" Command="{Binding SetLineWidthCommand}" CommandParameter="1"
+                          Classes="seg" Classes.active="{Binding LineWidth, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='1'}" />
+                  <Button Content="{x:Static l:Strings.DocView_Medium}" Command="{Binding SetLineWidthCommand}" CommandParameter="2"
+                          Classes="seg" Classes.active="{Binding LineWidth, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='2'}" />
+                  <Button Content="{x:Static l:Strings.DocView_Thick}" Command="{Binding SetLineWidthCommand}" CommandParameter="4"
+                          Classes="seg" Classes.active="{Binding LineWidth, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='4'}" />
                 </StackPanel>
                 <TextBlock Text="{x:Static l:Strings.DocView_FontSize}" FontSize="12" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="10" Command="{Binding SetFontSizeCommand}" CommandParameter="10" />
-                  <Button Content="14" Command="{Binding SetFontSizeCommand}" CommandParameter="14" />
-                  <Button Content="18" Command="{Binding SetFontSizeCommand}" CommandParameter="18" />
-                  <Button Content="24" Command="{Binding SetFontSizeCommand}" CommandParameter="24" />
+                  <Button Content="10" Command="{Binding SetFontSizeCommand}" CommandParameter="10"
+                          Classes="seg" Classes.active="{Binding FontSize, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='10'}" />
+                  <Button Content="14" Command="{Binding SetFontSizeCommand}" CommandParameter="14"
+                          Classes="seg" Classes.active="{Binding FontSize, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='14'}" />
+                  <Button Content="18" Command="{Binding SetFontSizeCommand}" CommandParameter="18"
+                          Classes="seg" Classes.active="{Binding FontSize, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='18'}" />
+                  <Button Content="24" Command="{Binding SetFontSizeCommand}" CommandParameter="24"
+                          Classes="seg" Classes.active="{Binding FontSize, Converter={x:Static app:Converters.EqualsNumber}, ConverterParameter='24'}" />
                 </StackPanel>
               </StackPanel>
             </Flyout>

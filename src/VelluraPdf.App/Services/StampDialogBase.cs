@@ -171,12 +171,12 @@ public abstract class StampDialogBase
         {
             _summary.Text = string.Format(pages.Count == 1 ? Strings.Stamp_SummaryOne : Strings.Stamp_SummaryMany, pages.Count)
                             + (Note(k >= 0) is { } note ? "\n" + note : "");
-            _summary.ClearValue(TextBlock.ForegroundProperty);
+            _summary.Classes.Set("error", false);
         }
         else
         {
             _summary.Text = error;
-            _summary.Foreground = new SolidColorBrush(Color.Parse("#D13438"));
+            _summary.Classes.Set("error", true);
         }
         _ok.IsEnabled = error is null;
     }

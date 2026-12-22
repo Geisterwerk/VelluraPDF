@@ -88,7 +88,8 @@ public sealed class PrintDialog
             Child = _sheet,
             ClipToBounds = true,
         };
-        _paperError = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = new SolidColorBrush(Color.Parse("#D13438")), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(24, 0), IsVisible = false };
+        // Steht über dem weißen Blatt der Vorschau: in beiden Designs dunkles Rot
+        _paperError = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = new SolidColorBrush(Color.Parse("#C42B30")), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(24, 0), IsVisible = false };
         _previewHost = new Panel { Children = { _paper } };
         _previewHost.SizeChanged += (_, _) => RefreshPreview();
         _previewHost.PointerWheelChanged += (_, e) => { Navigate(e.Delta.Y < 0 ? 1 : -1); e.Handled = true; };
@@ -131,7 +132,7 @@ public sealed class PrintDialog
             if (RangeText.IsVisible) RangeText.Focus();
             UpdatePages();
         };
-        Hint = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        Hint = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false, Classes = { "error" } };
 
         Copies = new NumericUpDown { Minimum = 1, Maximum = 999, Increment = 1, Value = 1, FormatString = "0", Width = 130, FontSize = 13.5, HorizontalAlignment = HorizontalAlignment.Left };
         Collate = new CheckBox { Content = Strings.Print_Collate, IsChecked = true, IsVisible = false, FontSize = 13.5 };
@@ -176,7 +177,7 @@ public sealed class PrintDialog
         moreContent.Children.Add(new TextBlock { Text = Strings.Print_MoreSettings, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(chevron, 1);
         moreContent.Children.Add(chevron);
-        MoreSettings = new Button { Content = moreContent, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0, 8), CornerRadius = new CornerRadius(6) };
+        MoreSettings = new Button { Content = moreContent, Background = Brushes.Transparent, BorderThickness = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0, 8), CornerRadius = new CornerRadius(6) };
         MoreSettings.Click += (_, _) =>
         {
             s_moreExpanded = _more.IsVisible = !_more.IsVisible;

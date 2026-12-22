@@ -17,7 +17,9 @@ public sealed class PageCanvas : Control
     public const double Gap = 18;
     public const double PtToDip = 96.0 / 72.0; // 100 % = physische Größe
 
-    private static readonly BoxShadows PageShadow = new(new BoxShadow { OffsetY = 2, Blur = 10, Color = Color.FromArgb(46, 0, 0, 0) });
+    private static readonly BoxShadows PageShadow = new(
+        new BoxShadow { OffsetY = 1, Blur = 3, Color = Color.FromArgb(36, 0, 0, 0) },
+        [new BoxShadow { OffsetY = 6, Blur = 22, Color = Color.FromArgb(28, 0, 0, 0) }]);
     private static readonly IBrush HitBrush = new SolidColorBrush(Color.FromArgb(90, 255, 196, 0));
     private static readonly IBrush ActiveHitBrush = new SolidColorBrush(Color.FromArgb(150, 255, 128, 0));
     private static readonly IBrush LoadingBrush = new SolidColorBrush(Color.FromRgb(244, 244, 246));

@@ -75,7 +75,7 @@ public sealed class BatchDialog
         folderRow.Children.Add(_folderText);
         _suffix = new TextBox { Name = "BatchSuffix", Text = Strings.Batch_DefaultSuffix, FontSize = 13.5 };
 
-        _problem = new TextBlock { Name = "BatchProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        _problem = new TextBlock { Name = "BatchProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" } };
         _start = new Button
         {
             Name = "BatchStartButton", Content = Strings.Batch_Start, MinWidth = 110, Padding = new Thickness(16, 7),

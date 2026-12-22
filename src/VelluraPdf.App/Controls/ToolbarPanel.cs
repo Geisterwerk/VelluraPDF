@@ -85,7 +85,13 @@ public sealed class ToolbarPanel : Panel
                 x += _columnWidth + ColumnSpacing;
                 y = 0;
                 first = true;
-                if (c is Separator) { c.Arrange(default); continue; } // Trennlinie am Spaltenwechsel entfällt
+                if (c is Separator)
+                {
+                    // Trennlinie am Spaltenwechsel entfällt: außerhalb anordnen – mit leerer Fläche bliebe sie wegen
+                    // ihrer festen Breite und Höhe als kurzer Strich oben links stehen.
+                    c.Arrange(new Rect(new Point(-10_000, -10_000), c.DesiredSize));
+                    continue;
+                }
             }
             if (!first) y += Spacing;
             first = false;

@@ -65,6 +65,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowRedactionBar))]
+    [NotifyPropertyChangedFor(nameof(ShowSidebar))]
     private bool _hasDocument;
     [ObservableProperty] private string _windowTitle = AppName;
     [ObservableProperty] private string _fileName = "";
@@ -77,7 +78,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _canRedo;
     [ObservableProperty] private string _undoTip = Strings.Doc_UndoTip;
     [ObservableProperty] private string _redoTip = Strings.Doc_RedoTip;
-    [ObservableProperty] private int _pageCount;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageCountStatus))]
+    private int _pageCount;
     [ObservableProperty] private int _currentPage; // 0-basiert, von der Ansicht gemeldet
     [ObservableProperty] private string _pageInput = "";
     [ObservableProperty] private double _zoom = 1;
@@ -87,7 +90,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusText = Strings.Doc_Ready;
     [ObservableProperty] private string? _warningText;
-    [ObservableProperty] private bool _isSidebarOpen = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSidebar))]
+    private bool _isSidebarOpen = true;
+
+    /// <summary>Seitenleiste sichtbar: eingeschaltet und ein Dokument offen – auf dem Startbildschirm wäre sie leer.</summary>
+    public bool ShowSidebar => IsSidebarOpen && HasDocument;
     [ObservableProperty] private int _sidebarTab;
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private string _searchStatus = "";
@@ -141,6 +149,9 @@ public sealed partial class MainViewModel : ObservableObject
         search.Finished += OnSearchFinished;
         search.Failed += msg => SearchStatus = string.Format(Strings.Doc_SearchFailed, msg);
     }
+
+    /// <summary>Seitenzahl für die Statusleiste („1 Seite“, „24 Seiten“).</summary>
+    public string PageCountStatus => string.Format(PageCount == 1 ? Strings.Main_PageCountOne : Strings.Main_PageCountFormat, PageCount);
 
     partial void OnZoomChanged(double value) => OnPropertyChanged(nameof(ZoomText));
     partial void OnFitModeChanged(FitMode value) => OnPropertyChanged(nameof(ZoomText));
@@ -1174,7 +1185,10 @@ public sealed partial class MainViewModel : ObservableObject
     }
     [RelayCommand] private void FirstPage() => JumpTo(0);
     [RelayCommand] private void LastPage() => JumpTo(PageCount - 1);
-    [RelayCommand] private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;
+    [RelayCommand] private void ToggleSidebar()
+    {
+        if (HasDocument) IsSidebarOpen = !IsSidebarOpen;
+    }
     [RelayCommand] private void DismissWarning() => WarningText = null;
 
     [RelayCommand]

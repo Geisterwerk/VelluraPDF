@@ -35,7 +35,7 @@ public sealed class LinkDialog
         _toWeb.IsChecked = web;
         _toPage.IsChecked = !web;
 
-        _problem = new TextBlock { Name = "LinkProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        _problem = new TextBlock { Name = "LinkProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" } };
 
         _ok = new Button
         {

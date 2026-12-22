@@ -69,7 +69,7 @@ public sealed class MergeTabsDialog
         _newDoc.IsCheckedChanged += (_, _) => Update();
         _append.IsCheckedChanged += (_, _) => Update();
 
-        _problem = new TextBlock { Name = "MergeTabsProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        _problem = new TextBlock { Name = "MergeTabsProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" } };
         _ok = new Button
         {
             Name = "MergeTabsOkButton", Content = Strings.MergeTabs_Merge, MinWidth = 110, Padding = new Thickness(16, 7),

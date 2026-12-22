@@ -9,7 +9,7 @@
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
         Icon="/Assets/vellura.ico"
-        Width="1280" Height="860" MinWidth="720" MinHeight="480"
+        Width="1280" Height="920" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ChromeBrush}"
         ExtendClientAreaToDecorationsHint="True"
@@ -86,8 +86,8 @@
                 <Button Classes="recent" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenRecentCommand}"
                         CommandParameter="{Binding Path}" ToolTip.Tip="{Binding Path}">
                   <Grid ColumnDefinitions="Auto,*,Auto">
-                    <mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" />
-                    <StackPanel Grid.Column="1">
+                    <Border Classes="fileTile"><mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" /></Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{Binding Folder}" Classes="subtle" FontSize="11" TextTrimming="PrefixCharacterEllipsis" />
                     </StackPanel>
@@ -369,7 +369,7 @@
             <mi:MaterialIcon Kind="StopCircleOutline" IsVisible="{Binding IsReadingAloud}" />
           </Panel>
         </Button>
-        <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" ToolTip.Tip="{x:Static l:Strings.Main_SidebarTip}">
+        <ToggleButton Classes="icon" IsChecked="{Binding IsSidebarOpen}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{x:Static l:Strings.Main_SidebarTip}">
           <mi:MaterialIcon Kind="DockLeft" />
         </ToggleButton>
         <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{x:Static l:Strings.Main_ToggleThemeTip}">
@@ -436,7 +436,7 @@
     <Grid Grid.Row="2" x:Name="ContentGrid" ColumnDefinitions="270,Auto,*">
 
       <!-- Seitenleiste -->
-      <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding IsSidebarOpen}">
+      <Border Grid.Column="0" x:Name="Sidebar" IsVisible="{Binding ShowSidebar}">
         <TabControl Classes="segmented" SelectedIndex="{Binding SidebarTab}" IsEnabled="{Binding HasDocument}">
           <TabItem Header="{x:Static l:Strings.Main_TabPages}">
             <ListBox x:Name="ThumbList" Classes="thumbs" ItemsSource="{Binding Thumbnails}" SelectionMode="Multiple"
@@ -477,9 +477,11 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ThumbnailItem">
                   <StackPanel Spacing="6" HorizontalAlignment="Center">
-                    <Border Width="{Binding Width}" Height="{Binding Height}" Background="White" CornerRadius="3"
-                            BoxShadow="0 1 6 0 #2A000000" ClipToBounds="True">
-                      <Image Source="{Binding Image}" Stretch="Fill" />
+                    <Border Classes="sheet">
+                      <Border Width="{Binding Width}" Height="{Binding Height}" Background="White" CornerRadius="3"
+                              BoxShadow="0 1 5 0 #2A000000" ClipToBounds="True">
+                        <Image Source="{Binding Image}" Stretch="Fill" />
+                      </Border>
                     </Border>
                     <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" FontSize="12" Classes="subtle" />
                   </StackPanel>
@@ -489,7 +491,7 @@
           </TabItem>
           <TabItem Header="{x:Static l:Strings.Main_TabContents}" ToolTip.Tip="{x:Static l:Strings.Main_TabContentsTip}">
             <DockPanel>
-              <!-- Lesezeichen bearbeiten: Hinzufügen, dann die Aktionen für das ausgewählte Lesezeichen (bricht bei schmaler Leiste um) -->
+              <!-- Lesezeichen bearbeiten: Hinzufügen (bricht bei schmaler Leiste um) -->
               <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,4" IsVisible="{Binding CanEditBookmarks}">
                 <Button x:Name="AddBookmarkButton" Classes="seg" Margin="0,0,6,0" Command="{Binding AddBookmarkCommand}"
                         ToolTip.Tip="{x:Static l:Strings.Main_AddBookmarkTip}">
@@ -506,27 +508,28 @@
                         ToolTip.Tip="{x:Static l:Strings.Main_TocTip}">
                   <mi:MaterialIcon Kind="FormatListNumbered" Width="15" Height="15" />
                 </Button>
-                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChangeBookmark}">
-                  <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_RenameTip}">
-                    <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />
-                  </Button>
-                  <Button x:Name="BookmarkUpButton" Classes="seg" Command="{Binding MoveBookmarkUpCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveUpTip}">
-                    <mi:MaterialIcon Kind="ArrowUp" Width="15" Height="15" />
-                  </Button>
-                  <Button x:Name="BookmarkDownButton" Classes="seg" Command="{Binding MoveBookmarkDownCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveDownTip}">
-                    <mi:MaterialIcon Kind="ArrowDown" Width="15" Height="15" />
-                  </Button>
-                  <Button x:Name="OutdentBookmarkButton" Classes="seg" Command="{Binding OutdentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_OutdentTip}">
-                    <mi:MaterialIcon Kind="FormatIndentDecrease" Width="15" Height="15" />
-                  </Button>
-                  <Button x:Name="IndentBookmarkButton" Classes="seg" Command="{Binding IndentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_IndentTip}">
-                    <mi:MaterialIcon Kind="FormatIndentIncrease" Width="15" Height="15" />
-                  </Button>
-                  <Button x:Name="DeleteBookmarkButton" Classes="seg" Command="{Binding DeleteBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_DeleteTip}">
-                    <mi:MaterialIcon Kind="TrashCanOutline" Width="15" Height="15" />
-                  </Button>
-                </StackPanel>
               </WrapPanel>
+              <!-- Aktionen für das ausgewählte Lesezeichen: unten, damit der Baum beim Auswählen nicht verrutscht -->
+              <StackPanel x:Name="BookmarkActions" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="8,4" IsVisible="{Binding CanChangeBookmark}">
+                <Button x:Name="RenameBookmarkButton" Classes="seg" Command="{Binding RenameBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_RenameTip}">
+                  <mi:MaterialIcon Kind="PencilOutline" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="BookmarkUpButton" Classes="seg" Command="{Binding MoveBookmarkUpCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveUpTip}">
+                  <mi:MaterialIcon Kind="ArrowUp" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="BookmarkDownButton" Classes="seg" Command="{Binding MoveBookmarkDownCommand}" ToolTip.Tip="{x:Static l:Strings.Main_MoveDownTip}">
+                  <mi:MaterialIcon Kind="ArrowDown" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="OutdentBookmarkButton" Classes="seg" Command="{Binding OutdentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_OutdentTip}">
+                  <mi:MaterialIcon Kind="FormatIndentDecrease" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="IndentBookmarkButton" Classes="seg" Command="{Binding IndentBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_IndentTip}">
+                  <mi:MaterialIcon Kind="FormatIndentIncrease" Width="15" Height="15" />
+                </Button>
+                <Button x:Name="DeleteBookmarkButton" Classes="seg" Command="{Binding DeleteBookmarkCommand}" ToolTip.Tip="{x:Static l:Strings.Main_DeleteTip}">
+                  <mi:MaterialIcon Kind="TrashCanOutline" Width="15" Height="15" />
+                </Button>
+              </StackPanel>
               <Grid>
                 <TreeView x:Name="OutlineTree" ItemsSource="{Binding Outline}" SelectedItem="{Binding SelectedOutline}" Margin="4,0">
                   <TreeView.KeyBindings>
@@ -756,11 +759,11 @@
           </TabItem>
         </TabControl>
       </Border>
-      <GridSplitter Grid.Column="1" Width="4" MinWidth="4" Background="Transparent" IsVisible="{Binding IsSidebarOpen}"
+      <GridSplitter Grid.Column="1" Width="4" MinWidth="4" Background="Transparent" IsVisible="{Binding ShowSidebar}"
                     ResizeDirection="Columns" />
 
       <!-- Dokumentfläche -->
-      <Border Grid.Column="2" ClipToBounds="True" CornerRadius="10,0,0,0" BorderThickness="1,1,0,0"
+      <Border Grid.Column="2" ClipToBounds="True" CornerRadius="12,0,0,0" BorderThickness="1,1,0,0"
               BorderBrush="{DynamicResource DividerBrush}" Background="{DynamicResource CanvasBrush}">
         <Grid RowDefinitions="Auto,*">
           <!-- Hinweisleiste -->
@@ -780,14 +783,14 @@
           <!-- Startbildschirm / Ablagefläche -->
           <Grid Grid.Row="1" IsVisible="{Binding !HasDocument}">
            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" Margin="0,20">
-            <Border x:Name="DropZone" Width="460" Height="300" CornerRadius="20" Background="{DynamicResource CardBrush}"
-                    BoxShadow="0 8 32 0 #1A000000">
+            <Border x:Name="DropZone" Classes="card" Width="500" Height="336">
               <Grid>
-                <Rectangle x:Name="DropOutline" Margin="12" RadiusX="14" RadiusY="14" StrokeThickness="2"
+                <Rectangle x:Name="DropOutline" Margin="12" RadiusX="14" RadiusY="14" StrokeThickness="1.5"
                            StrokeDashArray="5,4" Stroke="{DynamicResource DividerBrush}" />
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-                  <Border Width="64" Height="64" CornerRadius="18" Background="{DynamicResource SelectionBrush}" HorizontalAlignment="Center">
-                    <mi:MaterialIcon Kind="FilePdfBox" Width="36" Height="36" Foreground="{DynamicResource AccentBrush}" />
+                  <Border Width="64" Height="64" CornerRadius="18" Background="{DynamicResource BrandBrush}" HorizontalAlignment="Center"
+                          BoxShadow="0 6 18 0 #40007D7D">
+                    <mi:MaterialIcon Kind="FilePdfBox" Width="34" Height="34" Foreground="White" />
                   </Border>
                   <TextBlock Text="{x:Static l:Strings.Main_OpenPdf}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
                   <TextBlock Text="{x:Static l:Strings.Main_DropHint}" Classes="subtle" FontSize="13" HorizontalAlignment="Center" />
@@ -798,7 +801,7 @@
                                TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
                   </StackPanel>
                   <Button Classes="accent" Command="{Binding OpenCommand}" HorizontalAlignment="Center" Margin="0,10,0,0"
-                          Padding="18,8" CornerRadius="8">
+                          Padding="20,9">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <mi:MaterialIcon Kind="FolderOpenOutline" Width="16" Height="16" />
                       <TextBlock Text="{x:Static l:Strings.Main_ChooseFile}" />
@@ -808,8 +811,7 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <Border x:Name="RecentPanel" Width="460" CornerRadius="16" Background="{DynamicResource CardBrush}" Padding="10"
-                    BoxShadow="0 8 32 0 #12000000" IsVisible="{Binding HasRecent}">
+            <Border x:Name="RecentPanel" Classes="card" Width="500" Padding="12" IsVisible="{Binding HasRecent}">
               <StackPanel Spacing="4">
                 <DockPanel Margin="6,0,2,4">
                   <Button DockPanel.Dock="Right" Classes="link" Content="{x:Static l:Strings.Main_ClearList}" Command="{Binding ClearRecentCommand}" />
@@ -822,8 +824,8 @@
                 <Button Classes="recent" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenRecentCommand}"
                         CommandParameter="{Binding Path}" ToolTip.Tip="{Binding Path}">
                   <Grid ColumnDefinitions="Auto,*,Auto">
-                    <mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" />
-                    <StackPanel Grid.Column="1">
+                    <Border Classes="fileTile"><mi:MaterialIcon Kind="FileDocumentOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" /></Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{Binding Folder}" Classes="subtle" FontSize="11" TextTrimming="PrefixCharacterEllipsis" />
                     </StackPanel>
@@ -870,12 +872,12 @@
                 Command="{Binding CancelBatchCommand}" IsVisible="{Binding IsBatchRunning}" />
       </StackPanel>
       <TextBlock Grid.Column="2" Classes="subtle" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDocument}"
-                 Text="{Binding PageCount, StringFormat={x:Static l:Strings.Main_PageCountFormat}}" />
+                 Text="{Binding PageCountStatus}" />
       <!-- Hinweis auf eine neuere Version -->
       <StackPanel Grid.Column="3" x:Name="UpdateHint" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="14,0,0,0"
                   IsVisible="{Binding UpdateState.HasHint}">
         <Button x:Name="UpdateLink" Padding="8,2" MinHeight="22" FontSize="12" Command="{Binding UpdateState.OpenReleaseCommand}"
-                Background="{DynamicResource AccentBrush}" Foreground="White" CornerRadius="11"
+                Background="{DynamicResource AccentFillBrush}" Foreground="White" BorderThickness="0" CornerRadius="11"
                 ToolTip.Tip="{x:Static l:Strings.Main_UpdateLinkTip}">
           <StackPanel Orientation="Horizontal" Spacing="5">
             <mi:MaterialIcon Kind="ArrowUpBoldCircleOutline" Width="14" Height="14" />

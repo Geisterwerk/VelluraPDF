@@ -8,43 +8,266 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="ChromeBrush" Color="#F6F6F8" />
-          <SolidColorBrush x:Key="IconBrush" Color="#2B2B33" />
-          <SolidColorBrush x:Key="CanvasBrush" Color="#E8E8EE" />
+          <SolidColorBrush x:Key="ChromeBrush" Color="#F7F9F9" />
+          <SolidColorBrush x:Key="IconBrush" Color="#1F2A2C" />
+          <SolidColorBrush x:Key="CanvasBrush" Color="#E6EBEC" />
           <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="DividerBrush" Color="#E2E2E8" />
-          <SolidColorBrush x:Key="HoverBrush" Color="#0F000000" />
-          <SolidColorBrush x:Key="PressedBrush" Color="#1A000000" />
-          <SolidColorBrush x:Key="SubtleTextBrush" Color="#6B6B78" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#26007D7D" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#DCE3E4" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#0D0F2A2C" />
+          <SolidColorBrush x:Key="PressedBrush" Color="#1A0F2A2C" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#5C6B6E" />
+          <SolidColorBrush x:Key="DisabledTextBrush" Color="#9AA6A8" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#1F007D7D" />
           <SolidColorBrush x:Key="AccentBrush" Color="#007D7D" />
+          <SolidColorBrush x:Key="AccentFillBrush" Color="#007D7D" />
+          <SolidColorBrush x:Key="AccentFillHoverBrush" Color="#006C6C" />
+          <SolidColorBrush x:Key="AccentFillPressedBrush" Color="#005C5C" />
+          <SolidColorBrush x:Key="ControlBrush" Color="#F1F4F5" />
+          <SolidColorBrush x:Key="ControlHoverBrush" Color="#E7ECED" />
+          <SolidColorBrush x:Key="ControlPressedBrush" Color="#DBE2E3" />
+          <SolidColorBrush x:Key="ControlDisabledBrush" Color="#F4F6F6" />
+          <SolidColorBrush x:Key="ControlBorderBrush" Color="#D5DDDE" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="FieldBorderBrush" Color="#C5CFD1" />
+          <SolidColorBrush x:Key="FieldBorderHoverBrush" Color="#8A9A9D" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#FFF6E5" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#8A5300" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#C42B30" />
+
+          <!-- Fluent-Standardfarben auf die Palette oben umlenken: gilt für alle Fenster, Menüs und Dialoge -->
+          <StaticResource x:Key="ButtonBackground" ResourceKey="ControlBrush" />
+          <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlPressedBrush" />
+          <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ButtonForeground" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="AccentButtonBackground" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="RepeatButtonBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundPressed" ResourceKey="ControlPressedBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="RepeatButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="TextControlBackground" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="TextControlBorderBrush" ResourceKey="FieldBorderBrush" />
+          <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ComboBoxBackground" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="FieldBorderBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStroke" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStrokePointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStroke" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ToolTipBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ToolTipForeground" ResourceKey="IconBrush" />
+          <StaticResource x:Key="SystemControlHighlightListLowBrush" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="SystemControlHighlightListMediumBrush" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelected" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelected" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelectedPointerOver" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelectedPressed" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelectedPressed" ResourceKey="AccentBrush" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="ChromeBrush" Color="#1E1E22" />
-          <SolidColorBrush x:Key="IconBrush" Color="#E8E8EE" />
-          <SolidColorBrush x:Key="CanvasBrush" Color="#131316" />
-          <SolidColorBrush x:Key="CardBrush" Color="#2A2A30" />
-          <SolidColorBrush x:Key="DividerBrush" Color="#303036" />
-          <SolidColorBrush x:Key="HoverBrush" Color="#17FFFFFF" />
-          <SolidColorBrush x:Key="PressedBrush" Color="#24FFFFFF" />
-          <SolidColorBrush x:Key="SubtleTextBrush" Color="#9C9CA8" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#4026A9A9" />
-          <!-- Im dunklen Design etwas heller, damit Text und Symbole in Akzentfarbe lesbar bleiben -->
-          <SolidColorBrush x:Key="AccentBrush" Color="#26A9A9" />
+          <SolidColorBrush x:Key="ChromeBrush" Color="#1B2022" />
+          <SolidColorBrush x:Key="IconBrush" Color="#E6ECED" />
+          <SolidColorBrush x:Key="CanvasBrush" Color="#111516" />
+          <SolidColorBrush x:Key="CardBrush" Color="#252B2D" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#363F42" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#14FFFFFF" />
+          <SolidColorBrush x:Key="PressedBrush" Color="#22FFFFFF" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#9BA8AB" />
+          <SolidColorBrush x:Key="DisabledTextBrush" Color="#667376" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#3826A9A9" />
+          <!-- Im dunklen Design etwas heller, damit Text und Symbole in Akzentfarbe lesbar bleiben;
+               Flächen mit weißer Schrift (AccentFill…) dagegen dunkler -->
+          <SolidColorBrush x:Key="AccentBrush" Color="#35B5B5" />
+          <SolidColorBrush x:Key="AccentFillBrush" Color="#0F8080" />
+          <SolidColorBrush x:Key="AccentFillHoverBrush" Color="#148E8E" />
+          <SolidColorBrush x:Key="AccentFillPressedBrush" Color="#0B6E6E" />
+          <SolidColorBrush x:Key="ControlBrush" Color="#31393B" />
+          <SolidColorBrush x:Key="ControlHoverBrush" Color="#3A4346" />
+          <SolidColorBrush x:Key="ControlPressedBrush" Color="#434D50" />
+          <SolidColorBrush x:Key="ControlDisabledBrush" Color="#2A3133" />
+          <SolidColorBrush x:Key="ControlBorderBrush" Color="#414B4E" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#1D2224" />
+          <SolidColorBrush x:Key="FieldBorderBrush" Color="#4A5558" />
+          <SolidColorBrush x:Key="FieldBorderHoverBrush" Color="#748387" />
           <SolidColorBrush x:Key="WarningBackBrush" Color="#3A2E14" />
           <SolidColorBrush x:Key="WarningForeBrush" Color="#F5C66B" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#FF8F8F" />
+
+          <!-- Fluent-Standardfarben auf die Palette oben umlenken: gilt für alle Fenster, Menüs und Dialoge -->
+          <StaticResource x:Key="ButtonBackground" ResourceKey="ControlBrush" />
+          <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlPressedBrush" />
+          <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ButtonBorderBrush" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ControlBorderBrush" />
+          <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ButtonForeground" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="IconBrush" />
+          <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="AccentButtonBackground" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="RepeatButtonBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundPressed" ResourceKey="ControlPressedBrush" />
+          <StaticResource x:Key="RepeatButtonBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="RepeatButtonForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="TextControlBackground" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="TextControlBorderBrush" ResourceKey="FieldBorderBrush" />
+          <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ComboBoxBackground" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="ControlDisabledBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="FieldBorderBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="ControlHoverBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="FieldBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentFillPressedBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStroke" ResourceKey="FieldBorderHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStrokePointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStroke" ResourceKey="AccentFillBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" ResourceKey="AccentFillHoverBrush" />
+          <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="DisabledTextBrush" />
+          <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="SubtleTextBrush" />
+          <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ToolTipBackground" ResourceKey="CardBrush" />
+          <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DividerBrush" />
+          <StaticResource x:Key="ToolTipForeground" ResourceKey="IconBrush" />
+          <StaticResource x:Key="SystemControlHighlightListLowBrush" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="SystemControlHighlightListMediumBrush" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundPressed" ResourceKey="PressedBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelected" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelected" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelectedPointerOver" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
+          <StaticResource x:Key="TreeViewItemBackgroundSelectedPressed" ResourceKey="SelectionBrush" />
+          <StaticResource x:Key="TreeViewItemForegroundSelectedPressed" ResourceKey="AccentBrush" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
+
+      <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+      <!-- Markenverlauf für das Symbol auf dem Startbildschirm -->
+      <LinearGradientBrush x:Key="BrandBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#12A0A0" />
+        <GradientStop Offset="1" Color="#006A6A" />
+      </LinearGradientBrush>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#007D7D" />
-        <ColorPaletteResources x:Key="Dark" Accent="#26A9A9" />
+        <ColorPaletteResources x:Key="Light" Accent="#007D7D" BaseHigh="#1F2A2C" />
+        <ColorPaletteResources x:Key="Dark" Accent="#26A9A9" BaseHigh="#E6ECED" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />

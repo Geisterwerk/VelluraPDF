@@ -262,12 +262,12 @@ public sealed class CropDialog
             double w = CropPlanner.ToMm(_options.PageWidth - m.Left - m.Right), h = CropPlanner.ToMm(_options.PageHeight - m.Top - m.Bottom);
             var size = string.Format(CultureInfo.CurrentCulture, "{0:0} × {1:0} mm", w, h);
             _summary.Text = string.Format(count == 1 ? Strings.Crop_SummaryOne : Strings.Crop_SummaryMany, count, size);
-            _summary.ClearValue(TextBlock.ForegroundProperty);
+            _summary.Classes.Set("error", false);
         }
         else
         {
             _summary.Text = error;
-            _summary.Foreground = new SolidColorBrush(Color.Parse("#D13438"));
+            _summary.Classes.Set("error", true);
         }
         _ok.IsEnabled = error is null && !m.IsEmpty;
     }

@@ -56,7 +56,7 @@ public sealed class FormFieldDialog
             ItemsSource = FontSizes.Select(s => s == 0 ? Strings.Field_FontAuto : s.ToString(System.Globalization.CultureInfo.CurrentCulture) + " pt").ToArray(),
             SelectedIndex = Math.Max(0, Array.IndexOf(FontSizes, f.FontSize)),
         };
-        _problem = new TextBlock { Name = "FieldProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        _problem = new TextBlock { Name = "FieldProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" } };
 
         _ok = new Button
         {

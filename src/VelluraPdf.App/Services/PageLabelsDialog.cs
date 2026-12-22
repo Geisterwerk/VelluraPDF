@@ -52,7 +52,7 @@ public sealed class PageLabelsDialog
         _preview = new TextBlock { Name = "LabelsPreview", FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
         var previewBox = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10), Child = _preview };
         previewBox.Bind(Border.BackgroundProperty, _window.GetResourceObservable("HoverBrush"));
-        _problem = new TextBlock { Name = "LabelsProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#D13438")) };
+        _problem = new TextBlock { Name = "LabelsProblem", FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Classes = { "error" } };
 
         _ok = new Button
         {

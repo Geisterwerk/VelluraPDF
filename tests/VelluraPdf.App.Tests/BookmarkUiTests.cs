@@ -111,6 +111,24 @@ public sealed class BookmarkUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Bookmark_actions_appear_only_for_a_selected_bookmark_and_do_not_move_the_tree()
+    {
+        Open();
+        var actions = _window.FindControl<StackPanel>("BookmarkActions")!;
+        Assert.False(actions.IsVisible);
+        Assert.True(ButtonNamed("AddBookmarkButton").IsEffectivelyVisible);
+        double top = Item("Kapitel 2").TranslatePoint(default, _window)!.Value.Y;
+
+        Click(Item("Kapitel 2"));
+        Assert.True(actions.IsVisible);
+        Assert.Equal(top, Item("Kapitel 2").TranslatePoint(default, _window)!.Value.Y);
+
+        _vm.SelectedOutline = null;
+        Pump(50);
+        Assert.False(actions.IsVisible);
+    }
+
+    [AvaloniaFact]
     public void Adding_renaming_moving_and_deleting_bookmarks_is_saved_into_the_pdf()
     {
         var path = Open();

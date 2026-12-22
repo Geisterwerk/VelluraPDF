@@ -31,9 +31,17 @@ public partial class MainWindow : Window
     private int _dragIndex = -1;
     private ListBoxItem? _dropHighlight;
 
+    /// <summary>
+    /// Startgröße: die gewünschte (hoch genug für die einspaltige Werkzeugleiste), auf kleinen oder stark skalierten
+    /// Bildschirmen aber höchstens der Arbeitsbereich mit etwas Rand – sonst läge die Titelleiste außerhalb.
+    /// </summary>
+    public static Size StartSize(Size wanted, Size workArea) =>
+        new(Math.Min(wanted.Width, workArea.Width - 32), Math.Min(wanted.Height, workArea.Height - 32));
+
     public MainWindow()
     {
         InitializeComponent();
+        if (Screens.Primary is { } screen) (Width, Height) = StartSize(new Size(Width, Height), screen.WorkingArea.Size.ToSize(screen.Scaling));
         // Zurück aus den Windows-Einstellungen: Stand „Standard-PDF-Programm“ neu lesen
         Activated += (_, _) => { foreach (var tab in _tabs?.Items ?? []) tab.RefreshDefaultApp(); };
 
@@ -57,6 +65,15 @@ public partial class MainWindow : Window
         {
             if (e.Source is MenuItem { DataContext: SignatureChoice choice }) _vm?.UseSignatureCommand.Execute(choice);
         });
+        // Die Aktionsleiste nimmt dem Baum unten Platz weg – das ausgewählte Lesezeichen bleibt trotzdem sichtbar.
+        BookmarkActions.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty && BookmarkActions.IsVisible)
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (OutlineTree.SelectedItem is { } item) OutlineTree.TreeContainerFromItem(item)?.BringIntoView();
+                }, DispatcherPriority.Background);
+        };
         // Tab-Kürzel vor allem anderen (Strg+Tab würde sonst den Fokus weiterreichen).
         AddHandler(KeyDownEvent, OnTabKeyDown, RoutingStrategies.Tunnel);
         InitTabDrag();
@@ -182,7 +199,7 @@ public partial class MainWindow : Window
         {
             if (tab == _vm && args.PropertyName is nameof(MainViewModel.CurrentPage) or nameof(MainViewModel.PageCount))
                 Dispatcher.UIThread.Post(SyncThumbnailSelection);
-            if (tab == _vm && args.PropertyName == nameof(MainViewModel.IsSidebarOpen)) UpdateSidebarColumn();
+            if (tab == _vm && args.PropertyName == nameof(MainViewModel.ShowSidebar)) UpdateSidebarColumn();
         };
         var view = new DocumentView { DataContext = tab, IsVisible = tab == _vm };
         _views[tab] = view;
@@ -199,7 +216,7 @@ public partial class MainWindow : Window
     private void UpdateSidebarColumn()
     {
         var column = ContentGrid.ColumnDefinitions[0];
-        if (_vm?.IsSidebarOpen == true)
+        if (_vm?.ShowSidebar == true)
             column.Width = new GridLength(_sidebarWidth);
         else
         {

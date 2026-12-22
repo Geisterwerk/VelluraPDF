@@ -164,8 +164,7 @@ public sealed class ExportDialog
         }
 
         _preview.Text = error ?? text;
-        if (error != null) _preview.Foreground = new SolidColorBrush(Color.Parse("#D13438"));
-        else _preview.ClearValue(TextBlock.ForegroundProperty);
+        _preview.Classes.Set("error", error != null);
         _ok.IsEnabled = error is null;
     }
 
