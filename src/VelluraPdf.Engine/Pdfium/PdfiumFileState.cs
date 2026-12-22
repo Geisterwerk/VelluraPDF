@@ -17,9 +17,9 @@ internal sealed unsafe partial class PdfiumDocument
 
     /// <summary>
     /// Änderung ausführen und den Stand davor liefern; scheitert sie mittendrin, wird er sofort wiederhergestellt.
-    /// <paramref name="deleted"/>: Seiten, die dabei wegfallen.
+    /// <paramref name="pages"/>: Index jeder Seite danach im Stand davor (-1 = neu), wenn sich die Seiten ändern.
     /// </summary>
-    private FileState WithFileState(Action change, IReadOnlyCollection<int>? deleted = null)
+    private FileState WithFileState(Action change, IReadOnlyList<int>? pages = null)
     {
         ReleaseFormPage();
         using var ms = new MemoryStream();
@@ -27,7 +27,7 @@ internal sealed unsafe partial class PdfiumDocument
         var before = ms.ToArray();
         if (SaveTransform() is { } transform) before = transform(before);
         bool redacted = _redacted;
-        var pages = Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Where(p => deleted?.Contains(p) != true).ToArray();
+        pages ??= Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).ToArray();
         try
         {
             change();
@@ -75,13 +75,13 @@ internal sealed unsafe partial class PdfiumDocument
             // In verschlüsselte Dateien lassen sich Linkziele nicht nachträglich schreiben.
             var links = CaptureLinkTargets(idx);
             if (idx.Any(p => GetFormFields(p).Count > 0) || (links is not null && IsEncrypted))
-                return WithFileState(() => DeletePages(idx), idx);
+                return WithFileState(() => DeletePages(idx), Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Except(idx).ToArray());
             DeletePages(idx);
             return links;
         }
     }
 
-    public bool RestoreDeletedPages(object state) => state is FileState && RestoreFileState(state);
+    public bool RestorePages(object state) => state is FileState && RestoreFileState(state);
 
     private IReadOnlyList<IReadOnlyList<FormField>> FieldsOfAllPages() =>
         _form == 0 ? [] : Enumerable.Range(0, Native.FPDF_GetPageCount(Doc)).Select(GetFormFields).ToList();
@@ -95,7 +95,7 @@ internal sealed unsafe partial class PdfiumDocument
     {
         for (int page = 0; page < Math.Min(after.Count, now.Count); page++)
         {
-            if (after[page].Count != now[page].Count) continue;
+            if (pages[page] < 0 || after[page].Count != now[page].Count) continue;
             for (int i = 0; i < now[page].Count; i++)
             {
                 var (old, field) = (after[page][i], now[page][i]);

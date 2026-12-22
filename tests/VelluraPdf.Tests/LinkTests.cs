@@ -1,3 +1,4 @@
+using VelluraPdf.Core;
 using VelluraPdf.Engine;
 using VelluraPdf.Engine.Pdfium;
 
@@ -138,5 +139,73 @@ public sealed class LinkTests : IDisposable
         Assert.Throws<PdfEditException>(() => doc.AddLink(0, new PdfLink(new PdfRect(10, 10, 50, 30), 1) { Id = "x" }));
         doc.AddLink(0, new PdfLink(new PdfRect(10, 10, 50, 30), Uri: "https://example.org") { Id = "y" });
         Assert.Single(doc.GetLinks(0), l => l.Id == "y");
+    }
+
+    private static string Targets(IPdfDocument doc, int page) =>
+        string.Join(";", doc.GetLinks(page).Where(l => l.PageIndex >= 0).Select(l => $"{l.PageIndex}@{l.Top:0}").Order());
+
+    [Theory]
+    [InlineData("0,1,2", "0", "1@;1@100;2@200")]
+    [InlineData("2,0", "1", "0@200")]
+    [InlineData("0", "0", "")]
+    public void Page_links_work_in_extracted_files(string pages, string from, string expected)
+    {
+        var target = _tmp.File("teil.pdf");
+        using (var doc = _engine.Open(TestPdf.CreateLinks(_tmp.File("l.pdf"))).Document)
+        {
+            doc.AddLink(0, new PdfLink(new PdfRect(300, 300, 400, 320), 1, 100) { Id = "neu" }); // noch nicht gespeichert
+            doc.ExportPages(pages.Split(',').Select(int.Parse).ToArray(), target);
+            Assert.Equal("1@;1@100;2@200", Targets(doc, 0)); // das Original bleibt
+        }
+        using (var part = _engine.Open(target).Document)
+        {
+            Assert.Equal(expected, Targets(part, int.Parse(from)));
+            Assert.Contains(part.GetLinks(int.Parse(from)), l => l.Uri == "https://example.org/a");
+        }
+        Assert.DoesNotContain("VelluraDest", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(target)));
+    }
+
+    [Fact]
+    public void Page_links_follow_when_documents_are_merged()
+    {
+        IPageSnapshot copy;
+        using (var other = _engine.Open(TestPdf.CreateLinks(_tmp.File("l.pdf"))).Document)
+        {
+            other.AddLink(0, new PdfLink(new PdfRect(300, 300, 400, 320), 1, 100) { Id = "neu" });
+            copy = other.SnapshotPages([0, 1, 2]);
+        }
+        var path = TestPdf.Create(_tmp.File("ziel.pdf"), pages: 3, outline: false);
+        using (var doc = _engine.Open(path).Document)
+        {
+            doc.AddLink(0, new PdfLink(new PdfRect(300, 300, 400, 320), 2, 50) { Id = "eigener" });
+            var cmd = new InsertPagesCommand(copy, 1, "l.pdf");
+            for (int k = 0; k < 2; k++)
+            {
+                cmd.Do(doc);
+                Assert.Equal("5@50", Targets(doc, 0));
+                Assert.Equal("2@;2@100;3@200", Targets(doc, 1));
+                cmd.Undo(doc);
+                Assert.Equal("2@50", Targets(doc, 0));
+            }
+            cmd.Do(doc);
+            doc.Save(path);
+        }
+        using (var saved = _engine.Open(path).Document)
+        {
+            Assert.Equal("5@50", Targets(saved, 0));
+            Assert.Equal("2@;2@100;3@200", Targets(saved, 1));
+        }
+        var fresh = _tmp.File("neu.pdf");
+        _engine.WriteSnapshot(copy, fresh);
+        using (var opened = _engine.Open(fresh).Document) Assert.Equal("1@;1@100;2@200", Targets(opened, 0));
+
+        // Verschlüsseltes Ziel: Links sind dort ohne Ziel, Speichern geht trotzdem
+        using (var doc = _engine.Open(path).Document) doc.SaveWithProtection(path, new PdfProtection("pw", null));
+        using (var secret = _engine.Open(path, "pw").Document)
+        {
+            new InsertPagesCommand(copy, 0, "l.pdf").Do(secret);
+            secret.Save(path);
+            Assert.Equal(9, secret.PageCount);
+        }
     }
 }

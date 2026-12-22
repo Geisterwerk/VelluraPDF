@@ -233,9 +233,9 @@ internal sealed unsafe partial class PdfiumDocument
     {
         var links = new List<(int, int, int, double?)>();
         for (int p = 0, n = Native.FPDF_GetPageCount(Doc); p < n; p++)
-            ForEachLink(p, (index, annot) =>
+            ForEachLink(Doc, p, (index, annot) =>
             {
-                if (LinkTarget(annot) is var (target, y) && (pages.Contains(p) || pages.Contains(target))) links.Add((p, index, target, y));
+                if (LinkTarget(Doc, annot) is var (target, y) && (pages.Contains(p) || pages.Contains(target))) links.Add((p, index, target, y));
             });
         return links.Count > 0 ? new LinkTargets(links) : null;
     }
@@ -247,7 +247,7 @@ internal sealed unsafe partial class PdfiumDocument
         {
             if (IsEncrypted) return; // Ziele schreibt erst das Speichern hinein – das geht hier nicht
             foreach (var page in s.Links.GroupBy(l => l.Page))
-                ForEachLink(page.Key, (index, annot) =>
+                ForEachLink(Doc, page.Key, (index, annot) =>
                 {
                     foreach (var link in page.Where(l => l.Annot == index)) SetString(annot, PendingDestKey, PendingValue(link.Target, link.Y));
                 });
@@ -255,9 +255,55 @@ internal sealed unsafe partial class PdfiumDocument
         }
     }
 
-    private void ForEachLink(int pageIndex, Action<int, nint> visit)
+    /// <summary>
+    /// Nach dem Kopieren von Seiten in <paramref name="target"/> (Seite <paramref name="order"/>[i] → i): PDFium lässt
+    /// Linkziele weg, die es beim Kopieren noch nicht kannte, und vorgemerkte Ziele neuer Links zählen Seiten der Quelle.
+    /// Beides als Ziel in der Kopie vormerken. true, wenn etwas vorzumerken war.
+    /// </summary>
+    private bool CarryLinks(nint target, int[] order)
     {
-        var page = Native.FPDF_LoadPage(Doc, pageIndex);
+        bool any = false;
+        for (int i = 0; i < order.Length; i++)
+        {
+            var links = new Dictionary<int, (bool Pending, (int Page, double? Y)? Target)>();
+            ForEachLink(Doc, order[i], (index, annot) =>
+            {
+                bool pending = GetString(annot, PendingDestKey).Length > 0;
+                var dest = LinkTarget(Doc, annot);
+                if (pending || dest is not null) links[index] = (pending, dest);
+            });
+            if (links.Count == 0) continue;
+            ForEachLink(target, i, (index, annot) =>
+            {
+                if (!links.TryGetValue(index, out var link)) return;
+                int page = link.Target is { } t ? Array.IndexOf(order, t.Page) : -1;
+                if (!link.Pending && (page < 0 || LinkTarget(target, annot)?.Page == page)) return; // Ziel fehlt oder stimmt schon
+                SetString(annot, PendingDestKey, page < 0 ? "" : PendingValue(page, link.Target!.Value.Y));
+                any = true;
+            });
+        }
+        return any;
+    }
+
+    /// <summary>
+    /// Vorgemerkte Ziele auf eingefügten Seiten zählen Seiten der Kopie: um <paramref name="offset"/> verschieben. null =
+    /// verwerfen, ebenso in verschlüsselten Dokumenten, in die sich Ziele nicht schreiben lassen.
+    /// </summary>
+    private void PlaceInsertedLinks(int first, int count, int? offset)
+    {
+        for (int p = first; p < first + count; p++)
+            ForEachLink(Doc, p, (_, annot) =>
+            {
+                if (GetString(annot, PendingDestKey) is not { Length: > 0 } v) return;
+                bool valid = TryParsePending(v, out int page, out double? y) && page >= 0;
+                SetString(annot, PendingDestKey, valid && offset is { } by && !IsEncrypted ? PendingValue(page + by, y) : "");
+                _pendingLinks |= !IsEncrypted;
+            });
+    }
+
+    private static void ForEachLink(nint doc, int pageIndex, Action<int, nint> visit)
+    {
+        var page = Native.FPDF_LoadPage(doc, pageIndex);
         if (page == 0) return;
         try
         {
@@ -276,7 +322,7 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     /// <summary>Zielseite und Höhe (PDF-Koordinaten) eines Links; null ohne Ziel im Dokument.</summary>
-    private (int Page, double? Y)? LinkTarget(nint annot)
+    private static (int Page, double? Y)? LinkTarget(nint doc, nint annot)
     {
         if (GetString(annot, PendingDestKey) is { Length: > 0 } pending)
             return TryParsePending(pending, out int page, out double? top) && page >= 0 ? (page, top) : null;
@@ -284,9 +330,9 @@ internal sealed unsafe partial class PdfiumDocument
         if (link == 0) return null;
         var action = Native.FPDFLink_GetAction(link);
         if (action != 0 && (uint)Native.FPDFAction_GetType(action).Value != Native.PDFACTION_GOTO) return null;
-        var dest = Native.FPDFLink_GetDest(Doc, link);
-        if (dest == 0 && action != 0) dest = Native.FPDFAction_GetDest(Doc, action);
-        int target = dest == 0 ? -1 : Native.FPDFDest_GetDestPageIndex(Doc, dest);
+        var dest = Native.FPDFLink_GetDest(doc, link);
+        if (dest == 0 && action != 0) dest = Native.FPDFAction_GetDest(doc, action);
+        int target = dest == 0 ? -1 : Native.FPDFDest_GetDestPageIndex(doc, dest);
         if (target < 0) return null;
         int hasX, hasY, hasZoom;
         float x, y, zoom;
@@ -295,12 +341,13 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     /// <summary>Ziele neu angelegter Links nach Seitenoperationen nachführen (-1 = Seite gelöscht).</summary>
-    private void RemapLinks(Func<int, int> map)
+    private void RemapLinks(Func<int, int> map, int skip, int skipCount)
     {
         if (!_pendingLinks) return;
         int pages = Native.FPDF_GetPageCount(Doc);
         for (int p = 0; p < pages; p++)
         {
+            if (p >= skip && p < skip + skipCount) continue;
             var page = Native.FPDF_LoadPage(Doc, p);
             if (page == 0) continue;
             try
@@ -423,6 +470,12 @@ internal static class PdfLinkWriter
                 var dict = PdfSyntax.ParseDict(body);
                 var pending = dict.FirstOrDefault(e => e.Key == PdfiumDocument.PendingDestKey).Value;
                 if (pending is null) continue;
+                if (PdfSyntax.DecodeString(pending).Length == 0)
+                {
+                    // Vormerkung aufgehoben: nur den Hilfseintrag entfernen
+                    bodies[num] = PdfSyntax.BuildDict(dict.Where(e => e.Key != PdfiumDocument.PendingDestKey));
+                    continue;
+                }
                 var entries = dict.Where(e => e.Key is not (PdfiumDocument.PendingDestKey or "Dest" or "A")).ToList();
                 if (PdfiumDocument.TryParsePending(PdfSyntax.DecodeString(pending), out int page, out double? y) && page >= 0 && page < pageRefs.Count)
                     entries.Add(("Dest", y is { } v

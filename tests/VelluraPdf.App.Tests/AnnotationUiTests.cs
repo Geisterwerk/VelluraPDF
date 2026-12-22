@@ -366,4 +366,52 @@ public sealed class AnnotationUiTests : IDisposable
         Drag(At(200, 350), At(200, 350));
         Assert.Equal(arrow.Id, _vm.SelectedAnnotation?.Id);
     }
+
+    /// <summary>Unterste Zeile mit gezeichnetem Text im Bereich (Punkte).</summary>
+    private double LastInkRow(PdfRect area)
+    {
+        var img = _session.Document!.Render(0, 1);
+        for (int y = Math.Min((int)area.Y1 + 40, img.Height - 1); y >= (int)area.Y0; y--)
+            for (int x = (int)area.X0; x < (int)area.X1; x++)
+                if (img.Pixels[y * img.Stride + x * 4 + 1] < 128) return y;
+        return -1;
+    }
+
+    [AvaloniaFact]
+    public void Edited_free_text_keeps_its_width_and_stays_on_the_page()
+    {
+        Open();
+        var width = _session.Pages[0].Width;
+        const string paragraph = "Dies ist ein laengerer Absatz der in einem schmalen Rahmen ueber viele Zeilen umbrochen wird und dort auch nach dem Aendern bleiben soll";
+        void Wait(Task task) { WaitUntil(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
+
+        _dialogs.Texts.Enqueue(paragraph);
+        Wait(_vm.CreateFreeTextAsync(0, new PdfRect(72, 100, 272, 130), sized: true, width));
+        var framed = Annotations().Single();
+        Assert.True(framed.Bounds.Height > 5 * framed.FontSize, $"Hoehe {framed.Bounds.Height}"); // Platz fuer den Umbruch
+        _dialogs.Texts.Enqueue(paragraph + " und noch etwas mehr Text");
+        Wait(_vm.EditAnnotationTextAsync(0, framed));
+        var edited = Annotations().Single();
+        Assert.Equal(framed.Bounds.Width, edited.Bounds.Width, 0.5);
+        Assert.True(edited.Bounds.Height >= framed.Bounds.Height);
+        // Der ganze Text ist im Rahmen zu sehen: bis zur letzten Zeile, aber nicht darueber hinaus
+        var last = LastInkRow(edited.Bounds);
+        Assert.InRange(last, edited.Bounds.Y0 + edited.Bounds.Height * 0.5, edited.Bounds.Y1 - 1);
+        Wait(_session.Undo());
+        Wait(_session.Undo());
+
+        // Nur geklickt: Der Rahmen waechst mit dem Text, aber nicht ueber den Rand
+        _dialogs.Texts.Enqueue("kurz");
+        Wait(_vm.CreateFreeTextAsync(0, new PdfRect(72, 100, 72, 100), sized: false, width));
+        var small = Annotations().Single();
+        _dialogs.Texts.Enqueue("ein etwas laengerer Text");
+        Wait(_vm.EditAnnotationTextAsync(0, small));
+        var grown = Annotations().Single();
+        Assert.True(grown.Bounds.Width > small.Bounds.Width + 20);
+        _dialogs.Texts.Enqueue(paragraph);
+        Wait(_vm.EditAnnotationTextAsync(0, grown));
+        var capped = Annotations().Single();
+        Assert.True(capped.Bounds.X1 <= width + 0.5, $"{capped.Bounds.X1} > {width}");
+        Assert.True(capped.Bounds.Height > grown.Bounds.Height);
+    }
 }

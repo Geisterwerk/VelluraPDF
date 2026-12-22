@@ -314,16 +314,37 @@ public sealed partial class MainViewModel
         if (Dialogs is null || !CanEdit) return;
         var text = await Dialogs.AskTextAsync(Strings.Annot_InsertTextTitle, Strings.Annot_InsertTextPrompt, "", Strings.Annot_InsertButton);
         if (string.IsNullOrWhiteSpace(text) || !await CheckStandardFontAsync(text)) return;
-        await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.FreeText, FreeTextBounds(text, area, sized, pageWidth),
+        await AddAnnotation(page, new Annotation(Annotation.NewId(), AnnotationKind.FreeText, FreeTextBounds(text, area, sized, pageWidth, FontSize),
             PdfColor.FromHex(PenColor), text.TrimEnd(), FontSize: FontSize));
     }
 
-    private PdfRect FreeTextBounds(string text, PdfRect area, bool sized, double pageWidth)
+    /// <summary>
+    /// Rahmen eines Freitexts: mit <paramref name="sized"/> so breit wie <paramref name="area"/>, sonst nach der längsten
+    /// Zeile, höchstens bis zum Seitenrand. Hoch genug für den umbrochenen Text.
+    /// </summary>
+    private static PdfRect FreeTextBounds(string text, PdfRect area, bool sized, double pageWidth, double fontSize)
     {
-        var lines = text.TrimEnd().Split('\n');
-        double width = sized ? area.Width : Math.Min(Math.Max(40, lines.Max(l => l.Length) * FontSize * 0.56 + 10), Math.Max(40, pageWidth - area.X0));
-        double height = Math.Max(sized ? area.Height : 0, lines.Length * FontSize * 1.25 + 8);
+        var lines = text.TrimEnd().ReplaceLineEndings("\n").Split('\n');
+        double width = sized ? area.Width : Math.Min(FreeTextWidth(lines, fontSize), Math.Max(40, pageWidth - area.X0));
+        double height = Math.Max(sized ? area.Height : 0, lines.Sum(l => WrappedLines(l, fontSize, width - 6)) * fontSize * 1.25 + 8);
         return new PdfRect(area.X0, area.Y0, area.X0 + width, area.Y0 + height);
+    }
+
+    private static double FreeTextWidth(string[] lines, double fontSize) => Math.Max(40, lines.Max(l => l.Length) * fontSize * 0.56 + 10);
+
+    /// <summary>Zeilen nach dem Umbruch; gerechnet mit den etwas breiteren Buchstaben der fetten Schrift, also eher zu viele.</summary>
+    private static int WrappedLines(string line, double fontSize, double width)
+    {
+        int count = 1;
+        double x = 0;
+        foreach (var word in line.Split(' '))
+        {
+            double w = StampLayout.TextWidth(word) * fontSize, space = x > 0 ? StampLayout.TextWidth(" ") * fontSize : 0;
+            if (x > 0 && x + space + w > width) { count++; x = 0; space = 0; }
+            if (w > width) count += (int)(w / Math.Max(width, 1)); // langes Wort: mitten im Wort getrennt
+            x += space + (w > width ? w % Math.Max(width, 1) : w);
+        }
+        return count;
     }
 
     public async Task EditAnnotationTextAsync(int page, Annotation a)
@@ -342,7 +363,12 @@ public sealed partial class MainViewModel
         }
         if (a.Kind is AnnotationKind.FreeText or AnnotationKind.Stamp && !await CheckStandardFontAsync(text)) return;
         var updated = a with { Contents = a.Kind == AnnotationKind.Stamp ? string.Join("\n", StampLayout.Lines(text)) : text.TrimEnd() };
-        if (a.Kind == AnnotationKind.FreeText) updated = updated with { Bounds = FreeTextBounds(text, a.Bounds, sized: false, pageWidth: double.MaxValue) };
+        if (a.Kind == AnnotationKind.FreeText && page < Session.Pages.Count)
+        {
+            // Ein aufgezogener Rahmen behält seine Breite; war er nach dem Text bemessen, wächst er mit (bis zum Seitenrand)
+            bool sized = Math.Abs(FreeTextWidth(a.Contents.TrimEnd().ReplaceLineEndings("\n").Split('\n'), a.FontSize) - a.Bounds.Width) > 1;
+            updated = updated with { Bounds = FreeTextBounds(text, a.Bounds, sized, Session.Pages[page].Width, a.FontSize) };
+        }
         _keepPageAfterEdit = CurrentPage;
         await Session.Execute(new ReplaceAnnotationCommand(page, a, updated, undoLabel));
     }

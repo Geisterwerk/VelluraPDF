@@ -76,9 +76,10 @@ internal sealed unsafe partial class PdfiumDocument
     }
 
     /// <summary>Seitenindizes der geänderten Lesezeichen nach Seitenoperationen nachführen (-1 = Seite gelöscht).</summary>
-    private void RemapOutline(Func<int, int> map)
+    /// <remarks>Links auf den gerade eingefügten Seiten bleiben aus, siehe <see cref="PlaceInsertedLinks"/>.</remarks>
+    private void RemapOutline(Func<int, int> map, int inserted = 0, int insertedCount = 0)
     {
-        RemapLinks(map);
+        RemapLinks(map, inserted, insertedCount);
         RemapPageLabels(map);
         if (_outline is null) return;
         static PdfOutlineWriter.Item Remap(PdfOutlineWriter.Item item, Func<int, int> map) =>

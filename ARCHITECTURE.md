@@ -105,7 +105,9 @@ Umschalten den ursprünglichen `/D`-Eintrag und öffnet das Dokument über `Rewr
 jedem Neuöffnen anwendet (auch nach dem Speichern, `ReopenAfterSave`). `SaveTransform` setzt beim Speichern den
 ursprünglichen `/D`-Eintrag unverändert zurück; Druck und Bildexport arbeiten mit dem geöffneten Dokument und zeigen
 die aktuelle Sichtbarkeit. Die Sitzung meldet das Neuzeichnen über `ContentRefreshed` – kein Bearbeitungsschritt,
-Verlauf und „geändert“ bleiben unberührt. Verschlüsselte Dokumente zeigen keine Ebenen (Namen sind verschlüsselt).
+Verlauf und „geändert“ bleiben unberührt. Eigene Vorgaben einer Ebene (`/Usage`, `/Intent`) gehen in PDFium der
+Standardkonfiguration vor; beim Umschalten werden sie deshalb umbenannt (`/VelluraUsage`, `/VelluraIntent`) und beim
+Speichern und Kopieren zurückbenannt (`RestoreUsage`). Verschlüsselte Dokumente zeigen keine Ebenen (Namen sind verschlüsselt).
 
 **Reduzieren (Flatten):** `FlattenCommand` ruft `IPdfDocument.FlattenPages` auf; `PdfiumFlatten` brennt die Seiten mit
 `FPDFPage_Flatten` ein (vorher `FORM_OnAfterLoadPage`, damit ausgefüllte Felder ein Erscheinungsbild haben). PDFium
@@ -200,9 +202,14 @@ verweist danach auf das geschlossene Quelldokument, und das nächste Laden der S
 macht die Felder einer Seiten-Kopie deshalb eigenständig (geerbte Einträge übernehmen, `/Parent` entfernen; aus
 „Person.Ort“ wird „Person_Ort“). Rückgängig nach dem Löschen solcher Seiten setzt keine Kopie ein, sondern öffnet den
 Dateistand von vorher, damit die Felder zum Formular gehören. Nur nach geändertem Passwortschutz bleibt es bei der Kopie.
+Beim Einfügen, Extrahieren und Zusammenführen trägt `PdfFormAdopter` die kopierten Felder in `/AcroForm` des neuen
+Dokuments ein, samt Schriften und Vorgaben aus `/DR` und `/DA` der Quelle – sonst könnte sie niemand ausfüllen. Mehrere
+Widgets eines Felds bekommen wieder ein gemeinsames Eltern-Feld. Schon vergebene Namen werden zu „Name_2“, denn
+gleichnamige Felder hätten einen gemeinsamen Wert. Extrahierte Dateien behalten Feldgruppen („Person.Ort“). Rückgängig
+nach dem Einfügen läuft über den Dateistand.
 
 **Rückgängig über den Dateistand** (`PdfiumFileState`): Was sich nicht einzeln zurücknehmen lässt – Schwärzen,
-Reduzieren, Formularfelder ändern oder entfernen, Formularseiten löschen –, läuft in `WithFileState`. Das hält die Datei
+Reduzieren, Formularfelder ändern oder entfernen, Formularseiten löschen oder einfügen –, läuft in `WithFileState`. Das hält die Datei
 von vorher im Speicher und stellt sie wieder her, auch wenn die Änderung mittendrin scheitert. Formulareingaben stehen
 nicht im Verlauf; was seit der Änderung eingetragen wurde, wird nach dem Zurücksetzen erneut eingetragen. Nach geändertem
 Passwortschutz wird Rückgängig abgelehnt, weil der alte Stand den alten Schutz hätte. Für gelöschte Seiten ohne
@@ -279,6 +286,9 @@ Lesezeichen nach (`RemapLinks` aus `RemapOutline`), und beim Speichern macht `Pd
 `/Dest [Seite /XYZ null y null]` (die Seitenverweise liefert `PdfOutlineWriter.PageRefs`). In verschlüsselten
 Dokumenten gibt es deshalb nur Adress-Links. `GetLinks` geht jetzt über die Anmerkungen (`FPDFAnnot_GetLink`), damit
 jeder Link eine Id hat (`/NM` oder aus der Lage); `RemoveLink` liefert den entfernten Link für Rückgängig zurück.
+Beim Kopieren von Seiten verliert PDFium Ziele auf später kopierte Seiten. `CarryLinks` merkt sie deshalb als
+`/VelluraDest` in Seiten der Kopie vor; beim Extrahieren schreibt `PdfLinkWriter` sie gleich, beim Einfügen verschiebt
+`PlaceInsertedLinks` sie an die neue Stelle. Links auf nicht mitkopierte Seiten bleiben ohne Wirkung.
 
 **Dateianhänge** (`PdfiumAttachments.cs`): über die Anhang-Funktionen von PDFium (`FPDFDoc_*Attachment*`), also nur
 der Namensbaum `/EmbeddedFiles`, nicht Dateianhang-Anmerkungen auf Seiten. Anhänge werden über den Namen angesprochen
@@ -544,7 +554,9 @@ Datumsformate folgen weiter dem System. Die Tests laufen fest deutsch (Modulinit
   Änderungen) und fügt die Kopien entweder per `InsertSnapshotAsync` an das eigene Dokument an (je Tab ein Schritt im
   Verlauf) oder baut daraus mit `OpenSnapshotsAsync` ein neues, unbenanntes Dokument in einem neuen Tab.
 * Beim Zusammenführen und Extrahieren werden Seiten übernommen, Gliederung/Lesezeichen der eingefügten bzw.
-  exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt.
+  exportierten Seiten aber nicht. Extrahierte und geteilte Dateien sind immer unverschlüsselt. In verschlüsselte
+  Dokumente eingefügte Formularfelder und Seitenlinks bleiben ohne Funktion (die Datei lässt sich dort nicht umschreiben);
+  bereits digital unterschriebene Felder werden in Kopien nur noch angezeigt.
 
 **Fensterrahmen:** Das Hauptfenster zieht seinen Inhalt in die Titelleiste (`ExtendClientAreaToDecorationsHint`).
 Seit Avalonia 12 zeichnet Avalonia die Fensterknöpfe selbst; `WindowDrawnDecorations.TitleBarDecorations` blendet

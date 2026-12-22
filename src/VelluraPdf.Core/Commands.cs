@@ -58,7 +58,7 @@ public sealed class DeletePagesCommand(IReadOnlyList<int> pages) : IEditCommand
 
     public void Undo(IPdfDocument doc)
     {
-        if (_state is not null && doc.RestoreDeletedPages(_state)) return;
+        if (_state is not null && doc.RestorePages(_state)) return;
         // Aufsteigend an den Originalpositionen einfügen stellt die Reihenfolge exakt wieder her.
         for (int k = 0; k < _pages.Length; k++) doc.InsertFromSnapshot(_snapshot!, k, _pages[k]);
         if (_state is not null) doc.RestoreLinkTargets(_state);
@@ -79,6 +79,7 @@ public sealed class MovePageCommand(int source, int target) : IEditCommand
 public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string sourceName, string? label = null) : IEditCommand
 {
     private int _at = at;
+    private object? _state; // nur bei Seiten mit Formularfeldern
     public string Label => label ?? string.Format(Strings.Commands_InsertFile, sourceName);
     public int PageCount => snapshot.PageCount;
     public bool KeepsPageOrder => false;
@@ -86,10 +87,14 @@ public sealed class InsertPagesCommand(IPageSnapshot snapshot, int at, string so
     public void Do(IPdfDocument doc)
     {
         _at = Math.Clamp(_at, 0, doc.PageCount);
-        doc.InsertSnapshot(snapshot, _at);
+        _state = doc.InsertSnapshotForUndo(snapshot, _at);
     }
 
-    public void Undo(IPdfDocument doc) => doc.DeletePages(Enumerable.Range(_at, snapshot.PageCount).ToArray());
+    public void Undo(IPdfDocument doc)
+    {
+        if (_state is not null && doc.RestorePages(_state)) return;
+        doc.DeletePages(Enumerable.Range(_at, snapshot.PageCount).ToArray());
+    }
 }
 
 /// <summary>Leere Seite einfügen (Maße in Punkten, wie die angezeigte Nachbarseite).</summary>

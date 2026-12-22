@@ -43,7 +43,7 @@ internal static class PdfSanitizer
         var levels = new Dictionary<int, Level>();
         void Visit(string value, Level level)
         {
-            if (IsArray(value)) foreach (var item in PdfSyntax.ParseArray(value)) Visit(item, Level.Normal);
+            if (IsArray(value)) foreach (var item in PdfSyntax.ArrayItems(value)) Visit(item, Level.Normal);
             if (!IsDict(value)) return;
             foreach (var (key, v) in PdfSyntax.ParseDict(value))
             {
@@ -73,7 +73,7 @@ internal static class PdfSanitizer
 
             void Count(string value, Level level)
             {
-                if (IsArray(value)) foreach (var item in PdfSyntax.ParseArray(value)) Count(item, Level.Normal);
+                if (IsArray(value)) foreach (var item in PdfSyntax.ArrayItems(value)) Count(item, Level.Normal);
                 if (!IsDict(value)) return;
                 var dict = PdfSyntax.ParseDict(value);
                 if (level == Level.Normal)
@@ -166,7 +166,7 @@ internal static class PdfSanitizer
         {
             if (IsArray(value))
             {
-                var items = PdfSyntax.ParseArray(value);
+                var items = PdfSyntax.ArrayItems(value);
                 var kept = items.Where(i => !IsDroppedItem(i)).Select(i => Clean(i, Level.Normal)).ToList();
                 return kept.SequenceEqual(items) ? value : "[" + string.Join(' ', kept) + "]";
             }
@@ -202,7 +202,7 @@ internal static class PdfSanitizer
         private bool OnlyDropped(string kids)
         {
             if (IsDroppedItem(kids)) return true;
-            return Resolve(file, kids) is { } value && IsArray(value) && PdfSyntax.ParseArray(value) is { Count: > 0 } items && items.All(IsDroppedItem);
+            return Resolve(file, kids) is { } value && IsArray(value) && PdfSyntax.ArrayItems(value) is { Count: > 0 } items && items.All(IsDroppedItem);
         }
     }
 
@@ -236,7 +236,7 @@ internal static class PdfSanitizer
         if (resolved is null) return false;
         var t = resolved.TrimStart();
         if (t.StartsWith('['))
-            return PdfSyntax.ParseArray(t).Any(item => Resolve(file, item) is { } b && IsDict(b) && IsDangerous(file, b, depth + 1));
+            return PdfSyntax.ArrayItems(t).Any(item => Resolve(file, item) is { } b && IsDict(b) && IsDangerous(file, b, depth + 1));
         if (!IsDict(t)) return false; // z. B. Sprungziel-Array bei /OpenAction
         var dict = PdfSyntax.ParseDict(t);
         if (Name(Value(dict, "S")) is { } s && DangerousActions.Contains(s)) return true;
@@ -249,7 +249,7 @@ internal static class PdfSanitizer
         var dict = PdfSyntax.ParseDict(body);
         int count = 0;
         if (Value(dict, "Names") is { } names && Resolve(file, names) is { } arr)
-            count += PdfSyntax.ParseArray(arr).Count / 2; // Name und Datei bzw. Skript im Wechsel
+            count += PdfSyntax.ArrayItems(arr).Count / 2; // Name und Datei bzw. Skript im Wechsel
         if (Value(dict, "Kids") is { } kids && Resolve(file, kids) is { } kidArr)
             foreach (int kid in PdfObjectFile.References(kidArr)) count += CountNameTree(file, $"{kid} 0 R", depth + 1);
         return count;
