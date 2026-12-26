@@ -146,6 +146,8 @@ Wie man ein Release erstellt und den Windows-Installer baut, steht in [CONTRIBUT
 <details>
 <summary>Alle Tastenkürzel anzeigen</summary>
 
+Auf dem Mac gilt ⌘ statt Strg; nur der Tab-Wechsel bleibt bei Ctrl+Tab.
+
 | Aktion | Kürzel |
 |---|---|
 | Öffnen / Speichern / Speichern unter | Strg+O / Strg+S / Strg+Umschalt+S |

@@ -18,46 +18,47 @@
         DragDrop.AllowDrop="True">
 
   <Window.KeyBindings>
-    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
-    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
-    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
-    <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintCommand}" />
-    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
-    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
-    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
-    <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
-    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
-    <KeyBinding Gesture="Ctrl+B" Command="{Binding AddBookmarkCommand}" />
-    <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding ReadAloudCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+O}" Command="{Binding OpenCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+S}" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Shift+S}" Command="{Binding SaveAsCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+P}" Command="{Binding PrintCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Z}" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Y}" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Shift+Z}" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+F}" Command="{Binding FindCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+OemComma}" Command="{Binding OpenSettingsCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+B}" Command="{Binding AddBookmarkCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Shift+Y}" Command="{Binding ReadAloudCommand}" />
     <KeyBinding Gesture="F3" Command="{Binding NextHitCommand}" />
     <KeyBinding Gesture="Shift+F3" Command="{Binding PreviousHitCommand}" />
-    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
-    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
-    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
-    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
-    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ActualSizeCommand}" />
-    <KeyBinding Gesture="Ctrl+D1" Command="{Binding FitWidthCommand}" />
-    <KeyBinding Gesture="Ctrl+D2" Command="{Binding FitPageCommand}" />
-    <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextPageCommand}" />
-    <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousPageCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+OemPlus}" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Add}" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+OemMinus}" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Subtract}" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+D0}" Command="{Binding ActualSizeCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+D1}" Command="{Binding FitWidthCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+D2}" Command="{Binding FitPageCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+PageDown}" Command="{Binding NextPageCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+PageUp}" Command="{Binding PreviousPageCommand}" />
     <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
     <KeyBinding Gesture="Alt+Right" Command="{Binding GoForwardCommand}" />
-    <KeyBinding Gesture="Ctrl+Home" Command="{Binding FirstPageCommand}" />
-    <KeyBinding Gesture="Ctrl+End" Command="{Binding LastPageCommand}" />
-    <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />
-    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Home}" Command="{Binding FirstPageCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+End}" Command="{Binding LastPageCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+R}" Command="{Binding RotateRightCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Shift+R}" Command="{Binding RotateLeftCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding ToggleSidebarCommand}" />
     <KeyBinding Gesture="F5" Command="{Binding PresentCommand}" />
-    <KeyBinding Gesture="Ctrl+L" Command="{Binding PresentCommand}" />
-    <KeyBinding Gesture="Ctrl+E" Command="{Binding ExtractPagesCommand}" />
-    <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding AppendPdfCommand}" />
-    <KeyBinding Gesture="Ctrl+D" Command="{Binding ShowPropertiesCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+L}" Command="{Binding PresentCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+E}" Command="{Binding ExtractPagesCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+Shift+I}" Command="{Binding AppendPdfCommand}" />
+    <KeyBinding Gesture="{l:Shortcut Ctrl+D}" Command="{Binding ShowPropertiesCommand}" />
   </Window.KeyBindings>
 
   <Grid RowDefinitions="48,Auto,*,30">
 
     <!-- ============================ Titelleiste mit Werkzeugen ============================ -->
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,146">
+    <!-- Letzte Spalte: Platz für die Fensterknöpfe rechts (Windows, Linux); auf dem Mac siehe UpdateTitleBar -->
+    <Grid Grid.Row="0" x:Name="TitleBar" ColumnDefinitions="Auto,Auto,*,Auto,146">
       <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,10,0" Spacing="10" IsHitTestVisible="False">
         <!-- Dasselbe Bild wie das App-Symbol (Taskleiste, Startmenü) – erzeugt von build/make-icon.py -->
         <Image Source="/Assets/vellura.png" Width="27" Height="27" VerticalAlignment="Center"
@@ -124,19 +125,19 @@
            Pfeiltasten, Alt+Buchstabe). Die Anmerkungswerkzeuge stehen zusätzlich in der senkrechten Leiste. -->
       <Menu Grid.Column="2" x:Name="CategoryMenu" Classes="categories" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">
         <MenuItem x:Name="CategoryViewMenu" Header="{x:Static l:Strings.Bar_View}">
-          <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="Ctrl+D1" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="{l:Shortcut Ctrl+D1}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="ArrowExpandHorizontal" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="Ctrl+D2" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="{l:Shortcut Ctrl+D2}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="FitToPageOutline" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.View_ActualSize}" Command="{Binding ActualSizeCommand}" InputGesture="Ctrl+D0" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.View_ActualSize}" Command="{Binding ActualSizeCommand}" InputGesture="{l:Shortcut Ctrl+D0}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyScan" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.View_ZoomIn}" Command="{Binding ZoomInCommand}" InputGesture="Ctrl+OemPlus" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.View_ZoomIn}" Command="{Binding ZoomInCommand}" InputGesture="{l:Shortcut Ctrl+OemPlus}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyPlusOutline" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.View_ZoomOut}" Command="{Binding ZoomOutCommand}" InputGesture="Ctrl+OemMinus" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.View_ZoomOut}" Command="{Binding ZoomOutCommand}" InputGesture="{l:Shortcut Ctrl+OemMinus}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="MagnifyMinusOutline" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
@@ -156,10 +157,10 @@
             <MenuItem.Icon><mi:MaterialIcon Kind="BookOpenPageVariantOutline" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
-          <MenuItem Header="{x:Static l:Strings.View_FirstPage}" Command="{Binding FirstPageCommand}" InputGesture="Ctrl+Home" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.View_FirstPage}" Command="{Binding FirstPageCommand}" InputGesture="{l:Shortcut Ctrl+Home}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="PageFirst" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.View_LastPage}" Command="{Binding LastPageCommand}" InputGesture="Ctrl+End" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.View_LastPage}" Command="{Binding LastPageCommand}" InputGesture="{l:Shortcut Ctrl+End}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="PageLast" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{x:Static l:Strings.View_Back}" Command="{Binding GoBackCommand}" IsEnabled="{Binding HasHistory}">
@@ -169,7 +170,7 @@
             <MenuItem.Icon><mi:MaterialIcon Kind="ArrowRight" /></MenuItem.Icon>
           </MenuItem>
           <Separator IsVisible="{Binding CanReadAloud}" />
-          <MenuItem Header="{x:Static l:Strings.Tool_ReadAloud}" Command="{Binding ReadAloudCommand}" InputGesture="Ctrl+Shift+Y" IsEnabled="{Binding HasDocument}" IsVisible="{Binding CanReadAloud}">
+          <MenuItem Header="{x:Static l:Strings.Tool_ReadAloud}" Command="{Binding ReadAloudCommand}" InputGesture="{l:Shortcut Ctrl+Shift+Y}" IsEnabled="{Binding HasDocument}" IsVisible="{Binding CanReadAloud}">
             <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
           </MenuItem>
         </MenuItem>
@@ -249,7 +250,7 @@
           <MenuItem Header="{x:Static l:Strings.Tool_Link}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.Link}" InputGesture="L" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="LinkVariant" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="{l:Shortcut Ctrl+B}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{x:Static l:Strings.Tool_FormField}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:AnnotationTool.FormField}" InputGesture="D" IsEnabled="{Binding CanEdit}">
@@ -266,7 +267,7 @@
         <MenuItem x:Name="CategoryPagesMenu" Header="{x:Static l:Strings.Bar_Pages}">
           <MenuItem x:Name="InsertMenuItem" Header="{x:Static l:Strings.Tool_Insert}" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
-            <MenuItem Header="{x:Static l:Strings.Main_AppendAtEnd}" Command="{Binding AppendPdfCommand}" InputGesture="Ctrl+Shift+I">
+            <MenuItem Header="{x:Static l:Strings.Main_AppendAtEnd}" Command="{Binding AppendPdfCommand}" InputGesture="{l:Shortcut Ctrl+Shift+I}">
               <MenuItem.Icon><mi:MaterialIcon Kind="ArrowCollapseDown" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{x:Static l:Strings.Main_InsertAfterCurrent}" Command="{Binding InsertPdfAfterCurrentCommand}">
@@ -286,14 +287,14 @@
               <MenuItem.Icon><mi:MaterialIcon Kind="TableRowPlusBefore" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="{l:Shortcut Ctrl+E}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="CallSplit" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
-          <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R" IsEnabled="{Binding CanEdit}">
+          <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="{l:Shortcut Ctrl+Shift+R}" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R" IsEnabled="{Binding CanEdit}">
+          <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="{l:Shortcut Ctrl+R}" IsEnabled="{Binding CanEdit}">
             <MenuItem.Icon><mi:MaterialIcon Kind="RotateRight" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{x:Static l:Strings.Main_Crop}" Command="{Binding CropPagesCommand}" IsEnabled="{Binding CanEdit}">
@@ -331,7 +332,7 @@
             <MenuItem.Icon><mi:MaterialIcon Kind="Broom" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
-          <MenuItem Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}" InputGesture="Ctrl+D" IsEnabled="{Binding HasDocument}">
+          <MenuItem Header="{x:Static l:Strings.Props_Menu}" Command="{Binding ShowPropertiesCommand}" InputGesture="{l:Shortcut Ctrl+D}" IsEnabled="{Binding HasDocument}">
             <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentOutline" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{x:Static l:Strings.Attach_Menu}" Command="{Binding AddAttachmentCommand}" IsEnabled="{Binding HasDocument}">
@@ -382,7 +383,7 @@
           <mi:MaterialIcon Kind="DotsVertical" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
-              <MenuItem x:Name="SettingsMenuItem" Header="{x:Static l:Strings.Main_Settings}" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma">
+              <MenuItem x:Name="SettingsMenuItem" Header="{x:Static l:Strings.Main_Settings}" Command="{Binding OpenSettingsCommand}" InputGesture="{l:Shortcut Ctrl+OemComma}">
                 <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem x:Name="AboutMenuItem" Header="{x:Static l:Strings.Main_About}" Command="{Binding ShowAboutCommand}">
@@ -446,10 +447,10 @@
                      DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="Ctrl+R">
+                  <MenuItem Header="{x:Static l:Strings.Main_RotateRight}" Command="{Binding RotateRightCommand}" InputGesture="{l:Shortcut Ctrl+R}">
                     <MenuItem.Icon><mi:MaterialIcon Kind="RotateRight" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="Ctrl+Shift+R">
+                  <MenuItem Header="{x:Static l:Strings.Main_RotateLeft}" Command="{Binding RotateLeftCommand}" InputGesture="{l:Shortcut Ctrl+Shift+R}">
                     <MenuItem.Icon><mi:MaterialIcon Kind="RotateLeft" /></MenuItem.Icon>
                   </MenuItem>
                   <MenuItem Header="{x:Static l:Strings.Main_Crop}" Command="{Binding CropPagesCommand}">
@@ -459,7 +460,7 @@
                     <MenuItem.Icon><mi:MaterialIcon Kind="TrashCanOutline" /></MenuItem.Icon>
                   </MenuItem>
                   <Separator />
-                  <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="Ctrl+E">
+                  <MenuItem Header="{x:Static l:Strings.Main_ExtractAsPdf}" Command="{Binding ExtractPagesCommand}" InputGesture="{l:Shortcut Ctrl+E}">
                     <MenuItem.Icon><mi:MaterialIcon Kind="FileExportOutline" /></MenuItem.Icon>
                   </MenuItem>
                   <MenuItem Header="{x:Static l:Strings.Main_Export}" Command="{Binding ExportPagesAsCommand}">
@@ -550,7 +551,7 @@
                   </TreeView.Styles>
                   <TreeView.ContextMenu>
                     <ContextMenu x:Name="BookmarkMenu" IsEnabled="{Binding CanEditBookmarks}">
-                      <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="Ctrl+B">
+                      <MenuItem Header="{x:Static l:Strings.Main_AddBookmark}" Command="{Binding AddBookmarkCommand}" InputGesture="{l:Shortcut Ctrl+B}">
                         <MenuItem.Icon><mi:MaterialIcon Kind="BookmarkPlusOutline" /></MenuItem.Icon>
                       </MenuItem>
                       <MenuItem x:Name="HeadingBookmarksItem" Header="{x:Static l:Strings.Main_HeadingBookmarks}" Command="{Binding CreateBookmarksFromHeadingsCommand}">

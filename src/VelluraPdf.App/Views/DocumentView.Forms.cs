@@ -86,7 +86,8 @@ public partial class DocumentView
         if (_vm is not { FormFocused: true } || e.Source is Avalonia.Controls.TextBox) return false;
         e.Handled = true;
         var mods = e.KeyModifiers;
-        if (mods == KeyModifiers.Control || mods == (KeyModifiers.Control | KeyModifiers.Shift))
+        var command = Shortcuts.Normalize(mods); // auf dem Mac ⌘ statt Strg
+        if (command == KeyModifiers.Control || command == (KeyModifiers.Control | KeyModifiers.Shift))
         {
             switch (e.Key)
             {
@@ -94,7 +95,7 @@ public partial class DocumentView
                 case Key.C: _ = CopyFormSelectionAsync(cut: false); return true;
                 case Key.X: _ = CopyFormSelectionAsync(cut: true); return true;
                 case Key.V: _ = PasteIntoFormAsync(); return true;
-                case Key.Z when mods == KeyModifiers.Control: _ = _vm.FormCommandAsync(FormEditCommand.Undo); return true;
+                case Key.Z when command == KeyModifiers.Control: _ = _vm.FormCommandAsync(FormEditCommand.Undo); return true;
                 case Key.Y or Key.Z: _ = _vm.FormCommandAsync(FormEditCommand.Redo); return true;
             }
         }

@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateTitleBar();
         if (Screens.Primary is { } screen) (Width, Height) = StartSize(new Size(Width, Height), screen.WorkingArea.Size.ToSize(screen.Scaling));
         // Zurück aus den Windows-Einstellungen: Stand „Standard-PDF-Programm“ neu lesen
         Activated += (_, _) => { foreach (var tab in _tabs?.Items ?? []) tab.RefreshDefaultApp(); };
@@ -143,6 +144,23 @@ public partial class MainWindow : Window
         {
             if (AnnotationList.SelectedItem is AnnotationItem item) _vm?.ShowAnnotation(item);
         };
+    }
+
+    /// <summary>
+    /// Auf dem Mac liegen die Fensterknöpfe links: dort Platz lassen (im Vollbild blendet macOS sie aus) und die für
+    /// Windows und Linux freigehaltene Spalte rechts schließen.
+    /// </summary>
+    private void UpdateTitleBar()
+    {
+        if (!Shortcuts.IsMac) return;
+        TitleBar.Margin = new Thickness(WindowState == WindowState.FullScreen ? 0 : 66, 0, 0, 0);
+        TitleBar.ColumnDefinitions[4].Width = new GridLength(0);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty && TitleBar is not null) UpdateTitleBar();
     }
 
     // ================================================================== Tabs
@@ -248,8 +266,10 @@ public partial class MainWindow : Window
 
     private void OnTabKeyDown(object? sender, KeyEventArgs e)
     {
-        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
-        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        // Tabs wechseln geht auch auf dem Mac mit Ctrl+Tab: ⌘Tab gehört dem System.
+        var mods = e.Key == Key.Tab ? e.KeyModifiers : Shortcuts.Normalize(e.KeyModifiers);
+        if (!mods.HasFlag(KeyModifiers.Control) || mods.HasFlag(KeyModifiers.Alt)) return;
+        bool shift = mods.HasFlag(KeyModifiers.Shift);
         switch (e.Key)
         {
             case Key.Tab:

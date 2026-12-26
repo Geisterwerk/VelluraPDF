@@ -13,13 +13,13 @@
       <c:PageCanvas x:Name="Canvas" HorizontalAlignment="Left" VerticalAlignment="Top">
         <c:PageCanvas.ContextMenu>
           <ContextMenu x:Name="CanvasMenu" IsVisible="{Binding HasDocument}">
-            <MenuItem Header="{x:Static l:Strings.DocView_Copy}" Command="{Binding CopyTextCommand}" InputGesture="Ctrl+C">
+            <MenuItem Header="{x:Static l:Strings.DocView_Copy}" Command="{Binding CopyTextCommand}" InputGesture="{l:Shortcut Ctrl+C}">
               <MenuItem.Icon><mi:MaterialIcon Kind="ContentCopy" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem x:Name="ReadSelectionMenuItem" Header="{x:Static l:Strings.Read_SelectionMenu}" Command="{Binding ReadAloudCommand}" IsVisible="{Binding CanReadAloud}">
               <MenuItem.Icon><mi:MaterialIcon Kind="AccountVoice" /></MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{x:Static l:Strings.DocView_SelectPageText}" Command="{Binding SelectPageTextCommand}" InputGesture="Ctrl+A">
+            <MenuItem Header="{x:Static l:Strings.DocView_SelectPageText}" Command="{Binding SelectPageTextCommand}" InputGesture="{l:Shortcut Ctrl+A}">
               <MenuItem.Icon><mi:MaterialIcon Kind="SelectAll" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
@@ -357,12 +357,12 @@
           <TextBlock Text="{Binding ZoomText}" FontSize="13" FontWeight="Medium" />
           <Button.Flyout>
             <MenuFlyout Placement="Top">
-              <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="Ctrl+1" />
-              <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="Ctrl+2" />
+              <MenuItem Header="{x:Static l:Strings.DocView_FitWidth}" Command="{Binding FitWidthCommand}" InputGesture="{l:Shortcut Ctrl+1}" />
+              <MenuItem Header="{x:Static l:Strings.DocView_FitPage}" Command="{Binding FitPageCommand}" InputGesture="{l:Shortcut Ctrl+2}" />
               <Separator />
               <MenuItem Header="50 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="50" />
               <MenuItem Header="75 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="75" />
-              <MenuItem Header="100 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="100" InputGesture="Ctrl+0" />
+              <MenuItem Header="100 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="100" InputGesture="{l:Shortcut Ctrl+0}" />
               <MenuItem Header="125 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="125" />
               <MenuItem Header="150 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="150" />
               <MenuItem Header="200 %" Command="{Binding SetZoomPercentCommand}" CommandParameter="200" />

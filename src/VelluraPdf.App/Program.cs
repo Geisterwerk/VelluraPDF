@@ -23,6 +23,7 @@ internal static class Program
         if (args.Contains("--lang=en")) language = UiLanguage.English;
         ViewModels.SettingsViewModel.StartupCulture = System.Globalization.CultureInfo.CurrentUICulture;
         Language.Apply(Language.Resolve(language, System.Globalization.CultureInfo.CurrentUICulture));
+        Shortcuts.UseMacTexts();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

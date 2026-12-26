@@ -339,7 +339,7 @@ public partial class DocumentView : UserControl, IViewport
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
         if (_vm is null) return;
-        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control)) { HideNavBarForReading(); return; }
+        if (!Shortcuts.Normalize(e.KeyModifiers).HasFlag(KeyModifiers.Control)) { HideNavBarForReading(); return; }
         _vm.FitMode = FitMode.None;
         ApplyZoom(_vm.Zoom * Math.Pow(1.15, e.Delta.Y), e.GetPosition(Scroller));
         ShowNavBar();
@@ -349,7 +349,7 @@ public partial class DocumentView : UserControl, IViewport
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (HandleFormKey(e)) return;
-        if (_vm is not null && e.KeyModifiers == KeyModifiers.Control && e.Source is not TextBox && HandleTextKey(e.Key)) { e.Handled = true; return; }
+        if (_vm is not null && Shortcuts.Normalize(e.KeyModifiers) == KeyModifiers.Control && e.Source is not TextBox && HandleTextKey(e.Key)) { e.Handled = true; return; }
         if (_vm is null || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
         if (HandleAnnotationKey(e.Key)) { e.Handled = true; return; }
         double vh = Scroller.Viewport.Height;

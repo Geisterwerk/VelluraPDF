@@ -14,7 +14,18 @@ namespace VelluraPdf.App;
 
 public partial class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        if (!OperatingSystem.IsMacOS()) return;
+        // Programmmenü in der Menüleiste: ohne eigenes Menü stünde dort „About Avalonia“. Beenden usw. ergänzt Avalonia.
+        var about = new Avalonia.Controls.NativeMenuItem(Strings.Main_About);
+        about.Click += (_, _) =>
+        {
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow.DataContext: MainViewModel vm }) vm.ShowAboutCommand.Execute(null);
+        };
+        Avalonia.Controls.NativeMenu.SetMenu(this, new Avalonia.Controls.NativeMenu { about });
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

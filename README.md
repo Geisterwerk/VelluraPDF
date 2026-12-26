@@ -146,6 +146,8 @@ How to create a release and build the Windows installer is described in [CONTRIB
 <details>
 <summary>Show all keyboard shortcuts</summary>
 
+On macOS use ⌘ instead of Ctrl; only switching tabs stays Ctrl+Tab.
+
 | Action | Shortcut |
 |---|---|
 | Open / Save / Save as | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
