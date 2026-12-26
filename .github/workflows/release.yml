@@ -23,8 +23,10 @@ jobs:
           - { rid: win-x64,     os: windows-latest }
           - { rid: linux-x64,   os: ubuntu-latest }
           # macOS wird auf Linux cross-gebaut: macOS-Runner sind oft stundenlang nicht verfügbar.
-          - { rid: osx-arm64,   os: ubuntu-latest }
-          - { rid: osx-x64,     os: ubuntu-latest }
+          # Single File: In Contents/MacOS dürfen nur signierbare Mach-O-Dateien liegen. Lose .NET-DLLs machen die
+          # Signatur ungültig, und macOS meldet die heruntergeladene App als „beschädigt“.
+          - { rid: osx-arm64,   os: ubuntu-latest, publish: '-p:PublishSingleFile=true' }
+          - { rid: osx-x64,     os: ubuntu-latest, publish: '-p:PublishSingleFile=true' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +50,7 @@ jobs:
         run: >
           dotnet publish src/VelluraPdf.App -c Release -r ${{ matrix.rid }} --self-contained
           -p:PublishReadyToRun=true -p:Version=${VERSION%%-*} -p:InformationalVersion=$VERSION
-          -p:DebugType=none -o publish/${{ matrix.rid }}
+          -p:DebugType=none ${{ matrix.publish }} -o publish/${{ matrix.rid }}
 
       - name: Paket Windows (ZIP + Installer)
         if: runner.os == 'Windows'
@@ -78,6 +80,7 @@ jobs:
       - name: Paket macOS (.app als ZIP)
         if: startsWith(matrix.rid, 'osx')
         run: |
+          set -o pipefail
           app="staging/VelluraPDF.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" artifacts
           cp -R publish/${{ matrix.rid }}/. "$app/Contents/MacOS/"
@@ -86,13 +89,21 @@ jobs:
           # Lizenzhinweise gehören zu den Ressourcen; Contents/MacOS ist für Programmcode gedacht
           mv "$app/Contents/MacOS/LICENSE" "$app/Contents/MacOS/THIRD-PARTY-NOTICES.md" "$app/Contents/MacOS/licenses" "$app/Contents/Resources/"
           chmod +x "$app/Contents/MacOS/VelluraPDF"
+          # Alles andere als Mach-O würde beim Signieren nur mit einer Warnung übersprungen: hier abbrechen.
+          python3 - "$app/Contents/MacOS" <<'PY'
+          import pathlib, sys
+          magic = {bytes.fromhex('cffaedfe'), bytes.fromhex('cafebabe')}  # 64 Bit, Universal
+          bad = [str(f) for f in pathlib.Path(sys.argv[1]).rglob('*') if f.is_file() and f.open('rb').read(4) not in magic]
+          sys.exit('Nicht signierbar in Contents/MacOS:\n' + '\n'.join(bad) if bad else 0)
+          PY
           # Ad-hoc-Signatur des ganzen Bundles (Apple Silicon startet nur signierte Programme); nicht notarisiert.
           # rcodesign (MPL-2.0) signiert auf Linux; Version und Prüfsumme sind fest vorgegeben.
           rc=apple-codesign-0.29.0-x86_64-unknown-linux-musl
           curl -sSLf -o /tmp/rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/$rc.tar.gz"
           echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  /tmp/rc.tgz" | sha256sum -c -
           tar -xzf /tmp/rc.tgz -C /tmp
-          /tmp/$rc/rcodesign sign "$app"
+          /tmp/$rc/rcodesign sign "$app" 2>&1 | tee /tmp/sign.log
+          if grep -q 'we do not know how to handle' /tmp/sign.log; then echo '::error::Bundle unvollständig signiert'; exit 1; fi
           # „rcodesign verify“ erwartet ein Zertifikat; hier nur prüfen, dass die Signatur eingebettet ist.
           python3 -c "import sys; d=open(sys.argv[1],'rb').read(); sys.exit(0 if bytes.fromhex('fade0cc0') in d else 'keine Signatur')" "$app/Contents/MacOS/VelluraPDF"
           (cd staging && zip -r -y -q "../artifacts/VelluraPDF-$VERSION-${{ matrix.rid }}.zip" VelluraPDF.app)

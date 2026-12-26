@@ -115,7 +115,7 @@ Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPD
 |---|---|---|
 | Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; registriert VelluraPDF optional als PDF-Programm und öffnet am Ende auf Wunsch die Windows-Einstellungen, um es als Standard festzulegen. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
 | Linux (x64) | `…-linux-x64.tar.gz` | Entpacken, `./install.sh` (installiert nach `~/.local`, mit Menüeintrag) oder direkt `app/VelluraPDF` starten. |
-| macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert: beim ersten Start Rechtsklick → „Öffnen“ oder `xattr -cr /Applications/VelluraPDF.app`. |
+| macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert, daher blockiert macOS den ersten Start: unter Systemeinstellungen → „Datenschutz & Sicherheit“ → „Dennoch öffnen“ freigeben oder `xattr -cr /Applications/VelluraPDF.app` ausführen. Meldet macOS die App als beschädigt (bis Version 1.11.0), hilft nur der Befehl. |
 
 Die Prüfsummen stehen in `SHA256SUMS.txt`.
 
