@@ -61,6 +61,98 @@ public sealed class RenderPlaceholderTests : IDisposable
     }
 
     [Fact]
+    public async Task Click_with_two_repaints_never_leaves_the_page_without_an_image()
+    {
+        // Mausklick auf ein Kontrollkästchen: Drücken und Loslassen zeichnen die Seite je einmal neu. Das Bild zum
+        // Drücken wird erst fertig, wenn das Loslassen die Seite schon wieder geändert hat.
+        await _session.OpenAsync(TestPdf.Create(_tmp.File("k.pdf"), 1));
+        await RenderAsync(0, 1);
+        var rendered = NextRendered(RenderChannel.View);
+        using (HoldWorker())
+        {
+            _session.Render.InvalidatePage(0);                                   // Drücken
+            Assert.Null(_session.Render.Request(0, 1, RenderChannel.View));
+            _session.Render.InvalidatePage(0);                                   // Loslassen
+        }
+        await rendered;
+        Assert.NotNull(_session.Render.GetBestAvailable(0));
+    }
+
+    [Fact]
+    public async Task New_thumbnail_does_not_replace_the_sharp_page_image()
+    {
+        await _session.OpenAsync(TestPdf.Create(_tmp.File("m.pdf"), 1));
+        var sharp = await RenderAsync(0, 1);
+        _session.Render.InvalidatePage(0);
+        var rendered = NextRendered(RenderChannel.Thumbnail);
+        Assert.Null(_session.Render.Request(0, 0.2, RenderChannel.Thumbnail));
+        await rendered;
+        Assert.Same(sharp, _session.Render.GetBestAvailable(0));                 // unscharfe Miniatur springt nicht ein
+
+        var after = await RenderAsync(0, 1);
+        Assert.Same(after, _session.Render.GetBestAvailable(0));
+    }
+
+    [Fact]
+    public async Task Visible_tiles_stay_until_their_replacements_are_rendered()
+    {
+        const double scale = 6;
+        var tile = new TileId(0, 0, 0);
+        await _session.OpenAsync(TestPdf.Create(_tmp.File("t.pdf"), 1));
+        _session.Render.SetVisibleTiles([tile], scale);
+        var rendered = NextRendered(RenderChannel.View);
+        Assert.Null(_session.Render.RequestTile(tile, scale));
+        await rendered;
+        var before = _session.Render.GetCachedTile(tile, scale);
+        Assert.NotNull(before);
+
+        _session.Render.InvalidatePage(0);
+        await RenderAsync(0, 1);                                                 // Hintergrundbild ist zuerst fertig
+        Assert.Null(_session.Render.GetCachedTile(tile, scale));
+        Assert.Same(before, _session.Render.GetStaleTile(tile, scale));
+
+        rendered = NextRendered(RenderChannel.View);
+        Assert.Null(_session.Render.RequestTile(tile, scale));
+        await rendered;
+        Assert.NotNull(_session.Render.GetCachedTile(tile, scale));
+        Assert.NotSame(before, _session.Render.GetStaleTile(tile, scale));
+
+        // Nicht mehr sichtbare Kacheln tauchen nach einer Änderung nicht mit altem Inhalt wieder auf.
+        _session.Render.SetVisibleTiles([], scale);
+        _session.Render.InvalidatePage(0);
+        await RenderAsync(0, 1);
+        Assert.Null(_session.Render.GetStaleTile(tile, scale));
+    }
+
+    private Task NextRendered(RenderChannel channel)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnRendered(RenderChannel c, int page, int revision)
+        {
+            if (c != channel) return;
+            _session.Render.Rendered -= OnRendered;
+            done.TrySetResult();
+        }
+        _session.Render.Rendered += OnRendered;
+        return done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>Hält den Worker an, bis das Ergebnis freigegeben wird.</summary>
+    private Gate HoldWorker()
+    {
+        var gate = new Gate();
+        _ = _session.Worker.Run(WorkPriority.Edit, () => gate.Wait());
+        return gate;
+    }
+
+    private sealed class Gate : IDisposable
+    {
+        private readonly ManualResetEventSlim _open = new();
+        public void Wait() => _open.Wait(TimeSpan.FromSeconds(10));
+        public void Dispose() => _open.Set();
+    }
+
+    [Fact]
     public async Task Content_edits_keep_old_images_until_the_new_ones_are_rendered()
     {
         await _session.OpenAsync(TestPdf.Create(_tmp.File("a.pdf"), 2));

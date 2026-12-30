@@ -25,7 +25,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
 
     /// <summary><paramref name="Epoch"/>: Stand der einzelnen Seite (steigt bei <see cref="InvalidatePage"/>).</summary>
     private readonly record struct Key(int Revision, int Page, int Epoch, int ScaleBucket, int TileX = -1, int TileY = -1);
-    private sealed record Entry(TImage Image, long Bytes, double Scale);
+    private sealed record Entry(TImage Image, long Bytes, double Scale, bool Thumbnail);
 
     private readonly LinkedList<(Key Key, Entry Entry)> _lru = new();
     private readonly Dictionary<Key, LinkedListNode<(Key Key, Entry Entry)>> _cache = new();
@@ -113,6 +113,22 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
 
     public TImage? GetCachedTile(TileId tile, double scale) => Lookup(new Key(_revision, tile.Page, Epoch(tile.Page), Bucket(scale), tile.X, tile.Y));
 
+    /// <summary>Neuester vorhandener Stand einer Kachel als Platzhalter, bis die aktuelle gerendert ist.</summary>
+    public TImage? GetStaleTile(TileId tile, double scale)
+    {
+        int bucket = Bucket(scale);
+        Entry? best = null;
+        int bestEpoch = int.MinValue;
+        foreach (var (key, entry) in _lru)
+        {
+            if (key.Revision != _revision || key.Page != tile.Page || key.TileX != tile.X || key.TileY != tile.Y || key.ScaleBucket != bucket) continue;
+            if (best is not null && key.Epoch <= bestEpoch) continue;
+            best = entry;
+            bestEpoch = key.Epoch;
+        }
+        return best?.Image;
+    }
+
     private TImage? Lookup(Key key)
     {
         if (!_cache.TryGetValue(key, out var node)) return null;
@@ -122,20 +138,29 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     }
 
     /// <summary>
-    /// Platzhalter und Bilder früherer Stände einer Seite verwerfen, sobald ein aktuelles Seitenbild da ist – sonst
-    /// könnte ein älteres, aber schärferes Bild (z. B. mit inzwischen gelöschtem Feldtext) wieder auftauchen.
+    /// Ein Bild ist fertig: die früheren Stände verwerfen, die es ersetzt – sonst könnte ein älteres, aber schärferes Bild
+    /// (z. B. mit inzwischen gelöschtem Feldtext) wieder auftauchen. Damit nichts flackert, bleibt stehen, was noch keinen
+    /// gleichwertigen Ersatz hat: Eine Miniatur ersetzt nur Miniaturen, eine Kachel nur sich selbst, und ein Seitenbild
+    /// lässt die gerade sichtbaren Kacheln stehen. Maßgeblich ist der Stand des fertigen Bilds, nicht der aktuelle: Bei
+    /// schnell folgenden Änderungen (Maustaste drücken und loslassen) ist es selbst schon überholt, aber das beste vorhandene.
     /// </summary>
-    private void RemoveStale(int page)
+    private void RemoveReplaced(Key done, bool thumbnail)
     {
-        int current = Epoch(page);
+        HashSet<(TileId Tile, int Bucket)> visibleTiles;
+        lock (_visibleLock) visibleTiles = _visibleTiles;
         for (var n = _lru.First; n is not null;)
         {
             var next = n.Next;
-            if (n.Value.Key.Page == page && n.Value.Key.Epoch < current)
+            var (key, entry) = n.Value;
+            bool replaced = key.Page == done.Page && key.Epoch < done.Epoch &&
+                (done.TileX >= 0 ? key with { Epoch = done.Epoch } == done
+                : thumbnail ? entry.Thumbnail
+                : key.TileX < 0 || !visibleTiles.Contains((new TileId(key.Page, key.TileX, key.TileY), key.ScaleBucket)));
+            if (replaced)
             {
                 _lru.Remove(n);
-                _cache.Remove(n.Value.Key);
-                _bytes -= n.Value.Entry.Bytes;
+                _cache.Remove(key);
+                _bytes -= entry.Bytes;
             }
             n = next;
         }
@@ -144,7 +169,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
     /// <summary>
     /// Bestes vorhandenes Bild einer ganzen Seite (beliebige Skalierung) als Platzhalter beim Zoomen oder nach einer
     /// Änderung: der neueste Stand der Seite zuerst (aktuell vor früheren Ständen vor veralteten Platzhaltern),
-    /// innerhalb desselben Stands das schärfste.
+    /// innerhalb desselben Stands das schärfste. Miniaturen nur, wenn es kein anderes Bild gibt.
     /// </summary>
     public TImage? GetBestAvailable(int page)
     {
@@ -153,7 +178,7 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         foreach (var (key, entry) in _lru)
         {
             if (key.Revision != _revision || key.Page != page || key.TileX >= 0) continue;
-            if (best is null || key.Epoch > bestEpoch || (key.Epoch == bestEpoch && entry.Scale > best.Scale))
+            if (best is null || (!entry.Thumbnail, key.Epoch, entry.Scale).CompareTo((!best.Thumbnail, bestEpoch, best.Scale)) > 0)
             {
                 best = entry;
                 bestEpoch = key.Epoch;
@@ -225,10 +250,10 @@ public sealed class RenderService<TImage>(DocumentWorker worker, Func<RasterImag
         _pending.Remove(key);
         if (result is not { } r || key.Revision != _revision) return;
 
-        var node = _lru.AddLast((key, new Entry(r.Image, r.Bytes, r.Scale)));
+        var node = _lru.AddLast((key, new Entry(r.Image, r.Bytes, r.Scale, channel == RenderChannel.Thumbnail)));
         _cache[key] = node;
         _bytes += r.Bytes;
-        if (key.TileX < 0) RemoveStale(key.Page);
+        RemoveReplaced(key, channel == RenderChannel.Thumbnail);
         while (_bytes > maxCacheBytes && _lru.Count > 1)
         {
             var oldest = _lru.First!;

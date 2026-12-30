@@ -265,7 +265,7 @@ public sealed class PageCanvas : Control
                 using (ctx.PushClip(r))
                 using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }))
                     foreach (var (id, dest) in tiles)
-                        if (id.Page == i && Renderer.RequestTile(id, renderScale) is { } tile)
+                        if (id.Page == i && (Renderer.RequestTile(id, renderScale) ?? Renderer.GetStaleTile(id, renderScale)) is { } tile)
                             ctx.DrawImage(tile, new Rect(0, 0, tile.PixelSize.Width, tile.PixelSize.Height),
                                 new Rect(snapped.X + (dest.X - r.X), snapped.Y + (dest.Y - r.Y), tile.PixelSize.Width / RenderScaling, tile.PixelSize.Height / RenderScaling));
             }
