@@ -107,17 +107,30 @@ The interface is available in English and German.
 - The only connection VelluraPDF makes on its own is the update check on startup, which asks GitHub for the latest version. It can be turned off in the settings. Web links in a document open in your browser only when you click them.
 - Settings, recent files and saved signatures stay on your computer: in `%LOCALAPPDATA%\VelluraPDF` on Windows (signatures encrypted), `~/.config/VelluraPDF` on Linux and `~/Library/Application Support/VelluraPDF` on macOS.
 
+Details: [Privacy policy](PRIVACY.md).
+
 ## Installation
 
 Ready-made packages are available under [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – they run without installing .NET:
 
 | System | Package | Notes |
 |---|---|---|
-| Windows 10/11 (x64) | `…-win-x64-setup.exe` or `…-win-x64.zip` | The installer needs no administrator rights; it optionally registers VelluraPDF as a PDF app and at the end can open the Windows settings to make it the default. Since it is not signed, SmartScreen warns on first launch (“More info” → “Run anyway”). |
+| Windows 10/11 (x64) | `…-win-x64-setup.exe` or `…-win-x64.zip` | The installer needs no administrator rights; it optionally registers VelluraPDF as a PDF app and at the end can open the Windows settings to make it the default. Since it is not signed, SmartScreen warns on first launch (“More info” → “Run anyway”). If Smart App Control is turned on in Windows 11, VelluraPDF is blocked entirely; Windows offers no exceptions for individual apps there. |
 | Linux (x64) | `…-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`, with a menu entry) or start `app/VelluraPDF` directly. |
 | macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | Drag `VelluraPDF.app` into “Applications”. Not notarized, so macOS blocks the first launch: allow it under System Settings → “Privacy & Security” → “Open Anyway”, or run `xattr -cr /Applications/VelluraPDF.app`. If macOS says the app is damaged (up to version 1.11.0), only the command helps. |
 
 Checksums are in `SHA256SUMS.txt`.
+
+## Code signing policy
+
+The Windows packages are **not signed yet**. We are applying to the SignPath Foundation for free code signing for open source projects. If the application is accepted, this will apply:
+
+> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Committers and reviewers:** [Geisterwerk](https://github.com/Geisterwerk). Pull requests from others are reviewed before they are merged.
+- **Approvers:** [Geisterwerk](https://github.com/Geisterwerk). Every release is approved manually before it is signed.
+- **Build:** only packages built from this repository by the public [release workflow](.github/workflows/release.yml) on GitHub are signed.
+- **Privacy:** see the [privacy policy](PRIVACY.md).
 
 ## Running from source
 

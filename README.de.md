@@ -107,17 +107,30 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - Die einzige Verbindung, die VelluraPDF selbst aufbaut, ist die Versionsabfrage beim Start: Sie fragt bei GitHub nach der neuesten Version und lässt sich in den Einstellungen abschalten. Weblinks in einem Dokument öffnen sich nur, wenn Sie sie anklicken, im Browser.
 - Einstellungen, zuletzt geöffnete Dateien und gespeicherte Unterschriften bleiben auf dem eigenen Rechner: unter Windows in `%LOCALAPPDATA%\VelluraPDF` (Unterschriften verschlüsselt), unter Linux in `~/.config/VelluraPDF` und unter macOS in `~/Library/Application Support/VelluraPDF`.
 
+Einzelheiten: [Datenschutzerklärung](PRIVACY.de.md).
+
 ## Installation
 
 Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPDF/releases) – ohne .NET-Installation lauffähig:
 
 | System | Paket | Hinweis |
 |---|---|---|
-| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; registriert VelluraPDF optional als PDF-Programm und öffnet am Ende auf Wunsch die Windows-Einstellungen, um es als Standard festzulegen. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). |
+| Windows 10/11 (x64) | `…-win-x64-setup.exe` oder `…-win-x64.zip` | Installer braucht keine Administratorrechte; registriert VelluraPDF optional als PDF-Programm und öffnet am Ende auf Wunsch die Windows-Einstellungen, um es als Standard festzulegen. Da nicht signiert, warnt SmartScreen beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“). Ist unter Windows 11 Smart App Control eingeschaltet, wird VelluraPDF ganz blockiert; Ausnahmen für einzelne Programme sieht Windows dort nicht vor. |
 | Linux (x64) | `…-linux-x64.tar.gz` | Entpacken, `./install.sh` (installiert nach `~/.local`, mit Menüeintrag) oder direkt `app/VelluraPDF` starten. |
 | macOS (Apple Silicon / Intel) | `…-osx-arm64.zip` / `…-osx-x64.zip` | `VelluraPDF.app` in „Programme“ ziehen. Nicht notarisiert, daher blockiert macOS den ersten Start: unter Systemeinstellungen → „Datenschutz & Sicherheit“ → „Dennoch öffnen“ freigeben oder `xattr -cr /Applications/VelluraPDF.app` ausführen. Meldet macOS die App als beschädigt (bis Version 1.11.0), hilft nur der Befehl. |
 
 Die Prüfsummen stehen in `SHA256SUMS.txt`.
+
+## Richtlinie zur Code-Signierung (Code signing policy)
+
+Die Windows-Pakete sind **noch nicht signiert**. Wir beantragen bei der SignPath Foundation die kostenlose Code-Signierung für Open-Source-Projekte. Wird der Antrag angenommen, gilt:
+
+> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Entwicklung und Prüfung (Committers and reviewers):** [Geisterwerk](https://github.com/Geisterwerk). Pull Requests anderer werden vor der Übernahme geprüft.
+- **Freigabe (Approvers):** [Geisterwerk](https://github.com/Geisterwerk). Jede Version wird vor dem Signieren von Hand freigegeben.
+- **Build:** Signiert werden nur Pakete, die der öffentliche [Release-Workflow](.github/workflows/release.yml) auf GitHub aus diesem Repository baut.
+- **Datenschutz:** siehe [Datenschutzerklärung](PRIVACY.de.md).
 
 ## Aus dem Quellcode starten
 
