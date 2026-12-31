@@ -121,17 +121,6 @@ Fertige Pakete gibt es unter [Releases](https://github.com/Geisterwerk/VelluraPD
 
 Die Prüfsummen stehen in `SHA256SUMS.txt`.
 
-## Richtlinie zur Code-Signierung (Code signing policy)
-
-Die Windows-Pakete sind **noch nicht signiert**. Wir beantragen bei der SignPath Foundation die kostenlose Code-Signierung für Open-Source-Projekte. Wird der Antrag angenommen, gilt:
-
-> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- **Entwicklung und Prüfung (Committers and reviewers):** [Geisterwerk](https://github.com/Geisterwerk). Pull Requests anderer werden vor der Übernahme geprüft.
-- **Freigabe (Approvers):** [Geisterwerk](https://github.com/Geisterwerk). Jede Version wird vor dem Signieren von Hand freigegeben.
-- **Build:** Signiert werden nur Pakete, die der öffentliche [Release-Workflow](.github/workflows/release.yml) auf GitHub aus diesem Repository baut.
-- **Datenschutz:** siehe [Datenschutzerklärung](PRIVACY.de.md).
-
 ## Aus dem Quellcode starten
 
 Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download).

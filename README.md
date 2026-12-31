@@ -121,17 +121,6 @@ Ready-made packages are available under [Releases](https://github.com/Geisterwer
 
 Checksums are in `SHA256SUMS.txt`.
 
-## Code signing policy
-
-The Windows packages are **not signed yet**. We are applying to the SignPath Foundation for free code signing for open source projects. If the application is accepted, this will apply:
-
-> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- **Committers and reviewers:** [Geisterwerk](https://github.com/Geisterwerk). Pull requests from others are reviewed before they are merged.
-- **Approvers:** [Geisterwerk](https://github.com/Geisterwerk). Every release is approved manually before it is signed.
-- **Build:** only packages built from this repository by the public [release workflow](.github/workflows/release.yml) on GitHub are signed.
-- **Privacy:** see the [privacy policy](PRIVACY.md).
-
 ## Running from source
 
 Requirement: [.NET 10 SDK](https://dotnet.microsoft.com/download).
